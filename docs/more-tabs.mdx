@@ -5,7 +5,7 @@ description: "Add tabs for usage and plan limits, PostHog, Cloudflare, Linear, D
 
 ## Turn tabs on
 
-Open Arakun › Extensions, or Settings › General › Sidebar. Besides Inbox, Runs, Branches and Marketplace, you can turn on:
+Open Settings › Tabs. It has one switch per tab, with a line on what the tab shows. Besides Inbox, Runs, Branches and Marketplace, you can turn on:
 
 GitHub, Notes, Memory, Usage, Cloudflare, PostHog, Linear, Doop, Isometric, Phone, Computers and Automations.
 
@@ -112,18 +112,18 @@ Accounts › Agents adds Doop's MCP server to Claude Code or Droid, so sessions 
 
 ## Marketplace
 
-Plugins, MCP servers and skills to add, and what the agents load now. The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
+Plugins, MCP servers and skills to add (**Browse**), and what the agents load now (**Installed**). The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
 
 - **Installed** lists each item once. Its Agents column shows which agents have it, such as "Off for Droid" or "Claude Code only". With one agent picked, an item that agent can't use stays in the list as "Not for Droid", with the reason.
 - An item's details have an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
-- **Discover** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Needs approval, Off, or Broken with the reason. The details pane says the same and holds the fix.
-- Discover › MCP servers also lists Arakun's own picks, such as Linear, Notion and Sentry. A server found both there and in the MCP Registry, or added under another name for the same URL, shows once.
+- **Browse** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Needs approval, Off, or Broken with the reason. The details pane says the same and holds the fix.
+- Browse › MCP servers also lists Arakun's own picks, such as Linear, Notion and Sentry. A server found both there and in the MCP Registry, or added under another name for the same URL, shows once.
 
-Discover › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
+Browse › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
 
 A repository with several skills is a package. A skill's details list the other skills in its repository, with **Install all**. Type `owner/repo` or a GitHub link in the search box to list the skills of that repository, also one skills.sh does not know. Skills you already have stay as they are.
 
-When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Discover show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
+When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Browse show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
 
 The Marketplace's pages show as tabs across the top of the view.
 

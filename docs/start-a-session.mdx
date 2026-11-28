@@ -46,7 +46,7 @@ The menu next to the composer lists the models of the agent in use, its reasonin
 
 - <kbd>Enter</kbd> sends. <kbd>Shift+Enter</kbd> adds a line.
 - <kbd>Up</kbd> on an empty composer recalls earlier prompts.
-- Paste or drop images to attach them, or press **+** to pick files in the system's file picker. Images go along as images, other files as `@` mentions.
+- Paste or drop files to attach them, or press **+** to pick files in the system's file picker. They wait above the text, images as pictures and other files as chips. A click opens one beside the chat, and the cross takes it out. Images go along as images, other files as `@` mentions.
 - In a Claude Code session, an attached PDF goes to Claude as a document, so Claude reads it directly. It waits above the text as a chip with its name. A PDF over 24 MB is not sent. Other agents get the PDF as an `@` mention.
 
 </Step>
@@ -74,6 +74,9 @@ The title bar holds the sessions you pin to it. Drag a row up to the bar, or pre
 - <kbd>Enter</kbd> queues your next message. <kbd>Ctrl+Enter</kbd> stops the turn and sends it now.
 - <kbd>Esc</kbd> stops the turn.
 - A running command shows its time so far, and a subagent how long it has run.
+- When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed. A click opens it full size.
+
+A session of two screens or more shows an outline on its right edge: the transcript in miniature, with a box over the part on screen. Drag the box to scroll, or drag it to the end to follow new output again. Click a turn outside the box to bring its prompt to the top. Point at a turn to see its prompt, number, time, steps and errors.
 
 To hand a running session to another agent, open the model menu, pick that agent in the strip and click **Continue with**.
 
