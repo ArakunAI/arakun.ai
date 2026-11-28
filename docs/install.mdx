@@ -80,6 +80,21 @@ It installs `~/.local/bin/arakun-server`. It also installs what the server runs 
 
 The server does not update itself. Run the line again for a new release, then restart the service if it runs as one.
 
+## Check what is missing
+
+After you install, run:
+
+```sh
+arakun doctor
+```
+
+It checks what Arakun and its agents need on this computer: each agent and its sign-in, Node.js and `npm`, `git`, `gh` and its sign-in, and whether browser tabs can start. On Linux it also checks `bwrap`, the desktop and a Vulkan driver. It works without a running Arakun.
+
+- Each line says `ok`, `warn`, `FAIL` or `-` (an agent you have not installed), with the command that fixes it below.
+- It exits with 1 only when no agent can run a session.
+- `--json` prints the result for scripts: `{"ok": …, "checks": [{"name", "status", "detail", "fix"}]}`.
+- It reads no secret, only whether a sign-in is there.
+
 ## What Linux needs
 
 glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), a Vulkan driver and the usual desktop libraries: libxkbcommon, Wayland or X11, fontconfig and freetype.

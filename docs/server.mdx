@@ -121,6 +121,7 @@ Its sessions open in the same tabs, with the same composer, as sessions here. Se
 - A terminal is a shell in that folder on the server. The project commands from Settings run there too.
 - The Changes panel shows that folder's changes. Stage, discard, commit, pull, push and the pull request button run there, with the server's `git` and `gh` logins.
 - The Explorer lists its files, and they open in file tabs (text only). `@` in the composer completes its paths.
+- A file you attach from this computer, such as an image, a log or a PDF, goes to the server with the prompt: up to 5 MB each and 15 MB for one prompt. A relative path still names a file in the server's folder. An older `arakun-server` takes images only.
 - Fork, compact, rewind and `/stage` run on the server. "Continue with" hands the session to another agent on that server.
 - When an agent there needs a login, token or password, it asks with the same [private card](/start-a-session#when-the-agent-needs-a-secret) as in the app, and the phone page shows it too. What you type goes only over an encrypted connection: the relay, Tailscale or https. Over `--reach lan`, the card offers only **Decline**. A sandboxed agent on a server doesn't get the card yet.
 - When the agent is not signed in on that server, the session shows a card with **Sign in in a terminal**. It runs the agent's sign-in in a terminal on the server.
