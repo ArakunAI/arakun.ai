@@ -28,6 +28,8 @@ arakun github draft o/r#12 --verdict approve --head <sha> \
 
 Drafts are kept in `github/drafts/`, next to Arakun's state file.
 
+When the GitHub tab reads a pull request that was merged or closed, it removes that pull request's draft once the draft has not changed for 14 days. When Arakun starts, it removes any draft that has not changed for 90 days. A draft of an open pull request, or one changed recently, stays.
+
 ## Safety
 
 <Check>

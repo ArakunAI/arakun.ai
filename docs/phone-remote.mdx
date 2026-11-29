@@ -106,6 +106,8 @@ The iOS and Android apps show the same [private card](/start-a-session#when-the-
 - **Running session:** change its model and reasoning with the slider button over it in the iOS app, or the settings button in its top bar on Android. The pick applies from the next message on. The session also shows how full its context is and its tokens.
 - **Plan limits**, in the inbox's menu: how much of each plan window is used and when it resets, as the computer reads it. The screen reads them again every minute while it is open.
 
+On the page, the Usage screen has a card for each provider the computer has: Claude, Droid, the accounts behind CLIProxyAPI, OpenCode Go and Devin.
+
 ## When notices come
 
 A computer, or a server, sends a phone a notice only when you are away from it: by default, after 2 minutes without using it. A permission request or a question waits until you leave, and goes only if the agent still waits. A turn shorter than 30 seconds sends no notice.
@@ -137,6 +139,8 @@ On the page, when a prompt for a [server](/server)'s session never reaches the s
 
 You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them. In the iOS and Android apps, the photo button in the composer and the new-session form opens the photo picker or the camera. On Android, the photos are scaled down and sent as JPEG, and a send that does not go out keeps them in the composer.
 
+On the page, the box completes as the desktop's does. `/` as the first word lists the session's commands, and `@` in any word the files of its project. When a project has more files than fit, the list says some are missing. The iOS and Android apps don't complete commands and files yet.
+
 When an agent asks for a login, token or password, the page shows the same [private card](/start-a-session#when-the-agent-needs-a-secret) as the app. What you type goes only over the relay, Tailscale or https. Over plain http, the card offers only **Decline**.
 
 ### Shortcuts
@@ -160,6 +164,18 @@ The iOS and Android apps show the photos in your prompts and the images in the a
 ### Charts and diagrams
 
 Charts and diagrams in a reply (` ```chart ` and ` ```mermaid ` blocks) are drawn on the phone as they are in the app. **Code** shows the block's text, and **Open** shows the drawing full screen.
+
+### Artifacts
+
+When an agent wrote a page of `artifacts/`, its row in the session has **Open artifact** on the page and in the iOS and Android apps. The page opens full screen, as one file with its scripts, styles and pictures written in. A page that fetches data while it runs shows without that data. In the iOS and Android apps, its links open in the browser. See [Artifacts](/more-tabs#artifacts).
+
+On the page's Computers screen, and under the computers in the iOS app, **Shared artifacts** lists each artifact you shared by link, with when you shared it and its size:
+
+- **Open** opens the shared page.
+- **Send link** opens the share sheet. Where there is none, **Copy link** copies it.
+- **Stop sharing** asks first, then ends the link for everyone.
+
+The list hides while you have shared nothing.
 
 ## Servers
 

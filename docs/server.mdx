@@ -122,6 +122,7 @@ Its sessions open in the same tabs, with the same composer, as sessions here. Se
 - The Changes panel shows that folder's changes. Stage, discard, commit, pull, push and the pull request button run there, with the server's `git` and `gh` logins.
 - The Explorer lists its files, and they open in file tabs (text only). `@` in the composer completes its paths.
 - A file you attach from this computer, such as an image, a log or a PDF, goes to the server with the prompt: up to 5 MB each and 15 MB for one prompt. A relative path still names a file in the server's folder. An older `arakun-server` takes images only.
+- The [Artifacts tab](/more-tabs#artifacts) shows the pages of the folder's `artifacts/`, and **New artifact** and **Change** start their session on the server.
 - Fork, compact, rewind and `/stage` run on the server. "Continue with" hands the session to another agent on that server.
 - When an agent there needs a login, token or password, it asks with the same [private card](/start-a-session#when-the-agent-needs-a-secret) as in the app, and the phone page shows it too. What you type goes only over an encrypted connection: the relay, Tailscale or https. Over `--reach lan`, the card offers only **Decline**. A sandboxed agent on a server doesn't get the card yet.
 - When the agent is not signed in on that server, the session shows a card with **Sign in in a terminal**. It runs the agent's sign-in in a terminal on the server.
@@ -167,6 +168,10 @@ Under the servers, **Cloud** offers a cloud environment: a server Arakun runs fo
 Asking for access, making a cloud environment and waking one need a GitHub account linked to your Arakun account, since the review reads its age and activity. Without one, the Computers tab says so and offers **Link GitHub**, which opens Settings › Account.
 
 With access, **New cloud environment** makes one. The first start takes a few minutes. The section shows whether it is awake, why it stopped and the hours left this month, with **Wake**, **Stop** and **Remove**. The phone's Computers screen has the same.
+
+**Sleep after** sets how long a cloud environment may run before it stops: 1, 2, 4 or 8 hours, or **No limit**. Until you choose, your plan's default applies, and the choice marks it. With no limit, a stuck agent can use the month's hours. The phone's Computers screen has the same choice.
+
+A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder.
 
 To let a cloud environment clone your private repositories and push branches, install the Arakun Cloud GitHub App on the repositories you choose, or on your whole account. Your own GitHub account must also be able to read the repository, and write to it for a push. No GitHub token is stored in the environment: Arakun adds a short-lived token for the one repository on each `git` request.
 

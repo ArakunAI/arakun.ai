@@ -81,7 +81,7 @@ Once an environment's pull request is merged, Arakun archives it the same way. I
 
 ### Remove old environments
 
-Settings › Branches › Remove old environments (Off, 7, 14 or 30 days) removes a worktree once its pull request is merged or closed and it sat unused that long. It is off by default. The branch is kept.
+Settings › Branches › Remove old environments (Off, 7, 14 or 30 days) removes a worktree once its pull request is merged or closed and it sat unused that long. It is off by default.
 
 An environment stays when it has:
 
@@ -92,3 +92,7 @@ An environment stays when it has:
 - an automation that is on and runs in it.
 
 The environment on screen stays too.
+
+While old environments are removed, Settings › Branches › Delete merged branches, on by default, deletes an environment's local branch with its worktree when its pull request was merged. Squash merges are fine: the branch goes only while its last commit is still in the pull request's last commit, checked again right before it is deleted.
+
+A branch with commits that aren't in the pull request stays. So do the default branch, a branch checked out in another worktree, and the branch of a pull request that was closed without a merge. The remote branch on GitHub is left alone. `arakun server` removes no worktrees, so it deletes no branches.
