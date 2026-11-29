@@ -72,7 +72,14 @@ pnpm exec wrangler deploy --dry-run
 pnpm cf-typegen
 # .github/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github
+# docs, blog or Markdown changed: spelling and links, see "Checks" in CONTRIBUTING.md
+vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
+lychee --root-dir docs docs '*.md' '.github/**/*.md'
+lychee --base-url https://arakun.dev content
 ```
+
+A word Vale doesn't know, such as a product name, goes in
+`.vale/styles/config/vocabularies/Arakun/accept.txt`. Don't turn a rule off to pass.
 
 If you add or update a dependency, commit `pnpm-lock.yaml` too. Keep dependencies few;
 they must run on Cloudflare Workers, and GPL, LGPL and AGPL packages can't be used.

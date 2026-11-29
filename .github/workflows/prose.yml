@@ -1,0 +1,81 @@
+name: Prose
+
+# Vale checks the spelling and style of the docs, the blog and the Markdown
+# files, with the rules in .vale.ini. Words it doesn't know go in
+# .vale/styles/config/vocabularies/Arakun/accept.txt. Only errors fail the
+# check; they show as annotations on the lines.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - .vale.ini
+      - .vale/**
+      # mdx2vast's version
+      - pnpm-lock.yaml
+      - .github/workflows/prose.yml
+  # Not a required check, so a skipped run leaves nothing pending.
+  pull_request:
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - .vale.ini
+      - .vale/**
+      # mdx2vast's version
+      - pnpm-lock.yaml
+      - .github/workflows/prose.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: prose-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+env:
+  # Fixed versions, so a new release can't fail pull requests that changed
+  # nothing. Bump them by hand, with the checksum from the release's
+  # vale_<version>_checksums.txt.
+  VALE_VERSION: 3.29.0
+  VALE_SHA256: 00356ae1bacd1160aa415664f3ed0d34ce9ef5319c61d31123a97366ea1a2f64
+
+jobs:
+  vale:
+    name: Vale
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Vale reads MDX through mdx2vast, a devDependency in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Vale
+        run: |
+          cd "$RUNNER_TEMP"
+          file="vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          curl -fsSLO "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/${file}"
+          echo "${VALE_SHA256}  ${file}" | sha256sum -c -
+          mkdir -p bin
+          tar -xzf "$file" -C bin vale
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+
+      # Downloads the styles named under Packages in .vale.ini.
+      - run: vale sync
+
+      - name: Check the prose
+        run: vale --minAlertLevel=error --output=.vale/github.tmpl docs content ./*.md
