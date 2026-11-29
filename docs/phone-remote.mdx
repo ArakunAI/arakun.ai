@@ -106,6 +106,8 @@ The iOS and Android apps show the same [private card](/start-a-session#when-the-
 - **Running session:** change its model and reasoning with the slider button over it in the iOS app, or the settings button in its top bar on Android. The pick applies from the next message on. The session also shows how full its context is and its tokens.
 - **Plan limits**, in the inbox's menu: how much of each plan window is used and when it resets, as the computer reads it. The screen reads them again every minute while it is open.
 
+On the page, the Usage screen has a card for each provider the computer has: Claude, Droid, the accounts behind CLIProxyAPI, OpenCode Go and Devin.
+
 ## When notices come
 
 A computer, or a server, sends a phone a notice only when you are away from it: by default, after 2 minutes without using it. A permission request or a question waits until you leave, and goes only if the agent still waits. A turn shorter than 30 seconds sends no notice.
@@ -136,6 +138,8 @@ While the agent works, a prompt you send waits for the turn to end, listed over 
 On the page, when a prompt for a [server](/server)'s session never reaches the server, its bubble dims and says why. **Retry** sends it again, with its photos. **Take back** puts the text and photos back in the box, after what you wrote there.
 
 You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them. In the iOS and Android apps, the photo button in the composer and the new-session form opens the photo picker or the camera. On Android, the photos are scaled down and sent as JPEG, and a send that does not go out keeps them in the composer.
+
+On the page, the box completes as the desktop's does. `/` as the first word lists the session's commands, and `@` in any word the files of its project. When a project has more files than fit, the list says some are missing. The iOS and Android apps don't complete commands and files yet.
 
 When an agent asks for a login, token or password, the page shows the same [private card](/start-a-session#when-the-agent-needs-a-secret) as the app. What you type goes only over the relay, Tailscale or https. Over plain http, the card offers only **Decline**.
 

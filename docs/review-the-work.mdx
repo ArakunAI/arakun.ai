@@ -19,6 +19,10 @@ The Workspace panel has four tabs:
 - **Changes:** the uncommitted changes.
 - **Session:** the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
 
+The Changes tab lists what is staged for the next commit apart from what is not yet. A file with both shows in both. Click a section's title to fold it. Its buttons move all of its files to the other section, or discard them all after asking. A file's own buttons, on hover or a right click, do the same to that file. The button beside the line counts shows the files as a tree of folders, or as a list again. A folder's buttons act on every file under it. The list updates as soon as a file changes.
+
+In the Changes tab, <kbd>↓</kbd> and <kbd>↑</kbd> open the diff of the next or previous file, and <kbd>Home</kbd> and <kbd>End</kbd> the first or last. They reuse one preview tab. <kbd>Enter</kbd> keeps the diff open when the next file's opens.
+
 The Branches tab shows the history of the default branch, newest first, with up to three branches as colored lanes beside it. Point at a commit to see its author and agent, what it changed and its pull request.
 
 ## Let the project check run

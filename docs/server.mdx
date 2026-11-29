@@ -168,6 +168,10 @@ Asking for access, making a cloud environment and waking one need a GitHub accou
 
 With access, **New cloud environment** makes one. The first start takes a few minutes. The section shows whether it is awake, why it stopped and the hours left this month, with **Wake**, **Stop** and **Remove**. The phone's Computers screen has the same.
 
+**Sleep after** sets how long a cloud environment may run before it stops: 1, 2, 4 or 8 hours, or **No limit**. Until you choose, your plan's default applies, and the choice marks it. With no limit, a stuck agent can use the month's hours. The phone's Computers screen has the same choice.
+
+A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder.
+
 To let a cloud environment clone your private repositories and push branches, install the Arakun Cloud GitHub App on the repositories you choose, or on your whole account. Your own GitHub account must also be able to read the repository, and write to it for a push. No GitHub token is stored in the environment: Arakun adds a short-lived token for the one repository on each `git` request.
 
 - Public repositories clone without the app.

@@ -42,15 +42,16 @@ Text size and Glass are here too. **Reset shape** goes back to the defaults.
 
 ## Sidebar
 
-Start from a preset: Needs you first, Switcher, Focused, Developer, Notion, Icons, Everything or View strip. A preset lays out the pieces and keeps the style you chose. These settings change the whole sidebar: Style (Card, Flush, Floating), Rows, Width, Side, what <kbd>Ctrl+B</kbd> does, Counters and Shortcuts.
+Start from a preset: Needs you first, Switcher or View strip. A preset lays out the pieces and keeps the style you chose. These settings change the whole sidebar: Style (Card, Flush, Floating), Rows, Width, Side, what <kbd>Ctrl+B</kbd> does, Counters and Shortcuts.
 
 **Needs you first**, the default, puts Search and the Inbox on top, then Needs you (the sessions of every project that wait on you or failed), then every project with its sessions, their finished ones folded into one "done" line. Below them it names three views (Runs, Branches and GitHub), then **More views** for the rest. It puts plan usage on one line above Settings: 5h, a bar and the percentage. The **Switcher** is the same with only the open project and its environments.
 
 - Add a view from the chips to give it a row. Remove its row and it moves to More views.
 - Select Usage to switch between the card and the line.
 - A sidebar saved on the Switcher, the default before, moves to Needs you first once and keeps its style. A layout you arranged yourself stays as it is.
+- A sidebar saved as one of the presets Arakun had before (Focused, Developer, Notion, Icons, Everything) moves to Needs you first and keeps its style, so one saved as Icons stays narrowed to icons.
 
-**View strip** puts a 40 px strip of tiles at the window's edge: Sessions, Inbox, Team and the views, More views, then plan usage, Settings and the account at its foot. Beside it, a panel holds only the sessions, the full height, with New session at its foot. Point at a tile to see its name and a live line under it, such as how many sessions need you. <kbd>Ctrl+B</kbd>, or the Sessions tile, hides the panel and keeps the strip. Any segment can be such a strip: set it to Strip instead of Fixed or Scroll.
+**View strip** puts a 40 px strip of tiles at the window's edge: Sessions, Inbox, Team and the views, More views, then plan usage, Settings and the account at its foot. Beside it, a panel holds only the sessions, the full height, with New session at its foot. Point at a tile to see its name and a live line under it, such as how many sessions need you. <kbd>Ctrl+B</kbd>, or the Sessions tile, hides the panel and keeps the strip. Any segment can be such a strip: turn on **Tiles at the window's edge** in its options.
 
 When <kbd>Ctrl+B</kbd> folds the sidebar to icons, it shows one tile per project. A dot gives the project's worst state (amber needs you, red failed, blue working), and a marker shows the open one. Point at a tile to see that project's sessions and New session beside it. A click on a session opens it, and <kbd>Esc</kbd> or moving the pointer away closes the list. From the keyboard, <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> open that list for the first nine projects. <kbd>Up</kbd> and <kbd>Down</kbd> move through it, and <kbd>Enter</kbd> opens a session or starts one. Search, the Inbox, Add project, More views, Settings and the account stay. The other views wait in More views.
 
@@ -58,8 +59,9 @@ Every preset holds the User row, a button where you sign in to your Arakun accou
 
 While the Sidebar tab is open, you arrange the sidebar:
 
-- A click on a piece or a title selects it. The tab then shows its options.
-- Chips add a group, a link, a command, a title, a separator, a spacer or a view the sidebar doesn't hold yet.
+- A click on a piece or a title selects it. The tab then shows its options: a segment's name, folding, tiles at the window's edge, Ungroup and remove.
+- Chips add a group or a view the sidebar doesn't hold yet.
+- **Link…**, **Command…** and **This tab** (the page or file on screen) pin it instead. Pins show in the Pinned list at the top of the sidebar, with what you pinned in the [palette](/the-palette), and are kept in `pins.json`. Right-click a pin there to move it or unpin it. A command pin runs in a new terminal of the open environment.
 - Drag pieces and segment titles into another order on the sidebar itself.
 - The panel's header has undo and redo.
 
@@ -73,7 +75,7 @@ A segment with a title folds with a click on it. Folded, it says how many pieces
 
 **Export…** at the foot of the panel copies the colors, the shape or the sidebar, the ones you tick, as one line that starts with `arakun:look/v1:`.
 
-**Import** reads a look line and asks which parts to use. The sidebar is off until you tick it, since it replaces the whole layout. A sidebar layout comes without its commands: add those with Command…, where you can read what they run.
+**Import** reads a look line and asks which parts to use. The sidebar is off until you tick it, since it replaces the whole layout. Pins are not part of a layout: they stay your own.
 
 ## Reduce motion
 
@@ -83,11 +85,12 @@ Settings › Appearance › Reduce motion holds the mascot, spinners and the isl
 
 ## Use a screen reader
 
-A screen reader can read a session's chat and its terminal.
+A screen reader can read a session's chat, its terminal and the page in a browser tab.
 
 - Each message in the chat is its own item, named for who wrote it: "You" or the agent.
 - A tool call reads as what it did, such as "Edited src/main.rs, 3 lines added, 1 removed", and says when it failed.
 - The terminal reads one line per row on screen, with the cursor as the caret.
+- A browser tab reads as a group named after the page's title, with its headings, links, buttons, form fields and embedded frames. Pressing a link or button clicks it in the page. The group also has an **Open in your browser** action. The screen reader doesn't follow focus into the page yet: <kbd>Tab</kbd> moves through the page, but the screen reader stays on the page's group.
 
 Arakun also announces when a session finishes its turn, needs you or fails, for example "Claude Code in arakun/bold-valley needs you". It announces the same events as its desktop notifications.
 
