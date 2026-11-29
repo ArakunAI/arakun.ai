@@ -141,12 +141,24 @@ Pages an agent makes for you to look at, keep and share: a diagram, a chart, a s
 
 - **New artifact** asks what to make and starts a session that writes it as a new file.
 - **Change** starts a session that edits the artifact on screen. An artifact that ships with Arakun is copied into `artifacts/` first.
-- **Export HTML** saves the page as one file that opens in any browser, with its scripts, style sheets and pictures written into it. **Export PNG** saves a picture of the page as it shows.
+- **Export HTML** saves the page as one file that opens in any browser, with its scripts, style sheets, pictures and the script modules it imports written into it. **Export PNG** saves a picture of the page as it shows.
 - **Open in your browser** shows it outside Arakun. This is also the way to see it in a build without browser tabs.
+
+Agents make an artifact on their own when a picture or a page explains better than text: an illustration, a diagram, a chart, a dashboard, a comparison, a report or a deck. A session that may not write files, such as one in plan mode, draws `chart` and `mermaid` blocks in its reply instead.
 
 When an agent writes or edits a page in `artifacts/`, its Write or Edit row in the chat has an **Open artifact** button. It shows the page in the Artifacts tab beside the chat.
 
-Pages are served from this computer only, and only the files of `artifacts/`. Each project has an address of its own, so a page of one project cannot read another's.
+For an environment on a [server](/server), the tab shows the pages of that server's `artifacts/` folder. Arakun keeps a copy in its data folder and syncs it every two seconds while the tab is on screen. **New artifact** and **Change** start their session on the server. An older server needs an update first.
+
+Until you share one, pages are served from this computer only, and only the files of `artifacts/`. Each project has an address of its own, so a page of one project cannot read another's.
+
+### Share an artifact
+
+**Share** gives the artifact on screen a link at `artifacts.arakun.dev` that anyone can open without signing in. Arakun asks first, then uploads the page as Export HTML writes it, at most 10 MB, and copies the link. The link shows the artifact as it was when you shared it. **Copy link** copies it again, and **Stop sharing** removes it.
+
+Sharing needs an Arakun account, and access is given by hand for now. The first time, Share offers **Request access** and then says where your request stands.
+
+The phone page and the iOS app list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
 
 ### The artifact kit
 
