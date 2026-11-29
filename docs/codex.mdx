@@ -1,9 +1,9 @@
 ---
 title: Codex
-description: "Use OpenAI's Codex as an agent in Arakun: sign in with your ChatGPT plan or an OpenAI API key, and what to know before you start."
+description: Use OpenAI's Codex as an agent in Arakun. Sign in with your ChatGPT plan or an OpenAI API key, pick a model and a sandbox preset.
 ---
 
-Arakun runs OpenAI's Codex through the ACP adapter `@agentclientprotocol/codex-acp`. The adapter brings its own `codex`, so you don't need to install the Codex CLI.
+Run OpenAI's Codex in Arakun on your ChatGPT plan or an OpenAI API key. Arakun runs Codex through the ACP adapter `@agentclientprotocol/codex-acp`. The adapter brings its own `codex`, so you don't need to install the Codex CLI.
 
 ## What you need
 
@@ -50,8 +50,11 @@ The chip next to it sets Codex's sandbox and approval preset. With full access, 
 
 ## Good to know
 
-- The Usage tab doesn't show your ChatGPT plan's limits yet. When they run out, Codex says so in the session.
 - If your Codex accounts sit behind CLIProxyAPI, the Usage tab can show their 5-hour and weekly limits. Add the proxy's management key there.
 - With **Sandbox agents** on in Settings › Project, Codex runs in a sandbox.
 - `ARAKUN_CODEX_ACP` runs another adapter command instead of the one Arakun installs.
 - Once the adapter is installed, Arakun updates it to the version it was built with, without asking.
+
+## What does not work yet
+
+- The Usage tab doesn't show your ChatGPT plan's limits yet. When they run out, Codex says so in the session.
