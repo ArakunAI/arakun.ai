@@ -16,7 +16,7 @@ This opens a new terminal in the dock, runs the command and waits until the port
 `arakun run` takes these flags before the command:
 
 <ParamField path="--ready <text>">
-  Wait until the output shows this text, in any case.
+  Wait until the output shows this text, ignoring case.
 </ParamField>
 
 <ParamField path="--port <n>">
@@ -24,7 +24,7 @@ This opens a new terminal in the dock, runs the command and waits until the port
 </ParamField>
 
 <ParamField path="--timeout <secs>">
-  How long to wait, with `--ready` or `--port`. The default is 60 seconds, the most 600.
+  How long to wait, with `--ready` or `--port`. The default is 60 seconds, and the maximum is 600.
 </ParamField>
 
 It fails with the tail of the output if the command exits first, or is not up in time. Flags after the command belong to it, so `vite --port 3000` keeps its own.
@@ -44,7 +44,7 @@ Name a terminal by its number or by a word of its title. When that is unclear, `
 arakun logs 2 --until compiled
 ```
 
-This waits until terminal 2 prints "compiled", in any case, and prints what it printed. Only output after the call counts. It fails after `--timeout <secs>`, 60 seconds by default.
+This waits until terminal 2 prints "compiled", ignoring case, and prints what the terminal printed. Only output after the call counts. It fails after `--timeout <secs>`, 60 seconds by default.
 
 ## See the servers that run
 

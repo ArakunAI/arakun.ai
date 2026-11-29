@@ -5,7 +5,7 @@ description: "Check what an agent did in Arakun: read the diff of each turn, let
 
 ## See what each turn changed
 
-A session's transcript shows markdown, diffs, tool calls and images. Per-turn diffs show what each turn changed, including changes made by shell commands. Files over 1 MB are left out. Sessions can be resumed.
+A session's transcript shows the agent's replies, diffs, tool calls and images. Per-turn diffs show what each turn changed, including changes made by shell commands. Files over 1 MB are left out of the diffs. You can resume a session at any time.
 
 <Frame>
   <img className="block dark:hidden" src="/images/diff-light.webp" alt="A file's diff in a tab, next to the Changes list with the lines added and removed per file." />
@@ -14,10 +14,10 @@ A session's transcript shows markdown, diffs, tool calls and images. Per-turn di
 
 The Workspace panel has four tabs:
 
-- **Sessions** of the environment.
-- **Explorer**, the environment's files.
-- **Changes**, the uncommitted changes.
-- **Session**, the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
+- **Sessions:** the environment's sessions.
+- **Explorer:** the environment's files.
+- **Changes:** the uncommitted changes.
+- **Session:** the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
 
 The Branches tab shows the history of the default branch, newest first, with up to three branches as colored lanes beside it. Point at a commit to see its author and agent, what it changed and its pull request.
 
@@ -47,7 +47,7 @@ The pull request chip of the Changes panel opens the branch's pull request, or a
 - The branch it merges into: the remote's default one. Type another for a stack.
 - The description: the repository's pull request template, else the commit messages.
 
-It opens as a draft unless you turn that off, and pushes the branch first when GitHub doesn't have its commits. **Write with …** writes the title and description, from the same agent as above. Nothing goes to GitHub until you create the pull request. **Open GitHub's form** opens the page in your browser, to write it there instead.
+It opens as a draft unless you turn that off. It pushes the branch first when GitHub doesn't have its commits. **Write with …** writes the title and description, with the same agent as above. Nothing goes to GitHub until you create the pull request. **Open GitHub's form** opens the page in your browser, to write it there instead.
 
 ## Finish on GitHub
 
