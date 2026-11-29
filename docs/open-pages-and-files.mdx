@@ -52,7 +52,7 @@ A link to a pull request or issue on the host `gh` is signed in to opens in the 
 
 Release builds include the browser. It is based on CEF (Chromium) and adds a few hundred MB.
 
-- **Linux.** Keep the `cef` folder next to `arakun`, or in `~/.local/share/arakun/cef`. Without it, everything but browser tabs works. On Ubuntu 23.10 and later, browser tabs also need an AppArmor profile; a browser tab says why it can't start. The README of ArakunHQ/arakun has the profile.
+- **Linux.** Keep the `cef` folder next to `arakun`, or in `~/.local/share/arakun/cef`. Without it, everything but browser tabs works. On Ubuntu 23.10 and later, browser tabs also need an AppArmor profile. Without it, a browser tab says why it can't start. The README of ArakunHQ/arakun has the profile.
 - **Windows and macOS.** Browser tabs are barely tested yet.
 - **Built from source.** The `browser` feature is on by default and needs CEF. A build with `--no-default-features` has no browser and opens links in your own browser.
 

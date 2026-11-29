@@ -32,7 +32,7 @@ If Arakun is running, the update is installed when it quits. On Linux and macOS,
 
 - **A build from source** never updates itself. Pull and build it again.
 - **A binary that belongs to another user**, such as one a package manager installed, is left alone. Update it the way it was installed.
-- **A release with another version of the browser runtime** (CEF) is not installed by the updater. It says so. Run the install script once Arakun is closed.
+- **A release with another version of the browser runtime** (CEF) is not installed by the updater, and the updater says so. Close Arakun and run the install script.
 
 ## When an update is asked for
 
@@ -41,7 +41,7 @@ When a version has a serious problem, Arakun can ask you to update, or require i
 - **Asked:** Arakun downloads the latest release and asks you to restart into it. **Later** or <kbd>Esc</kbd> puts it off until the next start.
 - **Required:** a dialog stays over the window until you restart into the new version or quit. On Windows, quit and open Arakun again.
 
-To know this, a release build reads a flag from Arakun's PostHog project once an hour. The request carries only the version, the update channel, the operating system and the processor type.
+To find out, a release build reads a flag from Arakun's PostHog project once an hour. The request carries only the version, the update channel, the operating system and the processor type.
 
 ## Nightly builds
 
@@ -91,7 +91,7 @@ A nightly installed this way follows nightlies. The server alone does not update
 arakun update --channel stable
 ```
 
-Or turn the switch off. The nightly stays until a release newer than it comes out. To go back now, install the latest release again. `arakun update --channel` says which channel you follow.
+Or turn off **Nightly builds**. The nightly stays until a release newer than it comes out. To go back now, install the latest release again. `arakun update --channel` says which channel you follow.
 
 ## What is checked
 
