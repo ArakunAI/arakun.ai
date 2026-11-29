@@ -33,7 +33,9 @@ With Focused, the sidebar lists every session of every project, under its projec
 
 The end of the row says what wants you, or the number of the pull request.
 
-Sessions sort by **Recent** by default: the session that moved last, whether its agent or you moved it, is on top of its project, or of the whole tree when it has no project headings. The sort button in the tree's heading says the order in use. Click it to pick another:
+### Sort sessions
+
+Sessions sort by **Recent** by default. The session that moved last, whether its agent or you moved it, is on top of its project. Without project headings, it is on top of the whole tree. The sort button in the tree's heading says the order in use. Click it to pick another:
 
 - **Recent** puts the session that moved last on top.
 - **Name** sorts sessions by title.
@@ -41,17 +43,29 @@ Sessions sort by **Recent** by default: the session that moved last, whether its
 
 The same menu holds **Group by project** and **Show archived**. Under **Applies to**, **All projects** gives the order to every project. **Select projects…** gives it only to the projects you tick in the list beside the menu, and the rest keep the order for all. Each project's order is kept in `state.json`. Settings › Appearance › Tabs and sessions › Sort sessions sets the order too.
 
-Sessions pinned to the title bar go first in every order, with a pin at the end of the row and a rule under them. In Recent and Name, the sessions with a tab open come next, with a rule under them. A session with no tab open is dimmed, unless it works or needs you. The rows hold still while the pointer is over the sidebar. Sessions that need you go to the [Needs you](#see-what-needs-you) list above the projects.
+In the list:
+
+- Sessions pinned to the title bar go first, with a pin at the end of the row and a rule under them.
+- In Recent and Name, the sessions with a tab open come next, with a rule under them.
+- A session with no tab open is dimmed, unless it works or needs you.
+- Sessions that need you go to the [Needs you](#see-what-needs-you) list above the projects.
+- The rows hold still while the pointer is over the sidebar.
+
+### Fold what is done
 
 A project's sessions whose checks passed fold into one quiet line after the others, with a check and the count, such as "2 done". Click it, or press <kbd>Enter</kbd> on it, to open them in place or fold them again. Each project remembers that in `state.json`. A search, the session on screen and a pinned session never fold.
 
+A project with nothing running folds. The project on screen and any project with a session that works or needs you stay open. Click a project to fold or open it. Settings can keep such projects open or hide them.
+
+### Move with the keyboard
+
 <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> go to the first nine projects, in the sidebar's order. <kbd>Up</kbd> and <kbd>Down</kbd> move through the project's sessions, <kbd>Left</kbd> and <kbd>Right</kbd> fold and open it, and <kbd>Enter</kbd> opens a session. A hidden sidebar opens first.
 
-A project with nothing running folds. The project on screen and any project with a session that works or needs you stay open. Click a project to fold or open it. Settings can keep such projects open or hide them.
+### Archive sessions
 
 Point at a session that is not working and the end of its row gives way to an archive button. Click it to archive that session. Sessions on a server and the session you have open have no button. Archive the open one from its right-click menu.
 
-Archived sessions stay out of the list. The archived toggle shows them. To delete old ones for you, see [Remove archived sessions](/projects-and-worktrees#remove-archived-sessions).
+Archived sessions stay out of the list. The archived toggle shows them. To have Arakun delete old ones, see [Remove archived sessions](/projects-and-worktrees#remove-archived-sessions).
 
 ## Pin sessions to the title bar
 

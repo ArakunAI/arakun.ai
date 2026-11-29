@@ -5,11 +5,11 @@ description: "Add tabs for usage and plan limits, PostHog, Cloudflare, Linear, D
 
 ## Turn tabs on
 
-Open Settings › Tabs. It has one switch per tab, with a line on what the tab shows. Besides Inbox, Runs, Branches and Marketplace, you can turn on:
+Open Settings › Tabs. It has one switch per tab, with a line on what the tab shows. Besides Inbox, Runs, Branches and Marketplace, you can turn on GitHub, Notes, Memory, Usage, Cloudflare, PostHog, Linear, Doop, Isometric, Phone, Computers and Automations.
 
-GitHub, Notes, Memory, Usage, Cloudflare, PostHog, Linear, Doop, Isometric, Phone, Computers and Automations.
+A new install starts with none of them on, except what you set up on first launch: GitHub once the GitHub CLI is signed in, and Phone if you paired one. The choice is kept in `extensions.json` next to the state.
 
-The palette and Customize › Sidebar list only the tabs that are on. Every tab that is on and has no row of its own in the sidebar is in **More views**, a row that opens them in a menu by name, with their counts. A new install starts with none on, except what you set up on first launch: GitHub once the GitHub CLI is signed in, and Phone if you paired one. The choice is kept in `extensions.json` next to the state.
+The palette and Customize › Sidebar list only the tabs that are on. A tab that is on but has no row of its own in the sidebar goes in **More views**. That row opens a menu of those tabs by name, with their counts.
 
 <Columns cols={2}>
   <Card title="Work with pull requests" href="/github" icon="git-pull-request">
@@ -47,35 +47,9 @@ From a terminal, `arakun usage where` shows the same. The last 30 days count by 
 
 ## Claude seats
 
-With several Claude subscriptions, give each Claude Code session a seat of its own, so parallel sessions don't drain one.
+With several Claude subscriptions, give each Claude Code session a seat of its own, so parallel sessions don't drain one. The Usage tab shows every seat's 5-hour and weekly windows. To set seats up, see [Spread sessions over several plans](/claude-code#spread-sessions-over-several-plans).
 
-<Steps>
-<Step title="Get a long-lived token">
-
-Run `claude setup-token` for each subscription.
-
-</Step>
-<Step title="Save it as a seat">
-
-```sh
-arakun seat add work < token.txt
-```
-
-The token is read from stdin and checked with one small call. It is kept in the system keyring, with an empty `~/.local/share/arakun/seats/work` that lists the seat. A token an older Arakun saved in that file moves to the keyring the first time it is read.
-
-</Step>
-</Steps>
-
-Each new Claude Code session then starts on the seat with the most room in its 5-hour window that is not near its 5-hour or weekly limit, and keeps that seat for its whole life. The composer shows the session's seat, and the Usage tab every seat's windows.
-
-```sh
-arakun seat ls        # the seats and their 5-hour and weekly usage
-arakun seat rm work   # forget a seat
-```
-
-<Warning>
-Seats can't work while `~/.claude/settings.json` sets `CLAUDE_CODE_OAUTH_TOKEN` in its `env` block, or while Claude Code runs on an API key, a gateway or a cloud provider. Sessions in the sandbox don't use seats either.
-</Warning>
+A token an older Arakun saved in `~/.local/share/arakun/seats/<name>` moves to the system keyring the first time it is read.
 
 ## PostHog
 
@@ -112,20 +86,26 @@ Accounts › Agents adds Doop's MCP server to Claude Code or Droid, so sessions 
 
 ## Marketplace
 
-Plugins, MCP servers and skills to add (**Browse**), and what the agents load now (**Installed**). The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
+Plugins, MCP servers and skills to add (**Browse**), and what the agents load now (**Installed**). The Marketplace's pages show as tabs across the top of the view. The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
 
 - **Installed** lists each item once. Its Agents column shows which agents have it, such as "Off for Droid" or "Claude Code only". With one agent picked, an item that agent can't use stays in the list as "Not for Droid", with the reason.
 - An item's details have an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
 - **Browse** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Needs approval, Off, or Broken with the reason. The details pane says the same and holds the fix.
 - Browse › MCP servers also lists Arakun's own picks, such as Linear, Notion and Sentry. A server found both there and in the MCP Registry, or added under another name for the same URL, shows once.
 
+### Skills
+
 Browse › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
 
 A repository with several skills is a package. A skill's details list the other skills in its repository, with **Install all**. Type `owner/repo` or a GitHub link in the search box to list the skills of that repository, also one skills.sh does not know. Skills you already have stay as they are.
 
+### Sign-ins
+
 When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Browse show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
 
-The Marketplace's pages show as tabs across the top of the view.
+An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in.
+
+### Where an item installs
 
 **Where**, in an item's details, picks who Install sets it up for on this computer. Each choice shows the file it writes:
 
@@ -135,7 +115,7 @@ The Marketplace's pages show as tabs across the top of the view.
 
 The Install button, its tooltip and the notice after it name the same place. With a paired server picked under **Install on**, the item goes on that server for every project there, and a skill can't be installed.
 
-An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in. Paired servers get what you install here too. See [Server](/server).
+Paired servers get what you install here too. See [Server](/server).
 
 ## Isometric
 

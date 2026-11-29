@@ -30,7 +30,7 @@ It also installs what the server runs agents with, if it is missing:
 - Node.js 22, in `~/.local/share/arakun/node`, linked as `node`, `npm` and `npx` in `~/.local/bin`. Without Node, a new session fails as it starts.
 - Claude Code, in `~/.local/bin/claude`, when there is no `claude` on the `PATH`. Run `claude` once to sign in.
 
-`--no-tools` leaves all four to you. `--version` installs a given release.
+`--no-tools` leaves git, gh, Node.js and Claude Code to you. `--version` installs a given release.
 
 On a Mac or Windows, [install the app](/install) and use `arakun server` in place of `arakun-server`.
 
@@ -64,7 +64,7 @@ Through the relay, there is no link. Devices signed in to the same GitHub accoun
 - In the app: sign in with GitHub, then open the Computers tab. The server joins the list under **Your servers** by itself.
 - On a phone, or in any browser: open `https://app.arakun.dev`, sign in as the same account and pick the server. It is the page the [phone remote](/phone-remote) uses: it lists the sessions, reads them live, and notifies you when one finishes or needs you.
 
-`arakun-server pair` says the same.
+Through the relay, `arakun-server pair` prints where to sign in and as which account.
 
 Over Tailscale or the local network, run `arakun-server pair` in another terminal. It prints a link and its QR code. The link is good for two minutes and pairs one device. In the app's Computers tab, press **Add a computer**, pick **By link** and paste it. Or open it on a phone or in any browser.
 
@@ -91,7 +91,7 @@ arakun-server forget <label>                 # remove one of them from the accou
 </Step>
 </Steps>
 
-## The sign-in
+## Manage the sign-in
 
 - `login` again checks that the sign-in still works and says who is signed in. `login --force` signs in again and ends the old sign-in.
 - `logout` ends the sign-in. A running server stays up and leaves the relay. Devices on the network or Tailscale stay.
@@ -107,13 +107,13 @@ In the Computers tab, such a server says it was paired by link before 0.19. Sign
 
 ## Agents
 
-Claude Code, Droid, OpenCode, Codex, Devin, Cursor, Antigravity and Workers AI, as in the app.
+The server runs the same agents as the app: Claude Code, Droid, OpenCode, Codex, Devin, Cursor, Antigravity and Workers AI.
 
 Claude Code and Codex also need their ACP adapter. The server installs a missing one with npm the first time a session needs it, so Node 22 or newer must be on the server's `PATH`. The install script puts one there.
 
-## In the app
+## Use a server from the app
 
-Once connected, the app connects to the server when it starts. Each folder the server offers is an environment in the sidebar, marked with the machine's name. A folder whose repository you also have here (the same `origin`) joins that project. An environment whose folder you remove on the server yourself, such as with `rm` or `git worktree remove`, leaves the list with its sessions within a few seconds, unless a session there is still working or waiting for an answer.
+Once you have connected a server, the app connects to it each time it starts. Each folder the server offers is an environment in the sidebar, marked with the machine's name. A folder whose repository you also have here (the same `origin`) joins that project. An environment whose folder you remove on the server yourself, such as with `rm` or `git worktree remove`, leaves the list with its sessions within a few seconds, unless a session there is still working or waiting for an answer.
 
 Its sessions open in the same tabs, with the same composer, as sessions here. Send, stop, approve and answer go to the server. In a server's environment:
 
@@ -126,15 +126,21 @@ Its sessions open in the same tabs, with the same composer, as sessions here. Se
 - When an agent there needs a login, token or password, it asks with the same [private card](/start-a-session#when-the-agent-needs-a-secret) as in the app, and the phone page shows it too. What you type goes only over an encrypted connection: the relay, Tailscale or https. Over `--reach lan`, the card offers only **Decline**. A sandboxed agent on a server doesn't get the card yet.
 - When the agent is not signed in on that server, the session shows a card with **Sign in in a terminal**. It runs the agent's sign-in in a terminal on the server.
 
+### New environments on a server
+
 "New environment" makes a worktree on a server too: <kbd>Alt</kbd>+click the **+** and pick the machine, or right-click a server's environment. It goes in `~/arakun-workspaces/<project>/<branch>` there.
 
 To spread new environments across machines, turn on **Spread new environments** at the foot of the Computers tab's list. A new environment then goes to the least busy connected machine that has the project, this computer included. Set each machine to Prefer, Normal, Avoid or Off under **New environments** in its settings there. A preferred machine takes new environments before the others. An avoided one takes them only when no other can. One that is Off never takes them this way, but you can still pick it in the New environment dialog. When every machine is Off, a new environment goes to the open environment's machine.
 
-To add a folder on a server, pick it in the Computers tab and press **Add a folder**. Clone runs that machine's git, with its logins. You can also paste a clone URL in Add project (<kbd>Ctrl+O</kbd>) and pick the item that clones it on the server, such as **Clone owner/app on box**. The new folder opens in its project once the server has it. If the clone fails, a notice says so. In the Marketplace, "Install on" adds a plugin or MCP server for Claude Code on a paired server.
+### Add a folder on a server
 
-Every paired server also mirrors this computer. When it connects, and after each install here, it adds the plugins (and their marketplaces), the user MCP servers and the skills from skills.sh it lacks. A notice lists what was added. What you installed in a repo just for you goes to the server's folders with the same `origin`. What you shared with the repo goes with git. The mirror never removes anything you installed.
+To add a folder on a server, pick it in the Computers tab and press **Add a folder**. Clone runs that machine's git, with its logins. You can also paste a clone URL in Add project (<kbd>Ctrl+O</kbd>) and pick the item that clones it on the server, such as **Clone owner/app on box**. The new folder opens in its project once the server has it. If the clone fails, a notice says so.
 
-- Over plain http, only plugins and skills go.
+### Plugins, skills and MCP servers
+
+In the Marketplace, "Install on" adds a plugin or MCP server for Claude Code on a paired server.
+
+Every paired server also mirrors this computer. When it connects, and after each install here, it adds the plugins (and their marketplaces), the user MCP servers and the skills from skills.sh it lacks. A notice lists what was added. What you installed in a repo just for you goes to the server's folders with the same `origin`. What you shared with the repo goes with git. The mirror never removes anything you installed. Over plain http, only plugins and skills go.
 
 Your MCP sign-ins (Claude Code's tokens for the MCP servers you signed in to) go only to a server you let have them. Pairing by link asks, and the answer is no unless you change it. **Copy MCP sign-ins** in the server's settings in the Computers tab changes it later, and the server's card says when it holds a copy.
 
