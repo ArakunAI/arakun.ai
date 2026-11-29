@@ -3,6 +3,8 @@ title: Install Arakun
 description: Install Arakun on macOS, Linux or Windows with one line in a terminal, pick a version, keep it up to date, and see what Linux needs.
 ---
 
+Arakun installs with one line in a terminal and updates itself after that. Install it, add the agents you want to use, then [start a session](/start-a-session).
+
 ## Run the installer
 
 <CodeGroup>
@@ -26,7 +28,7 @@ It downloads the latest release, checks it against `SHA256SUMS` and installs it 
 | Linux | `~/.local/bin/arakun`, the browser's runtime in `~/.local/share/arakun/cef`, and the app launcher's entry and icon in `~/.local/share/applications/arakun.desktop` and `~/.local/share/icons/hicolor/*/apps/arakun.*` (under `$XDG_DATA_HOME` if set) | `rm -rf ~/.local/bin/arakun ~/.local/share/arakun/cef ~/.local/share/applications/arakun.desktop ~/.local/share/icons/hicolor/*/apps/arakun.*` |
 | Windows | `%LOCALAPPDATA%\Programs\Arakun`, added to your user `PATH`, with a Start menu shortcut | Delete that folder and the shortcut, and remove it from `PATH` |
 
-## A given version
+## Install a specific version
 
 ```sh
 curl -fsSL {{installUrl}} | sh -s -- --version v{{version}}
@@ -40,7 +42,7 @@ Linux arm64 builds start at v0.5.0. On an arm64 machine, an older version does n
 There is no build for Intel Macs yet. [Build from source](https://github.com/ArakunHQ/arakun#build-from-source) there.
 </Warning>
 
-## Nightly builds
+## Install a nightly build
 
 Every night that `main` changed, a nightly build comes out. Nightlies are for testers. Nobody tests them by hand: one can crash, lose a session or change how your data is stored, and a release may not read what a nightly wrote.
 
@@ -50,7 +52,7 @@ curl -fsSL {{installUrl}} | sh -s -- --nightly
 
 On Windows, set `$env:ARAKUN_VERSION = "nightly"` first. A nightly installed this way keeps following nightlies.
 
-## Updates
+## Stay up to date
 
 A release keeps itself up to date. Every 6 hours it asks GitHub for the latest release, downloads it and checks it against the signed `SHA256SUMS`. The update is installed when you quit Arakun, so the next start runs it.
 
@@ -68,7 +70,7 @@ arakun restart           # install it now (Linux and macOS)
 Arakun updates itself only where it runs from, so that folder must be yours. A copy that a package manager installed, or a build from source, does not update itself.
 </Note>
 
-## Only the server
+## Install only the server
 
 On a Linux machine with no display (x86_64 or arm64), such as a VPS, install `arakun-server` alone. It needs glibc 2.35 or newer and none of the desktop libraries. See [Server](/server). On other architectures, [build it from source](https://github.com/ArakunHQ/arakun#build-from-source).
 
@@ -80,7 +82,7 @@ It installs `~/.local/bin/arakun-server`. It also installs what the server runs 
 
 The server does not update itself. Run the line again for a new release, then restart the service if it runs as one.
 
-## Check what is missing
+## Check your setup
 
 After you install, run:
 
@@ -101,34 +103,34 @@ glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), a Vulkan driver and
 
 Without a GPU, as in a VM, Mesa's software Vulkan driver works, only slower: `mesa-vulkan-drivers` on Debian, Ubuntu and Fedora, `vulkan-swrast` on Arch. Without a graphics driver or a desktop, `arakun` says what is missing and exits.
 
-## Agents come separately
+## Install your agents
 
-Arakun does not bundle the agents. Install the ones you want to use. The first launch checks which ones are there. Each agent's page in these docs says what it needs.
+Arakun does not bundle the agents. Install the ones you want to use. The first launch checks which ones are there. Each agent's page says what it needs and how to sign in.
 
 <Columns cols={2}>
   <Card title="Claude Code" href="/claude-code">
-    Runs through the ACP adapter.
+    Your claude.ai plan or an API key, through the ACP adapter.
   </Card>
   <Card title="Codex" href="/codex">
     OpenAI's Codex, signed in with your ChatGPT plan or an API key.
   </Card>
   <Card title="Droid" href="/droid">
-    Runs Factory's droid CLI.
+    Factory's droid CLI, with your Factory plan.
   </Card>
   <Card title="OpenCode" href="/opencode">
-    Runs the opencode CLI.
+    The opencode CLI, with OpenCode Go or another provider.
   </Card>
   <Card title="Devin" href="/devin">
-    Runs Cognition's devin CLI.
+    Cognition's devin CLI, with your Devin account or a Windsurf key.
   </Card>
   <Card title="Cursor" href="/cursor">
-    Runs the Cursor CLI, cursor-agent.
+    The Cursor CLI, cursor-agent, with your Cursor account or an API key.
   </Card>
   <Card title="Antigravity" href="/antigravity">
-    Runs Google's agy CLI.
+    Google's agy CLI, with your Google account or a Gemini key.
   </Card>
   <Card title="Workers AI" href="/workers-ai">
-    A tool loop Arakun runs against the Workers AI API.
+    Cloudflare's models with an API token. Nothing to install.
   </Card>
 </Columns>
 
