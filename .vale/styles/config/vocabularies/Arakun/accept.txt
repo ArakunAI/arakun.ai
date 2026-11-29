@@ -35,6 +35,7 @@ procs
 PTY
 px
 Radeon
+ripgrep
 Ryzen
 scrollback
 subagent
