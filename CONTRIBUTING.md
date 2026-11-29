@@ -66,6 +66,10 @@ pnpm exec wrangler deploy --dry-run   # checks the Worker bundles; uploads nothi
 
 # .github/ changed (brew install zizmor, or pipx install zizmor)
 zizmor .github
+
+# Docs, blog or Markdown changed (brew install vale)
+vale sync        # once, downloads the styles
+vale docs content *.md
 ```
 
 Once CI passes, a comment on the pull request links to a preview of the site with your
@@ -79,6 +83,11 @@ Some notes:
 
 - `--frozen-lockfile` fails if `pnpm-lock.yaml` would change. If you add or update a
   dependency, commit the new lockfile in the same pull request.
+- Vale checks the spelling and style of the prose, with the rules in `.vale.ini`. It
+  reads MDX through mdx2vast, which `pnpm install` puts in `node_modules/.bin`; run
+  it with `PATH="$PWD/node_modules/.bin:$PATH" vale ...` if Vale can't find it. A
+  word it doesn't know, such as a product name, goes in
+  `.vale/styles/config/vocabularies/Arakun/accept.txt`. Only errors fail CI.
 - `zizmor .github` checks the workflows for security problems. Pin every action to a
   full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`);
   Dependabot updates both. Give `actions/checkout` `persist-credentials: false` unless
