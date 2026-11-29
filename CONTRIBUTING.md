@@ -88,7 +88,7 @@ Some notes:
 ### Git hooks
 
 [`lefthook.yml`](lefthook.yml) runs the typecheck and the lint on commit, and checks
-the commit message. Install [lefthook](https://lefthook.dev/installation/) (for example
+the commit message. Install [lefthook](https://lefthook.dev/install/) (for example
 `brew install lefthook` or `npm install -g lefthook`), then turn the hooks on in your
 checkout:
 
