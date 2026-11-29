@@ -67,9 +67,11 @@ pnpm exec wrangler deploy --dry-run   # checks the Worker bundles; uploads nothi
 # .github/ changed (brew install zizmor, or pipx install zizmor)
 zizmor .github
 
-# Docs, blog or Markdown changed (brew install vale)
+# Docs, blog or Markdown changed (brew install vale lychee)
 vale sync        # once, downloads the styles
 vale docs content *.md
+lychee --root-dir docs docs '*.md' '.github/**/*.md'
+lychee --base-url https://arakun.dev content
 ```
 
 Once CI passes, a comment on the pull request links to a preview of the site with your
@@ -88,6 +90,10 @@ Some notes:
   it with `PATH="$PWD/node_modules/.bin:$PATH" vale ...` if Vale can't find it. A
   word it doesn't know, such as a product name, goes in
   `.vale/styles/config/vocabularies/Arakun/accept.txt`. Only errors fail CI.
+- lychee checks every link, with the settings in `lychee.toml`. Links between docs
+  pages are checked against the files in `docs/`, links to other sites are fetched.
+  A blog link to a page that your pull request adds fails until the page is live.
+  The Links workflow also runs on `main` every week, because other sites change.
 - `zizmor .github` checks the workflows for security problems. Pin every action to a
   full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`);
   Dependabot updates both. Give `actions/checkout` `persist-credentials: false` unless

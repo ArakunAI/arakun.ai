@@ -72,8 +72,10 @@ pnpm exec wrangler deploy --dry-run
 pnpm cf-typegen
 # .github/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github
-# docs, blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
+# docs, blog or Markdown changed: spelling and links, see "Checks" in CONTRIBUTING.md
 vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
+lychee --root-dir docs docs '*.md' '.github/**/*.md'
+lychee --base-url https://arakun.dev content
 ```
 
 A word Vale doesn't know, such as a product name, goes in
