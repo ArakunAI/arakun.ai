@@ -41,6 +41,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 const WORD = /\S+/gu
 // `{/* a comment */}`: the only expression a post may hold, since agents get no output for it.
+// A JSON string, the only literal whose text is obvious.
+const STRING_LITERAL = /^\s*"(?:[^"\\]|\\.)*"\s*$/u
 const COMMENT = /^\s*\/\*[\s\S]*\*\/\s*$/u
 
 interface Frontmatter {
@@ -100,10 +102,12 @@ export const parser = unified()
 
 // ---- Components as Markdown ----
 
-type Attrs = Record<string, unknown>
+export type Attrs = Record<string, unknown>
+/** How each component reads as plain Markdown, from its props and its children's Markdown. */
+export type MarkdownRenderers = Record<string, (attrs: Attrs, children: string) => string>
 type JsxNode = Extract<Nodes, { type: 'mdxJsxFlowElement' | 'mdxJsxTextElement' }>
 
-function attributes(node: JsxNode, file: string): Attrs {
+export function attributes(node: JsxNode, file: string): Attrs {
   const out: Attrs = {}
   for (const attr of node.attributes) {
     if (attr.type !== 'mdxJsxAttribute') {
@@ -137,15 +141,15 @@ interface ChartRow {
   valueLabel: string
 }
 
-const md = (nodes: RootContent[]) =>
+export const md = (nodes: RootContent[]) =>
   toMarkdown(
     { type: 'root', children: nodes },
     { bullet: '-', extensions: [gfmToMarkdown()] }
   ).trim()
-const raw = (value: string): RootContent => ({ type: 'html', value })
+export const raw = (value: string): RootContent => ({ type: 'html', value })
 
 /** Each component the blog offers (src/components/blog-mdx.tsx), written as plain Markdown for agents. */
-const asMarkdown: Record<string, (attrs: Attrs, children: string) => string> = {
+const asMarkdown: MarkdownRenderers = {
   BarChart: (a, _children) =>
     [
       `**${a.title}**${a.subtitle ? ` (${a.subtitle})` : ''}`,
@@ -179,7 +183,11 @@ const asMarkdown: Record<string, (attrs: Attrs, children: string) => string> = {
 export const componentNames = Object.keys(asMarkdown)
 
 /** One node as plain Markdown, or null for one agents don't need (imports, frontmatter, comments). */
-function flattenNode(node: RootContent, file: string): RootContent | null {
+function flattenNode(
+  node: RootContent,
+  file: string,
+  renderers: MarkdownRenderers
+): RootContent | null {
   if (node.type === 'mdxjsEsm' || node.type === 'yaml') {
     return null
   }
@@ -187,30 +195,41 @@ function flattenNode(node: RootContent, file: string): RootContent | null {
     if (COMMENT.test(node.value)) {
       return null
     }
-    // The agent Markdown could not show what the expression renders, so a post never uses one.
+    // A quoted string, such as {"`"} to write a backtick in a <kbd>, is just its text.
+    if (STRING_LITERAL.test(node.value)) {
+      return { type: 'text', value: JSON.parse(node.value.trim()) as string }
+    }
+    // The agent Markdown could not show what the expression renders, so a page never uses one.
     throw new Error(
-      `${file}: {${node.value}} is an expression. Write the text out, or use a blog component.`
+      `${file}: {${node.value}} is an expression. Write the text out, or use a component.`
     )
   }
   if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
-    const render = node.name ? asMarkdown[node.name] : undefined
+    const render = node.name ? renderers[node.name] : undefined
     if (!render) {
       throw new Error(
-        `${file}: <${node.name}> is not a blog component. Use one of: ${componentNames.join(', ')}`
+        `${file}: <${node.name}> has no Markdown form. Use one of: ${Object.keys(renderers).join(', ')}`
       )
     }
-    const children = md(flatten(node.children as RootContent[], file))
+    const children = md(flatten(node.children as RootContent[], file, renderers))
     return raw(render(attributes(node, file), children))
   }
   if ('children' in node) {
-    return { ...node, children: flatten(node.children as RootContent[], file) } as RootContent
+    return {
+      ...node,
+      children: flatten(node.children as RootContent[], file, renderers),
+    } as RootContent
   }
   return node
 }
 
 /** Replaces JSX, imports and expressions with plain Markdown, depth first. */
-function flatten(nodes: RootContent[], file: string): RootContent[] {
-  return nodes.map((node) => flattenNode(node, file)).filter((node) => node !== null)
+export function flatten(
+  nodes: RootContent[],
+  file: string,
+  renderers: MarkdownRenderers = asMarkdown
+): RootContent[] {
+  return nodes.map((node) => flattenNode(node, file, renderers)).filter((node) => node !== null)
 }
 
 // ---- Reading the posts ----

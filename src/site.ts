@@ -37,7 +37,8 @@ export const site = {
   license: 'AGPL-3.0',
   installUrl: 'https://arakun.dev/install',
   /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
-  docsUrl: 'https://docs.arakun.dev',
+  /** The docs, rendered here from docs/ (src/docs-data.ts). Agents read `${docsUrl}/<slug>.md`. */
+  docsUrl: 'https://arakun.dev/docs',
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
   installServerUrl: 'https://arakun.dev/install-server',
   githubUrl: repo,

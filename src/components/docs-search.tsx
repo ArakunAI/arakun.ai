@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { ChevronRight, CornerDownLeft, FileText, Search, Sparkles } from 'lucide-static'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { track } from '#/analytics'
 import { docsPages, groupOf } from '#/docs'
 import { DOCS_PATH, docPath } from '#/docs-data'
 import type { DocsHit } from '#/docs-search'
@@ -73,8 +74,13 @@ function useSearch(query: string) {
           setState('error')
           return
         }
-        setHits(((await response.json()) as { hits: DocsHit[] }).hits)
+        const found = ((await response.json()) as { hits: DocsHit[] }).hits
+        setHits(found)
         setState('done')
+        // Counts only, after typing pauses, so one search is one event.
+        track(found.length > 0 ? 'docs searched' : 'docs search empty', {
+          results: String(found.length),
+        })
       } catch (cause) {
         if (!controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : 'Search failed.')
@@ -132,6 +138,7 @@ function useAsk() {
     const abort = new AbortController()
     controller.current = abort
     let current: Answer = { question, text: '', sources: [], done: false }
+    track('docs question asked', { follow_up: thread.current ? 'yes' : 'no' })
     setAnswer(current)
     try {
       const response = await fetch('/api/docs/ask', {
