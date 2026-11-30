@@ -1,7 +1,7 @@
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { MOOD_EVENT } from './Celebrate'
-import { HeroRaccoon } from './HeroRaccoon'
+import { HeroRaccoon, RaccoonArt } from './HeroRaccoon'
 
 /**
  * The home hero's picture of the app at work, drawn in HTML so it is sharp at every size
@@ -82,10 +82,28 @@ const STILL = FRAMES.length - 1
 
 const spring = { type: 'spring', stiffness: 420, damping: 32 } as const
 
+/**
+ * Where the raccoon is. It starts away from its seat on the island, peeks over the
+ * window's edge once the window has landed, and hops onto the island when the first
+ * agent finishes. Only one raccoon is ever on screen.
+ */
+type Seat = 'home' | 'away' | 'peek' | 'hop'
+/** When the peek starts: after the window's entrance and the island's drop in styles.css. */
+const PEEK_AT = 2100
+/** The peek box in styles.css is 44px tall: the raccoon waits a little below its bottom edge. */
+const PEEK_HIDDEN = 52
+const PEEK_UP = 12
+/** How high the hop arcs above its straight line to the island. */
+const HOP_ARC = 64
+
 export function HeroDemo() {
   const root = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
   const [running, setRunning] = useState(false)
+  const [seat, setSeat] = useState<Seat>('home')
+  const [hop, setHop] = useState({ x: 0, y: 0, scale: 1 })
+  const peeker = useRef<HTMLDivElement>(null)
+  const perch = useRef<HTMLSpanElement>(null)
 
   // Plays only while on screen and while the tab is visible.
   useEffect(() => {
@@ -97,6 +115,8 @@ export function HeroDemo() {
       setAt(STILL)
       return
     }
+    setSeat('away')
+    const peek = setTimeout(() => setSeat('peek'), PEEK_AT)
     let inView = false
     const update = () => setRunning(inView && document.visibilityState === 'visible')
     const seen = new IntersectionObserver(([entry]) => {
@@ -106,10 +126,16 @@ export function HeroDemo() {
     seen.observe(el)
     document.addEventListener('visibilitychange', update)
     return () => {
+      clearTimeout(peek)
       seen.disconnect()
       document.removeEventListener('visibilitychange', update)
     }
   }, [])
+
+  // The hero's ambient light rests while the demo does.
+  useEffect(() => {
+    root.current?.closest('.hero')?.toggleAttribute('data-resting', !running)
+  }, [running])
 
   useEffect(() => {
     if (!running) {
@@ -130,6 +156,32 @@ export function HeroDemo() {
     }
   }, [frame.card])
 
+  // The first finished agent calls the raccoon over to its seat.
+  useEffect(() => {
+    if (frame.card !== 'done' || seat !== 'peek') {
+      return
+    }
+    const from = peeker.current?.getBoundingClientRect()
+    const to = perch.current?.getBoundingClientRect()
+    if (!(from && to)) {
+      setSeat('home')
+      return
+    }
+    setHop({
+      x: to.left + to.width / 2 - (from.left + from.width / 2),
+      y: to.top + to.height / 2 - (from.top + from.height / 2),
+      scale: to.width / from.width,
+    })
+    setSeat('hop')
+  }, [frame.card, seat])
+
+  const landed = () => {
+    if (seat === 'hop') {
+      setSeat('home')
+      dispatchEvent(new CustomEvent(MOOD_EVENT, { detail: 'happy' }))
+    }
+  }
+
   // A line per task, and the rest once every task is done.
   const logged = frame.tasks === TASKS.length ? LINES.length : frame.tasks
   const waiting = SESSIONS.filter((s) => frame.states[s.id] === 'need')
@@ -146,7 +198,7 @@ export function HeroDemo() {
         <div aria-hidden="true" className="demo-stage">
           <m.div className="island" layout transition={spring}>
             <div className="island-bar">
-              <span className="island-rk">
+              <span className="island-rk" data-away={seat !== 'home'} ref={perch}>
                 <HeroRaccoon />
               </span>
               {/* A dot per busy session, as on the real island. */}
@@ -185,6 +237,33 @@ export function HeroDemo() {
               ) : null}
             </AnimatePresence>
           </m.div>
+
+          {seat === 'home' ? null : (
+            <div className="peek">
+              <m.div
+                animate={
+                  seat === 'hop'
+                    ? {
+                        x: [0, hop.x * 0.5, hop.x],
+                        y: [PEEK_UP, PEEK_UP + hop.y - HOP_ARC, PEEK_UP + hop.y],
+                        scale: [1, 0.85, hop.scale],
+                      }
+                    : { y: seat === 'peek' ? PEEK_UP : PEEK_HIDDEN }
+                }
+                className="peek-rk"
+                initial={{ y: PEEK_HIDDEN }}
+                onAnimationComplete={landed}
+                ref={peeker}
+                transition={
+                  seat === 'hop'
+                    ? { duration: 0.7, ease: [0.3, 0, 0.3, 1], times: [0, 0.45, 1] }
+                    : { type: 'spring', stiffness: 260, damping: 18 }
+                }
+              >
+                <RaccoonArt />
+              </m.div>
+            </div>
+          )}
 
           <div className="win">
             <div className="win-bar">

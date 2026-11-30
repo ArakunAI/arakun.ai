@@ -38,6 +38,10 @@ function Home() {
   return (
     <>
       <section className="hero" data-section="hero">
+        <div className="aurora">
+          <i />
+          <i />
+        </div>
         <div className="sky" />
         <div className="lit" />
         <div className="hero-in wrap">
