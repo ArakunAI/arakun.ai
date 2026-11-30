@@ -9,7 +9,7 @@
   The OBS browser source for the Demo Day talk (demo.arakun.dev/overlay?key=…).
   Drawn on a 3840 x 2160 canvas and scaled to the source, so set the source to 3840 x 2160
   (or any 16:9 size). Everything is see-through except what the presenter window turns on:
-  - the current slide, over the whole screen ("Slides on stream", or O);
+  - the current slide, over the whole screen and above everything else ("Slides on stream", or O);
   - the QR card, bottom right ("QR on stream");
   - one question from the page, bottom left ("Show on stream" next to it);
   - reactions from the page, rising up the right side, always.
@@ -23,7 +23,8 @@
   #canvas { position: fixed; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0;
             font-family: "Geist", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
 
-  #slides { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0;
+  /* The slides cover everything else while they are on: cards and reactions wait underneath. */
+  #slides { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; border: 0; opacity: 0;
             transition: opacity .35s var(--ease); pointer-events: none; }
   body.on #slides { opacity: 1; }
 
@@ -97,7 +98,7 @@
   frame.id = 'slides';
   frame.title = 'Slides';
   frame.src = '/deck?embed&key=' + encodeURIComponent(key);
-  canvas.prepend(frame);
+  canvas.append(frame);
 
   let state = { on: false, slide: 0, qr: false, question: null };
   // The deck listens for this and moves to the slide without its own controls.
