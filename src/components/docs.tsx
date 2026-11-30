@@ -1,13 +1,14 @@
 import { bodies } from 'virtual:docs/bodies'
 import { ArrowLeft, ArrowRight, ChevronRight, Menu, Search, X } from 'lucide-static'
 import type { MDXContent } from 'mdx/types'
-import type { LazyExoticComponent } from 'react'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import type { LazyExoticComponent, MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { DocsPageMeta } from '#/docs'
 import { docsGroups, docsPages, groupOf, neighbours } from '#/docs'
 import { docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
-import { DocsLink, docsMdxComponents, Icon } from './docs-mdx'
+import { DocsLink, docsMdxComponents, Icon, useMarker } from './docs-mdx'
 import { DocsSearch } from './docs-search'
+import { useGlideToHash } from './ui'
 
 // One chunk per page (vite/docs.ts), so a page ships only its own text.
 const loaded = new Map<string, MDXContent>()
@@ -68,6 +69,8 @@ function Sidebar({
                   href={docPath(slug)}
                   onClick={onNavigate}
                 >
+                  {/* Its own element, so a page change can slide it to the new page. */}
+                  {slug === current ? <span aria-hidden="true" className="dx-side-mark" /> : null}
                   {docsPages[slug]?.sidebarTitle ?? docsPages[slug]?.title}
                 </DocsLink>
               </li>
@@ -79,37 +82,57 @@ function Sidebar({
   )
 }
 
-/** The heading in view: the last one that has passed the top fifth of the screen. */
+/**
+ * The heading in view: the last one that has passed the top fifth of the screen. At the
+ * end of the page it is the last heading, which may never get that high. It is worked out
+ * on scroll, not by watching headings cross a line, so a fast scroll can't skip one.
+ */
 function useActiveHeading(toc: DocsPageMeta['toc']) {
   const [active, setActive] = useState(toc[0]?.id)
   useEffect(() => {
-    setActive(toc[0]?.id)
     const headings = toc
       .map((entry) => document.querySelector<HTMLElement>(`#${CSS.escape(entry.id)}`))
       .filter((el): el is HTMLElement => el !== null)
-    const observer = new IntersectionObserver(
-      (seen) => {
-        const visible = seen.find((entry) => entry.isIntersecting)
-        if (visible) {
-          setActive(visible.target.id)
-        }
-      },
-      { rootMargin: '0px 0px -80% 0px' }
-    )
-    for (const heading of headings) {
-      observer.observe(heading)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const atEnd =
+        scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      const line = innerHeight / 5
+      const passed = headings.filter((el) => el.getBoundingClientRect().top <= line)
+      const current = atEnd ? headings.at(-1) : passed.at(-1)
+      setActive(current?.id ?? toc[0]?.id)
     }
-    return () => observer.disconnect()
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update)
+    }
+    update()
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+    }
   }, [toc])
   return active
 }
 
 function TocList({ toc, active }: { active?: string; toc: DocsPageMeta['toc'] }) {
+  const glide = useGlideToHash()
+  const go = (event: MouseEvent<HTMLAnchorElement>) => {
+    glide(event)
+    flash(event.currentTarget.hash.slice(1))
+  }
   return (
     <ol>
       {toc.map((entry) => (
         <li data-depth={entry.depth} key={entry.id}>
-          <a aria-current={active === entry.id ? 'location' : undefined} href={`#${entry.id}`}>
+          <a
+            aria-current={active === entry.id ? 'location' : undefined}
+            href={`#${entry.id}`}
+            onClick={go}
+          >
             {entry.text}
           </a>
         </li>
@@ -118,10 +141,30 @@ function TocList({ toc, active }: { active?: string; toc: DocsPageMeta['toc'] })
   )
 }
 
+/**
+ * The heading a contents link leads to lights up once, so the eye finds it after the
+ * scroll. `:target` can't do it: the router changes the hash without the browser noticing.
+ */
+function flash(id: string) {
+  const heading = document.querySelector<HTMLElement>(`#${CSS.escape(decodeURIComponent(id))}`)
+  if (!heading) {
+    return
+  }
+  heading.removeAttribute('data-flash')
+  // Read the layout, so the animation starts over when the same link is clicked twice.
+  heading.getBoundingClientRect()
+  heading.dataset.flash = 'true'
+  heading.addEventListener('animationend', () => heading.removeAttribute('data-flash'), {
+    once: true,
+  })
+}
+
 function OnThisPage({ toc }: { toc: DocsPageMeta['toc'] }) {
   const active = useActiveHeading(toc)
+  const ref = useRef<HTMLElement>(null)
+  useMarker(ref, '[aria-current="location"]', active)
   return (
-    <nav aria-label="On this page" className="dx-toc">
+    <nav aria-label="On this page" className="dx-toc dx-marked" ref={ref}>
       <p className="mono-label dx-toc-title">On this page</p>
       <TocList active={active} toc={toc} />
     </nav>
@@ -174,6 +217,20 @@ export function DocsPage({ slug }: { slug: string }) {
   const Body = useMemo(() => bodyOf(slug), [slug])
   const [drawer, setDrawer] = useState(false)
   const [searching, setSearching] = useState(false)
+  const side = useRef<HTMLElement>(null)
+  // A page low in a long sidebar would be out of sight; scroll the sidebar, not the window.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each new page finds its own link in the DOM.
+  useEffect(() => {
+    const col = side.current
+    const link = col?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!(col && link)) {
+      return
+    }
+    const top = link.getBoundingClientRect().top - col.getBoundingClientRect().top
+    if (top < 0 || top + link.offsetHeight > col.clientHeight) {
+      col.scrollTop += top - col.clientHeight / 3
+    }
+  }, [slug])
   const openSearch = () => {
     setDrawer(false)
     setSearching(true)
@@ -215,6 +272,7 @@ export function DocsPage({ slug }: { slug: string }) {
 
   return (
     <div className="dx">
+      <div aria-hidden="true" className="read-progress" />
       <div className="dx-bar">
         <button
           aria-expanded={drawer}
@@ -243,7 +301,7 @@ export function DocsPage({ slug }: { slug: string }) {
       </div>
 
       <div className="dx-grid wrap">
-        <aside className="dx-side-col">
+        <aside className="dx-side-col" ref={side}>
           <Sidebar current={slug} onSearch={openSearch} />
         </aside>
         <article className="dx-article" data-home={isHome || undefined}>

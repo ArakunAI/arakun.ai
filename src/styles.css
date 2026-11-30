@@ -270,6 +270,14 @@ svg {
     & .dx-side-col {
       view-transition-name: docs-side;
     }
+    /* The amber marker leaves the still sidebar and slides to the new page. */
+    & .dx-side-col .dx-side-mark {
+      view-transition-name: docs-mark;
+    }
+    &::view-transition-group(docs-mark) {
+      animation-duration: 0.45s;
+      animation-timing-function: var(--ease);
+    }
   }
 }
 
@@ -5522,6 +5530,7 @@ svg {
   list-style: none;
 }
 .dx-side-link {
+  position: relative;
   display: block;
   padding: 5px var(--spacing-3);
   margin-left: -1px;
@@ -5529,18 +5538,30 @@ svg {
   line-height: var(--leading-snug);
   color: var(--color-text-muted);
   border-left: 1px solid var(--color-line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   transition:
     color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease),
+    padding 0.25s var(--ease);
 }
 .dx-side-link:hover {
+  padding-left: calc(var(--spacing-3) + 3px);
   color: var(--color-text);
   border-left-color: var(--color-line-strong);
 }
 .dx-side-link[aria-current='page'] {
+  padding-left: var(--spacing-3);
   font-weight: 500;
   color: var(--color-text);
-  border-left-color: var(--color-accent);
+  background: var(--color-raised);
+}
+.dx-side-mark {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
 }
 
 /* ---------- On this page ---------- */
@@ -5577,6 +5598,17 @@ svg {
 .dx-toc a[aria-current='location'] {
   color: var(--color-text);
   border-left-color: var(--color-accent);
+}
+/* With the marker placed, it stands in for the active link's own border. */
+.dx-toc[data-marked='true'] a[aria-current='location'] {
+  border-left-color: transparent;
+}
+.dx-toc.dx-marked::after {
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: var(--mark-h);
+  transform: translateY(var(--mark-y));
 }
 .dx-toc-folded {
   display: none;
@@ -5767,10 +5799,22 @@ svg {
   color: var(--color-text);
   border-bottom-color: var(--color-accent);
 }
+.dx-marked[data-marked='true'] .dx-tab[aria-selected='true'] {
+  border-bottom-color: transparent;
+}
+.dx-code-head.dx-marked::after,
+.dx-tabs-head.dx-marked::after {
+  bottom: -1px;
+  left: 0;
+  width: var(--mark-w);
+  height: 2px;
+  transform: translateX(var(--mark-x));
+}
 .dx-code-head .dx-copy {
   margin-left: auto;
 }
 .dx-copy {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -5837,8 +5881,8 @@ svg {
   gap: var(--spacing-3);
   padding: var(--spacing-4);
   margin-top: var(--spacing-6);
-  background: var(--color-raised);
-  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--tone) 7%, var(--color-ground));
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--color-line));
   border-radius: var(--radius-lg);
 }
 .dx-callout[data-tone='tip'],
@@ -5884,11 +5928,15 @@ svg {
   border-radius: var(--radius-lg);
   transition:
     border-color 0.2s var(--ease),
-    background 0.2s var(--ease);
+    background 0.2s var(--ease),
+    box-shadow 0.3s var(--ease),
+    transform 0.3s var(--ease);
 }
 a.dx-card:hover {
   background: var(--color-raised);
   border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
 }
 .dx-card-title {
   display: flex;
@@ -5934,6 +5982,9 @@ a.dx-card:hover .dx-card-arrow {
   color: var(--color-text);
   cursor: pointer;
   list-style: none;
+}
+.dx-accordion summary:hover .dx-chevron {
+  color: var(--color-text);
 }
 .dx-accordion summary::-webkit-details-marker {
   display: none;
@@ -5985,8 +6036,12 @@ a.dx-card:hover .dx-card-arrow {
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-full);
 }
+.dx-step:last-child {
+  border-left-color: transparent;
+}
 .dx .dx-step-title {
-  margin-top: 3px;
+  margin-top: 5px;
+  font-size: var(--text-xl);
   font-weight: 600;
   color: var(--color-text);
 }
@@ -6046,10 +6101,25 @@ a.dx-card:hover .dx-card-arrow {
   padding: var(--spacing-4);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  transition: border-color 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease);
 }
 .dx-pn-link:hover {
+  background: var(--color-raised);
   border-color: var(--color-line-strong);
+}
+.dx-pn-link .dx-icon {
+  transition: transform 0.25s var(--ease);
+}
+.dx-pn-link:hover .dx-icon {
+  transform: translateX(-3px);
+}
+.dx-pn-link[data-next='true']:hover .dx-icon {
+  transform: translateX(3px);
+}
+.dx-pn-link:hover .dx-pn-title {
+  color: var(--color-accent-ink);
 }
 .dx-pn-link .mono-label {
   display: inline-flex;
@@ -6065,6 +6135,7 @@ a.dx-card:hover .dx-card-arrow {
   font-size: var(--text-lg);
   font-weight: 500;
   color: var(--color-text);
+  transition: color 0.2s var(--ease);
 }
 
 /* ---------- Mobile ---------- */
@@ -6178,6 +6249,10 @@ a.dx-card:hover .dx-card-arrow {
 }
 .dx-card-icon {
   color: var(--color-accent-ink);
+  transition: transform 0.35s var(--spring);
+}
+a.dx-card:hover .dx-card-icon {
+  transform: scale(1.12) rotate(-6deg);
 }
 .dx-body kbd {
   display: inline-block;
@@ -6319,6 +6394,159 @@ a.dx-card:hover .dx-card-arrow {
   .dx-drawer,
   .dx-drawer-backdrop {
     animation: none;
+  }
+}
+
+/* ---------- Docs motion ----------
+ * Motion here says where the reader is or what just changed. Without JavaScript, with
+ * reduced motion or in a browser without the feature, each part simply stands still. */
+
+/* A marker that useMarker (src/components/docs-mdx.tsx) places on the active item. */
+.dx-marked {
+  position: relative;
+}
+.dx-marked::after {
+  position: absolute;
+  pointer-events: none;
+  content: '';
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  opacity: 0;
+}
+.dx-marked[data-marked='true']::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dx-marked[data-glide]::after {
+    transition:
+      transform 0.4s var(--ease),
+      width 0.4s var(--ease),
+      height 0.4s var(--ease),
+      opacity 0.2s var(--ease);
+  }
+  /* A tab the reader picks settles in. */
+  .dx-panel {
+    animation: dx-panel-in 0.3s var(--ease);
+  }
+}
+@keyframes dx-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Copied: a check pops in and the word shows beside the button. */
+.dx-copy::after {
+  position: absolute;
+  right: calc(100% + var(--spacing-1));
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-success);
+  white-space: nowrap;
+  pointer-events: none;
+  content: 'Copied';
+  opacity: 0;
+  transform: translateX(4px);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.25s var(--ease);
+}
+.dx-copy[data-copied]::after {
+  opacity: 1;
+  transform: none;
+}
+.dx-copy[data-copied] {
+  color: var(--color-success);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dx-copy[data-copied] .dx-icon {
+    animation: dx-pop 0.4s var(--spring);
+  }
+}
+@keyframes dx-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+/* The heading a contents link led to lights up once. */
+.dx-body [data-flash] {
+  animation: dx-flash 1.6s var(--ease);
+}
+@keyframes dx-flash {
+  0%,
+  40% {
+    color: var(--color-accent-ink);
+  }
+}
+
+/* Accordions and the folded contents open and close instead of snapping. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .dx-accordion,
+    .dx-toc-folded {
+      interpolate-size: allow-keywords;
+    }
+    /* biome-ignore lint/suspicious/useBaseline: browsers without it open the accordion at once, as before. */
+    :is(.dx-accordion, .dx-toc-folded)::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.3s var(--ease),
+        content-visibility 0.3s allow-discrete;
+    }
+    /* biome-ignore lint/suspicious/useBaseline: browsers without it open the accordion at once, as before. */
+    :is(.dx-accordion, .dx-toc-folded)[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+.dx-toc-folded .dx-chevron {
+  transition: transform 0.2s var(--ease);
+}
+
+/* Steps light up as the reader reaches them: the number fills, then the line draws down
+   to the next one. The reading line is 60% of the way down the screen. */
+.dx-step::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 1px;
+  content: '';
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .dx-step {
+      view-timeline: --step block;
+      view-timeline-inset: 0 40%;
+    }
+    .dx-step::before {
+      animation: dx-step-on linear both;
+      animation-timeline: --step;
+      animation-range: entry-crossing 0% entry-crossing 40px;
+    }
+    .dx-step:not(:last-child)::after {
+      animation: dx-step-line linear both;
+      animation-timeline: --step;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+  }
+}
+@keyframes dx-step-on {
+  to {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+}
+@keyframes dx-step-line {
+  to {
+    transform: scaleY(1);
   }
 }
 
