@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { InstallBand, PageHeader, SessionRow, ShotCrop } from '#/components/ui'
+import { InstallBand, PageHeader, SessionRow, ShotCrop, useGlideToHash } from '#/components/ui'
 import type { FeatureGroup } from '#/features'
 import { featureGroups, featureLink } from '#/features'
 import { innerPageHead } from '#/seo'
@@ -49,6 +49,7 @@ const visuals: Record<string, ReactNode> = {
 }
 
 function Features() {
+  const glideToHash = useGlideToHash()
   return (
     <>
       <PageHeader {...page} fact={`${featureCount} features`} />
@@ -57,7 +58,7 @@ function Features() {
         <nav aria-label="On this page" className="ftoc">
           <span className="mono-label">On this page</span>
           {featureGroups.map((group) => (
-            <a href={`#${group.id}`} key={group.id}>
+            <a href={`#${group.id}`} key={group.id} onClick={glideToHash}>
               {group.title}
             </a>
           ))}

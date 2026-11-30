@@ -1,5 +1,5 @@
-import { getRouteApi, Link } from '@tanstack/react-router'
-import type { ComponentProps, CSSProperties, PointerEvent, ReactNode } from 'react'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
+import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import type { Platform } from '#/site'
@@ -26,6 +26,36 @@ export function Words({ text }: { text: string }) {
 
 /** Sets an element's place in the entrance stagger: `<p className="rise" style={step(2)}>`. */
 export const step = (i: number, at = 0) => ({ '--i': i, '--at': `${at}ms` }) as CSSProperties
+
+/**
+ * A click handler that glides to the heading an "On this page" link names instead of
+ * jumping. It goes through the router: the router scrolls to the hash after every change
+ * of location, and its own scroll is instant unless told otherwise. The heading's
+ * `scroll-margin-top` still applies, and the hash still updates so the link can be shared.
+ */
+export function useGlideToHash() {
+  const navigate = useNavigate()
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    const hash = decodeURIComponent(event.currentTarget.hash.slice(1))
+    if (!hash) {
+      return
+    }
+    event.preventDefault()
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    navigate({
+      to: '.',
+      hash,
+      search: (prev) => prev,
+      // A new history entry per click would make Back step through the outline.
+      replace: true,
+      resetScroll: false,
+      hashScrollIntoView: { behavior: reduce ? 'auto' : 'smooth', block: 'start' },
+    })
+  }
+}
 
 const COUNT_FOR = 1100
 

@@ -11,6 +11,7 @@ import {
   postsInCategory,
 } from '#/blog'
 import { ogImagePath } from '#/seo'
+import { useGlideToHash } from './ui'
 
 const initials = (name: string) =>
   name
@@ -344,11 +345,16 @@ function useActiveHeading(entries: TocEntry[]) {
 }
 
 function TocList({ entries, active }: { active?: string; entries: TocEntry[] }) {
+  const glideToHash = useGlideToHash()
   return (
     <ol>
       {entries.map((entry) => (
         <li key={entry.id}>
-          <a aria-current={active === entry.id ? 'location' : undefined} href={`#${entry.id}`}>
+          <a
+            aria-current={active === entry.id ? 'location' : undefined}
+            href={`#${entry.id}`}
+            onClick={glideToHash}
+          >
             {entry.text}
           </a>
         </li>
