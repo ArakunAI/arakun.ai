@@ -29,7 +29,7 @@ export const Route = createFileRoute('/dl/$file')({
         if (!found) {
           return redirect('/download')
         }
-        countDownload(request, found)
+        countDownload(request, found, 'site')
         return redirect(found.url)
       },
       // A link checker asks without downloading anything: no count.

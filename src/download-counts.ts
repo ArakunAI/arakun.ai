@@ -3,6 +3,7 @@ import { captureServerEvent } from '@rivi-software/posthog-tanstack-start/server
 import type { DownloadFile } from '#/download-links'
 import {
   downloadLabel,
+  installClient,
   isBot,
   isLocalHost,
   posthogVisitor,
@@ -11,7 +12,7 @@ import {
 } from '#/download-links'
 
 /**
- * Downloads, counted by the Worker. A count carries no cookie, IP
+ * Downloads and install scripts, counted by the Worker. A count carries no cookie, IP
  * address or user agent: the Worker sends it, so PostHog only sees Cloudflare. That is
  * why it needs no consent, like the server's error reports (the privacy page says so).
  * A visitor who accepted analytics has PostHog's cookie, and then the count joins their
@@ -26,23 +27,55 @@ function skip(request: Request): boolean {
   return isLocalHost(new URL(request.url).hostname) || isBot(request.headers.get('user-agent'))
 }
 
-/** One download from a button on the site, with the page and the visit that led to it. */
-export function countDownload(request: Request, download: { file: DownloadFile; version: string }) {
+/**
+ * One download of a release file. `site`: a button on a page, which knows the page and
+ * the visit. `install script`: the archive the install line downloads, which knows the
+ * program that fetched it.
+ */
+export function countDownload(
+  request: Request,
+  download: { file: DownloadFile | null; asset?: string; version: string },
+  via: 'site' | 'install script'
+) {
   if (skip(request)) {
+    return
+  }
+  const common = {
+    file: download.file,
+    platform: download.file ? downloadLabel(download.file) : null,
+    version: download.version,
+    via,
+  }
+  if (via === 'install script') {
+    captureServerEvent('download started', undefined, {
+      ...common,
+      asset: download.asset ?? null,
+      client: installClient(request.headers.get('user-agent')),
+    })
     return
   }
   const url = new URL(request.url)
   const { page, referrerHost } = refererOf(request.headers.get('referer'), url.origin)
   const visitor = posthogVisitor(request.headers.get('cookie'), env.POSTHOG_PROJECT_TOKEN)
   captureServerEvent('download started', visitor.distinctId, {
-    file: download.file,
-    platform: downloadLabel(download.file),
-    version: download.version,
+    ...common,
     section: sectionFrom(url.searchParams.get('from')),
     page,
     referrer_host: referrerHost,
     // The site never makes person profiles (person_profiles: 'identified_only' in the browser).
     $process_person_profile: false,
     ...(visitor.sessionId ? { $session_id: visitor.sessionId } : {}),
+  })
+}
+
+export type InstallScript = 'sh' | 'server' | 'ps1'
+
+export function countInstall(request: Request, script: InstallScript) {
+  if (skip(request)) {
+    return
+  }
+  captureServerEvent('install script fetched', undefined, {
+    script,
+    client: installClient(request.headers.get('user-agent')),
   })
 }
