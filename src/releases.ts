@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
+import type { ServerArch } from '#/download-links'
 import type { Entry } from '#/release-entry'
 import { entryFrom } from '#/release-entry'
 import { notes } from '#/release-notes'
@@ -232,8 +233,6 @@ function recentOf(list: Release[]): number {
   ).length
 }
 
-export type ServerArch = 'x86_64' | 'arm64'
-
 const LEADING_V = /^v/iu
 
 /**
@@ -307,6 +306,9 @@ function latestOf(list: Release[]): Latest {
   }
 }
 
-export const getLatest = createServerFn({ method: 'GET' }).handler(
+/** The release the site offers, for server code; pages read it with `getLatest`. */
+export const latestRelease = createServerOnlyFn(
   async (): Promise<Latest> => latestOf(await readReleases())
 )
+
+export const getLatest = createServerFn({ method: 'GET' }).handler(() => latestRelease())

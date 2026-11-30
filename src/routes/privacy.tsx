@@ -96,6 +96,16 @@ function Privacy() {
             </p>
           </Section>
 
+          <Section title="Download counts">
+            <p>
+              When you download Arakun from this site, the site's server counts it, with or without
+              your consent: the file and version, the page and the part of it you clicked, and the
+              site that sent you (its name only). It sets no cookie and does not send your IP
+              address or browser. If you accepted analytics, the count carries your PostHog id, so
+              we can see which pages lead to a download.
+            </p>
+          </Section>
+
           <Section title="In the Arakun app">
             <p>
               The app can send crash reports and usage counts to the same PostHog project. It sends
@@ -214,7 +224,8 @@ function Privacy() {
             <p>
               Analytics on the site, the app's crash reports and usage counts, and feedback and
               survey answers, and the waitlist, run on your consent (GDPR Art. 6(1)(a)). Server
-              error reports run on our legitimate interest in keeping the site working (Art.
+              error reports run on our legitimate interest in keeping the site working, and download
+              counts on our legitimate interest in knowing how many people get the app (Art.
               6(1)(f)).
             </p>
           </Section>

@@ -133,13 +133,14 @@ export function reopenConsent() {
 
 /**
  * Events the site names itself. Autocapture already sees these clicks, but a name keeps
- * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
- * "pro waitlist joined" from the server (`src/waitlist.ts`), which counts every signup;
- * "waitlist joined" ties a signup to the visit, for those who accepted analytics.
+ * the numbers steady when the markup changes in a redesign. Some are counted by the
+ * server, so they count every visitor, not only those who accepted analytics:
+ * - "download started" (`src/download-counts.ts`)
+ * - "pro waitlist joined" (`src/waitlist.ts`); "waitlist joined" here ties a signup to
+ *   the visit, for those who accepted analytics.
  */
 export type SiteEvent =
   | 'install command copied'
-  | 'download clicked'
   | 'download link saved'
   | 'section viewed'
   | 'post read'
@@ -158,16 +159,7 @@ export function track(event: SiteEvent, properties: Record<string, string | null
   if (state.consent !== 'granted') {
     return
   }
-  // A download can take the visitor off the page at once, so its event leaves right away,
-  // over a beacon that outlives the page, instead of waiting in the queue.
-  const leaving = event === 'download clicked'
-  withPostHog((posthog) =>
-    posthog.capture(
-      event,
-      properties,
-      leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined
-    )
-  )
+  withPostHog((posthog) => posthog.capture(event, properties))
 }
 
 /** The `data-section` name of the page part an element is in, so events say where. */
