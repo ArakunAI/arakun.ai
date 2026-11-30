@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { useSectionViews } from '#/analytics'
 import { CelebrateProvider } from '#/components/Celebrate'
 import { ConsentBanner } from '#/components/ConsentBanner'
-import { SiteFooter, SiteNav, useReveal } from '#/components/chrome'
+import { SiteFooter, SiteNav } from '#/components/chrome'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -65,7 +65,6 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   const pathname = useLocation({ select: (l) => l.pathname })
-  useReveal(pathname)
   useSectionViews(pathname)
   return (
     <CelebrateProvider>

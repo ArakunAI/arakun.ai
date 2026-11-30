@@ -46,7 +46,7 @@ function Home() {
             on each other.
           </p>
           <div className="cta rise" style={step(1, 480)}>
-            <DownloadButton platform={platform} />
+            <DownloadButton platform={platform} size="lg" />
             <InstallLine />
           </div>
           <span className="meta rise" style={step(2, 480)}>

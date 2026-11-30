@@ -27,6 +27,8 @@ export function SiteNav() {
     return () => removeEventListener(HERO_EVENT, seen)
   }, [])
 
+  const amberInView = useAmberInView(pathname)
+
   return (
     <header className="sn" data-hero={heroInView}>
       <div className="wrap">
@@ -41,7 +43,9 @@ export function SiteNav() {
           <Link className="pro" to="/pro">
             Pro
           </Link>
-          <Link to="/blog">Blog</Link>
+          <Link className="bl" to="/blog">
+            Blog
+          </Link>
           <Link className="cl" to="/changelog">
             Changelog
           </Link>
@@ -51,14 +55,13 @@ export function SiteNav() {
         </nav>
         <ThemeToggle />
         <span className="ctas">
-          <a className="btn" data-tone="ghost" href={site.docsUrl}>
+          <a className="btn docs" data-tone="ghost" href={site.docsUrl}>
             Docs
           </a>
-          <span className="dl">
-            <ButtonLink to="/download" tone="ghost">
-              Download
-            </ButtonLink>
-          </span>
+          {/* One amber button per view: this one turns amber only when the page shows none. */}
+          <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
+            Download
+          </ButtonLink>
         </span>
         <a className="gh" href={site.githubUrl}>
           <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
@@ -69,6 +72,63 @@ export function SiteNav() {
       </div>
     </header>
   )
+}
+
+/** Pages whose first screen has an amber button, so the bar's Download starts plain there. */
+const AMBER_ON_LOAD = new Set(['/', '/download'])
+
+/**
+ * Whether an amber button of the page, outside the top bar, is on screen. It watches each
+ * one, and looks again when the page's content changes, which also covers a client-side
+ * navigation that renders after the URL changes.
+ */
+function useAmberInView(pathname: string) {
+  const [inView, setInView] = useState(AMBER_ON_LOAD.has(pathname))
+  useEffect(() => {
+    const main = document.querySelector('main')
+    if (!(main && 'IntersectionObserver' in window)) {
+      return
+    }
+    const visible = new Set<Element>()
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.add(entry.target)
+          } else {
+            visible.delete(entry.target)
+          }
+        }
+        setInView(visible.size > 0)
+      },
+      // Behind the top bar counts as gone.
+      { rootMargin: '-72px 0px 0px 0px' }
+    )
+    let frame = 0
+    const watch = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        seen.disconnect()
+        visible.clear()
+        const buttons = main.querySelectorAll(".btn[data-tone='primary']")
+        for (const button of buttons) {
+          seen.observe(button)
+        }
+        if (buttons.length === 0) {
+          setInView(false)
+        }
+      })
+    }
+    watch()
+    const changed = new MutationObserver(watch)
+    changed.observe(main, { childList: true, subtree: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      changed.disconnect()
+      seen.disconnect()
+    }
+  }, [])
+  return inView
 }
 
 /**
@@ -181,38 +241,6 @@ export function SiteFooter() {
       </div>
     </footer>
   )
-}
-
-/**
- * Sections fade up as they scroll into view. Only sections that start below
- * the fold are hidden, so nothing visible on load ever flashes.
- */
-export function useReveal(key: string) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key means a new page, whose sections need observing.
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
-      return
-    }
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue
-          }
-          entry.target.setAttribute('data-reveal', '')
-          seen.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.12 }
-    )
-    for (const el of document.querySelectorAll('[data-reveal]')) {
-      if (el.getBoundingClientRect().top > innerHeight) {
-        el.setAttribute('data-reveal', 'pre')
-        seen.observe(el)
-      }
-    }
-    return () => seen.disconnect()
-  }, [key])
 }
 
 // Shown once PostHog is configured, so a visitor can change their answer to the banner.

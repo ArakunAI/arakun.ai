@@ -81,15 +81,19 @@ export function useVisitorPlatform(): Platform {
 export function DownloadButton({
   platform,
   tone = 'primary',
+  size,
 }: {
   platform: Platform
   tone?: ButtonTone
+  /** `lg` for the main call to action on a page. */
+  size?: 'lg'
 }) {
   const celebrate = useCelebrate()
   const latest = useLatest()
   return (
     <a
       className="btn"
+      data-size={size}
       data-tone={tone}
       href={latest.downloads[platform]}
       onClick={(e) => {
@@ -396,7 +400,7 @@ export function InstallBand({ note }: { note?: string }) {
             <a className="btn" data-tone="ghost" href={site.docsUrl}>
               Read the docs
             </a>
-            <DownloadButton platform={platform} />
+            <DownloadButton platform={platform} size="lg" />
           </div>
         </div>
       </section>

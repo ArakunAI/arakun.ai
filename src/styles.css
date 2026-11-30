@@ -4,10 +4,10 @@
 
 :root {
   --color-ground: light-dark(#ffffff, #0b0b0b);
-  --color-raised: light-dark(#f7f7f7, #161616);
+  --color-raised: light-dark(#f3f3f3, #161616);
   --color-deep: light-dark(#f2f2f2, #050505);
-  --color-line: light-dark(#ebebeb, #1f1f1f);
-  --color-line-strong: light-dark(#dcdcdc, #2b2b2b);
+  --color-line: light-dark(#e5e5e5, #1f1f1f);
+  --color-line-strong: light-dark(#d4d4d4, #2b2b2b);
   --color-text: light-dark(#0b0b0b, #f2f2f2);
   --color-text-muted: light-dark(#595959, #a3a3a3);
   --color-text-faint: light-dark(#757575, #737373);
@@ -51,8 +51,11 @@
   --text-xl: 16px;
   --text-title: 20px;
   --text-2xl: 28px;
-  --text-3xl: clamp(28px, 4vw, 40px);
-  --text-display: clamp(40px, 7vw, 72px);
+  --text-lead: clamp(17px, 1.3vw, 19px);
+  /* A heading in a half-width column, where the full size would wrap to three lines. */
+  --text-h3: clamp(28px, 3.2vw, 40px);
+  --text-3xl: clamp(32px, 4.4vw, 56px);
+  --text-display: clamp(44px, 7.4vw, 84px);
 
   --leading-tight: 1.05;
   --leading-snug: 1.3;
@@ -62,12 +65,17 @@
 
   --page: 1280px;
   --gutter: clamp(20px, 5vw, 64px);
-  --section: clamp(56px, 8vw, 96px);
+  --section: clamp(72px, 10vw, 136px);
+  /* The light theme sets its own shadows below: the geometry and alpha differ from dark. */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --shadow-shot: 0 32px 80px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.3, 1.5, 0.4, 1);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
+  --shadow-card: 0 1px 2px rgba(11, 11, 11, 0.04), 0 12px 32px -18px rgba(11, 11, 11, 0.14);
+  --shadow-shot: 0 2px 6px rgba(11, 11, 11, 0.04), 0 32px 72px -28px rgba(11, 11, 11, 0.22);
   color-scheme: light;
 }
 
@@ -134,8 +142,13 @@ svg {
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
 }
+.tour-row .h2,
+.split .h2 {
+  font-size: var(--text-h3);
+}
 .lead {
-  font-size: var(--text-xl);
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
   color: var(--color-text-muted);
 }
 .only-light,
@@ -146,15 +159,24 @@ svg {
   display: block;
 }
 
-/* Scroll reveal: set by useReveal on sections that start below the fold. */
-[data-reveal] {
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s var(--ease);
+/* Scroll reveal: sections with data-reveal rise in as they enter the window. It is driven by
+   the scroll in CSS, so nothing changes the markup before React hydrates, and a browser
+   without scroll timelines just shows the section. A section already on screen at load is
+   past its range, so it never flashes. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.985);
+  }
 }
-[data-reveal='pre'] {
-  opacity: 0;
-  transform: translateY(28px);
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+  }
 }
 
 /* Eyebrow */
@@ -171,7 +193,7 @@ svg {
   display: inline-flex;
   gap: var(--spacing-2);
   align-items: center;
-  height: 36px;
+  height: 40px;
   padding: 0 var(--spacing-4);
   font-size: var(--text-lg);
   font-weight: 500;
@@ -185,6 +207,12 @@ svg {
     transform 0.12s ease,
     background 0.2s,
     filter 0.2s;
+}
+.btn[data-size='lg'] {
+  height: 48px;
+  padding: 0 var(--spacing-6);
+  font-size: var(--text-xl);
+  border-radius: var(--radius-lg);
 }
 .btn:active {
   transform: scale(0.96);
@@ -247,12 +275,13 @@ svg {
   gap: var(--spacing-6);
   align-items: center;
   max-width: 100%;
-  height: 44px;
+  /* As tall as a large button, which it sits next to. */
+  height: 48px;
   padding: 0 var(--spacing-4);
   color: var(--color-text-muted);
   background: var(--color-deep);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   transition:
     border-color 0.2s,
     color 0.2s;
@@ -433,28 +462,25 @@ svg {
 .sn .tt:hover svg {
   transform: rotate(30deg);
 }
-@media (max-width: 720px) {
-  .sn .tt {
-    margin-right: 0;
-  }
-  .sn nav {
-    gap: var(--spacing-1);
-  }
-  .sn .gh {
-    margin-left: 0;
-  }
-  .sn .ctas .btn {
-    height: 32px;
-    padding-inline: var(--spacing-3);
-    font-size: var(--text-md);
-  }
-  .sn .dl {
+/* As the bar narrows, links that the footer also has step out first, so Download always
+   fits: About and Changelog, then Docs, then Pro and GitHub, then Blog. */
+@media (max-width: 1024px) {
+  .sn nav .cl,
+  .sn nav .ab {
     display: none;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 860px) {
+  .sn .docs {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
   .sn .wrap {
     gap: var(--spacing-3);
+  }
+  .sn .tt {
+    margin-right: 0;
   }
   .sn nav {
     gap: 0;
@@ -469,9 +495,27 @@ svg {
   .sn nav a::before {
     left: var(--spacing-2);
   }
-  .sn nav .cl,
-  .sn nav .ab,
-  .sn nav .pro {
+  .sn nav .pro,
+  .sn .gh {
+    display: none;
+  }
+  .sn .ctas .btn {
+    height: 36px;
+    padding-inline: var(--spacing-3);
+    font-size: var(--text-md);
+  }
+}
+@media (max-width: 420px) {
+  .sn .wrap {
+    gap: var(--spacing-2);
+  }
+  .sn nav .bl {
+    display: none;
+  }
+}
+/* The smallest phones keep the theme the system picked. */
+@media (max-width: 380px) {
+  .sn .tt {
     display: none;
   }
 }
@@ -666,7 +710,7 @@ svg {
   letter-spacing: -0.01em;
 }
 .pr p {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   color: var(--color-text-muted);
 }
 .grid-4,
@@ -739,7 +783,7 @@ svg {
   overflow: hidden;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-shot);
   transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   backface-visibility: hidden;
   transition: transform 0.25s ease-out;
@@ -761,6 +805,7 @@ svg {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   transition:
     transform 0.35s var(--ease),
     border-color 0.25s;
@@ -807,7 +852,7 @@ svg {
   letter-spacing: -0.01em;
 }
 .fc p {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   color: var(--color-text-muted);
 }
 .cards {
@@ -853,6 +898,7 @@ svg {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   transition:
     transform 0.35s var(--ease),
     border-color 0.25s;
@@ -1081,6 +1127,7 @@ svg {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
 .ib .t {
   display: flex;
@@ -2351,10 +2398,6 @@ svg {
   .rk .nose,
   .rk .eyes,
   .shot {
-    transform: none;
-  }
-  [data-reveal='pre'] {
-    opacity: 1;
     transform: none;
   }
 }
