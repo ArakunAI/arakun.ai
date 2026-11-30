@@ -3519,19 +3519,47 @@ svg {
 .x-post-card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
   padding: var(--spacing-6);
   background: var(--color-raised);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
-.blog-post .x-post-by,
-.blog-post .x-post-note {
+.x-post-head {
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+}
+.x-post-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  object-fit: cover;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+.blog-post .x-post-by {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   margin: 0;
+  line-height: var(--leading-snug);
 }
 .x-post-author {
   font-weight: 600;
   color: var(--color-text);
+}
+.x-post-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  fill: var(--color-text);
 }
 .blog-post .x-post-text {
   padding: 0;
@@ -3546,30 +3574,95 @@ svg {
 .blog-post .x-post-text > :last-child {
   margin-bottom: 0;
 }
+/* The play frame: the whole 16:9 area is the button, so it reads as a video before anything loads. */
+.x-post-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: var(--spacing-6) var(--spacing-4);
+  font: inherit;
+  color: var(--color-text);
+  text-align: center;
+  cursor: pointer;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(circle, var(--color-line-strong) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--color-deep);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.x-post-stage:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.x-post-stage[aria-busy='true'] {
+  cursor: progress;
+}
+.x-post-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--spacing-2);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+.x-post-play svg {
+  width: 30px;
+  height: 30px;
+  margin-left: 3px;
+  fill: var(--color-on-accent);
+}
+.x-post-action {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.x-post-note {
+  max-width: 36ch;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.x-post[data-state='failed'] .x-post-note {
+  color: var(--color-error);
+}
 .x-post-foot {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-4);
   align-items: center;
+  justify-content: space-between;
   font-size: var(--text-md);
 }
-.x-post-play {
-  padding: var(--spacing-2) var(--spacing-4);
-  font: inherit;
-  font-weight: 600;
-  color: var(--color-on-accent);
-  cursor: pointer;
-  background: var(--color-accent);
-  border: none;
-  border-radius: var(--radius-full);
+@media (prefers-reduced-motion: no-preference) {
+  .x-post-play {
+    transition:
+      transform 0.25s var(--spring),
+      box-shadow 0.25s var(--ease);
+  }
+  .x-post-stage:hover .x-post-play,
+  .x-post-stage:focus-visible .x-post-play {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-accent) 14%, transparent);
+    transform: scale(1.08);
+  }
+  .x-post-stage[aria-busy='true'] .x-post-play {
+    animation: x-post-pulse 1.2s var(--ease) infinite;
+  }
 }
-.x-post-play:disabled {
-  cursor: progress;
-  opacity: 0.7;
-}
-.x-post-note {
-  font-size: var(--text-sm);
-  color: var(--color-text-faint);
+@keyframes x-post-pulse {
+  50% {
+    box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-accent) 6%, transparent);
+  }
 }
 
 /* Diagrams: Flow (steps joined by arrows) and Layers (stacked bands) */
