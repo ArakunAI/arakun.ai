@@ -26,7 +26,10 @@ export interface DemoEnv {
   DEMO_TOKEN?: string
 }
 
-const ROOM = 'demo-day'
+// The room's name. After the overlay's fields changed, the 'demo-day' object kept answering
+// with its old code while the Worker in front of it was new; a new name starts a fresh
+// object on the current code. Change it again only between talks: it starts empty.
+const ROOM = 'demo-day-2'
 
 export const STAGES = ['intro', 'vote', 'demo', 'agents', 'thanks'] as const
 export type Stage = (typeof STAGES)[number]

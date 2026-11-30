@@ -107,8 +107,9 @@
   function apply(next) {
     if (next.slide !== state.slide) { state = next; sendSlide(); }
     state = next;
-    document.body.classList.toggle('on', state.on);
-    document.getElementById('qr').classList.toggle('show', state.qr);
+    // Boolean(): toggle() with undefined flips the class on every poll, which flashes in OBS.
+    document.body.classList.toggle('on', Boolean(state.on));
+    document.getElementById('qr').classList.toggle('show', Boolean(state.qr));
     const q = state.question;
     if (q && q.id !== shownQuestion) {
       // A new question: slide the old one out first, then the new one in.
