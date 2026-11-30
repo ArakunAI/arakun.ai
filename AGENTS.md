@@ -66,6 +66,7 @@ Run what CI runs, and fix every error:
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm check       # lint and format; `pnpm fix` fixes most findings
+pnpm test        # unit tests (src/*.test.ts)
 pnpm build
 pnpm exec wrangler deploy --dry-run
 # wrangler.jsonc changed: regenerate the Worker types and commit them

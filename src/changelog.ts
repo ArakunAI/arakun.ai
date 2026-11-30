@@ -1,3 +1,5 @@
+import type { CategoryId } from '#/areas'
+import { categoryOf } from '#/areas'
 import type { Release } from '#/releases'
 
 /**
@@ -104,3 +106,30 @@ export function paceOf(
 
 /** Every release in a group, newest first. */
 export const releasesIn = (group: ReleaseGroup) => [...group.patches, group.head]
+
+/**
+ * The releases with changes in one category, each cut down to those changes. A release
+ * whose notes are plain GitHub markdown has no areas, so a filter leaves it out.
+ */
+export function filterReleases(releases: Release[], category: CategoryId): Release[] {
+  const kept: Release[] = []
+  for (const release of releases) {
+    const changes = release.note?.changes.filter(([area]) => categoryOf(area) === category)
+    if (release.note && changes && changes.length > 0) {
+      kept.push({ ...release, note: { ...release.note, changes } })
+    }
+  }
+  return kept
+}
+
+/** How many changes each category has, for the counts on the filter. */
+export function countByCategory(releases: Release[]): Map<CategoryId, number> {
+  const counts = new Map<CategoryId, number>()
+  for (const release of releases) {
+    for (const [area] of release.note?.changes ?? []) {
+      const category = categoryOf(area)
+      counts.set(category, (counts.get(category) ?? 0) + 1)
+    }
+  }
+  return counts
+}

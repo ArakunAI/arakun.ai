@@ -44,6 +44,8 @@ jobs:
       - run: pnpm typecheck
       # Ultracite (Biome): lint and format. `pnpm fix` fixes most of what it finds.
       - run: pnpm check
+      # Node's own test runner: src/*.test.ts.
+      - run: pnpm test
       - run: pnpm build
 
       # Bundles the Worker and lists its bindings and assets. No account or

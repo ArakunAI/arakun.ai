@@ -61,6 +61,7 @@ CI runs these on every pull request. Run them before you push:
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm check       # lint and format; `pnpm fix` fixes most findings
+pnpm test        # unit tests (src/*.test.ts)
 pnpm build
 pnpm exec wrangler deploy --dry-run   # checks the Worker bundles; uploads nothing
 

@@ -1,8 +1,10 @@
-import { createFileRoute, useLocation } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
 import { track } from '#/analytics'
+import type { CategoryId } from '#/areas'
+import { categories, categoryOf, isCategory } from '#/areas'
 import type { ReleaseGroup } from '#/changelog'
-import { byWeek, groupReleases, paceOf } from '#/changelog'
+import { byWeek, countByCategory, filterReleases, groupReleases, paceOf } from '#/changelog'
 import { useCelebrate } from '#/components/celebrate-context'
 import { Markdown } from '#/components/Markdown'
 import {
@@ -30,6 +32,11 @@ const page = pages.changelog
 export const Route = createFileRoute('/changelog')({
   // `now` comes from the same place as the releases, so the server and the browser
   // count the same number of days.
+  // `?area=github` filters the page. It is read on the server too, so a filter link works
+  // without JavaScript. Anything else in it is ignored.
+  validateSearch: (search: Record<string, unknown>): { area?: CategoryId } =>
+    // An explicit undefined: the router keeps a raw key the result leaves out.
+    ({ area: isCategory(search.area) ? search.area : undefined }),
   loader: async () => ({ releases: await getReleases(), now: Date.now() }),
   head: () => innerPageHead(page),
   component: Changelog,
@@ -59,6 +66,36 @@ function titleOf(release: Release) {
     : release.name
 }
 
+/** One stroke glyph per category, drawn on a 24-unit grid. */
+const ICONS: Record<CategoryId, string> = {
+  agents:
+    'M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5',
+  sessions: 'M4 5h16v14H4zM4 9h16M10 5v4',
+  servers: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+  github:
+    'M6 4v10M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8c0 6-12 4-12 8',
+  integrations: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  platforms: 'M3 5h13v10H3zM7 19h5M9.5 15v4M18 9h3v10h-3z',
+  look: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',
+  privacy: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  fixes: 'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z',
+  other: 'M12 12h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+}
+
+function CategoryIcon({ category }: { category: CategoryId }) {
+  return (
+    <svg aria-hidden="true" className="ic" fill="none" height="14" viewBox="0 0 24 24" width="14">
+      <path
+        d={ICONS[category]}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.75"
+      />
+    </svg>
+  )
+}
+
 function ReleaseNotes({ release }: { release: Release }) {
   const { note } = release
   if (note) {
@@ -68,7 +105,10 @@ function ReleaseNotes({ release }: { release: Release }) {
           // An entry may name an area twice.
           // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
           <li key={`${i}-${area}`}>
-            <b>{area}</b>
+            <b>
+              <CategoryIcon category={categoryOf(area)} />
+              {area}
+            </b>
             <span>{change}</span>
           </li>
         ))}
@@ -265,11 +305,72 @@ function useOpenTarget() {
   }, [hash])
 }
 
+/**
+ * Links, not buttons: each one is the address of the filtered page, so it works before
+ * JavaScript loads and can be shared. Categories without changes are left out.
+ */
+function AreaFilter({ releases, area }: { releases: Release[]; area?: CategoryId }) {
+  const counts = countByCategory(releases)
+  const list = useRef<HTMLUListElement>(null)
+  // On a phone the chips are one row that scrolls sideways: bring the chosen one into view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new area means a new chip to show.
+  useEffect(() => {
+    const row = list.current
+    const active = row?.querySelector<HTMLElement>('[data-active]')
+    if (row && active && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = active.offsetLeft - row.offsetLeft - 24
+    }
+  }, [area])
+  return (
+    <nav aria-label="Filter by area" className="wrap cl-filter rise" style={step(1, 300)}>
+      <ul className="chips" ref={list}>
+        <li>
+          <Link
+            aria-current={area ? undefined : 'page'}
+            className="chip"
+            data-active={area ? undefined : 'true'}
+            resetScroll={false}
+            search={{}}
+            to="/changelog"
+          >
+            All
+          </Link>
+        </li>
+        {categories
+          .filter((category) => counts.has(category.id))
+          .map((category) => (
+            <li key={category.id}>
+              <Link
+                aria-current={area === category.id ? 'page' : undefined}
+                className="chip"
+                data-active={area === category.id ? 'true' : undefined}
+                onClick={() => track('changelog filter used', { area: category.id })}
+                resetScroll={false}
+                search={{ area: category.id }}
+                to="/changelog"
+              >
+                <CategoryIcon category={category.id} />
+                {category.label} <span className="chip-count">{counts.get(category.id)}</span>
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </nav>
+  )
+}
+
 function Changelog() {
   const { releases, now } = Route.useLoaderData()
+  const { area } = Route.useSearch()
   useOpenTarget()
+  // A filter shows every matching release on its own, patches too, so none hides in a fold.
+  const filtered = area ? filterReleases(releases, area) : null
   const [latest, ...rest] = groupReleases(releases)
-  const weeks = byWeek(rest)
+  const weeks = filtered
+    ? byWeek(filtered.map((release) => ({ head: release, patches: [] })))
+    : byWeek(rest)
+  const changes = filtered?.reduce((n, release) => n + (release.note?.changes.length ?? 0), 0)
+  const label = categories.find((category) => category.id === area)?.label
   const pace = paceOf(releases, now)
   const first = releases.at(-1)
   return (
@@ -293,9 +394,25 @@ function Changelog() {
         )}
       </header>
 
-      {latest ? <Latest group={latest} /> : null}
+      <AreaFilter area={area} releases={releases} />
 
-      <section className="wrap cl-weeks" data-section="changelog-history">
+      {latest && !filtered ? <Latest group={latest} /> : null}
+
+      {filtered ? (
+        <p aria-live="polite" className="wrap cl-count">
+          {changes} {changes === 1 ? 'change' : 'changes'} in {label} across {filtered.length}{' '}
+          {filtered.length === 1 ? 'release' : 'releases'}.{' '}
+          <Link resetScroll={false} search={{}} to="/changelog">
+            Show everything
+          </Link>
+        </p>
+      ) : null}
+
+      <section
+        className="wrap cl-weeks"
+        data-filtered={filtered ? '' : undefined}
+        data-section="changelog-history"
+      >
         {weeks.map((week) => {
           const count = week.groups.reduce((n, group) => n + 1 + group.patches.length, 0)
           return (
@@ -314,7 +431,7 @@ function Changelog() {
             </section>
           )
         })}
-        {first ? (
+        {first && !filtered ? (
           <p className="re-end">
             {first.publishedAt
               ? `That is the whole history, back to ${first.tag} on ${day.format(new Date(first.publishedAt))}.`
