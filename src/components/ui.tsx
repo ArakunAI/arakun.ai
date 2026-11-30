@@ -137,10 +137,13 @@ export function InstallLine({ shell = 'sh' }: { shell?: keyof typeof installComm
       className="il"
       data-state={copied ? 'copied' : 'idle'}
       onClick={(e) => {
-        navigator.clipboard?.writeText(installCommands[shell]).catch(() => {
-          // The browser can refuse the clipboard. The command is still on screen to copy.
-        })
-        track('install command copied', { shell, section: sectionOf(e.currentTarget) })
+        const section = sectionOf(e.currentTarget)
+        // Counted only once the copy worked. The browser can refuse the clipboard; the
+        // command is still on screen to copy by hand.
+        navigator.clipboard
+          ?.writeText(installCommands[shell])
+          .then(() => track('install command copied', { shell, section }))
+          .catch(() => undefined)
         setCopied(true)
         clearTimeout(timer.current)
         timer.current = setTimeout(() => setCopied(false), 2600)
