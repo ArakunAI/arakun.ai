@@ -8,6 +8,7 @@ import { createCssVariablesTheme } from 'shiki'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
 import { DOCS_DIR, DOCS_PATH, docsComponents, docsElements, docsVariables } from '../src/docs-data'
+import { docsImageSrcSet } from '../src/docs-images'
 import { site } from '../src/site'
 import type { MarkdownRenderers } from './blog'
 import { flatten, md, parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog'
@@ -115,6 +116,21 @@ function prepare(
 
 const allowed = new Set<string>([...docsComponents, ...docsElements])
 
+type JsxAttributes = Extract<Nodes, { type: 'mdxJsxFlowElement' }>['attributes']
+
+/** Points a screenshot at the site's smaller copies of it. Mintlify reads the source, not this. */
+function addSrcSet(attributes: JsxAttributes) {
+  const src = attributes.find((attr) => attr.type === 'mdxJsxAttribute' && attr.name === 'src')
+  const srcSet = typeof src?.value === 'string' ? docsImageSrcSet(src.value) : undefined
+  if (srcSet) {
+    attributes.push(
+      { type: 'mdxJsxAttribute', name: 'srcSet', value: srcSet },
+      // The docs column is about 860px wide at most, beside the sidebar and contents.
+      { type: 'mdxJsxAttribute', name: 'sizes', value: '(min-width: 1440px) 860px, 100vw' }
+    )
+  }
+}
+
 /** Fails on a component this site doesn't render, and turns a Card's icon name into its SVG. */
 function remarkDocsComponents() {
   return (tree: Root, vfile: { path?: string }) => {
@@ -136,6 +152,9 @@ function remarkDocsComponents() {
         ) {
           attr.value = icon(attr.value, file)
         }
+      }
+      if (node.name === 'img') {
+        addSrcSet(node.attributes)
       }
     })
   }

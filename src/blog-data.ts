@@ -47,7 +47,7 @@ export const authors = {
     bio: 'Software engineer from the Netherlands, building Arakun, the native app for coding agents.',
     avatar: '/blog/authors/rik-visser.jpg',
     links: [
-      { label: 'Website', url: 'https://rikvisser.dev' },
+      { label: 'rikvisser.dev', url: 'https://rikvisser.dev' },
       { label: 'X', url: 'https://x.com/rikvisser' },
       { label: 'GitHub', url: 'https://github.com/rikvisser-dev' },
     ],
@@ -60,7 +60,7 @@ export const authors = {
     bio: 'Founder of Arakun. Thinks software should work while you sleep. He has not tested this personally; he stays up to watch it.',
     avatar: '/blog/authors/karlo-aldrete.jpg',
     links: [
-      { label: 'Website', url: 'https://karloaldrete.xyz' },
+      { label: 'karloaldrete.xyz', url: 'https://karloaldrete.xyz' },
       { label: 'X', url: 'https://x.com/pingkarlo' },
       { label: 'GitHub', url: 'https://github.com/KarloAldrete' },
     ],

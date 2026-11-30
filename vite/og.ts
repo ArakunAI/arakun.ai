@@ -244,18 +244,20 @@ function layout(card: OgCard, assets: Assets): Node {
   )
 }
 
-async function render(card: OgCard, assets: Assets, root: string) {
+async function toSvg(card: OgCard, assets: Assets, root: string) {
   await loadImages(root, assets, sceneImages(card.scene))
   // satori's types want a ReactNode; a plain { type, props } tree is what it walks.
-  const svg = await satori(layout(card, assets) as never, {
+  return await satori(layout(card, assets) as never, {
     width: W,
     height: H,
     fonts: assets.fonts,
   })
-  return new Resvg(svg, { fitTo: { mode: 'width', value: W }, font: { loadSystemFonts: false } })
+}
+
+const toPng = (svg: string, width = W) =>
+  new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: false } })
     .render()
     .asPng()
-}
 
 export function ogCards(): Plugin {
   let root = process.cwd()
@@ -277,7 +279,12 @@ export function ogCards(): Plugin {
       // The cards list blog posts and docs pages, which come through these plugins.
       plugins: [blogContent({ drafts: command === 'serve' }), docsContent()],
     })
-    return module.ogCards.map((card) => ({ card, file: module.ogImagePath(card.path) }))
+    return module.ogCards.map((card) => ({
+      card,
+      file: module.ogImagePath(card.path),
+      thumb: module.hasOgThumb(card.path) ? module.ogThumbPath(card.path) : undefined,
+      thumbWidth: module.ogThumbWidth,
+    }))
   }
 
   return {
@@ -293,11 +300,12 @@ export function ogCards(): Plugin {
           return next()
         }
         try {
-          const match = (await loadCards()).find((c) => c.file === url)
+          const match = (await loadCards()).find((c) => c.file === url || c.thumb === url)
           if (!match) {
             return next()
           }
-          const png = await render(match.card, await getAssets(), root)
+          const svg = await toSvg(match.card, await getAssets(), root)
+          const png = toPng(svg, url === match.thumb ? match.thumbWidth : W)
           res.setHeader('Content-Type', 'image/png')
           res.setHeader('Cache-Control', 'no-store')
           res.end(png)
@@ -312,9 +320,13 @@ export function ogCards(): Plugin {
       }
       const loaded = await getAssets()
       const cards = await loadCards()
-      const pngs = await Promise.all(cards.map(({ card }) => render(card, loaded, root)))
-      for (const [i, { file }] of cards.entries()) {
-        this.emitFile({ type: 'asset', fileName: file.slice(1), source: pngs[i] })
+      const svgs = await Promise.all(cards.map(({ card }) => toSvg(card, loaded, root)))
+      for (const [i, { file, thumb, thumbWidth }] of cards.entries()) {
+        const svg = svgs[i] as string
+        this.emitFile({ type: 'asset', fileName: file.slice(1), source: toPng(svg) })
+        if (thumb) {
+          this.emitFile({ type: 'asset', fileName: thumb.slice(1), source: toPng(svg, thumbWidth) })
+        }
       }
     },
   }

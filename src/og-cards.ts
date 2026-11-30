@@ -15,7 +15,7 @@ import { docPath } from '#/docs-data'
 import { installCommands, pages, site } from '#/site'
 
 // The plugin loads this file through Vite, so it gets the path rule from here rather than importing src itself.
-export { ogImagePath } from '#/seo'
+export { hasOgThumb, ogImagePath, ogThumbPath, ogThumbWidth } from '#/seo'
 
 /** A row in a scene's list; `on` lights the one the card is about. */
 export interface SceneRow {
