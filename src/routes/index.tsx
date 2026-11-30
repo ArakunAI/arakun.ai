@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { HeroDemo } from '#/components/HeroDemo'
 import { ProofBand, SpeedBars } from '#/components/home'
+import { SiteLink } from '#/components/site-link'
 import {
   AppShot,
   GetArakun,
@@ -62,7 +63,7 @@ function Home() {
             <ul aria-label="Works with" className="agents rise" style={step(2, 480)}>
               {agents.map((agent) => (
                 <li key={agent.slug}>
-                  <a href={docPath(agent.slug)}>{agent.name}</a>
+                  <SiteLink href={docPath(agent.slug)}>{agent.name}</SiteLink>
                 </li>
               ))}
             </ul>
@@ -84,9 +85,9 @@ function Home() {
             Every session gets its own git worktree and branch. Agents edit, build and test at the
             same time, and none of them touches another's files.
           </p>
-          <a className="go" href={docPath('projects-and-worktrees')}>
+          <SiteLink className="go" href={docPath('projects-and-worktrees')}>
             How worktrees work
-          </a>
+          </SiteLink>
         </div>
       </WorktreeSection>
 
@@ -98,9 +99,9 @@ function Home() {
             A session's diff opens in a tab, next to the files it changed. Commit, open a pull
             request or merge from the same panel.
           </p>
-          <a className="go" href={docPath('review-the-work')}>
+          <SiteLink className="go" href={docPath('review-the-work')}>
             Review the work
-          </a>
+          </SiteLink>
         </div>
         <div className="review-shot">
           <AppShot className="zoom" name="diff" sizes={ZOOM_SIZES} />
@@ -115,9 +116,9 @@ function Home() {
             Every message names the agent, the place and the result. You get it in the Dynamic
             Island, in the Inbox and on your phone.
           </p>
-          <a className="go" href={docPath('dynamic-island')}>
+          <SiteLink className="go" href={docPath('dynamic-island')}>
             The Dynamic Island
-          </a>
+          </SiteLink>
         </div>
         <div className="feed">
           {sessions.map((session, i) => (
