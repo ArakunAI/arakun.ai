@@ -27,7 +27,7 @@ export const site = {
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.dev',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-11-22',
+  updated: '2026-11-30',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).
@@ -89,7 +89,7 @@ export const pages = {
   },
   download: {
     path: '/download',
-    updated: '2026-11-22',
+    updated: '2026-11-30',
     num: '02',
     label: 'Download',
     tab: 'Download Arakun for Linux, Windows and macOS',
@@ -99,7 +99,7 @@ export const pages = {
   },
   changelog: {
     path: '/changelog',
-    updated: '2026-11-22',
+    updated: '2026-11-30',
     num: '03',
     label: 'Changelog',
     tab: 'Arakun changelog: every release, newest first',
@@ -110,7 +110,7 @@ export const pages = {
   },
   blog: {
     path: '/blog',
-    updated: '2026-11-22',
+    updated: '2026-11-30',
     num: '04',
     label: 'Blog',
     tab: 'Blog: benchmarks and engineering notes · Arakun',
@@ -158,6 +158,7 @@ export const installCommands = {
   server: `curl -fsSL ${site.installServerUrl} | sh`,
 }
 
+/** Why Arakun, in four points: the Markdown copies of the home and features pages (src/markdown.ts). */
 export const pillars = [
   {
     title: 'Many agents, one place',
@@ -176,6 +177,27 @@ export const pillars = [
     body: 'A GPU-rendered Rust app, not a web view, with a keyboard-first palette for everything.',
   },
 ]
+
+/**
+ * The headline numbers of the benchmark post, content/blog/arakun-vs-t3code-vs-orca-benchmark.mdx.
+ * They hold for the version measured, so the home page says which. Change both together.
+ */
+export const benchmark = {
+  slug: 'arakun-vs-t3code-vs-orca-benchmark',
+  version: '0.18.1',
+  setup: 'Linux, native Wayland, hardware GPU',
+  compared: 'T3 Code v0.1.11 and Orca v1.4.269',
+  launch: [
+    { name: 'Arakun', value: 309 },
+    { name: 'T3 Code', value: 779 },
+    { name: 'Orca', value: 1451 },
+  ],
+  terminals: [
+    { name: 'Arakun', value: 136 },
+    { name: 'T3 Code', value: 912 },
+    { name: 'Orca', value: 996 },
+  ],
+} as const
 
 export const sessions = [
   {

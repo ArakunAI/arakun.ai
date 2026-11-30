@@ -4,7 +4,7 @@ import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
 import { pageDescription, pageUrl } from '#/seo'
-import { agentList, agents, installCommands, pages, pillars, site } from '#/site'
+import { agentList, agents, benchmark, installCommands, pages, pillars, site } from '#/site'
 import { proFeatures } from '#/waitlist'
 
 const MARKDOWN_TYPES = new Set(['text/markdown', 'text/x-markdown'])
@@ -107,6 +107,10 @@ ${site.name} is a native GPU-rendered Rust app (GPUI) for Linux, Windows and mac
 ## Why ${site.name}
 
 ${pillars.map((pillar) => `- **${pillar.title}:** ${pillar.body}`).join('\n')}
+
+## Speed
+
+${site.name} v${benchmark.version} opens a project in ${benchmark.launch[0].value} ms and uses ${benchmark.terminals[0].value} MiB with 10 live terminals, against ${benchmark.compared} on ${benchmark.setup}. Method and full numbers: ${pageUrl(`/blog/${benchmark.slug}`)}
 
 ## Supported agents
 

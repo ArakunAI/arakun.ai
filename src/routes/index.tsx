@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import type { CSSProperties } from 'react'
 import { HeroDemo } from '#/components/HeroDemo'
+import { ProofBand, SpeedBars, WorktreeScene } from '#/components/home'
 import {
   AppShot,
-  Eyebrow,
   GetArakun,
   InstallBand,
-  Principle,
   SessionRow,
   step,
   useLatest,
@@ -13,7 +13,7 @@ import {
   Words,
 } from '#/components/ui'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
-import { agents, pillars, sessions, site } from '#/site'
+import { agents, benchmark, sessions, site } from '#/site'
 
 export const Route = createFileRoute('/')({
   head: () =>
@@ -29,6 +29,8 @@ export const Route = createFileRoute('/')({
 
 // The benefit first: site.line stays the tagline in titles, metadata and the docs.
 const HEADLINE = 'Run your coding agents side by side.'
+// The crop shows the diff at about twice its size, so it needs the full-size capture.
+const ZOOM_SIZES = '(min-width: 1280px) 2300px, 200vw'
 
 function Home() {
   const platform = useVisitorPlatform()
@@ -66,39 +68,80 @@ function Home() {
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="" data-section="app">
-        <div className="stack" style={{ maxWidth: 720 }}>
-          <Eyebrow label="The app" num="01" />
-          <h2 className="h2">Many agents. One calm window.</h2>
+      <ProofBand />
+
+      <section className="wrap section split" data-reveal="" data-section="worktrees">
+        <div className="stack">
+          <span className="mono-label eyebrow">Worktrees</span>
+          <h2 className="h2">Side by side, never in each other's way.</h2>
           <p className="lead">
-            Pick an agent and a model, write the task, and start. Arakun makes the worktree, runs
-            the session and keeps the diff ready for review.
+            Every session gets its own git worktree and branch. Agents edit, build and test at the
+            same time, and none of them touches another's files.
           </p>
+          <a className="go" href={`${site.docsUrl}/projects-and-worktrees`}>
+            How worktrees work
+          </a>
         </div>
-        <div style={{ marginTop: 'var(--spacing-12)' }}>
-          <AppShot />
-        </div>
+        <WorktreeScene />
       </section>
 
-      <section className="wrap section grid-4" data-reveal="" data-section="pillars">
-        {pillars.map((pillar, i) => (
-          <Principle key={pillar.title} num={`0${i + 1}`} {...pillar} />
-        ))}
+      <section className="wrap section" data-reveal="" data-section="review">
+        <div className="stack" style={{ maxWidth: 720 }}>
+          <span className="mono-label eyebrow">Review</span>
+          <h2 className="h2">Read every change before it lands.</h2>
+          <p className="lead">
+            A session's diff opens in a tab, next to the files it changed. Commit, open a pull
+            request or merge from the same panel.
+          </p>
+          <a className="go" href={`${site.docsUrl}/review-the-work`}>
+            Review the work
+          </a>
+        </div>
+        <div className="review-shot">
+          <AppShot className="zoom" name="diff" sizes={ZOOM_SIZES} />
+        </div>
       </section>
 
       <section className="wrap section split" data-reveal="" data-section="away">
         <div className="stack">
-          <Eyebrow label="While you are away" num="02" />
+          <span className="mono-label eyebrow">While you are away</span>
           <h2 className="h2">It tells you what happened. Then it stops.</h2>
-          <p className="lead" style={{ maxWidth: 480 }}>
+          <p className="lead">
             Every message names the agent, the place and the result. You get it in the Dynamic
             Island, in the Inbox and on your phone.
           </p>
+          <a className="go" href={`${site.docsUrl}/dynamic-island`}>
+            The Dynamic Island
+          </a>
         </div>
         <div className="feed">
-          {sessions.map((session) => (
-            <SessionRow key={session.text} {...session} />
+          {sessions.map((session, i) => (
+            <div className="feed-in" key={session.text} style={{ '--i': i } as CSSProperties}>
+              <SessionRow {...session} />
+            </div>
           ))}
+        </div>
+      </section>
+
+      <section className="wrap section split" data-reveal="" data-section="speed">
+        <div className="stack">
+          <span className="mono-label eyebrow">Native</span>
+          <h2 className="h2">A Rust app, not a web page.</h2>
+          <p className="lead">
+            Arakun draws on the GPU. It opens in a third of a second and stays small with many
+            terminals open.
+          </p>
+          <Link className="go" params={{ slug: benchmark.slug }} to="/blog/$slug">
+            Read the benchmark
+          </Link>
+        </div>
+        <div className="speed">
+          <SpeedBars rows={benchmark.launch} title="Open a project" unit="ms" />
+          <SpeedBars rows={benchmark.terminals} title="Memory with 10 terminals" unit="MiB" />
+          <p className="speed-note">
+            Arakun v{benchmark.version}, {benchmark.compared}, on {benchmark.setup}. Lower is
+            better.
+          </p>
         </div>
       </section>
 
