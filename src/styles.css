@@ -3418,6 +3418,8 @@ svg {
 .stat-value {
   font-size: var(--text-2xl);
   font-weight: 600;
+  /* Equal-width digits, so a counting number keeps its width. */
+  font-variant-numeric: tabular-nums;
   color: var(--color-accent-ink);
   letter-spacing: var(--tracking-tight);
 }
@@ -3794,6 +3796,62 @@ svg {
 .bench-data[data-highlight='5'] td:nth-child(5) {
   font-weight: 600;
   color: var(--color-accent-ink);
+}
+
+/* Figure entrances: useReveal in blog-mdx.tsx sets data-enter to "armed" (the start state)
+   on a figure below the fold, then to "play". Without it the figure is simply finished.
+   Only opacity, transform and color change, so nothing around a figure moves. Transitions
+   run only in "play": arming is instant, so a figure never fades out on its way in. */
+[data-enter='play'] .bench-fill {
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease) calc(var(--i, 0) * 90ms);
+}
+[data-enter='armed'] .bench-fill {
+  transform: scaleX(0);
+}
+[data-enter='play'] .bench-val {
+  transition: opacity 0.4s var(--ease) calc(var(--i, 0) * 90ms + 450ms);
+}
+[data-enter='armed'] .bench-val {
+  opacity: 0;
+}
+[data-enter='play'] .flow-box,
+[data-enter='play'] .layer {
+  transition:
+    opacity 0.5s var(--ease) calc(var(--i, 0) * 140ms),
+    transform 0.5s var(--ease) calc(var(--i, 0) * 140ms);
+}
+[data-enter='play'] .flow-arrow {
+  transition: opacity 0.3s var(--ease) calc(var(--i, 0) * 140ms - 70ms);
+}
+[data-enter='armed'] .flow-box {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+[data-enter='armed'] .flow-arrow {
+  opacity: 0;
+}
+[data-enter='armed'] .layer {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-enter='play'] tbody tr {
+  transition: opacity 0.4s var(--ease) calc(var(--i, 0) * 60ms);
+}
+[data-enter='armed'] tbody tr {
+  opacity: 0;
+}
+/* The highlighted column turns accent after the rows are in. */
+.bench-data[data-enter='play'] td {
+  transition: color 0.5s var(--ease) calc(var(--n, 0) * 60ms + 250ms);
+}
+.bench-data[data-enter='armed'] td {
+  color: var(--color-text-muted);
+}
+@media (max-width: 720px) {
+  [data-enter='armed'] .flow-box {
+    transform: translateY(-12px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
