@@ -33,7 +33,7 @@ export const Route = createFileRoute('/')({
 // The benefit first: site.line stays the tagline in titles, metadata and the docs.
 const HEADLINE = 'Run your coding agents side by side.'
 // The crop shows the diff at about twice its size, so it needs the full-size capture.
-const ZOOM_SIZES = '(min-width: 1280px) 2300px, 200vw'
+const ZOOM_SIZES = '(min-width: 1440px) 2624px, 200vw'
 
 function Home() {
   const platform = useVisitorPlatform()
