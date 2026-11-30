@@ -454,6 +454,7 @@ export function AppShot({
   const onDark = capture(name, theme === 'match' ? 'dark' : 'light')
   const onLight = capture(name, theme === 'match' ? 'light' : 'dark')
   const loading = eager ? 'eager' : 'lazy'
+  // suppressHydrationWarning on the images: the script in __root marks them loaded before React hydrates.
   // An eager shot is the largest thing on the first screen: fetch it before the rest.
   const fetchPriority = eager ? 'high' : 'auto'
   return (
@@ -471,6 +472,7 @@ export function AppShot({
         sizes={sizes}
         src={onDark.src}
         srcSet={onDark.srcSet}
+        suppressHydrationWarning
         width={2876}
       />
       <img
@@ -482,6 +484,7 @@ export function AppShot({
         sizes={sizes}
         src={onLight.src}
         srcSet={onLight.srcSet}
+        suppressHydrationWarning
         width={2876}
       />
     </div>
@@ -530,6 +533,7 @@ export function ShotCrop({
             sizes={`(min-width: 1280px) ${Math.round(1152 / w)}px, ${Math.round(100 / w)}vw`}
             src={shot.src}
             srcSet={shot.srcSet}
+            suppressHydrationWarning
             width={2876}
           />
         )

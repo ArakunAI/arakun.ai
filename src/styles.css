@@ -181,6 +181,24 @@ svg {
   }
 }
 
+/* Lazy images fade in from a blur once they have loaded, instead of popping in. The
+   script in __root sets data-img-fade and marks each image data-loaded; without it, or
+   with reduced motion, nothing is hidden. Eager images are the first screen's largest, so
+   they never wait. A transition, not an animation: an image of the other theme that comes
+   back from display: none must not fade again. It keeps the cover's hover zoom. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-img-fade] img[loading='lazy'] {
+    transition:
+      opacity 0.6s var(--ease),
+      filter 0.8s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  :root[data-img-fade] img[loading='lazy']:not([data-loaded]) {
+    opacity: 0;
+    filter: blur(16px);
+  }
+}
+
 /* Page changes. The router starts a view transition with the type `page` and one type for
    the move (src/view-transition.ts). The old page leaves fast and the new one settles in
    behind it. Every rule asks for `page`, so the theme switch keeps its plain cross-fade. */
@@ -860,6 +878,7 @@ svg {
 .shot {
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-shot);
@@ -2415,6 +2434,7 @@ svg {
 .crop {
   position: relative;
   overflow: hidden;
+  background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-shot);
