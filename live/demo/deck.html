@@ -215,7 +215,10 @@
   #p-questions { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
   #p-questions .q { padding: 10px 12px; border-radius: 8px; background: #151515; border: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
   #p-questions .q.new { border-color: var(--amber); }
-  #p-questions .q small { display: block; margin-top: 4px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
+  #p-questions .q small { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
+  #p-questions .q.onair { border-color: var(--amber); background: rgba(255, 181, 71, .1); }
+  #p-side #p-questions .q button { padding: 4px 10px; font-size: 12px; }
+  #p-side #p-qr[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 
   @media (prefers-reduced-motion: reduce) {
     .a, .mark::after, .wall, .slide { transition: none !important; }
@@ -564,6 +567,10 @@ Thank you, Brittany. Thanks, everyone.">
     <label class="p-follow"><input type="checkbox" id="p-follow" checked> The page follows the slides</label>
     <div class="eyebrow">OBS overlay · demo.arakun.dev/overlay</div>
     <button id="p-overlay" aria-pressed="false" title="Show the slides over the screen capture (O)">Slides on stream: off</button>
+    <div class="p-row" style="grid-template-columns:1fr 1fr">
+      <button id="p-qr" aria-pressed="false" title="The QR card for demo.arakun.dev, bottom right (Q)">QR on stream: off</button>
+      <button id="p-qhide" disabled title="Take the question card off the stream">Hide question</button>
+    </div>
     <button id="p-overlay-url" title="The browser source URL for OBS, with its own key">Copy the OBS overlay URL</button>
     <div class="eyebrow">Live votes</div>
     <div id="p-live" class="p-mono">Waiting for the vote page…</div>
@@ -578,7 +585,7 @@ Thank you, Brittany. Thanks, everyone.">
     <div class="eyebrow">Questions from the page <span id="p-qcount"></span></div>
     <div id="p-questions"><button id="p-qauth">Show questions</button></div>
     <button id="p-reset-votes">Reset votes</button>
-    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · O overlay · + − text size · 1–4 winner · 0 live</div>
+    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · O overlay · Q QR · + − text size · 1–4 winner · 0 live</div>
   </div>
 </div>
 
@@ -724,7 +731,7 @@ Thank you, Brittany. Thanks, everyone.">
           document.getElementById('p-rx').textContent = rxCount + ' so far · last: ' +
             Object.entries(tally).map(([k, n]) => RX_LABEL[k] + ' ' + n).join(' · ');
         } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          floatReactions(data.reactions);
+          if (!isEmbed) floatReactions(data.reactions);
         }
       }
       rxSince = data.lastReaction || 0;
@@ -928,12 +935,19 @@ Thank you, Brittany. Thanks, everyone.">
 
     // The OBS overlay: O (or the button) lays the current slide over the screen capture.
     // While it is on, every slide change goes to the overlay too.
-    let overlayOn = false;
+    let overlayOn = false, qrOn = false, onAir = 0;
     const overlayBtn = document.getElementById('p-overlay');
-    const showOverlay = on => {
-      overlayOn = on;
-      overlayBtn.setAttribute('aria-pressed', String(on));
-      overlayBtn.textContent = 'Slides on stream: ' + (on ? 'ON' : 'off');
+    const qrBtn = document.getElementById('p-qr');
+    // Mirrors the overlay's state: slides, QR card, and the question on air.
+    const showOverlay = d => {
+      overlayOn = Boolean(d.on); qrOn = Boolean(d.qr); onAir = d.question ? d.question.id : 0;
+      overlayBtn.setAttribute('aria-pressed', String(overlayOn));
+      overlayBtn.textContent = 'Slides on stream: ' + (overlayOn ? 'ON' : 'off');
+      qrBtn.setAttribute('aria-pressed', String(qrOn));
+      qrBtn.textContent = 'QR on stream: ' + (qrOn ? 'ON' : 'off');
+      document.getElementById('p-qhide').disabled = !onAir;
+      document.querySelectorAll('#p-questions .q').forEach(el => el.classList.toggle('onair', Number(el.dataset.id) === onAir));
+      document.querySelectorAll('#p-questions [data-show]').forEach(b => { b.textContent = Number(b.dataset.show) === onAir ? 'On stream' : 'Show on stream'; });
     };
     async function sendOverlay(body) {
       const token = demoToken();
@@ -945,7 +959,7 @@ Thank you, Brittany. Thanks, everyone.">
         });
         if (r.status === 401) { forgetToken(); overlayBtn.textContent = 'Wrong token'; return; }
         if (!r.ok) throw new Error(r.status);
-        showOverlay((await r.json()).on);
+        showOverlay(await r.json());
       } catch (e) {
         overlayBtn.textContent = 'Overlay not reached (' + e.message + ')';
       }
@@ -963,13 +977,23 @@ Thank you, Brittany. Thanks, everyone.">
       catch (err) { prompt('The OBS overlay URL:', url); }
       setTimeout(() => { e.target.textContent = 'Copy the OBS overlay URL'; }, 2500);
     };
-    const toggleOverlay = () => { showOverlay(!overlayOn); sendOverlay({ on: overlayOn, slide: idx }); };
+    const toggleOverlay = () => sendOverlay({ on: !overlayOn, slide: idx });
+    const toggleQr = () => sendOverlay({ qr: !qrOn });
     overlayBtn.onclick = toggleOverlay;
+    qrBtn.onclick = toggleQr;
+    document.getElementById('p-qhide').onclick = () => sendOverlay({ question: null });
+    // A question goes on stream only when you pick it here.
+    document.getElementById('p-questions').addEventListener('click', e => {
+      const b = e.target.closest('[data-show]');
+      if (b) sendOverlay({ question: Number(b.dataset.show) === onAir ? null : Number(b.dataset.show) });
+    });
     addEventListener('keydown', e => {
-      if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'o' || e.key === 'O')) toggleOverlay();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'o' || e.key === 'O') toggleOverlay();
+      else if (e.key === 'q' || e.key === 'Q') toggleQr();
     });
     overlaySlide = () => { if (overlayOn) sendOverlay({ slide: idx }); };
-    fetch(BASE + '/overlay', { cache: 'no-store' }).then(r => r.json()).then(d => showOverlay(Boolean(d.on))).catch(() => {});
+    fetch(BASE + '/overlay', { cache: 'no-store' }).then(r => r.json()).then(showOverlay).catch(() => {});
 
     // Questions from the page. Only the presenter reads them, with the reset token.
     let lastQ = 0, qTimer = null;
@@ -981,8 +1005,9 @@ Thank you, Brittany. Thanks, everyone.">
         const { questions } = await r.json();
         document.getElementById('p-qcount').textContent = questions.length ? '· ' + questions.length : '';
         box.innerHTML = questions.length ? questions.map(q =>
-          '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + '">' + esc(q.text) +
-          '<small>' + new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</small></div>').join('')
+          '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + (q.id === onAir ? ' onair' : '') + '" data-id="' + q.id + '">' + esc(q.text) +
+          '<small>' + new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+          '<button data-show="' + q.id + '">' + (q.id === onAir ? 'On stream' : 'Show on stream') + '</button></small></div>').join('')
           : '<div class="p-mono">No questions yet.</div>';
         if (questions.length) lastQ = Math.max(lastQ, questions[0].id);
       } catch (e) { /* keep the last list; try again next round */ }
