@@ -1,7 +1,8 @@
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { MOOD_EVENT } from './Celebrate'
-import { HeroRaccoon, RaccoonArt } from './HeroRaccoon'
+import { HeroRaccoon } from './HeroRaccoon'
+import { RaccoonSvg } from './raccoon-art'
 
 /**
  * The home hero's picture of the app at work, drawn in HTML so it is sharp at every size
@@ -260,7 +261,7 @@ export function HeroDemo() {
                     : { type: 'spring', stiffness: 260, damping: 18 }
                 }
               >
-                <RaccoonArt />
+                <RaccoonSvg />
               </m.div>
             </div>
           )}

@@ -110,18 +110,21 @@ export function Figure({
   width,
   height,
   wide,
+  breakout = wide ? 'wide' : undefined,
 }: {
   alt: string
+  /** Run wider than the text: `wide` up to about 1080px, `full` to the window's edges. */
+  breakout?: 'wide' | 'full'
   caption?: string
   /** The image's size in pixels, so the page does not jump while it loads. */
   height: number
   src: string
   width: number
-  /** Let the image run wider than the text column on large screens. */
+  /** The same as `breakout="wide"`, kept for posts that use it. */
   wide?: boolean
 }) {
   return (
-    <figure className="blog-figure" data-wide={wide ? 'true' : undefined}>
+    <figure className="blog-figure" data-breakout={breakout}>
       <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>

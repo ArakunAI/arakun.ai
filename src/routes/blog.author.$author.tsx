@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { authorPath, getAuthor, postsByAuthor } from '#/blog'
-import { AuthorCard, PostGrid } from '#/components/blog'
+import { AuthorCard, PostList } from '#/components/blog'
 import { InstallBand } from '#/components/ui'
 import { blogAuthor, pageHead } from '#/seo'
 import { pages, site } from '#/site'
@@ -46,7 +46,7 @@ function AuthorPage() {
         <h2 className="mono-label blog-section-title">
           {list.length} {list.length === 1 ? 'post' : 'posts'}
         </h2>
-        <PostGrid eagerFirst posts={list} />
+        <PostList eagerFirst posts={list} />
       </section>
       <div className="blog-end" />
       <InstallBand />

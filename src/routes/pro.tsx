@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import type { FormEvent } from 'react'
 import { useId, useState } from 'react'
+import { track } from '#/analytics'
 import { Eyebrow, InstallBand, StatusPill, step, Words } from '#/components/ui'
 import { innerPageHead } from '#/seo'
 import { pages, site } from '#/site'
@@ -52,7 +53,7 @@ const faq = [
 function Pro() {
   return (
     <>
-      <section className="wrap pro-hero">
+      <section className="wrap pro-hero" data-section="pro-hero">
         <div className="ph">
           <div className="rise">
             <Eyebrow label={page.label} num={page.num} />
@@ -70,7 +71,7 @@ function Pro() {
         <Layers />
       </section>
 
-      <section className="wrap section" data-reveal="">
+      <section className="wrap section" data-reveal="" data-section="pro-features">
         <div className="stack">
           <Eyebrow label="What Pro adds" num="01" />
           <h2 className="h2">For when one computer is not enough</h2>
@@ -94,7 +95,7 @@ function Pro() {
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="">
+      <section className="wrap section" data-reveal="" data-section="pro-free">
         <div className="stack">
           <Eyebrow label="Still free" num="02" />
           <h2 className="h2">The app stays free</h2>
@@ -133,14 +134,21 @@ function Pro() {
         </div>
       </section>
 
-      <section className="wrap section about-split" data-reveal="">
+      <section className="wrap section about-split" data-reveal="" data-section="pro-faq">
         <div className="stack">
           <Eyebrow label="Questions" num="03" />
           <h2 className="h2">Before you sign up</h2>
         </div>
         <div className="pro-faq">
           {faq.map((item) => (
-            <details key={item.q}>
+            <details
+              key={item.q}
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  track('faq opened', { question: item.q })
+                }
+              }}
+            >
               <summary>{item.q}</summary>
               <p>{item.a}</p>
             </details>
@@ -219,6 +227,7 @@ function Waitlist() {
           website: String(form.get('website') ?? ''),
         },
       })
+      track('waitlist joined', { interests: interests.join(',') || null })
       setState({ kind: 'done' })
     } catch (error) {
       const message =
