@@ -13,6 +13,7 @@ import {
   Words,
 } from '#/components/ui'
 import { WorktreeSection } from '#/components/WorktreeScene'
+import { docPath } from '#/docs-data'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
 import { agents, benchmark, sessions, site } from '#/site'
 
@@ -61,7 +62,7 @@ function Home() {
             <ul aria-label="Works with" className="agents rise" style={step(2, 480)}>
               {agents.map((agent) => (
                 <li key={agent.slug}>
-                  <a href={`${site.docsUrl}/${agent.slug}`}>{agent.name}</a>
+                  <a href={docPath(agent.slug)}>{agent.name}</a>
                 </li>
               ))}
             </ul>
@@ -83,7 +84,7 @@ function Home() {
             Every session gets its own git worktree and branch. Agents edit, build and test at the
             same time, and none of them touches another's files.
           </p>
-          <a className="go" href={`${site.docsUrl}/projects-and-worktrees`}>
+          <a className="go" href={docPath('projects-and-worktrees')}>
             How worktrees work
           </a>
         </div>
@@ -97,7 +98,7 @@ function Home() {
             A session's diff opens in a tab, next to the files it changed. Commit, open a pull
             request or merge from the same panel.
           </p>
-          <a className="go" href={`${site.docsUrl}/review-the-work`}>
+          <a className="go" href={docPath('review-the-work')}>
             Review the work
           </a>
         </div>
@@ -114,7 +115,7 @@ function Home() {
             Every message names the agent, the place and the result. You get it in the Dynamic
             Island, in the Inbox and on your phone.
           </p>
-          <a className="go" href={`${site.docsUrl}/dynamic-island`}>
+          <a className="go" href={docPath('dynamic-island')}>
             The Dynamic Island
           </a>
         </div>

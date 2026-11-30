@@ -31,6 +31,8 @@ const POSTS_ID = 'virtual:blog/posts'
 const MARKDOWN_ID = 'virtual:blog/markdown'
 const BODIES_ID = 'virtual:blog/bodies'
 const VIRTUAL_IDS = [POSTS_ID, MARKDOWN_ID, BODIES_ID]
+// Only posts: the docs (vite/docs.ts) compile with their own plugins.
+const POST_FILE = /\/content\/blog\/[^/]+\.mdx$/u
 const resolved = (id: string) => `\0${id}`
 
 const WORDS_PER_MINUTE = 220
@@ -56,7 +58,7 @@ interface Frontmatter {
 }
 
 /** Gives every h2 and h3 an id, numbered when two headings share a text, so the contents can link to them. */
-function remarkHeadingIds() {
+export function remarkHeadingIds() {
   return (tree: Root) => {
     const seen = new Map<string, number>()
     visit(tree, (node) => {
@@ -74,7 +76,7 @@ function remarkHeadingIds() {
 
 export const remarkPlugins = [remarkFrontmatter, remarkGfm, remarkHeadingIds]
 
-function visit(node: Nodes, fn: (node: Nodes) => void) {
+export function visit(node: Nodes, fn: (node: Nodes) => void) {
   fn(node)
   if ('children' in node) {
     for (const child of node.children) {
@@ -83,14 +85,18 @@ function visit(node: Nodes, fn: (node: Nodes) => void) {
   }
 }
 
-function textOf(node: Nodes): string {
+export function textOf(node: Nodes): string {
   if ('value' in node && (node.type === 'text' || node.type === 'inlineCode')) {
     return node.value
   }
   return 'children' in node ? node.children.map((child) => textOf(child as Nodes)).join('') : ''
 }
 
-const parser = unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).use(remarkGfm)
+export const parser = unified()
+  .use(remarkParse)
+  .use(remarkMdx)
+  .use(remarkFrontmatter)
+  .use(remarkGfm)
 
 // ---- Components as Markdown ----
 
@@ -385,7 +391,7 @@ export function blog(): Plugin[] {
   return [
     {
       enforce: 'pre',
-      ...mdx({ remarkPlugins }),
+      ...mdx({ remarkPlugins, include: POST_FILE }),
     } as Plugin,
     blogContent(),
   ]
