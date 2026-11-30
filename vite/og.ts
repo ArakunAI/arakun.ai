@@ -8,7 +8,8 @@ import { runnerImport } from 'vite'
 import type * as Cards from '../src/og-cards'
 import { blogContent } from './blog'
 import { docsContent } from './docs'
-import { arts, color, el, type Node } from './og-art'
+import type { Node } from './og-art'
+import { arts, color, el } from './og-art'
 
 type OgCard = Cards.OgCard
 

@@ -13,9 +13,9 @@ the label strings in Linear. The labels are workspace labels, so every team shar
 
 The two category roles map to labels that already exist in Linear:
 
-| Role          | Label in Linear                                         |
-| ------------- | ------------------------------------------------------- |
-| `bug`         | `Bug`                                                   |
+| Role          | Label in Linear                                          |
+| ------------- | -------------------------------------------------------- |
+| `bug`         | `Bug`                                                    |
 | `enhancement` | `Feature` (something new) or `Improvement` (made better) |
 
 When a skill mentions a role (for example "apply the AFK-ready triage label"), use the
