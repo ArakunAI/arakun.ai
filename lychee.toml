@@ -1,5 +1,5 @@
-# lychee checks the links in the docs, the blog and the Markdown files. CI runs
-# it twice (.github/workflows/links.yml), and so can you:
+# lychee checks the links in the docs, the blog and the Markdown files. CI
+# doesn't run it; run it yourself:
 #   lychee --root-dir docs docs '*.md' '.github/**/*.md'
 #   lychee --base-url https://arakun.dev content
 # The docs link to each other as /page, which is docs/page.mdx. The blog links
