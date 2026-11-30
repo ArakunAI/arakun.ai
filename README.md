@@ -21,7 +21,7 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 ## Where things are
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
-- `docs/`: the docs at docs.arakun.dev, a Mintlify site written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below. `/docs/<page>` on this site redirects there (`src/routes/docs.$.ts`).
+- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.dev/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, and the `blog.*` pages).
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
@@ -35,23 +35,30 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 ## Writing docs
 
-The docs are a [Mintlify](https://mintlify.com/docs) site in `docs/`, served at
-docs.arakun.dev. Mintlify builds it from `docs/` on `main`; a push deploys it.
+The docs are Mintlify-format MDX in `docs/`, and this site renders them at
+`/docs/<slug>` (`vite/docs.ts`, `src/components/docs.tsx`). Mintlify stays connected to
+the repo: its agent writes and updates pages and opens pull requests, and it builds a
+preview on its own domain. So a page must work for both. See
+`agents/adr/0001-render-the-docs-on-the-site.md`.
 
 - **Add a page:** add `docs/<slug>.mdx` with a `title` and a `description`, then put
-  `<slug>` in its group in `docs/docs.json`. It is served at `/<slug>`, and links to it
-  are `/<slug>`.
-- **Facts:** `variables` in `docs/docs.json` hold the facts `src/site.ts` holds for the
-  website. Write `{{version}}`, `{{installUrl}}` and so on in a page, and bump `version`
-  on a release. Mintlify does not fill them in inside a link's URL, so write those URLs
-  out.
+  `<slug>` in its group in `docs/docs.json`. It is served at `/docs/<slug>`. Link to it
+  as `/<slug>`, the way Mintlify wants; the site moves links under `/docs`.
+- **Facts:** `variables` in `docs/docs.json` hold the facts `src/site.ts` holds. Write
+  `{{version}}`, `{{installUrl}}` and so on in a page. Each must equal its match in
+  `docsVariables` (`src/docs-data.ts`), or the build fails. Mintlify does not fill them
+  in inside a link's URL, so write those URLs out.
 - **Components:** `<Note>`, `<Tip>`, `<Warning>`, `<Danger>`, `<Check>`, `<Steps>` with
   `<Step title="…">`, `<Tabs>` with `<Tab title="…">`, `<Columns>` with `<Card>`,
-  `<AccordionGroup>`, `<CodeGroup>` and `<kbd>`. Leave a blank line inside a component
-  around Markdown.
-- **Look:** `docs/docs.json` sets the Brandbook colors and fonts. `docs/logo/` is the app
-  icon with the wordmark in Geist 600, its letters as outlines so it needs no font.
-  `docs/style.css` adds Geist Mono, the mono group labels and the home page.
+  `<AccordionGroup>` with `<Accordion>`, `<CodeGroup>`, `<Frame>`, `<ParamField>` and
+  `<kbd>`. The build fails on any other. To add one, build it in
+  `src/components/docs-mdx.tsx`, then list it in `docsComponents` (`src/docs-data.ts`)
+  and in `docs/.mintlify/AGENTS.md`, which Mintlify's agent reads. Leave a blank line
+  inside a component around Markdown.
+- **Checks:** the build also fails on a page missing from `docs/docs.json`, a link to a
+  page that doesn't exist and an unknown lucide icon name.
+- **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
+  `docs/logo/` and `docs/style.css` style only Mintlify's preview.
 
 ```sh
 cd docs
@@ -150,8 +157,8 @@ in the footer, and every download button, follow it. No deploy is needed.
   `src/releases.ts`.
 - If GitHub cannot be reached, they use `version` and `site.downloads` in
   `src/site.ts`. Change `version` and `released` there now and then.
-- The docs show `version` from `variables` in `docs/docs.json`. Bump it with each
-  release, or the docs name an old version.
+- The docs show `version` from `variables` in `docs/docs.json`. It must equal
+  `version` in `src/site.ts`, or the build fails, so bump both with each release.
 
 ## Deploys
 

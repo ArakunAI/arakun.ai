@@ -2,6 +2,7 @@ import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
+import { docPath } from '#/docs-data'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
@@ -572,7 +573,7 @@ export function InstallBand({
         </div>
         <div className="a">
           <GetArakun platform={platform} />
-          <a className="go" href={site.docsUrl}>
+          <a className="go" href={docPath('index')}>
             Read the docs
           </a>
         </div>
