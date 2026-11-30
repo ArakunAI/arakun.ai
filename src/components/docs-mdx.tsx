@@ -16,6 +16,7 @@ import {
   Fragment,
   isValidElement,
   useContext,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -76,12 +77,49 @@ const Warning = ({ children }: CalloutProps) => <Callout tone="warning">{childre
 const Danger = ({ children }: CalloutProps) => <Callout tone="danger">{children}</Callout>
 const Check = ({ children }: CalloutProps) => <Callout tone="check">{children}</Callout>
 
+/**
+ * Puts a marker on the item `selector` finds in the box: the box gets `--mark-x`, `--mark-y`,
+ * `--mark-w` and `--mark-h`, and the CSS draws the marker there. It glides from item to item
+ * once it has been placed; the first place is set at once, so it doesn't fly in on load.
+ */
+export function useMarker(box: RefObject<HTMLElement | null>, selector: string, key: unknown) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` is the active item; the effect finds it in the DOM.
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) {
+      return
+    }
+    const place = () => {
+      const item = el.querySelector<HTMLElement>(selector)
+      el.dataset.marked = item ? 'true' : 'false'
+      if (item) {
+        el.style.setProperty('--mark-x', `${item.offsetLeft}px`)
+        el.style.setProperty('--mark-y', `${item.offsetTop}px`)
+        el.style.setProperty('--mark-w', `${item.offsetWidth}px`)
+        el.style.setProperty('--mark-h', `${item.offsetHeight}px`)
+      }
+    }
+    place()
+    const settle = requestAnimationFrame(() => {
+      el.dataset.glide = 'true'
+    })
+    // Fonts load and the window resizes: the item moves without a new key.
+    const resized = new ResizeObserver(place)
+    resized.observe(el)
+    return () => {
+      cancelAnimationFrame(settle)
+      resized.disconnect()
+    }
+  }, [box, selector, key])
+}
+
 function CopyButton({ target }: { target: RefObject<HTMLElement | null> }) {
   const [copied, setCopied] = useState(false)
   return (
     <button
       aria-label={copied ? 'Copied' : 'Copy'}
       className="dx-copy"
+      data-copied={copied || undefined}
       onClick={async () => {
         await navigator.clipboard.writeText(target.current?.textContent ?? '')
         setCopied(true)
@@ -142,10 +180,14 @@ function CodeGroup({ children }: { children: ReactNode }) {
     .map(unwrap)
     .filter((node): node is ReactElement<PreProps> => isValidElement(node))
   const [active, setActive] = useState(0)
+  // Only a tab the reader picks fades in; the first one is simply there.
+  const [picked, setPicked] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const head = useRef<HTMLDivElement>(null)
+  useMarker(head, '[aria-selected="true"]', active)
   return (
     <div className="dx-code">
-      <div className="dx-code-head" role="tablist">
+      <div className="dx-code-head dx-marked" ref={head} role="tablist">
         {blocks.map((block, index) => {
           const name = block.props['data-title'] ?? block.props['data-lang'] ?? `${index + 1}`
           return (
@@ -153,7 +195,10 @@ function CodeGroup({ children }: { children: ReactNode }) {
               aria-selected={index === active}
               className="dx-tab"
               key={name}
-              onClick={() => setActive(index)}
+              onClick={() => {
+                setActive(index)
+                setPicked(true)
+              }}
               role="tab"
               type="button"
             >
@@ -163,7 +208,8 @@ function CodeGroup({ children }: { children: ReactNode }) {
         })}
         <CopyButton target={ref} />
       </div>
-      <div ref={ref} role="tabpanel">
+      {/* A new key per tab, so the panel plays its fade each time it changes. */}
+      <div className={picked ? 'dx-panel' : undefined} key={active} ref={ref} role="tabpanel">
         <InCodeGroup.Provider value={true}>{blocks[active]}</InCodeGroup.Provider>
       </div>
     </div>
@@ -175,15 +221,22 @@ function Tabs({ children }: { children: ReactNode }) {
     isValidElement(node)
   )
   const [active, setActive] = useState(0)
+  // Only a tab the reader picks fades in; the first one is simply there.
+  const [picked, setPicked] = useState(false)
+  const head = useRef<HTMLDivElement>(null)
+  useMarker(head, '[aria-selected="true"]', active)
   return (
     <div className="dx-tabs">
-      <div className="dx-tabs-head" role="tablist">
+      <div className="dx-tabs-head dx-marked" ref={head} role="tablist">
         {tabs.map((tab, index) => (
           <button
             aria-selected={index === active}
             className="dx-tab"
             key={tab.props.title}
-            onClick={() => setActive(index)}
+            onClick={() => {
+              setActive(index)
+              setPicked(true)
+            }}
             role="tab"
             type="button"
           >
@@ -191,7 +244,7 @@ function Tabs({ children }: { children: ReactNode }) {
           </button>
         ))}
       </div>
-      <div className="dx-tabs-body" role="tabpanel">
+      <div className={`dx-tabs-body${picked ? 'dx-panel' : ''}`} key={active} role="tabpanel">
         {tabs[active]}
       </div>
     </div>
