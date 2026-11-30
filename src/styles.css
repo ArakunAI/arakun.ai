@@ -1093,10 +1093,30 @@ svg {
 
 /* Changelog area filter: the blog's chips, with an icon, in one row that scrolls on phones. */
 .cl-filter {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: flex-start;
+  justify-content: space-between;
   padding-top: var(--spacing-12);
 }
 .cl-filter .chip {
   white-space: nowrap;
+}
+.cl-filter .cl-feed {
+  display: inline-flex;
+  flex: none;
+  gap: var(--spacing-2);
+  align-items: center;
+  height: 26px;
+  font-size: var(--text-xs);
+  transition: color 0.2s var(--ease);
+}
+.cl-filter .cl-feed svg {
+  flex: none;
+  max-width: none;
+}
+.cl-filter .cl-feed:hover {
+  color: var(--color-accent-ink);
 }
 .cl-filter .chip .ic {
   flex: none;
@@ -1125,9 +1145,14 @@ svg {
 @media (max-width: 720px) {
   .cl-filter .chips {
     flex-wrap: nowrap;
+    align-self: stretch;
     padding-inline: var(--gutter);
     margin-inline: calc(var(--gutter) * -1);
     overflow-x: auto;
+  }
+  .cl-filter {
+    flex-direction: column;
+    gap: var(--spacing-3);
   }
   .cl-filter .chip {
     flex: none;

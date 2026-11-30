@@ -4,7 +4,14 @@ import { track } from '#/analytics'
 import type { CategoryId } from '#/areas'
 import { categories, categoryOf, isCategory } from '#/areas'
 import type { ReleaseGroup } from '#/changelog'
-import { byWeek, countByCategory, filterReleases, groupReleases, paceOf } from '#/changelog'
+import {
+  byWeek,
+  countByCategory,
+  filterReleases,
+  groupReleases,
+  paceOf,
+  titleOf,
+} from '#/changelog'
 import { useCelebrate } from '#/components/celebrate-context'
 import { Markdown } from '#/components/Markdown'
 import {
@@ -19,10 +26,11 @@ import {
 } from '#/components/ui'
 import type { Release } from '#/releases'
 import { getReleases } from '#/releases'
-import { innerPageHead } from '#/seo'
+import { innerPageHead, pageUrl } from '#/seo'
 import { pages, site } from '#/site'
 
 const page = pages.changelog
+const FEED = '/changelog.xml'
 
 /**
  * The changelog. Its releases come from GitHub: see `releases.ts` for how they
@@ -38,7 +46,22 @@ export const Route = createFileRoute('/changelog')({
     // An explicit undefined: the router keeps a raw key the result leaves out.
     ({ area: isCategory(search.area) ? search.area : undefined }),
   loader: async () => ({ releases: await getReleases(), now: Date.now() }),
-  head: () => innerPageHead(page),
+  head: () => {
+    const head = innerPageHead(page)
+    // Lets a feed reader find the Atom feed from the page's address.
+    return {
+      ...head,
+      links: [
+        ...head.links,
+        {
+          rel: 'alternate',
+          type: 'application/atom+xml',
+          title: `${site.name} changelog`,
+          href: pageUrl(FEED),
+        },
+      ],
+    }
+  },
   component: Changelog,
 })
 
@@ -48,23 +71,6 @@ const shortDay = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 })
-// Built from our own name only. A tag from GitHub never goes into a pattern: braces in it
-// would make RegExp throw.
-const NAME_PREFIX = new RegExp(`^${site.name}\\s+`, 'iu')
-const LEADING_V = /^v/iu
-
-/** True if a release name only repeats its tag, as in "Arakun v0.1.0", "v0.1.0" or "0.1.0". */
-function repeatsTag(name: string, tag: string) {
-  const version = (text: string) => text.replace(LEADING_V, '').toLowerCase()
-  return version(name.replace(NAME_PREFIX, '')) === version(tag)
-}
-
-/** "Arakun v0.1.0" says nothing the version beside it doesn't: prefer the written title. */
-function titleOf(release: Release) {
-  return repeatsTag(release.name, release.tag)
-    ? (release.note?.title ?? release.name)
-    : release.name
-}
 
 /** One stroke glyph per category, drawn on a 24-unit grid. */
 const ICONS: Record<CategoryId, string> = {
@@ -355,6 +361,17 @@ function AreaFilter({ releases, area }: { releases: Release[]; area?: CategoryId
             </li>
           ))}
       </ul>
+      <a className="cl-feed mono-label" href={FEED}>
+        <svg aria-hidden="true" fill="none" height="14" viewBox="0 0 24 24" width="14">
+          <path
+            d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8M6 19h.01"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="2"
+          />
+        </svg>
+        Atom feed
+      </a>
     </nav>
   )
 }
