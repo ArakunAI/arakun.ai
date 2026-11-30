@@ -3511,6 +3511,11 @@ svg {
 .x-post-slot:empty {
   display: none;
 }
+/* X's page sets no color-scheme. When the site is dark, the iframe's scheme differs from
+   it, so the browser paints the iframe white behind X's rounded corners. Matching keeps it see-through. */
+.x-post-slot iframe {
+  color-scheme: light;
+}
 .x-post-card {
   display: flex;
   flex-direction: column;
