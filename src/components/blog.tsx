@@ -7,10 +7,11 @@ import {
   formatMonth,
   postAuthors,
   postCategories,
+  postPath,
   posts,
   postsInCategory,
 } from '#/blog'
-import { ogImagePath } from '#/seo'
+import { ogImagePath, ogThumbPath, ogThumbWidth } from '#/seo'
 import { useGlideToHash } from './ui'
 
 const initials = (name: string) =>
@@ -149,7 +150,12 @@ function Cover({
         fetchPriority={eager ? 'high' : undefined}
         height={630}
         loading={eager ? undefined : 'lazy'}
-        src={ogImagePath(`/blog/${post.slug}`)}
+        // A thumb is 240px beside its row until the row stacks; a card is at most about 700px.
+        sizes={
+          size === 'thumb' ? '(max-width: 640px) 100vw, 240px' : '(max-width: 900px) 100vw, 700px'
+        }
+        src={ogImagePath(postPath(post.slug))}
+        srcSet={`${ogThumbPath(postPath(post.slug))} ${ogThumbWidth}w, ${ogImagePath(postPath(post.slug))} 1200w`}
         suppressHydrationWarning
         width={1200}
       />

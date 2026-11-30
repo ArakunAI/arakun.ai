@@ -503,6 +503,7 @@ export function ShotCrop({
   w,
   h,
   maxWidth,
+  eager,
 }: {
   name: ShotName
   x: number
@@ -511,6 +512,8 @@ export function ShotCrop({
   h: number
   /** For a tall part, such as a side panel, so it doesn't grow taller than the screen. */
   maxWidth?: number
+  /** The first picture on the page is its largest paint: fetch it now, and first. */
+  eager?: boolean
 }) {
   const style = {
     '--x': x,
@@ -527,9 +530,10 @@ export function ShotCrop({
           <img
             alt={shot.alt}
             className={mode === 'dark' ? 'only-dark' : 'only-light'}
+            fetchPriority={eager ? 'high' : 'auto'}
             height={1798}
             key={mode}
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
             // The part fills the frame, so the capture is drawn 1/w times as wide.
             sizes={`(min-width: 1440px) ${Math.round(1312 / w)}px, ${Math.round(100 / w)}vw`}
             src={shot.src}

@@ -1,10 +1,16 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { DocsPage, loadDocsBody } from '#/components/docs'
-import { docsPages, isDocsPage } from '#/docs'
+import { docsPages, groupOf, isDocsPage } from '#/docs'
 import { docPath } from '#/docs-data'
 import { pageHead } from '#/seo'
 
 const TRAILING_SLASHES = /\/+$/u
+
+// Search results cut a title at about 60 characters, so a long one gets the short suffix.
+const docsTabTitle = (topic: string) => {
+  const long = `${topic} · Arakun documentation`
+  return long.length > 60 ? `${topic} · Arakun docs` : long
+}
 
 /**
  * A docs page, from docs/<slug>.mdx. The pages kept the slugs they had on Mintlify, so
@@ -25,9 +31,12 @@ export const Route = createFileRoute('/docs/$')({
     if (!(loaderData && page)) {
       return {}
     }
+    // An agent's page is named after the agent alone; the tab says what it is about.
+    const topic =
+      groupOf(loaderData.slug)?.group === 'Agents' ? `Use ${page.title} in Arakun` : page.title
     return pageHead({
       path: docPath(loaderData.slug),
-      tabTitle: `${page.title} · Arakun docs`,
+      tabTitle: docsTabTitle(topic),
       title: page.title,
       description: page.description,
       ogType: 'article',

@@ -19,7 +19,7 @@ const featureCount = featureGroups.reduce((sum, group) => sum + group.items.leng
 
 /** What each group shows beside its list: a part of a real capture, or what it prints. */
 const visuals: Record<string, ReactNode> = {
-  run: <ShotCrop h={0.6} name="app" w={0.66} x={0.15} y={0.055} />,
+  run: <ShotCrop eager h={0.6} name="app" w={0.66} x={0.15} y={0.055} />,
   review: <ShotCrop h={0.42} name="diff" w={0.62} x={0.15} y={0.05} />,
   notices: (
     <div className="feed">

@@ -12,7 +12,7 @@ export const Route = createFileRoute('/docs/')({
     return page
       ? pageHead({
           path: docPath('index'),
-          tabTitle: 'Arakun docs',
+          tabTitle: 'Arakun documentation: run coding agents side by side',
           title: page.title,
           description: page.description,
           trail: [{ name: 'Docs', path: docPath('index') }],
