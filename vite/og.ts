@@ -8,8 +8,10 @@ import { runnerImport } from 'vite'
 import type * as Cards from '../src/og-cards'
 import { blogContent } from './blog'
 import { docsContent } from './docs'
-import type { Node } from './og-art'
-import { arts, color, el } from './og-art'
+import { arts } from './og-art'
+import type { ArtAssets, Node } from './og-kit'
+import { color, commandLine, el, glowSpot, H, img, W } from './og-kit'
+import { drawScene, sceneImages } from './og-scenes'
 
 type OgCard = Cards.OgCard
 
@@ -17,20 +19,17 @@ type OgCard = Cards.OgCard
  * Renders a link preview card for every page in src/og-cards.ts: emitted into
  * the client build at /og/<page>.png, served on request in dev. The layout is
  * the Brandbook's social card (Doop canvas pr25gtHBtk, "OG card · dark"):
- * black ground, the bare raccoon cropped at the right edge, a mono label, the
- * title and one line.
+ * black ground, a mono label, the title and one line on the left, and on the
+ * right the page's art: a post's cover (vite/og-art.ts), a page's scene
+ * (vite/og-scenes.ts), or else the bare raccoon cropped at the right edge.
  */
-
-const W = 1200
-const H = 630
 
 const require = createRequire(import.meta.url)
 const fontFile = (pkg: string, file: string) =>
   readFile(join(dirname(require.resolve(`${pkg}/package.json`)), 'files', file))
 
-interface Assets {
+interface Assets extends ArtAssets {
   fonts: Parameters<typeof satori>[1]['fonts']
-  raccoon: string
 }
 
 async function loadAssets(root: string): Promise<Assets> {
@@ -48,23 +47,133 @@ async function loadAssets(root: string): Promise<Assets> {
       { name: 'Geist Mono', data: mono, weight: 400, style: 'normal' },
     ],
     raccoon: `data:image/svg+xml;base64,${raccoon.toString('base64')}`,
+    images: {},
   }
 }
 
-/** The name alone gets the full 96 px; page titles step down so they fit beside the raccoon in two lines. */
-function titleSize(title: string) {
-  if (title.length <= 12) {
+// resvg can't decode WebP, so a capture for a card is a PNG in assets/og/.
+const mime: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+}
+
+/** Loads the images a card's scene names, once each: `/…` from public/, anything else from the repo. */
+async function loadImages(root: string, assets: Assets, paths: string[]) {
+  await Promise.all(
+    paths
+      .filter((path) => !assets.images[path])
+      .map(async (path) => {
+        const type = mime[path.split('.').at(-1) ?? '']
+        if (!type) {
+          throw new Error(`og card: ${path} is not a png or jpeg image`)
+        }
+        const data = await readFile(
+          path.startsWith('/') ? join(root, 'public', path) : join(root, path)
+        )
+        assets.images[path] = `data:${type};base64,${data.toString('base64')}`
+      })
+  )
+}
+
+/** A short title beside the big raccoon gets the full 96 px; longer ones, and any beside art, step down to fit in two lines. */
+function titleSize(title: string, beside: boolean) {
+  if (title.length <= 12 && !beside) {
     return 96
   }
-  return title.length <= 16 ? 76 : 60
+  if (title.length <= 16) {
+    return 76
+  }
+  return title.length <= 36 ? 60 : 52
+}
+
+// A sentence ends at . ! or ? before a space, so "claude.ai" stays whole.
+const sentenceEnd = /(?<=[.!?])\s+/u
+
+/**
+ * The line under the title, at most about three lines on the card. A longer one ends
+ * at its last whole sentence that fits, so it never stops mid-word with an ellipsis.
+ */
+export function cardLine(line: string, max = 120) {
+  if (line.length <= max) {
+    return line
+  }
+  const sentences = line.split(sentenceEnd)
+  let fit = ''
+  for (const sentence of sentences) {
+    const next = fit ? `${fit} ${sentence}` : sentence
+    if (next.length > max) {
+      break
+    }
+    fit = next
+  }
+  if (fit) {
+    return fit
+  }
+  // One long sentence: end it at a colon if that leaves enough to say something.
+  const colon = line.lastIndexOf(':', max)
+  if (colon > max / 2) {
+    return `${line.slice(0, colon)}.`
+  }
+  // Else the clamp's ellipsis.
+  return line
+}
+
+/** The raccoon mark and the crumbs: the site faint, the page's own crumbs brighter. */
+function label(parts: string[], assets: Assets): Node {
+  const sep = el('span', { color: color.lineStrong }, '/')
+  return el(
+    'div',
+    {
+      position: 'absolute',
+      left: 72,
+      top: 58,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      fontFamily: 'Geist Mono',
+      fontSize: 20,
+      letterSpacing: 1.6,
+      textTransform: 'uppercase',
+    },
+    [
+      img(assets.raccoon, { width: 41, height: 32, marginRight: 4 }),
+      ...parts.flatMap((part, i) => [
+        ...(i > 0 ? [sep] : []),
+        el('span', { color: i === 0 ? color.faint : color.muted }, part),
+      ]),
+    ]
+  )
+}
+
+/** The bare raccoon, cropped at the right edge: the home card and pages with no art of their own. */
+function bigRaccoon(assets: Assets) {
+  // The mark's viewBox is 184 × 144.
+  return el(
+    'div',
+    { position: 'absolute', left: 0, top: 0, width: W, height: H, display: 'flex' },
+    [
+      glowSpot(1000, 400, 360, 0.1),
+      img(assets.raccoon, { position: 'absolute', right: -110, top: 104, width: 670, height: 524 }),
+    ]
+  )
 }
 
 function layout(card: OgCard, assets: Assets): Node {
-  const size = titleSize(card.title)
   const art = card.art ? arts[card.art] : undefined
+  const size = titleSize(card.title, Boolean(art || card.scene))
   if (card.art && !art) {
     throw new Error(`${card.path}: no cover art named "${card.art}" in vite/og-art.ts`)
   }
+  let stageArt: Node
+  if (art) {
+    stageArt = art(assets)
+  } else if (card.scene) {
+    stageArt = drawScene(card.scene, assets)
+  } else {
+    stageArt = bigRaccoon(assets)
+  }
+  const wide = !(art || card.scene)
   return el(
     'div',
     {
@@ -76,40 +185,15 @@ function layout(card: OgCard, assets: Assets): Node {
       fontFamily: 'Geist',
     },
     [
-      // The mark's viewBox is 184 × 144. A post with cover art shows that instead.
-      art
-        ? art(assets)
-        : el(
-            'img',
-            { position: 'absolute', right: -110, top: 104, width: 670, height: 524 },
-            undefined,
-            {
-              src: assets.raccoon,
-              width: 670,
-              height: 524,
-            }
-          ),
-      el(
-        'div',
-        {
-          position: 'absolute',
-          left: 72,
-          top: 64,
-          fontFamily: 'Geist Mono',
-          fontSize: 20,
-          letterSpacing: 1.6,
-          textTransform: 'uppercase',
-          color: color.faint,
-        },
-        card.label
-      ),
+      stageArt,
+      label(card.label, assets),
       el(
         'div',
         {
           position: 'absolute',
           left: 72,
           bottom: 72,
-          width: art ? 520 : 548,
+          width: wide ? 548 : 520,
           display: 'flex',
           flexDirection: 'column',
           gap: 23,
@@ -135,15 +219,33 @@ function layout(card: OgCard, assets: Assets): Node {
               color: color.muted,
               lineClamp: 3,
             },
-            card.line
+            cardLine(card.line)
           ),
+          ...(card.install
+            ? [
+                el(
+                  'div',
+                  {
+                    display: 'flex',
+                    alignSelf: 'flex-start',
+                    marginTop: 10,
+                    padding: '16px 22px',
+                    background: color.raised,
+                    border: `1px solid ${color.lineStrong}`,
+                    borderRadius: 10,
+                  },
+                  commandLine(card.install, 20)
+                ),
+              ]
+            : []),
         ]
       ),
     ]
   )
 }
 
-async function render(card: OgCard, assets: Assets) {
+async function render(card: OgCard, assets: Assets, root: string) {
+  await loadImages(root, assets, sceneImages(card.scene))
   // satori's types want a ReactNode; a plain { type, props } tree is what it walks.
   const svg = await satori(layout(card, assets) as never, {
     width: W,
@@ -195,7 +297,7 @@ export function ogCards(): Plugin {
           if (!match) {
             return next()
           }
-          const png = await render(match.card, await getAssets())
+          const png = await render(match.card, await getAssets(), root)
           res.setHeader('Content-Type', 'image/png')
           res.setHeader('Cache-Control', 'no-store')
           res.end(png)
@@ -210,7 +312,7 @@ export function ogCards(): Plugin {
       }
       const loaded = await getAssets()
       const cards = await loadCards()
-      const pngs = await Promise.all(cards.map(({ card }) => render(card, loaded)))
+      const pngs = await Promise.all(cards.map(({ card }) => render(card, loaded, root)))
       for (const [i, { file }] of cards.entries()) {
         this.emitFile({ type: 'asset', fileName: file.slice(1), source: pngs[i] })
       }
