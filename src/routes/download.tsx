@@ -9,6 +9,7 @@ import {
   StatusPill,
   useLatest,
 } from '#/components/ui'
+import { docPath } from '#/docs-data'
 import { innerPageHead, softwareApplication } from '#/seo'
 import type { Platform } from '#/site'
 import { pages, site } from '#/site'
@@ -111,7 +112,7 @@ function Download() {
             <InstallLine shell="server" />
           </div>
           <div className="a" style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
-            <a className="btn" data-tone="secondary" href={`${site.docsUrl}/server`}>
+            <a className="btn" data-tone="secondary" href={docPath('server')}>
               Set up the server
             </a>
             {latest.server.x86_64 ? (
@@ -155,7 +156,7 @@ function Download() {
           <h2 className="h2">After the install line</h2>
           <p className="lead">
             Versions, nightlies, uninstalling and the server are in the{' '}
-            <a href={`${site.docsUrl}/install`}>install guide</a>.
+            <a href={docPath('install')}>install guide</a>.
           </p>
         </div>
         <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>

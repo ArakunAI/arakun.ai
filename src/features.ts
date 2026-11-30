@@ -1,3 +1,4 @@
+import { docPath } from '#/docs-data'
 import { site } from '#/site'
 
 /**
@@ -201,4 +202,4 @@ export const featureGroups: FeatureGroup[] = [
   },
 ]
 
-export const featureLink = (item: FeatureItem) => item.href ?? `${site.docsUrl}/${item.doc}`
+export const featureLink = (item: FeatureItem) => item.href ?? docPath(item.doc ?? 'index')
