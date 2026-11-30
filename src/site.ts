@@ -1,7 +1,7 @@
 /** Facts and links the whole site shares. Checked against github.com/ArakunHQ/arakun. */
 const org = 'https://github.com/ArakunHQ'
 const repo = `${org}/arakun`
-const version = '0.18.1'
+const version = '0.34.0'
 const release = `${repo}/releases/download/v${version}`
 
 /** Supported coding agents and their Mintlify doc slugs under docs.arakun.dev. */
