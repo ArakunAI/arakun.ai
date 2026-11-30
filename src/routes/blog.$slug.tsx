@@ -5,15 +5,7 @@ import type { LazyExoticComponent } from 'react'
 import { lazy, Suspense, useRef } from 'react'
 import { usePostRead } from '#/analytics'
 import { getPost, postAuthors, postCategories, postPath, postTabTitle, relatedPosts } from '#/blog'
-import {
-  AuthorCard,
-  Byline,
-  CategoryChips,
-  PostCover,
-  PostGrid,
-  Toc,
-  TocDisclosure,
-} from '#/components/blog'
+import { AuthorCard, Byline, CategoryChips, PostGrid, Toc, TocDisclosure } from '#/components/blog'
 import { mdxComponents } from '#/components/blog-mdx'
 import { InstallBand } from '#/components/ui'
 import { blogPosting, pageHead } from '#/seo'
@@ -88,9 +80,6 @@ function BlogPostPage() {
         <p className="lead">{post.description}</p>
         <Byline post={post} showUpdated />
       </header>
-      <div className="wrap blog-cover">
-        <PostCover post={post} />
-      </div>
 
       <div className="wrap blog-body">
         <aside className="blog-aside">
