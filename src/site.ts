@@ -81,7 +81,6 @@ export const pages = {
   features: {
     path: '/features',
     updated: '2026-11-30',
-    num: '01',
     label: 'Features',
     tab: 'Features: many coding agents in one window · Arakun',
     title: 'Everything Arakun does',
@@ -90,7 +89,6 @@ export const pages = {
   download: {
     path: '/download',
     updated: '2026-11-30',
-    num: '02',
     label: 'Download',
     tab: 'Download Arakun for Linux, Windows and macOS',
     // Not "Install Arakun": that is the title of the install page in the docs.
@@ -100,7 +98,6 @@ export const pages = {
   changelog: {
     path: '/changelog',
     updated: '2026-11-30',
-    num: '03',
     label: 'Changelog',
     tab: 'Arakun changelog: every release, newest first',
     title: 'What changed',
@@ -111,7 +108,6 @@ export const pages = {
   blog: {
     path: '/blog',
     updated: '2026-11-30',
-    num: '04',
     label: 'Blog',
     tab: 'Blog: benchmarks and engineering notes · Arakun',
     title: 'Engineering notes',
@@ -122,7 +118,6 @@ export const pages = {
   privacy: {
     path: '/privacy',
     updated: '2026-11-30',
-    num: '05',
     label: 'Privacy',
     tab: 'Privacy: what arakun.dev and the app collect · Arakun',
     title: 'Privacy',
@@ -133,7 +128,6 @@ export const pages = {
   about: {
     path: '/about',
     updated: '2026-11-30',
-    num: '06',
     label: 'About',
     tab: 'About Arakun: who builds it and why',
     title: 'Two people, many agents',
@@ -142,7 +136,6 @@ export const pages = {
   pro: {
     path: '/pro',
     updated: '2026-11-27',
-    num: '07',
     label: 'Pro',
     tab: 'Arakun Pro: cloud machines, teams and more · Waitlist',
     title: 'Arakun Pro is coming',

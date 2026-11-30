@@ -13,6 +13,8 @@ export const Route = createFileRoute('/features')({
   component: Features,
 })
 
+const featureCount = featureGroups.reduce((sum, group) => sum + group.items.length, 0)
+
 /** What each group shows beside its list: a part of a real capture, or what it prints. */
 const visuals: Record<string, ReactNode> = {
   run: <ShotCrop h={0.6} name="app" w={0.66} x={0.15} y={0.055} />,
@@ -49,7 +51,7 @@ const visuals: Record<string, ReactNode> = {
 function Features() {
   return (
     <>
-      <PageHeader {...page} />
+      <PageHeader {...page} fact={`${featureCount} features`} />
 
       <div className="wrap ref">
         <nav aria-label="On this page" className="ftoc">

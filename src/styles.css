@@ -186,7 +186,7 @@ svg {
   display: flex;
   gap: var(--spacing-3);
 }
-.eb .n {
+.eb .f {
   color: var(--color-accent-ink);
 }
 

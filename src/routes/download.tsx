@@ -54,7 +54,7 @@ function Download() {
   const latest = useLatest()
   return (
     <>
-      <PageHeader {...page} />
+      <PageHeader {...page} fact={`v${latest.version}`} />
 
       <section className="wrap installs" data-section="install-lines">
         <div>

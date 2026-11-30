@@ -12,6 +12,11 @@ export const Route = createFileRoute('/privacy')({
   component: Privacy,
 })
 
+// The day the policy last changed in substance: pages.privacy.updated, shown at the top and bottom.
+const updated = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(
+  new Date(page.updated)
+)
+
 const mail = <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -26,7 +31,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Privacy() {
   return (
     <>
-      <PageHeader label={page.label} lead={page.lead} num={page.num} title={page.title} />
+      <PageHeader
+        fact={`Updated ${updated}`}
+        label={page.label}
+        lead={page.lead}
+        title={page.title}
+      />
       <div className="wrap">
         <article className="prose privacy">
           <Section title="Who runs this site">
@@ -255,7 +265,7 @@ function Privacy() {
             </ul>
           </Section>
 
-          <p className="updated">Last updated November 30, 2026.</p>
+          <p className="updated">Last updated {updated}.</p>
         </article>
       </div>
     </>
