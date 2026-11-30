@@ -158,6 +158,16 @@ Until you share one, pages are served from this computer only, and only the file
 
 Sharing needs an Arakun account, and access is given by hand for now. The first time, Share offers **Request access** and then says where your request stands.
 
+You can also share from a terminal, or let an agent do it when you ask:
+
+```sh
+arakun artifact share <file>             # share the page and print its link
+arakun artifact shares                   # the links you shared
+arakun artifact unshare <id or link>     # take a link down
+```
+
+They use the Arakun account you signed in to in Settings › Account. With a keyring that keeps the sign-in, they work while Arakun is closed. Without one, Arakun keeps the sign-in only while it runs.
+
 The phone page and the iOS and Android apps list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
 
 ### The artifact kit
