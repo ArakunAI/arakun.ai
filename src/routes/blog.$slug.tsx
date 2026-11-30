@@ -94,7 +94,7 @@ function BlogPostPage() {
         <div aria-hidden="true" ref={end} />
       </div>
 
-      <InstallBand section="post-end" />
+      <InstallBand peek section="post-end" />
 
       <footer className="wrap blog-foot">
         <h2 className="mono-label blog-section-title">Written by</h2>

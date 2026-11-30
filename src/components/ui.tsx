@@ -7,6 +7,7 @@ import { downloadPath } from '#/download-links'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
+import { RaccoonSpot } from './raccoon-art'
 import { SiteLink } from './site-link'
 
 export type Tone = 'success' | 'error' | 'attention' | 'draft' | 'accent'
@@ -575,17 +576,21 @@ export function PageHeader({
 
 /** The closing call to install, above the footer on inner pages. */
 /** `section`: the name events from the band carry, so a download can say which page part led to it. */
+/** `peek`: a raccoon looks over the band's top edge, as at the end of a blog post. */
 export function InstallBand({
   note,
   section = 'install-band',
+  peek,
 }: {
   note?: string
+  peek?: boolean
   section?: string
 }) {
   const platform = useVisitorPlatform()
   return (
     <div className="wrap section" data-reveal="" data-section={section}>
-      <section className="ib">
+      <section className="ib" data-peek={peek ? 'true' : undefined}>
+        {peek ? <RaccoonSpot className="ib-peek" size={64} /> : null}
         <div className="t">
           <h2 className="h2">Install Arakun</h2>
           <p className="lead">One line in a terminal. Free and open source under {site.license}.</p>
