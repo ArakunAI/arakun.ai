@@ -1,98 +1,162 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta content="noindex" name="robots">
-    <title>Overlay · Demo Day · Arakun</title>
-    <!--
-  The OBS browser source for the Demo Day talk (demo.arakun.dev/overlay?key=…), laid
-  over the screen capture. It is see-through until the presenter window turns the
-  overlay on; then the current slide fades in over everything and follows the
-  presenter's slide. The key comes from the presenter window's "Copy the OBS overlay
-  URL" and only opens the deck's embed view (live/src/demo.ts).
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Overlay · Demo Day · Arakun</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Geist+Mono:wght@500&display=swap">
+<!--
+  The OBS browser source for the Demo Day talk (demo.arakun.dev/overlay?key=…).
+  Drawn on a 3840 x 2160 canvas and scaled to the source, so set the source to 3840 x 2160
+  (or any 16:9 size). Everything is see-through except what the presenter window turns on:
+  - the current slide, over the whole screen ("Slides on stream", or O);
+  - the QR card, bottom right ("QR on stream");
+  - one question from the page, bottom left ("Show on stream" next to it);
+  - reactions from the page, rising up the right side, always.
+  The key comes from the presenter window's "Copy the OBS overlay URL" and only opens
+  the deck's embed view (live/src/demo.ts).
 -->
-    <style>
-    html,
-    body {
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      background: transparent;
-    }
-    #slides {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      border: 0;
-      opacity: 0;
-      transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    body.on #slides {
-      opacity: 1;
-    }
-    #missing {
-      margin: 24px;
-      font:
-        500 18px system-ui,
-        sans-serif;
-      color: #f2f2f2;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #slides {
-        transition: none;
-      }
-    }
-    </style>
-  </head>
-  <body>
-    <script>
-    'use strict'
-    ;(() => {
-      const key = new URLSearchParams(location.search).get('key')
-      if (!key) {
-        document.body.innerHTML =
-          '<p id="missing">Add ?key= to this URL. Copy it from the presenter window: “Copy the OBS overlay URL”.</p>'
-        return
-      }
-      const frame = document.createElement('iframe')
-      frame.id = 'slides'
-      frame.title = 'Slides'
-      frame.src = '/deck?embed&key=' + encodeURIComponent(key)
-      document.body.appendChild(frame)
+<style>
+  :root { --text: #f2f2f2; --muted: #a3a3a3; --accent: #ffb547; --ink: #151515; --card: rgba(11, 11, 11, .88);
+          --line: #2b2b2b; --ease: cubic-bezier(.2, .8, .2, 1); }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  #canvas { position: fixed; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0;
+            font-family: "Geist", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
 
-      let state = { on: false, slide: 0 }
-      // The deck listens for this and moves to the slide without its own controls.
-      const sendSlide = () =>
-        frame.contentWindow &&
-        frame.contentWindow.postMessage(
-          { type: 'arakun-deck', slide: state.slide },
-          location.origin
-        )
-      frame.addEventListener('load', sendSlide)
+  #slides { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0;
+            transition: opacity .35s var(--ease); pointer-events: none; }
+  body.on #slides { opacity: 1; }
 
-      // Twice a second, so a toggle shows on stream within half a second.
-      async function poll() {
-        try {
-          const r = await fetch('/api/overlay', { cache: 'no-store' })
-          if (!r.ok) {
-            return
-          }
-          const next = await r.json()
-          if (next.slide !== state.slide) {
-            state = next
-            sendSlide()
-          }
-          state = next
-          document.body.classList.toggle('on', state.on)
-        } catch (e) {
-          /* keep what we had; try again */
-        }
-      }
-      poll()
-      setInterval(poll, 500)
-    })()
-    </script>
-  </body>
+  /* Cards slide in from their edge and out again. */
+  .card { position: absolute; bottom: 120px; background: var(--card); border: 2px solid var(--line); border-radius: 32px;
+          box-sizing: border-box; opacity: 0; transition: opacity .45s var(--ease), transform .55s var(--ease); }
+  .eyebrow { font: 500 34px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  #question { left: 120px; width: 1900px; padding: 56px 64px 64px; transform: translateX(-140px); border-color: var(--accent); }
+  #question.show { opacity: 1; transform: none; }
+  #question .eyebrow { color: var(--accent); }
+  #question p { margin: 24px 0 0; font-size: 76px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+
+  #qr { right: 120px; display: flex; align-items: center; gap: 56px; padding: 48px 64px 48px 48px; transform: translateX(140px); }
+  #qr.show { opacity: 1; transform: none; }
+  #qr .code { width: 420px; height: 420px; padding: 24px; box-sizing: border-box; background: #fff; border-radius: 24px; }
+  #qr .url { margin-top: 18px; font: 500 72px "Geist Mono", monospace; letter-spacing: -.01em; }
+  #qr .url b { color: var(--accent); font-weight: 500; }
+  #qr .what { margin-top: 14px; font-size: 48px; color: var(--muted); }
+
+  /* Reactions rise up the right side, above the QR card's height. */
+  #reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .rx { position: absolute; bottom: -120px; padding: 22px 40px; border-radius: 20px; background: var(--card);
+        border: 3px solid var(--accent); color: var(--accent); font: 600 52px "Geist", sans-serif; white-space: nowrap;
+        animation: rx 3.6s var(--ease) forwards; }
+  @keyframes rx {
+    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
+    12% { transform: translate(0, -180px) scale(1); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translate(var(--dx), -1250px) scale(1); opacity: 0; }
+  }
+
+  #missing { position: absolute; left: 120px; top: 120px; font: 600 64px "Geist", sans-serif; }
+  @media (prefers-reduced-motion: reduce) {
+    #slides, .card { transition: none; }
+    .rx { animation-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div id="reactions" aria-hidden="true"></div>
+  <div class="card" id="question" aria-live="polite">
+    <div class="eyebrow">Question from the audience</div>
+    <p id="question-text"></p>
+  </div>
+  <div class="card" id="qr">
+    <div class="code" role="img" aria-label="QR code for demo.arakun.dev"><svg width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#0b0b0b" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM2 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM26 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM26 20h1v1h-1zM2 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM26 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1z"/></svg></div>
+    <div>
+      <div class="eyebrow">Vote, react, ask</div>
+      <div class="url"><b>demo</b>.arakun.dev</div>
+      <div class="what">Open it on your phone.</div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  // Fit the 3840 x 2160 canvas to the source, whatever size OBS gives it.
+  const fit = () => { canvas.style.transform = 'scale(' + Math.min(innerWidth / 3840, innerHeight / 2160) + ')'; };
+  addEventListener('resize', fit); fit();
+
+  const key = new URLSearchParams(location.search).get('key');
+  if (!key) {
+    canvas.innerHTML = '<p id="missing">Add ?key= to this URL. Copy it from the presenter window: “Copy the OBS overlay URL”.</p>';
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.id = 'slides';
+  frame.title = 'Slides';
+  frame.src = '/deck?embed&key=' + encodeURIComponent(key);
+  canvas.prepend(frame);
+
+  let state = { on: false, slide: 0, qr: false, question: null };
+  // The deck listens for this and moves to the slide without its own controls.
+  const sendSlide = () => frame.contentWindow && frame.contentWindow.postMessage({ type: 'arakun-deck', slide: state.slide }, location.origin);
+  frame.addEventListener('load', sendSlide);
+
+  const questionCard = document.getElementById('question');
+  let shownQuestion = 0;
+  function apply(next) {
+    if (next.slide !== state.slide) { state = next; sendSlide(); }
+    state = next;
+    document.body.classList.toggle('on', state.on);
+    document.getElementById('qr').classList.toggle('show', state.qr);
+    const q = state.question;
+    if (q && q.id !== shownQuestion) {
+      // A new question: slide the old one out first, then the new one in.
+      questionCard.classList.remove('show');
+      setTimeout(() => { document.getElementById('question-text').textContent = q.text; questionCard.classList.add('show'); }, shownQuestion ? 450 : 0);
+    } else if (!q) {
+      questionCard.classList.remove('show');
+    }
+    shownQuestion = q ? q.id : 0;
+  }
+
+  // Twice a second, so a toggle shows on stream within half a second.
+  async function pollOverlay() {
+    try {
+      const r = await fetch('/api/overlay', { cache: 'no-store' });
+      if (r.ok) apply(await r.json());
+    } catch (e) { /* keep what we had; try again */ }
+  }
+  pollOverlay();
+  setInterval(pollOverlay, 500);
+
+  // Reactions: the first answer only says where the list ends; later ones bring what is new.
+  const LABEL = { need: 'I need this', wow: 'Wow', more: 'Show me more' };
+  const layer = document.getElementById('reactions');
+  let since = -1;
+  async function pollReactions() {
+    try {
+      const r = await fetch('/api/results' + (since >= 0 ? '?since=' + since : ''), { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      (data.reactions || []).slice(-16).forEach((x, i) => setTimeout(() => {
+        if (layer.childElementCount > 24) return;
+        const el = document.createElement('div');
+        el.className = 'rx';
+        el.textContent = LABEL[x.kind] || 'Wow';
+        el.style.left = (2900 + Math.random() * 380) + 'px';
+        el.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+        // Start above the QR card while it is up, so they never cross it.
+        el.style.bottom = state.qr ? '760px' : '-120px';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 3700);
+      }, i * 200));
+      since = data.lastReaction || 0;
+    } catch (e) { /* try again next round */ }
+  }
+  pollReactions();
+  setInterval(pollReactions, 1500);
+})();
+</script>
+</body>
 </html>

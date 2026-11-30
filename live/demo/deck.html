@@ -215,7 +215,10 @@
   #p-questions { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
   #p-questions .q { padding: 10px 12px; border-radius: 8px; background: #151515; border: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
   #p-questions .q.new { border-color: var(--amber); }
-  #p-questions .q small { display: block; margin-top: 4px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
+  #p-questions .q small { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
+  #p-questions .q.onair { border-color: var(--amber); background: rgba(255, 181, 71, .1); }
+  #p-side #p-questions .q button { padding: 4px 10px; font-size: 12px; }
+  #p-side #p-qr[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 
   @media (prefers-reduced-motion: reduce) {
     .a, .mark::after, .wall, .slide { transition: none !important; }
@@ -564,6 +567,10 @@ Thank you, Brittany. Thanks, everyone.">
     <label class="p-follow"><input type="checkbox" id="p-follow" checked> The page follows the slides</label>
     <div class="eyebrow">OBS overlay · demo.arakun.dev/overlay</div>
     <button id="p-overlay" aria-pressed="false" title="Show the slides over the screen capture (O)">Slides on stream: off</button>
+    <div class="p-row" style="grid-template-columns:1fr 1fr">
+      <button id="p-qr" aria-pressed="false" title="The QR card for demo.arakun.dev, bottom right (Q)">QR on stream: off</button>
+      <button id="p-qhide" disabled title="Take the question card off the stream">Hide question</button>
+    </div>
     <button id="p-overlay-url" title="The browser source URL for OBS, with its own key">Copy the OBS overlay URL</button>
     <div class="eyebrow">Live votes</div>
     <div id="p-live" class="p-mono">Waiting for the vote page…</div>
@@ -578,7 +585,7 @@ Thank you, Brittany. Thanks, everyone.">
     <div class="eyebrow">Questions from the page <span id="p-qcount"></span></div>
     <div id="p-questions"><button id="p-qauth">Show questions</button></div>
     <button id="p-reset-votes">Reset votes</button>
-    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · O overlay · + − text size · 1–4 winner · 0 live</div>
+    <div class="p-mono" style="margin-top:auto;font-size:12px;color:var(--faint)">← → slides · O overlay · Q QR · + − text size · 1–4 winner · 0 live</div>
   </div>
 </div>
 
@@ -724,7 +731,7 @@ Thank you, Brittany. Thanks, everyone.">
           document.getElementById('p-rx').textContent = rxCount + ' so far · last: ' +
             Object.entries(tally).map(([k, n]) => RX_LABEL[k] + ' ' + n).join(' · ');
         } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          floatReactions(data.reactions);
+          if (!isEmbed) floatReactions(data.reactions);
         }
       }
       rxSince = data.lastReaction || 0;
@@ -770,6 +777,20 @@ Thank you, Brittany. Thanks, everyone.">
   const planTotal = planStart(total);
   const clock = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s)) % 60).padStart(2, '0');
   let slideStart = Date.now();
+  // The token for the presenter controls, asked for once. The Worker puts it in the page
+  // when you open the deck with it as the password; otherwise the first prompt saves it.
+  // It is forgotten only when the Worker refuses it.
+  function demoToken(ask = true) {
+    let token = window.__DEMO_TOKEN__ || null;
+    try { token = token || localStorage.getItem('deck-reset-token'); } catch (e) {}
+    if (!token && ask) token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim() || null;
+    if (token) { try { localStorage.setItem('deck-reset-token', token); } catch (e) {} }
+    return token;
+  }
+  function forgetToken() {
+    window.__DEMO_TOKEN__ = null;
+    try { localStorage.removeItem('deck-reset-token'); } catch (e) {}
+  }
   let followSlides = () => {};
   let overlaySlide = () => {};
   let followedOnce = false;
@@ -880,11 +901,8 @@ Thank you, Brittany. Thanks, everyone.">
     follow.onchange = () => { try { localStorage.setItem('deck-follow', follow.checked ? 'on' : 'off'); } catch (e) {} };
     let sentStage = null;
     async function sendStage(stage) {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       sentStage = stage;
       document.getElementById('p-stage-now').textContent = stage + ' (sending…)';
       try {
@@ -892,9 +910,8 @@ Thank you, Brittany. Thanks, everyone.">
           method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify({ stage }),
         });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); document.getElementById('p-stage-now').textContent = 'wrong token'; sentStage = null; return; }
+        if (r.status === 401) { forgetToken(); document.getElementById('p-stage-now').textContent = 'wrong token'; sentStage = null; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
         renderLive(await r.json());
       } catch (e) {
         sentStage = null;
@@ -918,36 +935,38 @@ Thank you, Brittany. Thanks, everyone.">
 
     // The OBS overlay: O (or the button) lays the current slide over the screen capture.
     // While it is on, every slide change goes to the overlay too.
-    let overlayOn = false;
+    let overlayOn = false, qrOn = false, onAir = 0;
     const overlayBtn = document.getElementById('p-overlay');
-    const showOverlay = on => {
-      overlayOn = on;
-      overlayBtn.setAttribute('aria-pressed', String(on));
-      overlayBtn.textContent = 'Slides on stream: ' + (on ? 'ON' : 'off');
+    const qrBtn = document.getElementById('p-qr');
+    // Mirrors the overlay's state: slides, QR card, and the question on air.
+    const showOverlay = d => {
+      overlayOn = Boolean(d.on); qrOn = Boolean(d.qr); onAir = d.question ? d.question.id : 0;
+      overlayBtn.setAttribute('aria-pressed', String(overlayOn));
+      overlayBtn.textContent = 'Slides on stream: ' + (overlayOn ? 'ON' : 'off');
+      qrBtn.setAttribute('aria-pressed', String(qrOn));
+      qrBtn.textContent = 'QR on stream: ' + (qrOn ? 'ON' : 'off');
+      document.getElementById('p-qhide').disabled = !onAir;
+      document.querySelectorAll('#p-questions .q').forEach(el => el.classList.toggle('onair', Number(el.dataset.id) === onAir));
+      document.querySelectorAll('#p-questions [data-show]').forEach(b => { b.textContent = Number(b.dataset.show) === onAir ? 'On stream' : 'Show on stream'; });
     };
     async function sendOverlay(body) {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       try {
         const r = await fetch(BASE + '/overlay', {
           method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); overlayBtn.textContent = 'Wrong token'; return; }
+        if (r.status === 401) { forgetToken(); overlayBtn.textContent = 'Wrong token'; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
-        showOverlay((await r.json()).on);
+        showOverlay(await r.json());
       } catch (e) {
         overlayBtn.textContent = 'Overlay not reached (' + e.message + ')';
       }
     }
     // OBS gets a key made from the token (HMAC), never the token itself (live/src/demo.ts).
     document.getElementById('p-overlay-url').onclick = async e => {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
+      const token = demoToken();
       if (!token) return;
       const enc = new TextEncoder();
       const k = await crypto.subtle.importKey('raw', enc.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -958,13 +977,23 @@ Thank you, Brittany. Thanks, everyone.">
       catch (err) { prompt('The OBS overlay URL:', url); }
       setTimeout(() => { e.target.textContent = 'Copy the OBS overlay URL'; }, 2500);
     };
-    const toggleOverlay = () => { showOverlay(!overlayOn); sendOverlay({ on: overlayOn, slide: idx }); };
+    const toggleOverlay = () => sendOverlay({ on: !overlayOn, slide: idx });
+    const toggleQr = () => sendOverlay({ qr: !qrOn });
     overlayBtn.onclick = toggleOverlay;
+    qrBtn.onclick = toggleQr;
+    document.getElementById('p-qhide').onclick = () => sendOverlay({ question: null });
+    // A question goes on stream only when you pick it here.
+    document.getElementById('p-questions').addEventListener('click', e => {
+      const b = e.target.closest('[data-show]');
+      if (b) sendOverlay({ question: Number(b.dataset.show) === onAir ? null : Number(b.dataset.show) });
+    });
     addEventListener('keydown', e => {
-      if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'o' || e.key === 'O')) toggleOverlay();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'o' || e.key === 'O') toggleOverlay();
+      else if (e.key === 'q' || e.key === 'Q') toggleQr();
     });
     overlaySlide = () => { if (overlayOn) sendOverlay({ slide: idx }); };
-    fetch(BASE + '/overlay', { cache: 'no-store' }).then(r => r.json()).then(d => showOverlay(Boolean(d.on))).catch(() => {});
+    fetch(BASE + '/overlay', { cache: 'no-store' }).then(r => r.json()).then(showOverlay).catch(() => {});
 
     // Questions from the page. Only the presenter reads them, with the reset token.
     let lastQ = 0, qTimer = null;
@@ -972,13 +1001,13 @@ Thank you, Brittany. Thanks, everyone.">
       const box = document.getElementById('p-questions');
       try {
         const r = await fetch(BASE + '/questions', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); box.innerHTML = '<button id="p-qauth">Wrong token. Try again</button>'; bindAuth(); clearInterval(qTimer); return; }
+        if (r.status === 401) { forgetToken(); box.innerHTML = '<button id="p-qauth">Wrong token. Try again</button>'; bindAuth(); clearInterval(qTimer); return; }
         const { questions } = await r.json();
-        localStorage.setItem('deck-reset-token', token);
         document.getElementById('p-qcount').textContent = questions.length ? '· ' + questions.length : '';
         box.innerHTML = questions.length ? questions.map(q =>
-          '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + '">' + esc(q.text) +
-          '<small>' + new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</small></div>').join('')
+          '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + (q.id === onAir ? ' onair' : '') + '" data-id="' + q.id + '">' + esc(q.text) +
+          '<small>' + new Date(q.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+          '<button data-show="' + q.id + '">' + (q.id === onAir ? 'On stream' : 'Show on stream') + '</button></small></div>').join('')
           : '<div class="p-mono">No questions yet.</div>';
         if (questions.length) lastQ = Math.max(lastQ, questions[0].id);
       } catch (e) { /* keep the last list; try again next round */ }
@@ -990,30 +1019,26 @@ Thank you, Brittany. Thanks, everyone.">
     }
     function bindAuth() {
       document.getElementById('p-qauth').onclick = () => {
-        const token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
+        const token = demoToken();
         if (token) startQuestions(token);
       };
     }
     bindAuth();
-    if (localStorage.getItem('deck-reset-token')) startQuestions(localStorage.getItem('deck-reset-token'));
+    if (demoToken(false)) startQuestions(demoToken(false));
     document.getElementById('p-prev').onclick = () => go(idx - 1);
     document.getElementById('p-nextb').onclick = () => go(idx + 1);
     document.getElementById('p-reset').onclick = () => { t0 = Date.now(); };
     document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWinner(+b.dataset.w));
     // Reset lives only here, so its dialogs never show on the shared slides window.
     document.getElementById('p-reset-votes').onclick = async () => {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       if (!confirm('Delete every vote and start a new round?')) return;
       const out = document.getElementById('p-live');
       try {
         const r = await fetch(API.replace('/results', '/reset'), { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); out.textContent = 'Wrong reset token. Nothing was deleted.'; return; }
+        if (r.status === 401) { forgetToken(); out.textContent = 'Wrong reset token. Nothing was deleted.'; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
         setWinner(0);
         rxCount = 0; rxSince = -1;
         sentStage = null; // a reset puts the page back on intro

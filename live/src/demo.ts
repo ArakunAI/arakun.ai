@@ -142,9 +142,18 @@ async function deckResponse(request: Request, env: DemoEnv, url: URL) {
       status: 401,
     })
   }
-  return new Response(deckHtml, {
+  // Opened with the password, the deck gets the token too, so the presenter window never
+  // asks for it a second time. The overlay's embed view, opened with its key, never does.
+  const html = embed ? deckHtml : withToken(deckHtml, env.DEMO_TOKEN)
+  return new Response(html, {
     headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' },
   })
+}
+
+function withToken(html: string, token: string) {
+  // Escape < so no value can close the script tag.
+  const value = JSON.stringify(token).replaceAll('<', '\\u003c')
+  return html.replace('<script>', `<script>window.__DEMO_TOKEN__ = ${value};</script>\n<script>`)
 }
 
 function page(html: string) {
@@ -231,15 +240,20 @@ async function presenter(request: Request, env: DemoEnv, room: Room, route: stri
   }
   const body = (await readBody(request)) ?? {}
   const result = (
-    route === 'POST /stage'
-      ? await room.setStage(body.stage)
-      : await room.setOverlay(body.on, body.slide)
+    route === 'POST /stage' ? await room.setStage(body.stage) : await room.setOverlay(body)
   ) as Result<unknown>
   return result.ok ? json(result.data) : bad(result.error, result.status)
 }
 
 type Action = 'vote' | 'agent' | 'react' | 'ask'
 type Result<T> = { ok: true; data: T } | { ok: false; status: number; error: string }
+
+export interface Overlay {
+  on: boolean
+  qr: boolean
+  question: { id: number; text: string } | null
+  slide: number
+}
 
 export interface Results {
   agents: Record<string, number>
@@ -267,7 +281,7 @@ export class DemoDay extends DurableObject<DemoEnv> {
       CREATE TABLE IF NOT EXISTS agent_votes (voter TEXT PRIMARY KEY, agent TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS reactions (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
-      INSERT OR IGNORE INTO meta (key, value) VALUES ('round', 1), ('stage', 0), ('overlay_on', 0), ('overlay_slide', 0);
+      INSERT OR IGNORE INTO meta (key, value) VALUES ('round', 1), ('stage', 0), ('overlay_on', 0), ('overlay_slide', 0), ('overlay_qr', 0), ('overlay_question', 0);
     `)
   }
 
@@ -468,20 +482,49 @@ export class DemoDay extends DurableObject<DemoEnv> {
     return { data: this.results(), ok: true }
   }
 
-  overlay() {
-    return { on: this.meta('overlay_on') === 1, slide: this.meta('overlay_slide') }
+  /**
+   * What the OBS overlay draws: the slide (when on), the QR card, and the one question
+   * the presenter chose to show. Questions reach the stream only through this choice.
+   */
+  overlay(): Overlay {
+    const id = this.meta('overlay_question')
+    const question = id
+      ? (this.sql
+          .exec<{ id: number; text: string }>('SELECT id, text FROM questions WHERE id = ?', id)
+          .toArray()[0] ?? null)
+      : null
+    return {
+      on: this.meta('overlay_on') === 1,
+      qr: this.meta('overlay_qr') === 1,
+      question,
+      slide: this.meta('overlay_slide'),
+    }
   }
 
-  setOverlay(on: unknown, slide: unknown): Result<{ on: boolean; slide: number }> {
+  setOverlay(body: Record<string, unknown>): Result<Overlay> {
+    const { on, qr, question, slide } = body
     const slideOk = Number.isInteger(slide) && (slide as number) >= 0 && (slide as number) < 100
-    if (typeof on !== 'boolean' && !slideOk) {
-      return { error: 'Send on (true or false) and/or slide (a number).', ok: false, status: 400 }
+    // A question id to show, or 0 or null to hide the card.
+    const questionOk =
+      question === null || (Number.isInteger(question) && (question as number) >= 0)
+    if (typeof on !== 'boolean' && typeof qr !== 'boolean' && !slideOk && !questionOk) {
+      return {
+        error: 'Send on, qr (true or false), slide (a number) or question (an id, or null).',
+        ok: false,
+        status: 400,
+      }
     }
     if (typeof on === 'boolean') {
       this.setMeta('overlay_on', on ? 1 : 0)
     }
+    if (typeof qr === 'boolean') {
+      this.setMeta('overlay_qr', qr ? 1 : 0)
+    }
     if (slideOk) {
       this.setMeta('overlay_slide', slide as number)
+    }
+    if (questionOk) {
+      this.setMeta('overlay_question', (question as number | null) ?? 0)
     }
     return { data: this.overlay(), ok: true }
   }
@@ -492,6 +535,7 @@ export class DemoDay extends DurableObject<DemoEnv> {
       DELETE FROM votes; DELETE FROM agent_votes; DELETE FROM reactions; DELETE FROM questions;
       UPDATE meta SET value = value + 1 WHERE key = 'round';
       UPDATE meta SET value = 0 WHERE key = 'stage';
+      UPDATE meta SET value = 0 WHERE key = 'overlay_question';
     `)
     return this.results()
   }
