@@ -133,6 +133,7 @@ export type SiteEvent =
   | 'download clicked'
   | 'download link saved'
   | 'section viewed'
+  | 'post read'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
@@ -187,6 +188,28 @@ export function useSectionViews(key: string) {
     }
     return () => seen.disconnect()
   }, [key])
+}
+
+/**
+ * Sends "post read" once when the end of the article comes into view, so we see how many
+ * readers finish a post, not just open it. `slug` names the post.
+ */
+export function usePostRead(slug: string, end: { current: Element | null }) {
+  useEffect(() => {
+    const el = end.current
+    if (!(el && 'IntersectionObserver' in window)) {
+      return
+    }
+    const seen = new IntersectionObserver((entries) => {
+      // Like "section viewed": before consent it keeps watching, so it can count later.
+      if (entries.some((entry) => entry.isIntersecting) && state.consent === 'granted') {
+        track('post read', { post: slug })
+        seen.disconnect()
+      }
+    })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [slug, end])
 }
 
 const subscribe = (listener: () => void) => {

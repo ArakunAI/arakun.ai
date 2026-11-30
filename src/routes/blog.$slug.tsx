@@ -2,9 +2,18 @@ import { bodies } from 'virtual:blog/bodies'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import type { MDXContent } from 'mdx/types'
 import type { LazyExoticComponent } from 'react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useRef } from 'react'
+import { usePostRead } from '#/analytics'
 import { getPost, postAuthors, postCategories, postPath, postTabTitle, relatedPosts } from '#/blog'
-import { AuthorCard, Byline, CategoryChips, PostGrid, Toc } from '#/components/blog'
+import {
+  AuthorCard,
+  Byline,
+  CategoryChips,
+  PostCover,
+  PostGrid,
+  Toc,
+  TocDisclosure,
+} from '#/components/blog'
 import { mdxComponents } from '#/components/blog-mdx'
 import { InstallBand } from '#/components/ui'
 import { blogPosting, pageHead } from '#/seo'
@@ -65,10 +74,12 @@ function BlogPostPage() {
   const post = Route.useLoaderData()
   const Body = bodyOf(post.slug)
   const related = relatedPosts(post)
+  const end = useRef<HTMLDivElement>(null)
+  usePostRead(post.slug, end)
   return (
     <>
       <div aria-hidden="true" className="read-progress" />
-      <header className="ph wrap blog-head">
+      <header className="wrap post-head">
         <Link className="blog-back mono-label" to="/blog">
           ← Blog
         </Link>
@@ -77,17 +88,24 @@ function BlogPostPage() {
         <p className="lead">{post.description}</p>
         <Byline post={post} showUpdated />
       </header>
+      <div className="wrap blog-cover">
+        <PostCover post={post} />
+      </div>
 
-      <div className="wrap blog-layout">
+      <div className="wrap blog-body">
+        <aside className="blog-aside">
+          <Toc entries={post.toc} />
+        </aside>
+        <TocDisclosure entries={post.toc} />
         <article className="prose blog-post">
           <Suspense>
             <Body components={mdxComponents} />
           </Suspense>
         </article>
-        <aside className="blog-aside">
-          <Toc entries={post.toc} />
-        </aside>
+        <div aria-hidden="true" ref={end} />
       </div>
+
+      <InstallBand section="post-end" />
 
       <footer className="wrap blog-foot">
         <h2 className="mono-label blog-section-title">Written by</h2>
@@ -103,8 +121,6 @@ function BlogPostPage() {
           </section>
         ) : null}
       </footer>
-
-      <InstallBand />
     </>
   )
 }
