@@ -5,7 +5,7 @@ description: "How the arakun command works: it acts on the environment of the fo
 
 While Arakun is running, `arakun <command>` acts on the environment of the current folder. It talks to the app over a local control socket: `$XDG_RUNTIME_DIR/arakun/control.sock`, or `%LOCALAPPDATA%\arakun\control.sock` on Windows.
 
-Terminals and agents started by Arakun get `ARAKUN_SOCKET` and `arakun` on their `PATH`. The agents also get a note about it in their system prompt. Set `ARAKUN_AGENT_HINT=off` to remove that note.
+Terminals and agents started by Arakun get `ARAKUN_SOCKET` and `arakun` on their `PATH`. The agents also get a note about it in their system prompt. Turn off **Notes to agents** in Settings › General › Agents, or set `ARAKUN_AGENT_HINT=off`, to remove that note.
 
 In a session, an agent's `arakun` command shows as what it does, such as "Search memory", "Click" or "New agent". Open the row to see the command and its output. A line that does more than the `arakun` command, such as a pipe, shows the command as typed.
 
@@ -27,8 +27,11 @@ arakun notices --unseen     # notifications you haven't read yet
 arakun rename fix/tab-name  # rename this environment's branch
 arakun quit                 # quit Arakun, also when its window is hidden
 arakun restart              # quit and start again; running agent turns go on
+arakun doctor               # what is missing on this computer, and how to fix it
 arakun --version            # print the version
 ```
+
+`arakun doctor` works without a running Arakun. See [Check your setup](/install#check-your-setup).
 
 `arakun rename` works only before the branch is pushed. The folder keeps its name.
 
@@ -90,13 +93,16 @@ arakun mem scripts                    # scripts agents keep writing here, worth 
 <Accordion title="Agents in the background">
 
 ```sh
-arakun agent new <prompt>             # an OpenCode or Workers AI agent, listed in the sidebar
-arakun agent run <prompt>             # a headless agent that goes on with Arakun closed
-arakun agent ls                       # the sessions and their status
-arakun agent wait <id>                # wait until it stops working
-arakun agent pending                  # tool calls headless agents wait on you for
-arakun agent approve <id> <req_id>    # or deny
+arakun agent start --agent claude <prompt>   # a session in the window, listed in the sidebar
+arakun agent start --headless <prompt>       # a headless agent that goes on with Arakun closed
+arakun agent start --server <prompt>         # a session on the Arakun server on this machine
+arakun agent ls                              # the sessions and their status
+arakun agent wait <id>                       # wait until it stops working
+arakun agent pending                         # tool calls headless agents wait on you for
+arakun agent approve <id> <req_id>           # or deny
 ```
+
+`arakun agent start` starts an agent and prints its id. Without a flag it starts in the window, and `--agent` is `claude`, `opencode` or `workers-ai`. `--headless` is the same as `arakun agent run`, and `--server` the same as `arakun server new`, with any agent the server runs. `arakun agent new` still starts a session in the window, with the agent picked by its model.
 
 See [Headless agents](/headless-agents).
 

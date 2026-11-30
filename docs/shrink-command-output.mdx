@@ -11,12 +11,12 @@ arakun shrink -- cargo test
 
 ## What the summary keeps
 
-- **A test run:** the failures and the result line. Passing tests and build progress go.
+- **A test run:** the failures and the result line. Passing tests and build progress are dropped.
 - **A log:** runs of three or more lines alike collapse to one.
 - **JSON:** its outline.
 - **CSV:** the header and a few rows.
 
-Anything else keeps all its lines, without colors and progress bars. Output under about 4,000 characters prints whole. A summary is at most about 12,000 characters; past that it keeps a short head and the tail.
+Anything else keeps all its lines, without colors and progress bars. Output under about 4,000 characters prints whole. A summary is at most about 12,000 characters. Past that, it keeps a short head and the tail.
 
 ## Nothing is lost
 

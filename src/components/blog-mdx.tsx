@@ -1,5 +1,6 @@
 import type { MDXComponents } from 'mdx/types'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { site } from '#/site'
 
 // The components a post can use without importing them. Each one also needs a plain
@@ -7,6 +8,60 @@ import { site } from '#/site'
 // read /blog/<slug> as Markdown get the same facts.
 
 const SCHEME = /^https?:\/\//u
+
+interface RevealHooks<T> {
+  /** Called once the figure is in its start state, before it plays. */
+  onArm?: (el: T) => void
+  /** Called as the figure starts to play. */
+  onPlay?: (el: T) => void
+  /** Called when the component goes away, to put back what `onArm` changed. */
+  onReset?: (el: T) => void
+}
+
+/**
+ * Plays a figure's entrance once, the first time it scrolls into view. The server renders
+ * the finished figure, so it reads right without JavaScript. Only a figure that is off
+ * screen at load, for a visitor who allows motion, gets `data-enter="armed"` (its start
+ * state in styles.css) and then `"play"`. One already in view never flashes back to empty.
+ * `hooks` must keep the same identity between renders: define it outside the component.
+ */
+function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
+  const ref = useRef<T | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+    const box = el.getBoundingClientRect()
+    if (box.top < innerHeight && box.bottom > 0) {
+      return
+    }
+    el.dataset.enter = 'armed'
+    hooks?.onArm?.(el)
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) {
+          return
+        }
+        seen.disconnect()
+        el.dataset.enter = 'play'
+        hooks?.onPlay?.(el)
+      },
+      // Plays once the figure is a fifth of the way up the window, so it is seen playing.
+      { rootMargin: '0px 0px -20% 0px' }
+    )
+    seen.observe(el)
+    return () => {
+      seen.disconnect()
+      delete el.dataset.enter
+      hooks?.onReset?.(el)
+    }
+  }, [hooks])
+  return ref
+}
+
+/** `--i` for a row's place in a staggered entrance. */
+const order = (i: number) => ({ '--i': i }) as CSSProperties
 
 export interface BarChartRow {
   /** Draw this bar in the accent color: the result the chart is about. */
@@ -32,20 +87,22 @@ export function BarChart({
   title: string
 }) {
   const top = max ?? Math.max(...rows.map((row) => row.value))
+  const ref = useReveal<HTMLElement>()
   return (
-    <figure className="bench-chart">
+    <figure className="bench-chart" ref={ref}>
       <figcaption>
         <span className="bench-chart-title">{title}</span>
         {subtitle ? <span className="bench-chart-sub mono-label">{subtitle}</span> : null}
       </figcaption>
       <div className="bench-bars">
-        {rows.map((row) => {
+        {rows.map((row, i) => {
           const pct = Math.max(4, Math.min(100, (row.value / top) * 100))
           return (
             <div
               className="bench-row"
               data-highlight={row.highlight ? 'true' : undefined}
               key={row.label}
+              style={order(i)}
             >
               <div className="bench-row-head">
                 <span className="bench-label">
@@ -91,11 +148,69 @@ export function StatGrid({ children }: { children: ReactNode }) {
   return <div className="stat-grid">{children}</div>
 }
 
+const NUMBER = /^(?<before>\D*?)(?<digits>\d[\d,]*(?:\.\d+)?)(?<after>.*)$/su
+const COUNT_FOR = 1100
+
+/** Splits "2.5× faster" into the text around the number, the number, and how to write it. */
+function parseStat(text: string) {
+  const groups = NUMBER.exec(text)?.groups
+  if (!groups) {
+    return null
+  }
+  const { before, digits, after } = groups
+  const value = Number(digits.replaceAll(',', ''))
+  const decimals = digits.split('.')[1]?.length ?? 0
+  const format = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: digits.includes(','),
+  })
+  return value > 0 ? { write: (n: number) => `${before}${format.format(n)}${after}`, value } : null
+}
+
+/** A stat's number counts up from zero, keeping its unit and decimals. */
+const countStat: RevealHooks<HTMLElement> = {
+  onArm: (el) => {
+    const out = el.querySelector<HTMLElement>('.stat-value')
+    const stat = out ? parseStat(out.dataset.value ?? '') : null
+    if (out && stat) {
+      out.textContent = stat.write(0)
+    }
+  },
+  onPlay: (el) => {
+    const out = el.querySelector<HTMLElement>('.stat-value')
+    const text = out?.dataset.value ?? ''
+    const stat = parseStat(text)
+    if (!(out && stat)) {
+      return
+    }
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / COUNT_FOR)
+      // Ease out, so it slows into the final number, which is always the written text.
+      out.textContent = t < 1 ? stat.write(stat.value * (1 - (1 - t) ** 3)) : text
+      if (t < 1) {
+        requestAnimationFrame(tick)
+      }
+    }
+    requestAnimationFrame(tick)
+  },
+  onReset: (el) => {
+    const out = el.querySelector<HTMLElement>('.stat-value')
+    if (out?.dataset.value) {
+      out.textContent = out.dataset.value
+    }
+  },
+}
+
 /** One headline number: `<Stat value="309 ms" label="launch into a project" note="2.5× faster" />`. */
 export function Stat({ value, label, note }: { label: string; note?: string; value: string }) {
+  const ref = useReveal<HTMLDivElement>(countStat)
   return (
-    <div className="stat">
-      <span className="stat-value">{value}</span>
+    <div className="stat" ref={ref}>
+      <span className="stat-value" data-value={value}>
+        {value}
+      </span>
       <span className="stat-label">{label}</span>
       {note ? <span className="stat-note mono-label">{note}</span> : null}
     </div>
@@ -110,18 +225,21 @@ export function Figure({
   width,
   height,
   wide,
+  breakout = wide ? 'wide' : undefined,
 }: {
   alt: string
+  /** Run wider than the text: `wide` up to about 1080px, `full` to the window's edges. */
+  breakout?: 'wide' | 'full'
   caption?: string
   /** The image's size in pixels, so the page does not jump while it loads. */
   height: number
   src: string
   width: number
-  /** Let the image run wider than the text column on large screens. */
+  /** The same as `breakout="wide"`, kept for posts that use it. */
   wide?: boolean
 }) {
   return (
-    <figure className="blog-figure" data-wide={wide ? 'true' : undefined}>
+    <figure className="blog-figure" data-breakout={breakout}>
       <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
@@ -179,15 +297,16 @@ export function Flow({
   steps: FlowStep[]
   title: string
 }) {
+  const ref = useReveal<HTMLElement>()
   return (
-    <figure className="diagram">
+    <figure className="diagram" data-kind="flow" ref={ref}>
       <figcaption>
         <span className="diagram-title">{title}</span>
         {caption ? <span className="diagram-caption">{caption}</span> : null}
       </figcaption>
       <ol className="flow-steps">
         {keyed(steps, (step) => step.label).map(({ entry: step, key }, index) => (
-          <li className="flow-step" key={key}>
+          <li className="flow-step" key={key} style={order(index)}>
             {index > 0 ? <FlowArrow /> : null}
             <div className="flow-box" data-highlight={step.highlight ? 'true' : undefined}>
               <span className="flow-label">{step.label}</span>
@@ -217,15 +336,22 @@ export function Layers({
   rows: LayerRow[]
   title: string
 }) {
+  const ref = useReveal<HTMLElement>()
   return (
-    <figure className="diagram">
+    <figure className="diagram" data-kind="layers" ref={ref}>
       <figcaption>
         <span className="diagram-title">{title}</span>
         {caption ? <span className="diagram-caption">{caption}</span> : null}
       </figcaption>
       <div className="layers">
-        {keyed(rows, (row) => row.label).map(({ entry: row, key }) => (
-          <div className="layer" data-highlight={row.highlight ? 'true' : undefined} key={key}>
+        {keyed(rows, (row) => row.label).map(({ entry: row, key }, index) => (
+          // Built from the bottom up, like a stack.
+          <div
+            className="layer"
+            data-highlight={row.highlight ? 'true' : undefined}
+            key={key}
+            style={order(rows.length - 1 - index)}
+          >
             <span className="layer-label mono-label">{row.label}</span>
             <ul className="layer-items">
               {keyed(row.items, (item) => item).map(({ entry: item, key: itemKey }) => (
@@ -243,9 +369,21 @@ export function Layers({
  * Wraps a Markdown table. `highlight={2}` marks the second column as the result
  * the table is about. Leave a blank line after the opening tag and before the closing one.
  */
+/** Numbers the rows of the Markdown table inside, which the post writes, for the stagger. */
+const orderRows: RevealHooks<HTMLElement> = {
+  onArm: (el) => {
+    const rows = el.querySelectorAll<HTMLElement>('tbody tr')
+    el.style.setProperty('--n', String(rows.length))
+    for (const [i, row] of [...rows].entries()) {
+      row.style.setProperty('--i', String(i))
+    }
+  },
+}
+
 export function DataTable({ highlight, children }: { children: ReactNode; highlight?: number }) {
+  const ref = useReveal<HTMLDivElement>(orderRows)
   return (
-    <div className="bench-data" data-highlight={highlight}>
+    <div className="bench-data" data-highlight={highlight} ref={ref}>
       {children}
     </div>
   )

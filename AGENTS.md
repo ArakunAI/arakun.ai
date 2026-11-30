@@ -66,13 +66,21 @@ Run what CI runs, and fix every error:
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm check       # lint and format; `pnpm fix` fixes most findings
+pnpm test        # unit tests (src/*.test.ts)
 pnpm build
 pnpm exec wrangler deploy --dry-run
 # wrangler.jsonc changed: regenerate the Worker types and commit them
 pnpm cf-typegen
 # .github/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github
+# docs, blog or Markdown changed: spelling and links, see "Checks" in CONTRIBUTING.md
+vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
+lychee --root-dir docs docs '*.md' '.github/**/*.md'
+lychee --base-url https://arakun.dev content
 ```
+
+A word Vale doesn't know, such as a product name, goes in
+`.vale/styles/config/vocabularies/Arakun/accept.txt`. Don't turn a rule off to pass.
 
 If you add or update a dependency, commit `pnpm-lock.yaml` too. Keep dependencies few;
 they must run on Cloudflare Workers, and GPL, LGPL and AGPL packages can't be used.
@@ -86,10 +94,29 @@ hooks.
 - Styles use the CSS variables in `src/styles.css` (colors, fonts, text sizes, radii),
   never hand-written values. Check both themes: dark is the default, light is
   `data-theme="light"` on `<html>`.
-- Docs pages are a Mintlify site in `docs/` (docs.arakun.dev) and follow the README of
-  ArakunHQ/arakun. Keep them in step when the app changes. Write `{{version}}` and the
-  like for facts from `variables` in `docs/docs.json`; "Writing docs" in the README lists
-  the components. Run `npx mint validate` and `npx mint broken-links` in `docs/`.
+- Docs pages are Mintlify-format MDX in `docs/`, rendered by this site at `/docs`, and
+  follow the README of ArakunHQ/arakun. Keep them in step when the app changes. Write
+  `{{version}}` and the like for facts from `variables` in `docs/docs.json`; they must
+  match `src/site.ts`. "Writing docs" in the README lists the components; the build
+  fails on any other. Run `npx mint validate` and `npx mint broken-links` in `docs/`.
 - Comments say why, not what. Comments and text on the site use plain, short sentences.
 - Never commit a token. `GITHUB_TOKEN` is a Wrangler secret (`wrangler secret put`),
   and `.dev.vars` is ignored by git.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. See
+`agents/issue-tracker.md`.
+
+### Triage labels
+
+The default five labels (`needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`), plus `Bug`, `Feature` and `Improvement` as categories. See
+`agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root and ADRs in `agents/adr/`, never in `docs/`. See
+`agents/domain.md`.

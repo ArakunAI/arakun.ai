@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { categoryPath, getCategory, postsInCategory } from '#/blog'
-import { CategoryNav, PostGrid } from '#/components/blog'
+import { CategoryNav, PostList } from '#/components/blog'
 import { InstallBand, PageHeader } from '#/components/ui'
 import { pageHead } from '#/seo'
 import { pages, site } from '#/site'
@@ -35,9 +35,9 @@ function CategoryPage() {
   return (
     <>
       <PageHeader
+        fact={`${list.length} ${list.length === 1 ? 'post' : 'posts'}`}
         label={pages.blog.label}
         lead={category.description}
-        num={pages.blog.num}
         title={category.label}
       />
       <CategoryNav current={category.id} />
@@ -45,7 +45,7 @@ function CategoryPage() {
         <h2 className="mono-label blog-section-title">
           {list.length} {list.length === 1 ? 'post' : 'posts'}
         </h2>
-        <PostGrid eagerFirst posts={list} />
+        <PostList eagerFirst posts={list} />
       </section>
       <div className="blog-end" />
       <InstallBand />

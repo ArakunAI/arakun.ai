@@ -20,6 +20,7 @@ On Linux and Windows, most of these keys go to the shell while a terminal has th
 | <kbd>Ctrl+T</kbd> | New session. It gets a new worktree when you send the first prompt, unless the open environment is a worktree without a session. |
 | <kbd>Ctrl+Shift+N</kbd> | New session in a new worktree, at once, on a random branch |
 | <kbd>Ctrl+Alt+N</kbd> | New environment: asks for the branch and options first |
+| <kbd>Alt+1…9</kbd> | Go to the sessions of project 1 to 9, then <kbd>↑</kbd>, <kbd>↓</kbd> and <kbd>Enter</kbd> |
 | <kbd>Ctrl+O</kbd> | Add a project |
 | <kbd>Alt+Up</kbd> and <kbd>Alt+Down</kbd> | Switch environments |
 | <kbd>Ctrl+F</kbd> | Search the session |
@@ -54,11 +55,11 @@ Terminals, web pages, fields and the composer keep <kbd>Tab</kbd> for themselves
 | <kbd>Ctrl+Alt+T</kbd> | Reopen the last closed tab where it was |
 | <kbd>Ctrl+Shift+PageUp</kbd> and <kbd>Ctrl+Shift+PageDown</kbd> | Move the tab left or right |
 | <kbd>Alt+P</kbd> | Pin or unpin a session |
-| <kbd>Ctrl+D</kbd>, <kbd>Ctrl+Shift+D</kbd> | Split right, split down |
-| <kbd>Ctrl+Alt+arrows</kbd> | Move between panes |
-| <kbd>Ctrl+Alt+Shift+arrows</kbd> | Swap the two panes |
+| <kbd>Ctrl+D</kbd>, <kbd>Ctrl+Shift+D</kbd> | Split right, split down. Again for a third pane, then to unsplit. |
+| <kbd>Ctrl+Alt+arrows</kbd> | Move the focus to the previous or next pane |
+| <kbd>Ctrl+Alt+Shift+arrows</kbd> | Swap the focused pane with the next one |
 
-A middle click closes a tab. Drag a tab left or right to move it; the order stays after a restart. A tab's right-click menu also opens a new session, or closes the other tabs of its environment or those to its right.
+A middle click closes a tab. Drag a tab left or right to move it. The order stays after a restart. A tab's right-click menu also opens a new session, or closes the other tabs of its environment or those to its right.
 
 <Tip>
 GNOME, Ubuntu and some KDE setups keep <kbd>Ctrl+Alt+T</kbd> to open their own terminal. There, use Reopen closed tab in the palette or in a tab's right-click menu.
@@ -73,8 +74,11 @@ GNOME, Ubuntu and some KDE setups keep <kbd>Ctrl+Alt+T</kbd> to open their own t
 | <kbd>Ctrl+Enter</kbd> | While the agent works: stop the turn and send the message now |
 | <kbd>Esc</kbd> | While the agent works: stop the turn |
 | <kbd>Up</kbd> | On an empty composer, recall earlier prompts |
+| <kbd>Ctrl+S</kbd> | Save the draft as a prompt |
 
-Paste or drop images to attach them. A queued message has a button to send it now too.
+Type `!` at the start of an empty composer to list your saved prompts, named after their first words. More letters narrow the list, and <kbd>Enter</kbd> puts the selected one in the draft. In that list, <kbd>Alt+P</kbd> pins a prompt to the top and <kbd>Alt+D</kbd> deletes it. They are kept in `prompts.json`.
+
+Paste or drop files to attach them, or press **+** to pick files in the system's file picker. They wait above the text, images as pictures and other files as chips. Click one to open it beside the chat, or click its cross to take it out. Images go along as images, other files as `@` mentions. A queued message has a button to send it now too.
 
 ### The agent and model menu
 
@@ -115,11 +119,19 @@ Picking a model of the agent in use, or a reasoning level, keeps the menu open, 
 | <kbd>Alt+Shift+Up</kbd> and <kbd>Alt+Shift+Down</kbd> | Move the selected pin up or down |
 | <kbd>Ctrl+Enter</kbd> | Ask an agent |
 
-A key the window uses means the same in the palette: <kbd>Ctrl+1…9</kbd> still switches tabs and <kbd>Alt+Up</kbd> and <kbd>Alt+Down</kbd> switch environments.
+The window's keys work in the palette too: <kbd>Ctrl+1…9</kbd> switches tabs, and <kbd>Alt+Up</kbd> and <kbd>Alt+Down</kbd> switch environments.
 
 On a cloud task card (`cloud: <task>`), <kbd>Enter</kbd> sends it and <kbd>Esc</kbd> cancels. When there is an open pull request, <kbd>Tab</kbd> switches between it and a new branch.
 
 To open the palette from any app, bind `arakun palette` to a global key in your desktop. On Hyprland, for example: `bind = SUPER, K, exec, arakun palette`.
+
+## The Changes tab
+
+| Keys | What they do |
+| --- | --- |
+| <kbd>↓</kbd> and <kbd>↑</kbd> | Open the diff of the next or previous file |
+| <kbd>Home</kbd> and <kbd>End</kbd> | Open the diff of the first or last file |
+| <kbd>Enter</kbd> | Keep the diff open when the next file's opens |
 
 ## The GitHub tab
 

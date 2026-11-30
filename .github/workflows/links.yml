@@ -1,0 +1,57 @@
+name: Links
+
+# lychee checks every link in the docs, the blog and the Markdown files, with
+# the settings in lychee.toml. Links between docs pages and to images are
+# checked against the files in docs/; links to other sites are fetched.
+#
+# Sites change without a commit here, so main is also checked every week.
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.md", "**/*.mdx", "docs/images/**", "lychee.toml", ".github/workflows/links.yml"]
+  # Not a required check: another site being down shouldn't block a merge.
+  # That also means a skipped run leaves nothing pending.
+  pull_request:
+    paths: ["**/*.md", "**/*.mdx", "docs/images/**", "lychee.toml", ".github/workflows/links.yml"]
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: links-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  lychee:
+    name: lychee
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The docs link to each other as /page, so /page is looked up in docs/.
+      # The action passes the job's token for links to GitHub, which rate
+      # limits requests without one.
+      - name: Docs and Markdown files
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --root-dir docs docs './*.md' './.github/**/*.md'
+          output: lychee/docs.md
+
+      # The blog links to pages of the site as /page, which only the live site
+      # has. A link to a page this pull request adds fails until it deploys.
+      - name: Blog
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --base-url https://arakun.dev content
+          output: lychee/blog.md

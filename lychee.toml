@@ -1,0 +1,24 @@
+# lychee checks the links in the docs, the blog and the Markdown files. CI runs
+# it twice (.github/workflows/links.yml), and so can you:
+#   lychee --root-dir docs docs '*.md' '.github/**/*.md'
+#   lychee --base-url https://arakun.dev content
+# The docs link to each other as /page, which is docs/page.mdx. The blog links
+# to pages of the site as /page, which only the live site has.
+
+no_progress = true
+# Links with the page's file extension left off, as Mintlify writes them.
+fallback_extensions = ["mdx"]
+max_retries = 3
+timeout = 30
+# 429: rate limited, which says nothing about the link. 403: some sites turn
+# away anything that is not a browser.
+accept = ["200..=204", "206", "403", "429"]
+
+exclude = [
+  # Examples in commands, not links.
+  '^https?://(www\.)?example\.(com|org)',
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  # Mail links can't be checked without sending mail.
+  '^mailto:',
+]

@@ -3,7 +3,7 @@ title: Workers AI
 description: Run Cloudflare Workers AI models as an agent in Arakun. Nothing to install; give it an API token, then pick a model.
 ---
 
-For Cloudflare Workers AI there is no outside CLI. Arakun runs the tool loop itself against the Workers AI API, so there is nothing to install.
+Run Cloudflare Workers AI models in Arakun with a Cloudflare API token. There is no outside CLI: Arakun runs the tool loop itself against the Workers AI API, so there is nothing to install.
 
 ## Sign in
 
@@ -47,7 +47,7 @@ A skill is a folder with a `SKILL.md`. Workers AI finds them in:
 - the project's `.claude/skills` and `.agents/skills`
 - the Claude Code plugins you turned on
 
-The system prompt lists each skill's name and description. The agent loads a skill's instructions when a task matches it, or when you type `/<name>`. A skill in your home folder wins over a project skill with the same name. Discover › Skills in the Marketplace installs skills from [skills.sh](https://skills.sh) into `~/.claude/skills`.
+The system prompt lists each skill's name and description. The agent loads a skill's instructions when a task matches it, or when you type `/<name>`. A skill in your home folder wins over a project skill with the same name. Browse › Skills in the Marketplace installs skills from [skills.sh](https://skills.sh) into `~/.claude/skills`.
 
 ## See what uses the tokens
 

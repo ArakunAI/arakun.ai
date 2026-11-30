@@ -1,4 +1,6 @@
 import { activeAuthors, activeCategories, authorPath, categoryPath, postPath, posts } from '#/blog'
+import { docsPages, groupOf } from '#/docs'
+import { docPath } from '#/docs-data'
 import { pages, site } from '#/site'
 
 // The plugin loads this file through Vite, so it gets the path rule from here rather than importing src itself.
@@ -46,5 +48,11 @@ export const ogCards: OgCard[] = [
     label: section(pages.blog.label, author.role),
     title: author.name,
     line: author.bio,
+  })),
+  ...Object.entries(docsPages).map(([slug, page]) => ({
+    path: docPath(slug),
+    label: section('Docs', ...(slug === 'index' ? [] : [groupOf(slug)?.group ?? ''])),
+    title: page.title,
+    line: page.description,
   })),
 ]

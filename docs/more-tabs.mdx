@@ -1,15 +1,15 @@
 ---
 title: Turn on more tabs
-description: "Add tabs for usage and plan limits, PostHog, Cloudflare, Linear, Doop, the Marketplace, Isometric scenes and automations."
+description: "Add tabs for usage and plan limits, PostHog, Cloudflare, Linear, Doop, the Marketplace, artifacts and automations."
 ---
 
 ## Turn tabs on
 
-Open Arakun › Extensions, or Settings › General › Sidebar. Besides Inbox, Runs, Branches and Marketplace, you can turn on:
+Open Settings › Tabs. It has one switch per tab, with a line on what the tab shows. Besides Inbox, Runs, Branches and Marketplace, you can turn on GitHub, Notes, Memory, Usage, Cloudflare, PostHog, Linear, Doop, Artifacts, Phone, Computers and Automations.
 
-GitHub, Notes, Memory, Usage, Cloudflare, PostHog, Linear, Doop, Isometric, Phone, Computers and Automations.
+A new install starts with none of them on, except what you set up on first launch: GitHub once the GitHub CLI is signed in, and Phone if you paired one. The choice is kept in `extensions.json` next to the state.
 
-The palette and Customize › Sidebar list only the tabs that are on. Every tab that is on and has no row of its own in the sidebar is in **More views**, a row that opens them in a menu by name, with their counts. A new install starts with none on, except what you set up on first launch: GitHub once the GitHub CLI is signed in, and Phone if you paired one. The choice is kept in `extensions.json` next to the state.
+The palette and Customize › Sidebar list only the tabs that are on. A tab that is on but has no row of its own in the sidebar goes in **More views**. That row opens a menu of those tabs by name, with their counts.
 
 <Columns cols={2}>
   <Card title="Work with pull requests" href="/github" icon="git-pull-request">
@@ -41,41 +41,30 @@ Under Breakdown, **Where tokens go** reads the Claude Code transcripts on this c
 - how full sessions got,
 - the noisiest tool results.
 
-It lists what to fix first, largest first, with one suggestion each. Each finding has a button that opens the file, or the Marketplace tab's installed MCP servers, plugins or skills, where you change it. Every number is an estimate, at about 4 bytes a token. Arakun only reads the files: nothing is sent anywhere and your setup is not changed.
+It lists what to fix first, largest first, with one suggestion each. Every number is an estimate, at about 4 bytes a token. Arakun only reads the files: nothing is sent anywhere.
+
+- A plugin, MCP server or skills that were never used get a button that turns them off, after you confirm: a server in this project or every project, skills where they live.
+- **Applied fixes** lists what was turned off, each with **Undo**.
+- Other findings get a button that opens the file, or the Marketplace tab's installed MCP servers, plugins or skills, where you change it.
 
 From a terminal, `arakun usage where` shows the same. The last 30 days count by default; `--days N` changes that (`--days 0` for all), and `--json` prints JSON.
 
+### One session's context
+
+In a Claude Code session on this computer, click **N% context** under the composer to see where that session's context goes. Every number in it is an estimate.
+
+- **Overview** shows how much is in the context and how it grew, turn by turn, what is sent with every message and how much of that was never used, and what tool results added. **The window** draws the whole context window as 200 squares: setup, setup never used (hatched), messages, tool results and free space. **Fix first** lists what can be turned off, largest saving per message first.
+- **Every message** draws what rides along with each message as blocks by size: MCP servers, claude.ai connectors, plugins, skills, `CLAUDE.md` files and hooks. Hatched blocks were never used in the session. Click one to see what it is, what it costs per message, and its fix.
+
+A fix turns a plugin off for you, an MCP server or connector off in that project and its environments, or skills off. Your skills go in every project, a project's only there, and a plugin's skills only with their plugin. It asks you to confirm first, the session keeps what it already has, and **Undo** puts it back. The footer says what each message would carry with every fix.
+
+Past half the window, **N% context** turns amber, and the dialog offers to start a new session in the same project. Other agents, and sessions on a server, show the percentage only.
+
 ## Claude seats
 
-With several Claude subscriptions, give each Claude Code session a seat of its own, so parallel sessions don't drain one.
+With several Claude subscriptions, give each Claude Code session a seat of its own, so parallel sessions don't drain one. The Usage tab shows every seat's 5-hour and weekly windows. To set seats up, see [Spread sessions over several plans](/claude-code#spread-sessions-over-several-plans).
 
-<Steps>
-<Step title="Get a long-lived token">
-
-Run `claude setup-token` for each subscription.
-
-</Step>
-<Step title="Save it as a seat">
-
-```sh
-arakun seat add work < token.txt
-```
-
-The token is read from stdin and checked with one small call. It is kept in the system keyring, with an empty `~/.local/share/arakun/seats/work` that lists the seat. A token an older Arakun saved in that file moves to the keyring the first time it is read.
-
-</Step>
-</Steps>
-
-Each new Claude Code session then starts on the seat with the most room in its 5-hour window that is not near its 5-hour or weekly limit, and keeps that seat for its whole life. The composer shows the session's seat, and the Usage tab every seat's windows.
-
-```sh
-arakun seat ls        # the seats and their 5-hour and weekly usage
-arakun seat rm work   # forget a seat
-```
-
-<Warning>
-Seats can't work while `~/.claude/settings.json` sets `CLAUDE_CODE_OAUTH_TOKEN` in its `env` block, or while Claude Code runs on an API key, a gateway or a cloud provider. Sessions in the sandbox don't use seats either.
-</Warning>
+A token an older Arakun saved in `~/.local/share/arakun/seats/<name>` moves to the system keyring the first time it is read.
 
 ## PostHog
 
@@ -112,31 +101,81 @@ Accounts › Agents adds Doop's MCP server to Claude Code or Droid, so sessions 
 
 ## Marketplace
 
-Plugins, MCP servers and skills to add, and what the agents load now. Discover › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
+Plugins, MCP servers and skills to add (**Browse**), and what the agents load now (**Installed**). The Marketplace's pages show as tabs across the top of the view. The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
+
+- **Installed** lists each item once. Its Agents column shows which agents have it, such as "Off for Droid" or "Claude Code only". With one agent picked, an item that agent can't use stays in the list as "Not for Droid", with the reason.
+- An item's details have an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
+- **Browse** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Sign-in expired, Signing in…, Waiting for your OK, Off, or Broken with the reason. The details pane says the same and holds the fix. A server turned off in the folder has **Turn back on**.
+- With paired Computers, an MCP server's details list **Where your agents run**: This computer and each paired Computer, with the server's state there from its last check. Arakun asks only the Computers that are connected. The others say Not connected.
+- Browse › MCP servers also lists Arakun's own picks, such as Linear, Notion and Sentry. A server found both there and in the MCP Registry, or added under another name for the same URL, shows once.
+
+### Skills
+
+Browse › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
 
 A repository with several skills is a package. A skill's details list the other skills in its repository, with **Install all**. Type `owner/repo` or a GitHub link in the search box to list the skills of that repository, also one skills.sh does not know. Skills you already have stay as they are.
 
-When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Discover show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
+### Sign-ins
 
-The Marketplace's pages show as tabs across the top of the view.
+When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Browse show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
 
-**Install in** picks where Install puts a plugin, skill or MCP server on this computer:
+A sign-in runs in a terminal and opens your browser. Its card in the details fills in three steps: the page opened, waiting for you in the browser, and Claude Code gets the sign-in. **Open the page again** and **Cancel** sit beside them. It ends as Ready, or says why it failed, with **Try again**.
 
-- **Every repo:** for your user.
-- **This repo, shared:** in the repo's committed files (`.claude/settings.json`, `.mcp.json` or `.claude/skills`), for everyone who clones it.
-- **This repo, just me:** Claude Code's `local` scope. A skill goes in the repo's `.claude/skills` and is listed in `.git/info/exclude`.
+An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in.
 
-An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in. Paired servers get what you install here too. See [Server](/server).
+### Where an item installs
 
-## Isometric
+**Where**, in an item's details, picks who Install sets it up for on this computer. Each choice shows the file it writes:
 
-Animated isometric scenes: the project's `iso/*.rhai` scripts, then the starters that ship with Arakun.
+- **Everyone in &lt;project&gt;:** the repo's committed `.mcp.json`, `.claude/settings.json` or `.claude/skills`, for everyone who clones it.
+- **Just me, in &lt;project&gt;:** Claude Code's `local` scope: `~/.claude.json` for an MCP server, `.claude/settings.local.json` for a plugin. A skill has no such choice.
+- **Me, in every project:** your user, in `~/.claude.json`, `~/.claude/settings.json` or `~/.claude/skills`.
 
-- **New scene** asks what to draw and starts a session that writes it in `iso/`.
-- **Change** starts a session that edits the scene on screen.
-- **Export PNG**, **Export SVG** and **Export animated SVG** save the scene.
+The Install button, its tooltip and the notice after it name the same place. With a paired server picked under **Install on**, the item goes on that server for every project there, and a skill can't be installed.
 
-Agents read the guide with `arakun iso docs`.
+Paired servers get what you install here too. See [Server](/server).
+
+## Artifacts
+
+Pages an agent makes for you to look at, keep and share: a diagram, a chart, a small tool, a report. An artifact is one HTML file in the project's `artifacts/` folder. The tab shows the one you pick in Arakun's browser and reloads it each time it or a file beside it is saved.
+
+- **New artifact** asks what to make and starts a session that writes it as a new file.
+- **Change** starts a session that edits the artifact on screen. An artifact that ships with Arakun is copied into `artifacts/` first.
+- **Export HTML** saves the page as one file that opens in any browser, with its scripts, style sheets, pictures and the script modules it imports written into it. **Export PNG** saves a picture of the page as it shows.
+- **Open in your browser** shows it outside Arakun. This is also the way to see it in a build without browser tabs.
+
+Agents make an artifact on their own when a picture or a page explains better than text: an illustration, a diagram, a chart, a dashboard, a comparison, a report or a deck. A session that may not write files, such as one in plan mode, draws `chart` and `mermaid` blocks in its reply instead.
+
+Under the agent's reply, the chat shows a card for each artifact the turn made or changed, with its file name, and its title and description when the page has them. A server's session shows only the file name. **Open** shows the page in the Artifacts tab beside the chat. The Write or Edit row of the file in the steps has an **Open artifact** button too.
+
+For an environment on a [server](/server), the tab shows the pages of that server's `artifacts/` folder. Arakun keeps a copy in its data folder and syncs it every two seconds while the tab is on screen. **New artifact** and **Change** start their session on the server. An older server needs an update first.
+
+Until you share one, pages are served from this computer only, and only the files of `artifacts/`. Each project has an address of its own, so a page of one project cannot read another's.
+
+### Share an artifact
+
+**Share** gives the artifact on screen a link at `artifacts.arakun.dev` that anyone can open without signing in. Arakun asks first, then uploads the page as Export HTML writes it, at most 10 MB, and copies the link. The link shows the artifact as it was when you shared it. **Copy link** copies it again, and **Stop sharing** removes it.
+
+Sharing needs an Arakun account, and access is given by hand for now. The first time, Share offers **Request access** and then says where your request stands.
+
+The phone page and the iOS and Android apps list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
+
+### The artifact kit
+
+A page can load Arakun's kit. The **Look** menu in the bar offers eight looks, dark and light. **Custom colors** makes your own from a background, a text and an accent color. Arakun keeps the choice for the project's other artifacts. An artifact can bring its own looks too.
+
+- **Scenes:** animated isometric illustrations in real 3D. Turn them with the mouse, play them or step through them, and save a PNG, an SVG, an animated SVG of the loop or a video from the page's own bar. Where the browser can't draw 3D, a scene still plays as a flat line drawing.
+- **Diagrams** from flowchart text in the `mermaid` syntax. The kit lays out the nodes, edges and group frames itself. Zoom and pan, step through the parts in Guide mode, switch to an isometric drawing, and save an SVG or a PNG.
+- **Charts and dashboards** from numbers. Point at a chart or use the arrow keys for exact values.
+- **Documents and slides** from Markdown. Move through slides with the arrow keys, and print a document or a deck to PDF.
+
+Scenes, a pipeline, an architecture map, a dashboard, a report and a deck ship as examples. Agents in any project read the guide with `arakun artifact docs`, a shipped page with `arakun artifact example [name]`, and check a page with `arakun artifact check`.
+
+<Note>
+
+The Artifacts tab replaces the Isometric tab. A sidebar that had Isometric shows Artifacts, and `arakun iso` is gone. Scenes written as `iso/*.rhai` no longer play: ask an agent to write them again as artifacts.
+
+</Note>
 
 ## Automations
 

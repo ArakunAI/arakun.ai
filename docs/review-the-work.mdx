@@ -5,7 +5,7 @@ description: "Check what an agent did in Arakun: read the diff of each turn, let
 
 ## See what each turn changed
 
-A session's transcript shows markdown, diffs, tool calls and images. Per-turn diffs show what each turn changed, including changes made by shell commands. Files over 1 MB are left out. Sessions can be resumed.
+A session's transcript shows the agent's replies, diffs, tool calls and images. Per-turn diffs show what each turn changed, including changes made by shell commands. Files over 1 MB are left out of the diffs. You can resume a session at any time.
 
 <Frame>
   <img className="block dark:hidden" src="/images/diff-light.webp" alt="A file's diff in a tab, next to the Changes list with the lines added and removed per file." />
@@ -14,10 +14,14 @@ A session's transcript shows markdown, diffs, tool calls and images. Per-turn di
 
 The Workspace panel has four tabs:
 
-- **Sessions** of the environment.
-- **Explorer**, the environment's files.
-- **Changes**, the uncommitted changes.
-- **Session**, the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
+- **Sessions:** the environment's sessions.
+- **Explorer:** the environment's files.
+- **Changes:** the uncommitted changes.
+- **Session:** the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
+
+The Changes tab lists what is staged for the next commit apart from what is not yet. A file with both shows in both. Click a section's title to fold it. Its buttons move all of its files to the other section, or discard them all after asking. A file's own buttons, on hover or a right click, do the same to that file. The button beside the line counts shows the files as a tree of folders, or as a list again. A folder's buttons act on every file under it. The list updates as soon as a file changes.
+
+In the Changes tab, <kbd>↓</kbd> and <kbd>↑</kbd> open the diff of the next or previous file, and <kbd>Home</kbd> and <kbd>End</kbd> the first or last. They reuse one preview tab. <kbd>Enter</kbd> keeps the diff open when the next file's opens.
 
 The Branches tab shows the history of the default branch, newest first, with up to three branches as colored lanes beside it. Point at a commit to see its author and agent, what it changed and its pull request.
 
@@ -47,7 +51,7 @@ The pull request chip of the Changes panel opens the branch's pull request, or a
 - The branch it merges into: the remote's default one. Type another for a stack.
 - The description: the repository's pull request template, else the commit messages.
 
-It opens as a draft unless you turn that off, and pushes the branch first when GitHub doesn't have its commits. **Write with …** writes the title and description, from the same agent as above. Nothing goes to GitHub until you create the pull request. **Open GitHub's form** opens the page in your browser, to write it there instead.
+It opens as a draft unless you turn that off. It pushes the branch first when GitHub doesn't have its commits. **Write with …** writes the title and description, with the same agent as above. Nothing goes to GitHub until you create the pull request. **Open GitHub's form** opens the page in your browser, to write it there instead.
 
 ## Finish on GitHub
 
@@ -66,6 +70,16 @@ None of them pushes, replies or resolves anything on GitHub.
 <Note>
 It reads GitHub through the `gh` CLI, so install `gh` and sign in first.
 </Note>
+
+## Watch a pull request a session opened
+
+When a turn opens a pull request, the session offers to watch it: press **Watch** above the box, or the Watch chip on the Session tab's pull request card. Arakun then reads the pull request with `gh` about every three minutes.
+
+- New review threads, from a bot such as cubic or from a person, and new failed checks go back to the session as a prompt. Each goes once, and only while the session is idle.
+- The agent fixes them, commits and pushes to the pull request's branch. It doesn't reply to or resolve anything on GitHub. It lists what it did with each thread.
+- After three rounds of failed checks in a row, the agent says so once and leaves them to you, until the checks pass or you write to the session.
+
+Watching another pull request replaces the watch. The watch ends when the pull request is merged or closed, or when you click **Watching** on the card. A session on a server can't watch a pull request.
 
 ## After the merge
 

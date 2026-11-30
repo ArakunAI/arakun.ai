@@ -13,7 +13,7 @@ To clone a project and add it in one step, paste one of these:
 - a `gh repo clone o/r` or `git clone …` line,
 - a GitHub `o/r`.
 
-GitHub repositories are cloned with `gh` when it is installed, so private ones use its sign-in. The clone goes in the folder that already holds most of your repositories, or `~/code`.
+GitHub repositories are cloned with `gh` when it is installed, so private ones use its sign-in. The clone goes in the folder that already holds most of your repositories, or `~/code`. A folder right under the root, such as `/work`, holds the clones itself.
 
 With a server connected, the picker also offers to clone the pasted repository on that server, such as **Clone owner/app on box**. The server clones with its own git and logins, and the new folder opens in its project once the server has it. See [Server](/server).
 
@@ -21,7 +21,7 @@ Each project gets an 8×8 pixel-art icon, drawn from its path. Pick Edit icon…
 
 ## One session, one worktree
 
-A new session gets its own git worktree on a random branch, made when you send the first prompt. That prompt then names the branch. See [Start a session](/start-a-session).
+A new session gets its own git worktree on a random branch, made when you send the first prompt. Arakun then renames the branch after the task in that prompt. See [Start a session](/start-a-session).
 
 | To | Do |
 | --- | --- |
@@ -63,9 +63,17 @@ Right-click an environment in the sidebar and pick **Archive**. Then:
 - the open review threads of its branch's pull request are resolved on GitHub,
 - that pull request's notifications are marked read.
 
-A session's own right-click menu archives just that session, without touching GitHub. So does the archive button that shows when you point at a session that is not working, other than the open one.
+A session's own right-click menu archives just that session, without touching GitHub. So does the archive button that shows when you point at a session that is not working, the open one included.
 
 To get one back, use the **N archived** row at the end of the sidebar's list, or search. Pick Restore on its right-click menu, or send it a new prompt.
+
+### Remove archived sessions
+
+Settings › Branches › Remove archived sessions after (Off, 30 days, 90 days or 1 year) removes an archived session once that long has passed since it was archived or last used, whichever is later. Its transcript, its linked note and the images pasted into it are deleted too. It is off by default, so sessions stay until you remove them.
+
+Arakun looks when it starts and then once a day. A session stays when it is working, waiting for you or open in a tab. The files of a session another one continued stay with that one. A [server](/server)'s sessions follow the same setting on the server.
+
+An image pasted into the composer or sent from the phone that no session and no saved draft uses, such as one you took out of a draft, is deleted once it is a week old. Arakun looks for those when it starts and then once a day, whatever this setting says.
 
 ### After a merge
 
@@ -73,7 +81,7 @@ Once an environment's pull request is merged, Arakun archives it the same way. I
 
 ### Remove old environments
 
-Settings › Branches › Remove old environments (Off, 7, 14 or 30 days) removes a worktree once its pull request is merged or closed and it sat unused that long. It is off by default. The branch is kept.
+Settings › Branches › Remove old environments (Off, 7, 14 or 30 days) removes a worktree once its pull request is merged or closed and it sat unused that long. It is off by default.
 
 An environment stays when it has:
 
@@ -84,3 +92,7 @@ An environment stays when it has:
 - an automation that is on and runs in it.
 
 The environment on screen stays too.
+
+While old environments are removed, Settings › Branches › Delete merged branches, on by default, deletes an environment's local branch with its worktree when its pull request was merged. Squash merges are fine: the branch goes only while its last commit is still in the pull request's last commit, checked again right before it is deleted.
+
+A branch with commits that aren't in the pull request stays. So do the default branch, a branch checked out in another worktree, and the branch of a pull request that was closed without a merge. The remote branch on GitHub is left alone. `arakun server` removes no worktrees, so it deletes no branches.

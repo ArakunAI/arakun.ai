@@ -3,7 +3,12 @@ import {
   posthogRequestErrors,
 } from '@rivi-software/posthog-tanstack-start/start'
 import { createMiddleware, createStart } from '@tanstack/react-start'
+import { DOCS_PATH } from '#/docs-data'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
+import { site } from '#/site'
+
+const DOCS_HOST = 'docs.arakun.dev'
+const MD_SUFFIX = /\.md$/u
 
 function hasVaryToken(header: string | null, token: string): boolean {
   if (!header) {
@@ -15,11 +20,15 @@ function hasVaryToken(header: string | null, token: string): boolean {
 
 // Serve Markdown directly when an agent sends `Accept: text/markdown` so TanStack
 // Start does not reject it with HTTP 406.
+// `<page>.md` asks for the same Markdown by URL, the way Mintlify served it, for tools that
+// can't set a header.
 const markdownForAgents = createMiddleware().server(async ({ next, pathname, request }) => {
-  const isPage =
-    (request.method === 'GET' || request.method === 'HEAD') && hasMarkdownPage(pathname)
-  if (isPage && prefersMarkdown(request.headers.get('accept'))) {
-    const body = await pageMarkdown(pathname)
+  const read = request.method === 'GET' || request.method === 'HEAD'
+  const asFile = read && MD_SUFFIX.test(pathname)
+  const page = asFile ? pathname.replace(MD_SUFFIX, '') : pathname
+  const isPage = read && hasMarkdownPage(page)
+  if (isPage && (asFile || prefersMarkdown(request.headers.get('accept')))) {
+    const body = await pageMarkdown(page)
     if (body !== null) {
       return new Response(request.method === 'HEAD' ? null : body, {
         headers: {
@@ -40,9 +49,25 @@ const markdownForAgents = createMiddleware().server(async ({ next, pathname, req
   return result
 })
 
+/**
+ * The docs used to live on docs.arakun.dev, with Mintlify. Once that name points at this
+ * Worker, every old link lands on the same page here: /install on /docs/install.
+ */
+const docsHostRedirect = createMiddleware().server(({ next, request }) => {
+  const url = new URL(request.url)
+  if (url.hostname !== DOCS_HOST) {
+    return next()
+  }
+  const path = url.pathname === '/' ? '' : url.pathname
+  return new Response(null, {
+    status: 301,
+    headers: { location: `${site.url}${DOCS_PATH}${path}${url.search}` },
+  })
+})
+
 // Server functions and server routes turn a thrown error into a response before the
 // Worker sees it, so these report it to PostHog. No cookie is set on the server.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [posthogRequestErrors, markdownForAgents],
+  requestMiddleware: [docsHostRedirect, posthogRequestErrors, markdownForAgents],
   functionMiddleware: [posthogFunctionErrors],
 }))

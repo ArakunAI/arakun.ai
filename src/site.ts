@@ -1,7 +1,7 @@
 /** Facts and links the whole site shares. Checked against github.com/ArakunHQ/arakun. */
 const org = 'https://github.com/ArakunHQ'
 const repo = `${org}/arakun`
-const version = '0.18.1'
+const version = '0.34.0'
 const release = `${repo}/releases/download/v${version}`
 
 /** Supported coding agents and their Mintlify doc slugs under docs.arakun.dev. */
@@ -27,7 +27,7 @@ export const site = {
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.dev',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-11-22',
+  updated: '2026-11-30',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).
@@ -37,7 +37,8 @@ export const site = {
   license: 'AGPL-3.0',
   installUrl: 'https://arakun.dev/install',
   /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
-  docsUrl: 'https://docs.arakun.dev',
+  /** The docs, rendered here from docs/ (src/docs-data.ts). Agents read `${docsUrl}/<slug>.md`. */
+  docsUrl: 'https://arakun.dev/docs',
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
   installServerUrl: 'https://arakun.dev/install-server',
   githubUrl: repo,
@@ -80,17 +81,15 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-11-22',
-    num: '01',
+    updated: '2026-11-30',
     label: 'Features',
     tab: 'Features: many coding agents in one window · Arakun',
-    title: 'Many agents. One calm window.',
-    lead: 'Arakun is quiet, quick, and awake while you are away. This is what it does.',
+    title: 'Everything Arakun does',
+    lead: 'Grouped like the docs, and each part links to the page that explains it in full.',
   },
   download: {
     path: '/download',
-    updated: '2026-11-22',
-    num: '02',
+    updated: '2026-11-30',
     label: 'Download',
     tab: 'Download Arakun for Linux, Windows and macOS',
     // Not "Install Arakun": that is the title of the install page in the docs.
@@ -99,8 +98,7 @@ export const pages = {
   },
   changelog: {
     path: '/changelog',
-    updated: '2026-11-22',
-    num: '03',
+    updated: '2026-11-30',
     label: 'Changelog',
     tab: 'Arakun changelog: every release, newest first',
     title: 'What changed',
@@ -110,8 +108,7 @@ export const pages = {
   },
   blog: {
     path: '/blog',
-    updated: '2026-11-22',
-    num: '04',
+    updated: '2026-11-30',
     label: 'Blog',
     tab: 'Blog: benchmarks and engineering notes · Arakun',
     title: 'Engineering notes',
@@ -121,8 +118,7 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-11-27',
-    num: '05',
+    updated: '2026-11-30',
     label: 'Privacy',
     tab: 'Privacy: what arakun.dev and the app collect · Arakun',
     title: 'Privacy',
@@ -132,17 +128,15 @@ export const pages = {
   },
   about: {
     path: '/about',
-    updated: '2026-11-27',
-    num: '06',
+    updated: '2026-11-30',
     label: 'About',
     tab: 'About Arakun: who builds it and why',
     title: 'Two people, many agents',
-    lead: 'We build Arakun, one native window for your coding agents. This is who we are and why we started.',
+    lead: 'Karlo and Rik build Arakun, one native window for your coding agents. Here is why we started, who we are and how often we ship.',
   },
   pro: {
     path: '/pro',
     updated: '2026-11-27',
-    num: '07',
     label: 'Pro',
     tab: 'Arakun Pro: cloud machines, teams and more · Waitlist',
     title: 'Arakun Pro is coming',
@@ -158,6 +152,7 @@ export const installCommands = {
   server: `curl -fsSL ${site.installServerUrl} | sh`,
 }
 
+/** Why Arakun, in four points: the Markdown copies of the home and features pages (src/markdown.ts). */
 export const pillars = [
   {
     title: 'Many agents, one place',
@@ -176,6 +171,27 @@ export const pillars = [
     body: 'A GPU-rendered Rust app, not a web view, with a keyboard-first palette for everything.',
   },
 ]
+
+/**
+ * The headline numbers of the benchmark post, content/blog/arakun-vs-t3code-vs-orca-benchmark.mdx.
+ * They hold for the version measured, so the home page says which. Change both together.
+ */
+export const benchmark = {
+  slug: 'arakun-vs-t3code-vs-orca-benchmark',
+  version: '0.18.1',
+  setup: 'Linux, native Wayland, hardware GPU',
+  compared: 'T3 Code v0.1.11 and Orca v1.4.269',
+  launch: [
+    { name: 'Arakun', value: 309 },
+    { name: 'T3 Code', value: 779 },
+    { name: 'Orca', value: 1451 },
+  ],
+  terminals: [
+    { name: 'Arakun', value: 136 },
+    { name: 'T3 Code', value: 912 },
+    { name: 'Orca', value: 996 },
+  ],
+} as const
 
 export const sessions = [
   {

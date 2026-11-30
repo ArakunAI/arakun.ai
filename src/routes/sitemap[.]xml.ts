@@ -9,6 +9,8 @@ import {
   postsByAuthor,
   postsInCategory,
 } from '#/blog'
+import { docsPages } from '#/docs'
+import { docPath } from '#/docs-data'
 import { getReleases } from '#/releases'
 import { pageUrl } from '#/seo'
 import { pages, site } from '#/site'
@@ -51,13 +53,16 @@ async function sitemapEntries() {
       path: authorPath(author.id),
       updated: lastUpdate(postsByAuthor(author.id)),
     })),
+    // The docs carry no date of their own, so they leave lastmod out.
+    ...Object.keys(docsPages).map((slug) => ({ path: docPath(slug), updated: undefined })),
   ]
 }
 
 async function sitemap() {
   const urls = (await sitemapEntries())
     .map(
-      ({ path, updated }) => `  <url><loc>${pageUrl(path)}</loc><lastmod>${updated}</lastmod></url>`
+      ({ path, updated }: { path: string; updated: string | undefined }) =>
+        `  <url><loc>${pageUrl(path)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}</url>`
     )
     .join('\n')
   const body = `<?xml version="1.0" encoding="UTF-8"?>

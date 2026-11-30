@@ -1,6 +1,6 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 /**
  * PostHog runs only after the visitor accepts the cookie banner. Until then posthog-js
@@ -129,6 +129,105 @@ export function declineAnalytics() {
 
 export function reopenConsent() {
   update({ reopened: true })
+}
+
+/**
+ * Events the site names itself. Autocapture already sees these clicks, but a name keeps
+ * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
+ * "pro waitlist joined" from the server (`src/waitlist.ts`), which counts every signup;
+ * "waitlist joined" ties a signup to the visit, for those who accepted analytics.
+ */
+export type SiteEvent =
+  | 'install command copied'
+  | 'download clicked'
+  | 'download link saved'
+  | 'section viewed'
+  | 'post read'
+  | 'waitlist joined'
+  | 'faq opened'
+  | 'worktree scene completed'
+  | 'changelog link copied'
+  | 'changelog filter used'
+  // The docs' ⌘K dialog. Never with what was typed: the privacy page says we don't keep it.
+  | 'docs searched'
+  | 'docs search empty'
+  | 'docs question asked'
+
+/** Sends an event, only after the visitor accepted analytics. */
+export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
+  if (state.consent !== 'granted') {
+    return
+  }
+  // A download can take the visitor off the page at once, so its event leaves right away,
+  // over a beacon that outlives the page, instead of waiting in the queue.
+  const leaving = event === 'download clicked'
+  withPostHog((posthog) =>
+    posthog.capture(
+      event,
+      properties,
+      leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined
+    )
+  )
+}
+
+/** The `data-section` name of the page part an element is in, so events say where. */
+export function sectionOf(el: Element): string | null {
+  return el.closest('[data-section]')?.getAttribute('data-section') ?? null
+}
+
+/**
+ * Sends "section viewed" once per page view when a `data-section` crosses the middle of
+ * the window. That shows how far visitors read, which scroll depth alone can't tie to
+ * what is on the page.
+ */
+export function useSectionViews(key: string) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key means a new page, whose sections need observing.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) {
+      return
+    }
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // Before consent nothing is sent, so the section stays watched and counts on a
+          // later view once the visitor accepts.
+          if (!entry.isIntersecting || state.consent !== 'granted') {
+            continue
+          }
+          track('section viewed', { section: entry.target.getAttribute('data-section') })
+          seen.unobserve(entry.target)
+        }
+      },
+      // A line across the middle of the window: tall and short sections count alike.
+      { rootMargin: '-50% 0px -50% 0px' }
+    )
+    for (const el of document.querySelectorAll('[data-section]')) {
+      seen.observe(el)
+    }
+    return () => seen.disconnect()
+  }, [key])
+}
+
+/**
+ * Sends "post read" once when the end of the article comes into view, so we see how many
+ * readers finish a post, not just open it. `slug` names the post.
+ */
+export function usePostRead(slug: string, end: { current: Element | null }) {
+  useEffect(() => {
+    const el = end.current
+    if (!(el && 'IntersectionObserver' in window)) {
+      return
+    }
+    const seen = new IntersectionObserver((entries) => {
+      // Like "section viewed": before consent it keeps watching, so it can count later.
+      if (entries.some((entry) => entry.isIntersecting) && state.consent === 'granted') {
+        track('post read', { post: slug })
+        seen.disconnect()
+      }
+    })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [slug, end])
 }
 
 const subscribe = (listener: () => void) => {

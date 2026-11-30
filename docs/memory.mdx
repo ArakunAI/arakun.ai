@@ -15,7 +15,7 @@ Agents give each memory a kind: `decision`, `bugfix`, `gotcha`, `convention`, `p
 
 ## The Memory tab
 
-Turn the tab on first: under Arakun › Extensions, or in Settings › General › Sidebar.
+Turn the tab on first, in Settings › Tabs.
 
 The Memory tab shows what agents remember about the project in view, and under **About you, in every project** what applies everywhere. Search it, open a memory's file in your editor, or delete one (click the bin twice). The tab updates as agents write.
 
@@ -53,4 +53,6 @@ If Arakun can't read a store, say one written by a newer version or edited by ha
 
 ## Turn it off
 
-Start Arakun with `ARAKUN_MEMORY=off`. New sessions then start without the index, and Arakun stops recording sessions. What is already saved stays on disk.
+Turn off **Memory** in Settings › General › Agents. New sessions then start without the index, and Arakun stops recording sessions. What is already saved stays on disk, and the Memory tab still shows it. Turning off **Notes to agents** there leaves memory out of prompts too.
+
+`ARAKUN_MEMORY=off` does the same for one run, whatever the switch says. `ARAKUN_MEMORY=on` keeps memory in prompts even with Notes to agents off. While a variable decides, the row says so and doesn't change.

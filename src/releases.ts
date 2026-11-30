@@ -212,8 +212,24 @@ export interface Latest {
    * arakun-server for Linux, per architecture, when the release has it.
    * Releases up to v0.4.0 have none, and up to v0.4.1 no arm64 one.
    */
+  /** ISO date it came out, or null for the fallback in `site.ts`. */
+  publishedAt: string | null
+  /** Stable releases in the last 30 days, to show the app is alive; null without GitHub. */
+  recentReleases: number | null
   server: Partial<Record<ServerArch, string>>
   version: string
+}
+
+const MONTH = 30 * 24 * 60 * 60 * 1000
+
+function recentOf(list: Release[]): number {
+  const since = Date.now() - MONTH
+  return list.filter(
+    (release) =>
+      !(release.prerelease || NIGHTLY.test(release.tag)) &&
+      release.publishedAt !== null &&
+      Date.parse(release.publishedAt) >= since
+  ).length
 }
 
 export type ServerArch = 'x86_64' | 'arm64'
@@ -277,10 +293,18 @@ function latestOf(list: Release[]): Latest {
         version: release.tag.replace(LEADING_V, ''),
         downloads,
         server: serversOf(release),
+        publishedAt: release.publishedAt,
+        recentReleases: recentOf(list),
       }
     }
   }
-  return { version: site.version, downloads: site.downloads, server: {} }
+  return {
+    version: site.version,
+    downloads: site.downloads,
+    server: {},
+    publishedAt: null,
+    recentReleases: null,
+  }
 }
 
 export const getLatest = createServerFn({ method: 'GET' }).handler(

@@ -25,9 +25,14 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
+import { Route as DocsLlmsFullDottxtRouteImport } from './routes/docs.llms-full[.]txt'
+import { Route as DocsLlmsDottxtRouteImport } from './routes/docs.llms[.]txt'
 import { Route as VoteIndexRouteImport } from './routes/vote.index'
 import { Route as VoteAdminRouteImport } from './routes/vote.admin'
+import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
+import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
 import { Route as BlogCategoryCategoryRouteImport } from './routes/blog.category.$category'
 
@@ -111,9 +116,24 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/docs/',
+  path: '/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: '/docs/$',
   path: '/docs/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsLlmsFullDottxtRoute = DocsLlmsFullDottxtRouteImport.update({
+  id: '/docs/llms-full.txt',
+  path: '/docs/llms-full.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsLlmsDottxtRoute = DocsLlmsDottxtRouteImport.update({
+  id: '/docs/llms.txt',
+  path: '/docs/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VoteIndexRoute = VoteIndexRouteImport.update({
@@ -124,6 +144,16 @@ const VoteIndexRoute = VoteIndexRouteImport.update({
 const VoteAdminRoute = VoteAdminRouteImport.update({
   id: '/vote/admin',
   path: '/vote/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocsAskRoute = ApiDocsAskRouteImport.update({
+  id: '/api/docs/ask',
+  path: '/api/docs/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocsSearchRoute = ApiDocsSearchRouteImport.update({
+  id: '/api/docs/search',
+  path: '/api/docs/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogAuthorAuthorRoute = BlogAuthorAuthorRouteImport.update({
@@ -154,9 +184,14 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/vote/': typeof VoteIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -177,9 +212,14 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog': typeof BlogIndexRoute
+  '/docs': typeof DocsIndexRoute
   '/vote': typeof VoteIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -201,9 +241,14 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
+  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
+  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/vote/': typeof VoteIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -226,9 +271,14 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/vote/admin'
     | '/blog/'
+    | '/docs/'
     | '/vote/'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   fileRoutesByTo: FileRoutesByTo
@@ -249,9 +299,14 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/vote/admin'
     | '/blog'
+    | '/docs'
     | '/vote'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   id:
@@ -272,9 +327,14 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/docs/$'
+    | '/docs/llms-full.txt'
+    | '/docs/llms.txt'
     | '/vote/admin'
     | '/blog/'
+    | '/docs/'
     | '/vote/'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   fileRoutesById: FileRoutesById
@@ -296,9 +356,14 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DocsSplatRoute: typeof DocsSplatRoute
+  DocsLlmsFullDottxtRoute: typeof DocsLlmsFullDottxtRoute
+  DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
   VoteAdminRoute: typeof VoteAdminRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  DocsIndexRoute: typeof DocsIndexRoute
   VoteIndexRoute: typeof VoteIndexRoute
+  ApiDocsAskRoute: typeof ApiDocsAskRoute
+  ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
   BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
 }
@@ -417,11 +482,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs/': {
+      id: '/docs/'
+      path: '/docs'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/$': {
       id: '/docs/$'
       path: '/docs/$'
       fullPath: '/docs/$'
       preLoaderRoute: typeof DocsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/llms-full.txt': {
+      id: '/docs/llms-full.txt'
+      path: '/docs/llms-full.txt'
+      fullPath: '/docs/llms-full.txt'
+      preLoaderRoute: typeof DocsLlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/llms.txt': {
+      id: '/docs/llms.txt'
+      path: '/docs/llms.txt'
+      fullPath: '/docs/llms.txt'
+      preLoaderRoute: typeof DocsLlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vote/': {
@@ -436,6 +522,20 @@ declare module '@tanstack/react-router' {
       path: '/vote/admin'
       fullPath: '/vote/admin'
       preLoaderRoute: typeof VoteAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/docs/ask': {
+      id: '/api/docs/ask'
+      path: '/api/docs/ask'
+      fullPath: '/api/docs/ask'
+      preLoaderRoute: typeof ApiDocsAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/docs/search': {
+      id: '/api/docs/search'
+      path: '/api/docs/search'
+      fullPath: '/api/docs/search'
+      preLoaderRoute: typeof ApiDocsSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/author/$author': {
@@ -472,9 +572,14 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   DocsSplatRoute: DocsSplatRoute,
+  DocsLlmsFullDottxtRoute: DocsLlmsFullDottxtRoute,
+  DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
   VoteAdminRoute: VoteAdminRoute,
   BlogIndexRoute: BlogIndexRoute,
+  DocsIndexRoute: DocsIndexRoute,
   VoteIndexRoute: VoteIndexRoute,
+  ApiDocsAskRoute: ApiDocsAskRoute,
+  ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,
   BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
 }

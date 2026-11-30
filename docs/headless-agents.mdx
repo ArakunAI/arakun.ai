@@ -3,11 +3,13 @@ title: Headless agents
 description: Run an agent in its own process that keeps going with the Arakun window closed, inside a sandbox, with a policy for what needs your approval.
 ---
 
+A headless agent runs in a sandbox, in its own process, with no window. Start one in the current folder:
+
 ```sh
-arakun agent run <prompt>
+arakun agent start --headless <prompt>
 ```
 
-This starts an agent in its own process, in the current folder. It keeps going with the app, the terminal and the island closed. It prints the run's id.
+`arakun agent run <prompt>` does the same. The command prints the run's id. The agent keeps going with the app, the terminal and the island closed.
 
 <Warning>
 **Limits**
@@ -34,7 +36,7 @@ The model's API calls run outside the sandbox, in the agent's own process. So do
 The approval for an email shows each attachment's size. Arakun sends the file you approved: if it changed after you approved, the email is not sent. A file with more than one hard link is never sent.
 
 <Danger>
-`--no-sandbox` runs the tools on your machine, without a sandbox. Arakun waits for you to confirm it first; `--yes` confirms it at once.
+`--no-sandbox` runs the tools on your machine, without a sandbox. Arakun waits for you to confirm it first. `--yes` confirms it at once.
 </Danger>
 
 ## The policy

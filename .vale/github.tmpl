@@ -1,0 +1,4 @@
+{{- /* Prints each alert as a GitHub Actions annotation on its line. */ -}}
+{{- range .Files}}{{$path := .Path}}{{range .Alerts -}}
+::{{if eq .Severity "suggestion"}}notice{{else}}{{.Severity}}{{end}} file={{$path}},line={{.Line}},col={{index .Span 0}},title={{.Check}}::{{.Message}}
+{{end}}{{end -}}

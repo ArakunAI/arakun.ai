@@ -3,7 +3,7 @@ title: Droid
 description: Use Factory's droid CLI as an agent in Arakun. Install it, sign in, pick a model and see what your Factory plan has left.
 ---
 
-Arakun runs Droid through Factory's `droid` CLI, in its own JSON-RPC mode. No adapter or Node.js is needed.
+Run Factory's Droid in Arakun and see what your Factory plan has left as you work. Arakun runs Droid through Factory's `droid` CLI, in its own JSON-RPC mode. No adapter or Node.js is needed.
 
 ## What you need
 
@@ -15,7 +15,7 @@ Run `droid` in a terminal and sign in, or press <kbd>Ctrl+K</kbd> and pick **Sig
 
 ## See your plan
 
-Settings › Droid › Plan usage opens the Factory account dialog. Arakun reads your plan's limits with droid's login, `FACTORY_API_KEY`, or a Factory API key you connect there:
+The Droid section of the Usage tab shows your plan's limits. **Open Usage** in Settings › Droid › Plan usage opens it. Arakun reads the limits with droid's login, `FACTORY_API_KEY`, or a Factory API key you connect there:
 
 <Steps>
 
@@ -27,7 +27,7 @@ In Factory, open Settings › API Keys and create one.
 
 <Step title="Connect it">
 
-Paste the key in the dialog and click **Connect**. Arakun keeps it in the system keyring and only uses it to read usage. It sends it only to api.factory.ai.
+Paste the key in the Usage tab's Droid section and click **Connect**. Arakun keeps it in the system keyring and only uses it to read usage. It sends it only to api.factory.ai.
 
 </Step>
 
@@ -50,7 +50,7 @@ The Usage tab reads token use and Factory credits from Droid's own logs in `~/.f
 
 ## Good to know
 
-- Settings › Droid › Extensions turns skills and MCP servers on or off for the environment on screen.
+- In the [Marketplace](/more-tabs#marketplace), an item's Agents card has a switch that turns a skill or MCP server off for Droid only.
 - Droid can name new branches after the task. See [Start a session](/start-a-session).
 - With **Sandbox agents** on in Settings › Project, Droid runs in a sandbox.
 
@@ -84,7 +84,7 @@ Your plan has no room left for this model. Pick a cheaper model, switch to Droid
 
 <Accordion title="Factory rejected the API key">
 
-The key in the Factory account dialog no longer works. Create a new one and connect it, or click **Disconnect** to read limits with droid's login.
+The key in the Usage tab's Droid section no longer works. Create a new one and connect it, or click **Disconnect** to read limits with droid's login.
 
 </Accordion>
 

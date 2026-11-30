@@ -3,6 +3,8 @@ title: Hide private details
 description: "Turn on redacted mode before a stream, a demo or a screen share, so Arakun hides emails, tokens, addresses and names."
 ---
 
+Redacted mode hides accounts, addresses and secrets on screen, so you can stream or demo Arakun safely. Some secrets are hidden in sessions even with it off.
+
 ## Secrets in sessions
 
 Even with redacted mode off, keys, tokens, passwords and private keys an agent prints show as stars in a session: in replies, your prompts, tool rows and command output, diffs, permission cards and questions. A key keeps its first four characters (`sk-a****`), which say what it is.
@@ -16,7 +18,7 @@ Settings › Privacy › Hide secrets in sessions turns this off. The choice is 
 
 Press <kbd>Ctrl+Shift+H</kbd>, or use the palette or Settings › Privacy. A **Redacted** pill in the title bar shows it is on. Click the pill to turn it off.
 
-It stays on after a restart. To turn it on for one run only:
+It stays on after a restart, since the choice is kept in `settings.json` in Arakun's data folder. To turn it on for one run only:
 
 ```sh
 ARAKUN_REDACTED=1 arakun
@@ -45,7 +47,7 @@ ARAKUN_REDACTED=1 arakun
 In terminals, agent replies, tool output, tab titles, notifications and the Inbox:
 
 - emails,
-- values shaped like keys or tokens, such as `sk-…` or `ghp_…`, and long random words. They keep their first four characters.
+- values shaped like keys or tokens, such as `sk-…` or `ghp_…`, and long random words, which keep their first four characters,
 - the value after a name such as `API_KEY=` or `token:`, unless the value is code, such as `let token = match x {` or `const secret = offset + 5;`,
 - the word after `Bearer`,
 - IPv4 addresses other than `127.0.0.1`,
@@ -59,5 +61,3 @@ It also masks every answer field of an agent's question.
 <Warning>
 It hides only what it can recognize. A secret that looks like a plain word still shows. Check a view before you share it.
 </Warning>
-
-The choice is kept in `settings.json` in Arakun's data folder, so it is still on after a restart.

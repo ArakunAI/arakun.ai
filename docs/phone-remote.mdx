@@ -3,9 +3,9 @@ title: Phone remote
 description: Follow your Arakun sessions from a phone, send prompts and answer the agent, over your local network, Tailscale or an encrypted relay you sign in to.
 ---
 
-Arakun serves a web page that lets a phone follow sessions, read them live, send prompts, stop a turn and answer the agent.
+Arakun serves a web page that lets a phone follow sessions, read them live, send prompts, stop a turn and answer the agent. The iOS and Android apps, in beta, do the same.
 
-Turn on **Phone** under Arakun › Extensions, or Settings › General › Sidebar. It is already on if you chose to pair a phone in the first-run setup. Then pick how the phone reaches this computer in the Phone tab.
+Turn on **Phone** in Settings › Tabs. It is already on if you chose to pair a phone in the first-run setup. Then pick how the phone reaches this computer in the Phone tab.
 
 ## How the phone reaches your computer
 
@@ -15,7 +15,9 @@ Turn on **Phone** under Arakun › Extensions, or Settings › General › Sideb
 
 On the local network and over Tailscale, the page comes from the computer itself. It only opens while the computer is on and awake. The relay works from anywhere and says when the computer is offline; the Phone tab then offers **Use Relay**.
 
-Every way is end-to-end encrypted between the phone and the computer. The computer signs each handshake with its own key, and the phone checks it is the key it was paired with. The pairing code, the device token, the sessions and the notification settings all go inside that channel. Plain HTTP only carries the page itself, so someone on the same Wi-Fi who listens reads nothing. Someone who can change the traffic could still change the page: against that, use Tailscale, where the page comes over HTTPS, or the relay.
+Every way is end-to-end encrypted between the phone and the computer. The computer signs each handshake with its own key, and the phone checks it is the key it was paired with. The pairing code, the device token, the sessions and the notification settings all go inside that channel. Plain HTTP only carries the page itself, so someone on the same Wi-Fi who listens reads nothing.
+
+Someone who can change the traffic could still change the page. To guard against that, use Tailscale, where the page comes over HTTPS, or the relay.
 
 ## Reach it through the relay
 
@@ -31,7 +33,9 @@ The dialog offers two ways:
 - **Continue with GitHub** shows a code to approve on GitHub.
 - **Email me a code** sends a six-digit code to the address you type. Type it in the dialog. It works once, for 10 minutes.
 
-Either way makes an account if you have none. An account made by email is not the same as one made with GitHub, so sign in the same way on every device.
+Either way makes an account if you have none. An account made by email is not the same as one made with GitHub, so sign in the same way on every device, or link both to one account in Settings › Account.
+
+Settings › Account lists how the account signs in: GitHub, an email address, or both. **Add GitHub** runs the same GitHub sign-in, and **Add address** mails a code to the address. A GitHub account or address that already signs in to another Arakun account is refused, so two accounts are never joined. **Remove** takes a method off the account, after you confirm, as long as another is left. Each change is mailed to the account's addresses.
 
 </Step>
 <Step title="Open the page on the phone">
@@ -47,6 +51,8 @@ Sign in as the same account, with GitHub or with a code emailed to you, then pic
 </Steps>
 
 The first time a device connects, a notice names it and says it connected for the first time.
+
+The hosted relay's free plan allows 10 computers per account. Each computer takes up to 5 phones at once and 100,000 frames a day (UTC).
 
 Signed in, the Phone tab lists:
 
@@ -68,8 +74,6 @@ A phone paired through the relay with a link before v0.19.0 must sign in again t
 Over the local network or Tailscale, press **Pair a phone**. Scan the code with the phone's camera. Or open the page on the phone and type the code, or send it the link.
 
 The code or link works once. Each phone gets a key of its own, which you can revoke under **Paired phones**. That list shows only the phones paired with a code.
-
-The hosted relay's free plan allows 10 computers per account. Each computer takes up to 5 phones at once and 100,000 frames a day (UTC).
 
 ## Phone apps
 
@@ -96,6 +100,14 @@ In the iOS and Android apps, the count of changed files on top of a session open
 
 The iOS and Android apps show the same [private card](/start-a-session#when-the-agent-needs-a-secret) when an agent asks for a secret.
 
+### Models, reasoning and plan limits
+
+- **New session:** pick the agent, model and reasoning. The apps offer what the computer says that agent has there.
+- **Running session:** change its model and reasoning with the slider button over it in the iOS app, or the settings button in its top bar on Android. The pick applies from the next message on. The session also shows how full its context is and its tokens.
+- **Plan limits**, in the inbox's menu: how much of each plan window is used and when it resets, as the computer reads it. The screen reads them again every minute while it is open.
+
+On the page, the Usage screen has a card for each provider the computer has: Claude, Droid, the accounts behind CLIProxyAPI, OpenCode Go and Devin.
+
 ## When notices come
 
 A computer, or a server, sends a phone a notice only when you are away from it: by default, after 2 minutes without using it. A permission request or a question waits until you leave, and goes only if the agent still waits. A turn shorter than 30 seconds sends no notice.
@@ -108,13 +120,9 @@ Change both under **Only when I'm away for** and **Turns shorter than this stay 
 
 The bell in a session mutes that session's notices on the phone.
 
-## Run your own relay
+## Work from the phone
 
-The relay defaults to the hosted one at `app.arakun.dev`. The relay can't hand your computer's address to anyone else: it comes from a key only your computer has.
-
-You can run your own: it is a Cloudflare Worker in the `cloud/` folder of the repository. Point `relay_base` in `phone.json` at it, and set `ARAKUN_TEAMS_URL` to the same server. Arakun sends your session only to the server that issued it, so when the two differ the relay stays signed out and the Phone tab names both addresses.
-
-## On a tablet or a computer
+### On a tablet or a computer
 
 On a wider screen, the page keeps the open screen in a pane and puts a column beside it:
 
@@ -123,15 +131,19 @@ On a wider screen, the page keeps the open screen in a pane and puts a column be
 
 The page is dark, and light when the device is set to a light appearance.
 
-## Send prompts
+### Send prompts
 
-While the agent works, a prompt you send waits for the turn to end. With something written, **Stop** becomes **Stop and send**.
+While the agent works, a prompt you send waits for the turn to end, listed over the box. **Take back** puts one back in the box. With something written, **Stop** becomes **Stop and send**. **Stop** pauses what waits, and **Resume** lets it go. The iOS and Android apps do the same.
 
-You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them.
+On the page, when a prompt for a [server](/server)'s session never reaches the server, its bubble dims and says why. **Retry** sends it again, with its photos. **Take back** puts the text and photos back in the box, after what you wrote there.
+
+You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them. In the iOS and Android apps, the photo button in the composer and the new-session form opens the photo picker or the camera. On Android, the photos are scaled down and sent as JPEG, and a send that does not go out keeps them in the composer.
+
+On the page, the box completes as the desktop's does. `/` as the first word lists the session's commands, and `@` in any word the files of its project. When a project has more files than fit, the list says some are missing. The iOS and Android apps don't complete commands and files yet.
 
 When an agent asks for a login, token or password, the page shows the same [private card](/start-a-session#when-the-agent-needs-a-secret) as the app. What you type goes only over the relay, Tailscale or https. Over plain http, the card offers only **Decline**.
 
-## Shortcuts
+### Shortcuts
 
 The page keeps shortcuts, phrases you send often, as a row of buttons over the box.
 
@@ -141,9 +153,29 @@ The page keeps shortcuts, phrases you send often, as a row of buttons over the b
 
 Shortcuts stay in that phone's browser.
 
-## Charts and diagrams
+### Subagents
+
+On the page, a subagent the agent started shows as a card with its name, task, state, run time and latest step. Tap it to read the subagent's transcript, read-only. Back returns to the session. A line over the box says how many subagents run on in the background.
+
+### Pictures and formatting
+
+The iOS and Android apps show the photos in your prompts and the images in the agent's replies. The page also shows the images a tool returned, such as a browser screenshot, under its row. Tap one to open it full screen. Code blocks, lists, headings, quotes and tables in a reply are formatted.
+
+### Charts and diagrams
 
 Charts and diagrams in a reply (` ```chart ` and ` ```mermaid ` blocks) are drawn on the phone as they are in the app. **Code** shows the block's text, and **Open** shows the drawing full screen.
+
+### Artifacts
+
+When an agent wrote a page of `artifacts/`, its row in the session has **Open artifact** on the page and in the iOS and Android apps. The page opens full screen, as one file with its scripts, styles and pictures written in. A page that fetches data while it runs shows without that data. In the iOS and Android apps, its links open in the browser. See [Artifacts](/more-tabs#artifacts).
+
+On the page's Computers screen, and under the computers in the iOS and Android apps, **Shared artifacts** lists each artifact you shared by link, with when you shared it and its size:
+
+- **Open** opens the shared page.
+- **Send link** opens the share sheet. Where there is none, **Copy link** copies it.
+- **Stop sharing** asks first, then ends the link for everyone.
+
+The list hides while you have shared nothing.
 
 ## Servers
 
@@ -152,3 +184,9 @@ A phone connected to the app also sees and works in the sessions of your [server
 <Tip>
 In redacted mode, the Phone tab hides the pairing code, its addresses and the names of paired phones. **Copy link** still copies the real link.
 </Tip>
+
+## Run your own relay
+
+The relay defaults to the hosted one at `app.arakun.dev`. The relay can't hand your computer's address to anyone else: it comes from a key only your computer has.
+
+You can run your own: it is a Cloudflare Worker in the `cloud/` folder of the repository. Point `relay_base` in `phone.json` at it, and set `ARAKUN_TEAMS_URL` to the same server. Arakun sends your session only to the server that issued it, so when the two differ the relay stays signed out and the Phone tab names both addresses.

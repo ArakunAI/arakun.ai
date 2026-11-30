@@ -1,10 +1,13 @@
 import { markdown as postBodies } from 'virtual:blog/markdown'
+import { markdown as docsMarkdown } from 'virtual:docs/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
+import { DOCS_PATH } from '#/docs-data'
+import { featureGroups, featureLink } from '#/features'
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
 import { pageDescription, pageUrl } from '#/seo'
-import { agentList, agents, installCommands, pages, pillars, site } from '#/site'
+import { agentList, agents, benchmark, installCommands, pages, pillars, site } from '#/site'
 import { proFeatures } from '#/waitlist'
 
 const MARKDOWN_TYPES = new Set(['text/markdown', 'text/x-markdown'])
@@ -84,8 +87,22 @@ export function hasMarkdownPage(pathname: string): boolean {
   if (normalized.startsWith('/blog/')) {
     return getPost(normalized.slice('/blog/'.length)) !== undefined
   }
-  return false
+  return docsSlug(normalized) !== undefined
 }
+
+/** The docs page at a path: /docs is the home (docs/index.mdx), /docs/<slug> the rest. */
+function docsSlug(normalized: string): string | undefined {
+  if (normalized === DOCS_PATH) {
+    return 'index'
+  }
+  const slug = normalized.startsWith(`${DOCS_PATH}/`)
+    ? normalized.slice(DOCS_PATH.length + 1)
+    : undefined
+  return slug && slug !== 'index' && Object.hasOwn(docsMarkdown, slug) ? slug : undefined
+}
+
+/** Every docs page as one Markdown file, for /docs/llms-full.txt. */
+export const docsFullMarkdown = () => Object.values(docsMarkdown).join('\n---\n\n')
 
 const agentLinks = agents
   .map((agent) => `- [${agent.name}](${site.docsUrl}/${agent.slug}.md)`)
@@ -108,6 +125,10 @@ ${site.name} is a native GPU-rendered Rust app (GPUI) for Linux, Windows and mac
 
 ${pillars.map((pillar) => `- **${pillar.title}:** ${pillar.body}`).join('\n')}
 
+## Speed
+
+${site.name} v${benchmark.version} opens a project in ${benchmark.launch[0].value} ms and uses ${benchmark.terminals[0].value} MiB with 10 live terminals, against ${benchmark.compared} on ${benchmark.setup}. Method and full numbers: ${pageUrl(`/blog/${benchmark.slug}`)}
+
 ## Supported agents
 
 ${agentLinks}
@@ -124,7 +145,14 @@ ${agentLinks}
 
 > ${pageDescription(pages.features)}
 
-${pillars.map((pillar) => `## ${pillar.title}\n\n${pillar.body}`).join('\n\n')}
+${featureGroups
+  .map(
+    (group) =>
+      `## ${group.title}\n\n${group.lead}\n\n${group.items
+        .map((item) => `- [${item.title}](${featureLink(item)}): ${item.body}`)
+        .join('\n')}`
+  )
+  .join('\n\n')}
 
 ## Supported agents
 
@@ -218,7 +246,7 @@ Until you accept the cookie banner, the site sets no cookie and loads no analyti
 
 ## If you accept: analytics
 
-PostHog collects pages visited and referrer, clicked links and buttons (never what you type), browser, OS, screen size, rough location (country and city), page load speed, and page errors. PostHog stores a cookie with a random id, uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
+PostHog collects pages visited and referrer, clicked links and buttons (never what you type), how far down a page you scroll and which parts you reach, browser, OS, screen size, rough location (country and city), page load speed, and page errors. PostHog stores a cookie with a random id, uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
 
 ## Error reports from the server
 
@@ -254,7 +282,7 @@ Site analytics, app crash reports, usage counts, feedback, surveys, and the wait
 - Toggle Crash reports and Usage counts in Settings > Privacy in the app, or set \`DO_NOT_TRACK=1\` or \`ARAKUN_TELEMETRY=0\`.
 - Delete \`telemetry-id\` to reset your id, or email ${site.privacyEmail} to inspect or delete data. EU/UK visitors may also complain to their data protection authority.
 
-Last updated November 27, 2026. Full page: ${pageUrl('/privacy')}
+Last updated November 30, 2026. Full page: ${pageUrl('/privacy')}
 `,
 }
 
@@ -305,6 +333,10 @@ export async function pageMarkdown(pathname: string): Promise<string | null> {
   if (normalized.startsWith('/blog/')) {
     const post = getPost(normalized.slice('/blog/'.length))
     return post ? postMarkdown(post) : null
+  }
+  const slug = docsSlug(normalized)
+  if (slug) {
+    return docsMarkdown[slug] ?? null
   }
   return staticBodies[normalized] ?? null
 }
