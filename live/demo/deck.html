@@ -770,6 +770,20 @@ Thank you, Brittany. Thanks, everyone.">
   const planTotal = planStart(total);
   const clock = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s)) % 60).padStart(2, '0');
   let slideStart = Date.now();
+  // The token for the presenter controls, asked for once. The Worker puts it in the page
+  // when you open the deck with it as the password; otherwise the first prompt saves it.
+  // It is forgotten only when the Worker refuses it.
+  function demoToken(ask = true) {
+    let token = window.__DEMO_TOKEN__ || null;
+    try { token = token || localStorage.getItem('deck-reset-token'); } catch (e) {}
+    if (!token && ask) token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim() || null;
+    if (token) { try { localStorage.setItem('deck-reset-token', token); } catch (e) {} }
+    return token;
+  }
+  function forgetToken() {
+    window.__DEMO_TOKEN__ = null;
+    try { localStorage.removeItem('deck-reset-token'); } catch (e) {}
+  }
   let followSlides = () => {};
   let overlaySlide = () => {};
   let followedOnce = false;
@@ -880,11 +894,8 @@ Thank you, Brittany. Thanks, everyone.">
     follow.onchange = () => { try { localStorage.setItem('deck-follow', follow.checked ? 'on' : 'off'); } catch (e) {} };
     let sentStage = null;
     async function sendStage(stage) {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       sentStage = stage;
       document.getElementById('p-stage-now').textContent = stage + ' (sending…)';
       try {
@@ -892,9 +903,8 @@ Thank you, Brittany. Thanks, everyone.">
           method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify({ stage }),
         });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); document.getElementById('p-stage-now').textContent = 'wrong token'; sentStage = null; return; }
+        if (r.status === 401) { forgetToken(); document.getElementById('p-stage-now').textContent = 'wrong token'; sentStage = null; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
         renderLive(await r.json());
       } catch (e) {
         sentStage = null;
@@ -926,19 +936,15 @@ Thank you, Brittany. Thanks, everyone.">
       overlayBtn.textContent = 'Slides on stream: ' + (on ? 'ON' : 'off');
     };
     async function sendOverlay(body) {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       try {
         const r = await fetch(BASE + '/overlay', {
           method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); overlayBtn.textContent = 'Wrong token'; return; }
+        if (r.status === 401) { forgetToken(); overlayBtn.textContent = 'Wrong token'; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
         showOverlay((await r.json()).on);
       } catch (e) {
         overlayBtn.textContent = 'Overlay not reached (' + e.message + ')';
@@ -946,8 +952,7 @@ Thank you, Brittany. Thanks, everyone.">
     }
     // OBS gets a key made from the token (HMAC), never the token itself (live/src/demo.ts).
     document.getElementById('p-overlay-url').onclick = async e => {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
+      const token = demoToken();
       if (!token) return;
       const enc = new TextEncoder();
       const k = await crypto.subtle.importKey('raw', enc.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -972,9 +977,8 @@ Thank you, Brittany. Thanks, everyone.">
       const box = document.getElementById('p-questions');
       try {
         const r = await fetch(BASE + '/questions', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); box.innerHTML = '<button id="p-qauth">Wrong token. Try again</button>'; bindAuth(); clearInterval(qTimer); return; }
+        if (r.status === 401) { forgetToken(); box.innerHTML = '<button id="p-qauth">Wrong token. Try again</button>'; bindAuth(); clearInterval(qTimer); return; }
         const { questions } = await r.json();
-        localStorage.setItem('deck-reset-token', token);
         document.getElementById('p-qcount').textContent = questions.length ? '· ' + questions.length : '';
         box.innerHTML = questions.length ? questions.map(q =>
           '<div class="q' + (q.id > lastQ && lastQ ? ' new' : '') + '">' + esc(q.text) +
@@ -990,30 +994,26 @@ Thank you, Brittany. Thanks, everyone.">
     }
     function bindAuth() {
       document.getElementById('p-qauth').onclick = () => {
-        const token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
+        const token = demoToken();
         if (token) startQuestions(token);
       };
     }
     bindAuth();
-    if (localStorage.getItem('deck-reset-token')) startQuestions(localStorage.getItem('deck-reset-token'));
+    if (demoToken(false)) startQuestions(demoToken(false));
     document.getElementById('p-prev').onclick = () => go(idx - 1);
     document.getElementById('p-nextb').onclick = () => go(idx + 1);
     document.getElementById('p-reset').onclick = () => { t0 = Date.now(); };
     document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWinner(+b.dataset.w));
     // Reset lives only here, so its dialogs never show on the shared slides window.
     document.getElementById('p-reset-votes').onclick = async () => {
-      let token = localStorage.getItem('deck-reset-token');
-      if (!token) {
-        token = (prompt('Demo token (DEMO_TOKEN of the arakun-live Worker):') || '').trim();
-        if (!token) return;
-      }
+      const token = demoToken();
+      if (!token) return;
       if (!confirm('Delete every vote and start a new round?')) return;
       const out = document.getElementById('p-live');
       try {
         const r = await fetch(API.replace('/results', '/reset'), { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
-        if (r.status === 401) { localStorage.removeItem('deck-reset-token'); out.textContent = 'Wrong reset token. Nothing was deleted.'; return; }
+        if (r.status === 401) { forgetToken(); out.textContent = 'Wrong reset token. Nothing was deleted.'; return; }
         if (!r.ok) throw new Error(r.status);
-        localStorage.setItem('deck-reset-token', token);
         setWinner(0);
         rxCount = 0; rxSince = -1;
         sentStage = null; // a reset puts the page back on intro

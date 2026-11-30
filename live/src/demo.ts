@@ -142,9 +142,18 @@ async function deckResponse(request: Request, env: DemoEnv, url: URL) {
       status: 401,
     })
   }
-  return new Response(deckHtml, {
+  // Opened with the password, the deck gets the token too, so the presenter window never
+  // asks for it a second time. The overlay's embed view, opened with its key, never does.
+  const html = embed ? deckHtml : withToken(deckHtml, env.DEMO_TOKEN)
+  return new Response(html, {
     headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' },
   })
+}
+
+function withToken(html: string, token: string) {
+  // Escape < so no value can close the script tag.
+  const value = JSON.stringify(token).replaceAll('<', '\\u003c')
+  return html.replace('<script>', `<script>window.__DEMO_TOKEN__ = ${value};</script>\n<script>`)
 }
 
 function page(html: string) {
