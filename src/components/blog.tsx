@@ -243,22 +243,6 @@ export function AuthorCard({ author, heading = 'h3' }: { author: Author; heading
   )
 }
 
-/** The cover under a post's title, as wide as the wide figures in the article. */
-export function PostCover({ post }: { post: PostMeta }) {
-  return (
-    <figure className="post-hero-cover">
-      <img
-        alt=""
-        decoding="async"
-        fetchPriority="high"
-        height={630}
-        src={ogImagePath(`/blog/${post.slug}`)}
-        width={1200}
-      />
-    </figure>
-  )
-}
-
 /** A post as one row of the list: date, title, description, byline and a small cover. */
 function PostRow({ post, eager }: { post: PostMeta; eager?: boolean }) {
   return (
