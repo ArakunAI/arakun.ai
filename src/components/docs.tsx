@@ -6,8 +6,9 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { DocsPageMeta } from '#/docs'
 import { docsGroups, docsPages, groupOf, neighbours } from '#/docs'
 import { docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
-import { DocsLink, docsMdxComponents, Icon } from './docs-mdx'
+import { docsMdxComponents, Icon } from './docs-mdx'
 import { DocsSearch } from './docs-search'
+import { DocsLink } from './ui'
 
 // One chunk per page (vite/docs.ts), so a page ships only its own text.
 const loaded = new Map<string, MDXContent>()

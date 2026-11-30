@@ -2,11 +2,40 @@ import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
-import { docPath } from '#/docs-data'
+import { DOCS_PATH, docPath } from '#/docs-data'
 import { downloadPath } from '#/download-links'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
+
+const SCHEME = /^https?:\/\//u
+
+/** A link inside the site stays in it; a docs page goes through the router. */
+export function DocsLink({ href = '', children, ...props }: ComponentProps<'a'>) {
+  if (href === DOCS_PATH || href.startsWith(`${DOCS_PATH}/`)) {
+    const [path = '', hash] = href.split('#')
+    const slug = path.slice(DOCS_PATH.length + 1)
+    return slug ? (
+      <Link hash={hash} params={{ _splat: slug }} to="/docs/$" {...props}>
+        {children}
+      </Link>
+    ) : (
+      // Exact, or every docs page would count as the docs home and get aria-current.
+      <Link activeOptions={{ exact: true }} hash={hash} to="/docs" {...props}>
+        {children}
+      </Link>
+    )
+  }
+  return SCHEME.test(href) ? (
+    <a href={href} rel="noopener" target="_blank" {...props}>
+      {children}
+    </a>
+  ) : (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  )
+}
 
 export type Tone = 'success' | 'error' | 'attention' | 'draft' | 'accent'
 
@@ -588,9 +617,9 @@ export function InstallBand({
         </div>
         <div className="a">
           <GetArakun platform={platform} />
-          <a className="go" href={docPath('index')}>
+          <DocsLink className="go" href={docPath('index')}>
             Read the docs
-          </a>
+          </DocsLink>
         </div>
       </section>
     </div>

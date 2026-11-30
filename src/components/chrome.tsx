@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { DOCS_PATH, docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
 import { site } from '#/site'
-import { ButtonLink, useLatest } from './ui'
+import { ButtonLink, DocsLink, useLatest } from './ui'
 
 /** The hero raccoon sends this with `true` while it is on screen, and `false` once it is not. */
 export const HERO_EVENT = 'arakun:hero-in-view'
@@ -80,9 +80,9 @@ export function SiteNav() {
         ) : null}
         <ThemeToggle />
         <span className="ctas">
-          <a className="btn docs" data-tone="ghost" href={docPath('index')}>
+          <DocsLink className="btn docs" data-tone="ghost" href={docPath('index')}>
             Docs
-          </a>
+          </DocsLink>
           {/* One amber button per view: this one turns amber only when the page shows none. */}
           <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
             Download
@@ -243,8 +243,8 @@ export function SiteFooter() {
           </div>
           <div className="col">
             <span>Learn</span>
-            <a href={docPath('the-arakun-command')}>The arakun command</a>
-            <a href={docPath('keyboard-shortcuts')}>Keyboard shortcuts</a>
+            <DocsLink href={docPath('the-arakun-command')}>The arakun command</DocsLink>
+            <DocsLink href={docPath('keyboard-shortcuts')}>Keyboard shortcuts</DocsLink>
           </div>
           <div className="col">
             <span>Source</span>
