@@ -124,14 +124,15 @@
 
   /* Reactions from the vote page rise up the right side of every slide. */
   #reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
-  .rx { position: absolute; bottom: -48px; padding: 9px 16px; border-radius: 8px; background: rgba(21, 21, 21, .92);
-        border: 1px solid var(--amber); color: var(--amber); font: 600 20px "Geist", sans-serif; white-space: nowrap;
-        animation: rx 3.4s var(--ease) forwards; }
+  .rx { position: absolute; bottom: -64px; width: 56px; height: 56px; border-radius: 50%; background: rgba(21, 21, 21, .92);
+        border: 2px solid var(--amber); display: grid; place-items: center; animation: rx 3.4s var(--ease) forwards; }
+  .rx svg { width: 30px; height: 30px; fill: var(--amber); }
+  .rx img { width: 36px; height: 36px; }
   @keyframes rx {
-    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
-    12% { transform: translate(0, -70px) scale(1); opacity: 1; }
+    0% { transform: translate(0, 0) scale(.6) rotate(0); opacity: 0; }
+    12% { transform: translate(0, -70px) scale(1.05) rotate(var(--tilt)); opacity: 1; }
     75% { opacity: 1; }
-    100% { transform: translate(var(--dx), -460px) scale(1); opacity: 0; }
+    100% { transform: translate(var(--dx), -480px) scale(1) rotate(calc(var(--tilt) * -1)); opacity: 0; }
   }
 
   /* The agent poll on slide 16. */
@@ -218,7 +219,7 @@
   #p-questions .q small { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font: 400 12px "Geist Mono", monospace; color: var(--faint); }
   #p-questions .q.onair { border-color: var(--amber); background: rgba(255, 181, 71, .1); }
   #p-side #p-questions .q button { padding: 4px 10px; font-size: 12px; }
-  #p-side #p-qr[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+  #p-side #p-qr[aria-pressed="true"], #p-side #p-qauto[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 
   @media (prefers-reduced-motion: reduce) {
     .a, .mark::after, .wall, .slide { transition: none !important; }
@@ -406,7 +407,7 @@ Now it’s your turn. [next]">
   <!-- 14 -->
   <section class="slide" data-name="Vote" data-live data-time="160" data-notes="Open the link in the chat, or scan the code. [pause]
 One question: *which one hurts most with your agents today?* [wait 20 s, read the bars out loud]
-After you vote, you can react. Your reactions fly across this screen. [pause]
+You can react the whole time: hearts, raccoons, likes. They fly across this screen. [pause]
 OK. *Number N* is winning. [press Close vote] Let me show you. [switch to Arakun]
 — 1 · “I’m not watching any of them. This one needs me. The island told me.”
 — 2 · “Same file, three agents. Each one has its own copy. Nobody breaks anybody.”
@@ -571,6 +572,7 @@ Thank you, Brittany. Thanks, everyone.">
       <button id="p-qr" aria-pressed="false" title="The QR card for demo.arakun.dev, bottom right (Q)">QR on stream: off</button>
       <button id="p-qhide" disabled title="Take the question card off the stream">Hide question</button>
     </div>
+    <button id="p-qauto" aria-pressed="true" title="New questions from the page show on stream by themselves, 10 s each">Questions on stream: auto</button>
     <button id="p-overlay-url" title="The browser source URL for OBS, with its own key">Copy the OBS overlay URL</button>
     <div class="eyebrow">Live votes</div>
     <div id="p-live" class="p-mono">Waiting for the vote page…</div>
@@ -633,7 +635,12 @@ Thank you, Brittany. Thanks, everyone.">
   const API = BASE + '/results';
   let rxSince = -1;     // the last reaction seen; -1 until the first answer
   let rxCount = 0;
-  const RX_LABEL = { need: 'I need this', wow: 'Wow', more: 'Show me more' };
+  const RX_LABEL = { heart: 'Heart', raccoon: 'Raccoon', like: 'Like' };
+  const RX_ICON = {
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    like: '<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 16.9 20H7z"/></svg>',
+    raccoon: '<img src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="">',
+  };
   let live = null;      // the last result from the API
   let override = null;  // a winner picked by hand with 1–4; 0 goes back to live
 
@@ -709,7 +716,8 @@ Thank you, Brittany. Thanks, everyone.">
       if (layer.childElementCount > 24) return;
       const el = document.createElement('div');
       el.className = 'rx';
-      el.textContent = RX_LABEL[r.kind] || 'Wow';
+      el.innerHTML = RX_ICON[r.kind] || RX_ICON.heart;
+      el.style.setProperty('--tilt', (Math.random() * 30 - 15) + 'deg');
       el.style.left = (760 + Math.random() * 220) + 'px';
       el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
       layer.appendChild(el);
@@ -729,7 +737,7 @@ Thank you, Brittany. Thanks, everyone.">
           const tally = {};
           data.reactions.forEach(x => { tally[x.kind] = (tally[x.kind] || 0) + 1; });
           document.getElementById('p-rx').textContent = rxCount + ' so far · last: ' +
-            Object.entries(tally).map(([k, n]) => RX_LABEL[k] + ' ' + n).join(' · ');
+            Object.entries(tally).map(([k, n]) => (RX_LABEL[k] || k) + ' ' + n).join(' · ');
         } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           if (!isEmbed) floatReactions(data.reactions);
         }
@@ -935,12 +943,15 @@ Thank you, Brittany. Thanks, everyone.">
 
     // The OBS overlay: O (or the button) lays the current slide over the screen capture.
     // While it is on, every slide change goes to the overlay too.
-    let overlayOn = false, qrOn = false, onAir = 0;
+    let overlayOn = false, qrOn = false, onAir = 0, autoQ = true;
     const overlayBtn = document.getElementById('p-overlay');
     const qrBtn = document.getElementById('p-qr');
     // Mirrors the overlay's state: slides, QR card, and the question on air.
     const showOverlay = d => {
-      overlayOn = Boolean(d.on); qrOn = Boolean(d.qr); onAir = d.question ? d.question.id : 0;
+      overlayOn = Boolean(d.on); qrOn = Boolean(d.qr); onAir = d.question ? d.question.id : 0; autoQ = d.autoQuestions !== false;
+      const autoBtn = document.getElementById('p-qauto');
+      autoBtn.setAttribute('aria-pressed', String(autoQ));
+      autoBtn.textContent = 'Questions on stream: ' + (autoQ ? 'auto' : 'only when picked');
       overlayBtn.setAttribute('aria-pressed', String(overlayOn));
       overlayBtn.textContent = 'Slides on stream: ' + (overlayOn ? 'ON' : 'off');
       qrBtn.setAttribute('aria-pressed', String(qrOn));
@@ -982,7 +993,9 @@ Thank you, Brittany. Thanks, everyone.">
     overlayBtn.onclick = toggleOverlay;
     qrBtn.onclick = toggleQr;
     document.getElementById('p-qhide').onclick = () => sendOverlay({ question: null });
-    // A question goes on stream only when you pick it here.
+    // Auto: every new question shows for 10 s. Off: only the ones you pick below.
+    document.getElementById('p-qauto').onclick = () => sendOverlay({ autoQuestions: !autoQ });
+    // Show on stream pins a question until you hide it or pick another.
     document.getElementById('p-questions').addEventListener('click', e => {
       const b = e.target.closest('[data-show]');
       if (b) sendOverlay({ question: Number(b.dataset.show) === onAir ? null : Number(b.dataset.show) });
