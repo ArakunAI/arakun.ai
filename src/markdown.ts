@@ -252,9 +252,9 @@ PostHog collects pages visited and referrer, clicked links and buttons (never wh
 
 When the site server fails, it reports the URL path without query, request kind, and error to PostHog (with or without consent). No cookie, IP address, or browser is sent; if you accepted analytics, your PostHog id is included.
 
-## Download counts
+## Download and install counts
 
-When you download Arakun from this site, the site server counts it (with or without consent): file and version, the page and the part of it you clicked, and the referring site's name only. No cookie, IP address, or browser is sent; if you accepted analytics, your PostHog id is included.
+When you download Arakun from this site or run the install script (which downloads Arakun through this site too), the site server counts it (with or without consent): file and version, the page and the part of it you clicked, and the referring site's name only. For the install script it notes whether curl, wget, PowerShell, or a browser fetched it. No cookie, IP address, or browser is sent; if you accepted analytics, your PostHog id is included.
 
 ## In the Arakun app
 
@@ -278,7 +278,7 @@ If you join the waitlist at ${pageUrl('/pro')}, we store your email address, the
 
 ## Legal basis, storage and retention
 
-Site analytics, app crash reports, usage counts, feedback, surveys, and the waitlist rely on consent (GDPR Art. 6(1)(a)); server error reports and download counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States. PostHog data and cookies are kept for one year; GitHub issues stay until deleted on request.
+Site analytics, app crash reports, usage counts, feedback, surveys, and the waitlist rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States. PostHog data and cookies are kept for one year; GitHub issues stay until deleted on request.
 
 ## Your choices
 

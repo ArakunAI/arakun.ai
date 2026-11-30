@@ -135,7 +135,7 @@ export function reopenConsent() {
  * Events the site names itself. Autocapture already sees these clicks, but a name keeps
  * the numbers steady when the markup changes in a redesign. Some are counted by the
  * server, so they count every visitor, not only those who accepted analytics:
- * - "download started" (`src/download-counts.ts`)
+ * - "download started" and "install script fetched" (`src/download-counts.ts`)
  * - "pro waitlist joined" (`src/waitlist.ts`); "waitlist joined" here ties a signup to
  *   the visit, for those who accepted analytics.
  */

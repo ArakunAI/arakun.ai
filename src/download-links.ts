@@ -90,6 +90,34 @@ export function isBot(userAgent: string | null): boolean {
   return userAgent !== null && BOT.test(userAgent)
 }
 
+const POWERSHELL = /PowerShell/iu
+const CURL = /^curl\//iu
+const WGET = /^Wget\//iu
+const BROWSER = /^Mozilla\//iu
+
+/**
+ * What fetched an install script, so a reader in a browser doesn't count as an install.
+ * Only this word leaves the Worker, never the user agent itself.
+ */
+export function installClient(
+  userAgent: string | null
+): 'curl' | 'wget' | 'powershell' | 'browser' | 'other' {
+  if (!userAgent) {
+    return 'other'
+  }
+  // PowerShell's own user agent starts with "Mozilla/5.0" too, so it is checked first.
+  if (POWERSHELL.test(userAgent)) {
+    return 'powershell'
+  }
+  if (CURL.test(userAgent)) {
+    return 'curl'
+  }
+  if (WGET.test(userAgent)) {
+    return 'wget'
+  }
+  return BROWSER.test(userAgent) ? 'browser' : 'other'
+}
+
 /** A run on a developer's machine, whose events would mix with real visitors'. */
 export function isLocalHost(hostname: string): boolean {
   return (
@@ -134,6 +162,38 @@ export function posthogVisitor(
     }
   }
   return {}
+}
+
+// A release tag or file name, as the install scripts ask for them. Nothing that could
+// leave the release's folder on GitHub.
+const RELEASE_PART = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u
+const LEADING_V = /^v/u
+const ARCHIVE = /\.(?:tar\.gz|zip|dmg)$/u
+
+/**
+ * A file the install script downloads through `/dl/release/<version>/<asset>`. Null
+ * when the names are not safe to put in a GitHub link. `file` is null for an asset this
+ * site does not know, such as a platform added after this was written: it still
+ * downloads, so an install never breaks on the count.
+ */
+export function releaseDownload(
+  version: string,
+  asset: string
+): { file: DownloadFile | null; version: string } | null {
+  if (!(RELEASE_PART.test(version) && RELEASE_PART.test(asset))) {
+    return null
+  }
+  const stem = asset.replace(ARCHIVE, '')
+  let file: DownloadFile | null = null
+  for (const name of Object.keys(DOWNLOAD_FILES) as DownloadFile[]) {
+    const server = name.startsWith('server-')
+    const platform = server ? name.slice('server-'.length) : name
+    if (stem !== asset && stem === `arakun${server ? '-server' : ''}-${version}-${platform}`) {
+      file = name
+    }
+  }
+  // The site writes versions without the v: 0.34.0, like the download page shows.
+  return { file, version: version.replace(LEADING_V, '') }
 }
 
 /** Never cached, so every download reaches the Worker and is counted. */

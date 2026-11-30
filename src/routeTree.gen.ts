@@ -36,6 +36,7 @@ import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
 import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
 import { Route as BlogCategoryCategoryRouteImport } from './routes/blog.category.$category'
+import { Route as DlReleaseVersionFileRouteImport } from './routes/dl.release.$version.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -172,6 +173,11 @@ const BlogCategoryCategoryRoute = BlogCategoryCategoryRouteImport.update({
   path: '/blog/category/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DlReleaseVersionFileRoute = DlReleaseVersionFileRouteImport.update({
+  id: '/dl/release/$version/$file',
+  path: '/dl/release/$version/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
+  '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
+  '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
+  '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -291,6 +300,7 @@ export interface FileRouteTypes {
     | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
+    | '/dl/release/$version/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
+    | '/dl/release/$version/$file'
   id:
     | '__root__'
     | '/'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
+    | '/dl/release/$version/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -379,6 +391,7 @@ export interface RootRouteChildren {
   ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
   BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
+  DlReleaseVersionFileRoute: typeof DlReleaseVersionFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -572,6 +585,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogCategoryCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dl/release/$version/$file': {
+      id: '/dl/release/$version/$file'
+      path: '/dl/release/$version/$file'
+      fullPath: '/dl/release/$version/$file'
+      preLoaderRoute: typeof DlReleaseVersionFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -603,6 +623,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,
   BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
+  DlReleaseVersionFileRoute: DlReleaseVersionFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
