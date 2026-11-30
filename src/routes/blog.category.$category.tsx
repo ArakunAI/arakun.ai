@@ -35,9 +35,9 @@ function CategoryPage() {
   return (
     <>
       <PageHeader
+        fact={`${list.length} ${list.length === 1 ? 'post' : 'posts'}`}
         label={pages.blog.label}
         lead={category.description}
-        num={pages.blog.num}
         title={category.label}
       />
       <CategoryNav current={category.id} />

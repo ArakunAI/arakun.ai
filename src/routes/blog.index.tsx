@@ -17,7 +17,7 @@ function BlogIndex() {
   const rest = posts.filter((post) => post !== featured)
   return (
     <>
-      <PageHeader {...page} />
+      <PageHeader {...page} fact={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`} />
       <CategoryNav />
       {featured ? <FeaturedPost post={featured} /> : null}
       {rest.length ? (

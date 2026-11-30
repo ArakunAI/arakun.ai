@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import type { ComponentProps, CSSProperties, PointerEvent } from 'react'
+import type { ComponentProps, CSSProperties, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import type { Platform } from '#/site'
@@ -82,11 +82,12 @@ export function CountUp({ value, className }: { value: number; className?: strin
   )
 }
 
-export function Eyebrow({ num, label }: { num: string; label: string }) {
+/** A short label above a heading. `fact` is a real, current value about the page, such as the version. */
+export function Eyebrow({ label, fact }: { label: string; fact?: ReactNode }) {
   return (
     <div className="eb mono-label">
-      <span className="n">{num}</span>
       <span>{label}</span>
+      {fact ? <span className="f">{fact}</span> : null}
     </div>
   )
 }
@@ -496,12 +497,12 @@ export function ShotCrop({
 }
 
 export function PageHeader({
-  num,
+  fact,
   label,
   title,
   lead,
 }: {
-  num: string
+  fact?: ReactNode
   label: string
   title: string
   lead: string
@@ -509,7 +510,7 @@ export function PageHeader({
   return (
     <header className="ph wrap">
       <div className="rise">
-        <Eyebrow label={label} num={num} />
+        <Eyebrow fact={fact} label={label} />
       </div>
       <h1>
         <Words text={title} />

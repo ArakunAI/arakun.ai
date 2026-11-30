@@ -56,7 +56,7 @@ function Pro() {
       <section className="wrap pro-hero" data-section="pro-hero">
         <div className="ph">
           <div className="rise">
-            <Eyebrow label={page.label} num={page.num} />
+            <Eyebrow fact="Waitlist open" label={page.label} />
           </div>
           <h1>
             <Words text={page.title} />
@@ -73,7 +73,7 @@ function Pro() {
 
       <section className="wrap section" data-reveal="" data-section="pro-features">
         <div className="stack">
-          <Eyebrow label="What Pro adds" num="01" />
+          <Eyebrow label="What Pro adds" />
           <h2 className="h2">For when one computer is not enough</h2>
         </div>
         <div className="pro-features">
@@ -97,7 +97,7 @@ function Pro() {
 
       <section className="wrap section" data-reveal="" data-section="pro-free">
         <div className="stack">
-          <Eyebrow label="Still free" num="02" />
+          <Eyebrow label="Still free" />
           <h2 className="h2">The app stays free</h2>
           <p className="lead pro-why">
             Pro pays for what runs on our servers. Everything on your own computer stays free and
@@ -136,7 +136,7 @@ function Pro() {
 
       <section className="wrap section about-split" data-reveal="" data-section="pro-faq">
         <div className="stack">
-          <Eyebrow label="Questions" num="03" />
+          <Eyebrow label="Questions" />
           <h2 className="h2">Before you sign up</h2>
         </div>
         <div className="pro-faq">

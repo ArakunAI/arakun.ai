@@ -84,7 +84,10 @@ function Changelog() {
   const releases = Route.useLoaderData()
   return (
     <>
-      <PageHeader {...page} />
+      <PageHeader
+        {...page}
+        fact={`${releases.length} ${releases.length === 1 ? 'release' : 'releases'}`}
+      />
 
       <section className="wrap" style={{ paddingTop: 'var(--spacing-16)' }}>
         {releases.map((release) => (

@@ -3,6 +3,7 @@ import { authors } from '#/blog-data'
 import { LocalTime, ShipLog } from '#/components/about'
 import { Avatar } from '#/components/blog'
 import { InstallBand, PageHeader } from '#/components/ui'
+import type { Release } from '#/releases'
 import { getReleases } from '#/releases'
 import { innerPageHead } from '#/seo'
 import { pages, site } from '#/site'
@@ -36,12 +37,26 @@ const team = [
   },
 ]
 
+const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+
+/** The day of the first stable release, or undefined when GitHub could not be reached. */
+function firstRelease(releases: Release[]) {
+  const dates = releases
+    .filter((release) => !release.prerelease)
+    .map((release) => release.publishedAt)
+    .filter((date) => date !== null)
+    .sort()
+  const first = dates.at(0)
+  return first ? day.format(new Date(first)) : undefined
+}
+
 function About() {
   const releases = Route.useLoaderData()
+  const since = firstRelease(releases)
 
   return (
     <>
-      <PageHeader {...page} />
+      <PageHeader {...page} fact={since ? `Since ${since}` : undefined} />
 
       <section className="wrap section about-story" data-reveal="" data-section="story">
         <div className="stack">
