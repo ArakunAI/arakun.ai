@@ -43,6 +43,19 @@
   // Ad blockers drop requests to *.posthog.com, and miss a host on our own domain.
   "vars": {
     "POSTHOG_PROJECT_TOKEN": "phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ",
-    "POSTHOG_HOST": "https://events.arakun.dev"
-  }
+    "POSTHOG_HOST": "https://events.arakun.dev",
+    // The docs' project on Mintlify (arakun.mintlify.site), for search and the assistant
+    // (src/docs-search.ts). Its key is the secret MINTLIFY_ASSISTANT_KEY.
+    "MINTLIFY_DOMAIN": "arakun"
+  },
+  // Per visitor, a minute at a time: the assistant spends Mintlify credits on every
+  // question, and anyone can call these routes.
+  "ratelimits": [
+    {
+      "name": "DOCS_SEARCH_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    { "name": "DOCS_ASK_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ]
 }

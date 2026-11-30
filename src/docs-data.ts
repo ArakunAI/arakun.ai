@@ -8,6 +8,8 @@ import { site } from './site'
 
 export const DOCS_DIR = 'docs'
 export const DOCS_PATH = '/docs'
+/** The event the site header sends to open the docs' search (src/components/docs-search.tsx). */
+export const OPEN_DOCS_SEARCH = 'arakun:docs-search'
 
 /**
  * The Mintlify components a page may use. src/components/docs-mdx.tsx renders each one,

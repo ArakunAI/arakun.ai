@@ -27,6 +27,8 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
+import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
+import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
 import { Route as BlogCategoryCategoryRouteImport } from './routes/blog.category.$category'
 
@@ -120,6 +122,16 @@ const DocsSplatRoute = DocsSplatRouteImport.update({
   path: '/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDocsAskRoute = ApiDocsAskRouteImport.update({
+  id: '/api/docs/ask',
+  path: '/api/docs/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDocsSearchRoute = ApiDocsSearchRouteImport.update({
+  id: '/api/docs/search',
+  path: '/api/docs/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogAuthorAuthorRoute = BlogAuthorAuthorRouteImport.update({
   id: '/blog/author/$author',
   path: '/blog/author/$author',
@@ -150,6 +162,8 @@ export interface FileRoutesByFullPath {
   '/docs/$': typeof DocsSplatRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -172,6 +186,8 @@ export interface FileRoutesByTo {
   '/docs/$': typeof DocsSplatRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -195,6 +211,8 @@ export interface FileRoutesById {
   '/docs/$': typeof DocsSplatRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/api/docs/ask': typeof ApiDocsAskRoute
+  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
 }
@@ -219,6 +237,8 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/blog/'
     | '/docs/'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   fileRoutesByTo: FileRoutesByTo
@@ -241,6 +261,8 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/blog'
     | '/docs'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   id:
@@ -263,6 +285,8 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/blog/'
     | '/docs/'
+    | '/api/docs/ask'
+    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
   fileRoutesById: FileRoutesById
@@ -286,6 +310,8 @@ export interface RootRouteChildren {
   DocsSplatRoute: typeof DocsSplatRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
+  ApiDocsAskRoute: typeof ApiDocsAskRoute
+  ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
   BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
 }
@@ -418,6 +444,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/docs/ask': {
+      id: '/api/docs/ask'
+      path: '/api/docs/ask'
+      fullPath: '/api/docs/ask'
+      preLoaderRoute: typeof ApiDocsAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/docs/search': {
+      id: '/api/docs/search'
+      path: '/api/docs/search'
+      fullPath: '/api/docs/search'
+      preLoaderRoute: typeof ApiDocsSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/author/$author': {
       id: '/blog/author/$author'
       path: '/blog/author/$author'
@@ -454,6 +494,8 @@ const rootRouteChildren: RootRouteChildren = {
   DocsSplatRoute: DocsSplatRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
+  ApiDocsAskRoute: ApiDocsAskRoute,
+  ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,
   BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
 }

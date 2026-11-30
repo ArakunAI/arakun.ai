@@ -57,6 +57,12 @@ preview on its own domain. So a page must work for both. See
   inside a component around Markdown.
 - **Checks:** the build also fails on a page missing from `docs/docs.json`, a link to a
   page that doesn't exist and an unknown lucide icon name.
+- **Search and the assistant:** ⌘K on a docs page searches the pages and answers
+  questions, through Mintlify's API (`src/docs-search.ts`). The Worker needs the
+  assistant key from Mintlify's dashboard (API keys, `mint_dsc_…`):
+  `wrangler secret put MINTLIFY_ASSISTANT_KEY`. For `pnpm dev`, put it in `.dev.vars`.
+  Each visitor gets 60 searches and 10 questions a minute (`ratelimits` in
+  `wrangler.jsonc`); set a spending cap in Mintlify's dashboard too.
 - **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
   `docs/logo/` and `docs/style.css` style only Mintlify's preview.
 
