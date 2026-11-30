@@ -200,6 +200,16 @@ function Privacy() {
             </p>
           </Section>
 
+          <Section title="Posts from X on the blog">
+            <p>
+              Some blog posts show a post from X, such as a video. The page shows its text and a
+              link, and loads nothing from X. Only when you press the button to play it does your
+              browser load X's player from X Corp. X then receives your IP address and browser, and
+              may set cookies and use them to track you, under X's own privacy policy. We ask X not
+              to use the visit to personalize what you see.
+            </p>
+          </Section>
+
           <Section title="Why we may do this">
             <p>
               Analytics on the site, the app's crash reports and usage counts, and feedback and
