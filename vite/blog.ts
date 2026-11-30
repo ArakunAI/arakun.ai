@@ -179,6 +179,8 @@ const asMarkdown: MarkdownRenderers = {
   Release: (a) => `[${site.name} ${a.version}](${site.releasesUrl}/tag/${a.version})`,
   Stat: (a) => `- **${a.value}** ${a.label}${a.note ? ` (${a.note})` : ''}`,
   StatGrid: (_a, children) => children.replaceAll('\n\n', '\n'),
+  XPost: (a, children) =>
+    `> ${children.replaceAll('\n', '\n> ')}\n>\n> ${a.author} (@${a.handle}), [${a.date} on X](${a.url})`,
 }
 export const componentNames = Object.keys(asMarkdown)
 

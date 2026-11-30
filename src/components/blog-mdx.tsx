@@ -1,6 +1,6 @@
 import type { MDXComponents } from 'mdx/types'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { site } from '#/site'
 
 // The components a post can use without importing them. Each one also needs a plain
@@ -398,6 +398,123 @@ export function Release({ version }: { version: string }) {
   )
 }
 
+const WIDGETS_URL = 'https://platform.x.com/widgets.js'
+const STATUS_ID = /\/status\/(?<id>\d+)/u
+
+interface XWidgets {
+  widgets: {
+    createTweet: (
+      id: string,
+      target: HTMLElement,
+      options: { align?: string; dnt?: boolean; theme?: string }
+    ) => Promise<HTMLElement | undefined>
+  }
+}
+
+let widgets: Promise<XWidgets> | undefined
+/** Loads X's embed script once, the first time a reader asks for a post. */
+function loadWidgets() {
+  widgets ??= new Promise<XWidgets>((resolve, reject) => {
+    const script = document.createElement('script')
+    script.async = true
+    script.src = WIDGETS_URL
+    script.onload = () => {
+      const { twttr } = window as unknown as { twttr?: XWidgets }
+      if (twttr) {
+        resolve(twttr)
+      } else {
+        reject(new Error('X embed script has no twttr'))
+      }
+    }
+    script.onerror = () => reject(new Error('X embed script failed to load'))
+    document.head.appendChild(script)
+  }).catch((error: unknown) => {
+    widgets = undefined
+    throw error
+  })
+  return widgets
+}
+
+/**
+ * A post on X, such as one with a video: `<XPost url="…" author="…" handle="…" date="…">text</XPost>`.
+ * It shows the post's text and a link first. X's script loads only when the reader presses
+ * the button, because the privacy page promises no third party loads before they choose.
+ */
+export function XPost({
+  url,
+  author,
+  handle,
+  date,
+  action = 'Show the post from X',
+  children,
+}: {
+  /** The button's label, such as "Play the video from X". */
+  action?: string
+  author: string
+  children: ReactNode
+  /** As people should read it, such as "November 30, 2026". */
+  date: string
+  /** Without the @. */
+  handle: string
+  url: string
+}) {
+  const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle')
+  const slot = useRef<HTMLDivElement | null>(null)
+  const id = STATUS_ID.exec(url)?.groups?.id
+  const label = state === 'loading' ? 'Loading…' : action
+
+  const show = async () => {
+    const target = slot.current
+    if (!(id && target)) {
+      return
+    }
+    setState('loading')
+    try {
+      const twttr = await loadWidgets()
+      const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+      const embed = await twttr.widgets.createTweet(id, target, {
+        align: 'center',
+        dnt: true,
+        theme,
+      })
+      setState(embed ? 'ready' : 'failed')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  return (
+    <figure className="x-post" data-state={state}>
+      <div className="x-post-slot" ref={slot} />
+      {state === 'ready' ? null : (
+        <div className="x-post-card">
+          <p className="x-post-by">
+            <span className="x-post-author">{author}</span>{' '}
+            <span className="mono-label">@{handle}</span>
+          </p>
+          <blockquote className="x-post-text">{children}</blockquote>
+          <div className="x-post-foot">
+            {id ? (
+              <button
+                className="x-post-play"
+                disabled={state === 'loading'}
+                onClick={show}
+                type="button"
+              >
+                {label}
+              </button>
+            ) : null}
+            <a href={url} rel="noopener" target="_blank">
+              {state === 'failed' ? 'It did not load. Open it on X' : `Open on X · ${date}`}
+            </a>
+          </div>
+          <p className="x-post-note">The button loads X's player, which X may use to track you.</p>
+        </div>
+      )}
+    </figure>
+  )
+}
+
 /** Code blocks get a label with their language: ```sh shows "sh". */
 function Pre({ children, ...props }: ComponentProps<'pre'>) {
   const className = (children as { props?: { className?: string } }).props?.className ?? ''
@@ -477,4 +594,5 @@ export const mdxComponents: MDXComponents = {
   Release,
   Stat,
   StatGrid,
+  XPost,
 }

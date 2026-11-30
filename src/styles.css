@@ -3504,6 +3504,69 @@ svg {
   padding-inline: var(--gutter);
 }
 
+/* XPost: a post on X that loads X's player only when the reader asks */
+.x-post {
+  margin: var(--spacing-8) 0;
+}
+.x-post-slot:empty {
+  display: none;
+}
+.x-post-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.blog-post .x-post-by,
+.blog-post .x-post-note {
+  margin: 0;
+}
+.x-post-author {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.blog-post .x-post-text {
+  padding: 0;
+  margin: 0;
+  font-style: normal;
+  color: var(--color-text);
+  border: none;
+}
+.blog-post .x-post-text > :first-child {
+  margin-top: 0;
+}
+.blog-post .x-post-text > :last-child {
+  margin-bottom: 0;
+}
+.x-post-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  align-items: center;
+  font-size: var(--text-md);
+}
+.x-post-play {
+  padding: var(--spacing-2) var(--spacing-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  cursor: pointer;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-full);
+}
+.x-post-play:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.x-post-note {
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+
 /* Diagrams: Flow (steps joined by arrows) and Layers (stacked bands) */
 .diagram {
   display: flex;
