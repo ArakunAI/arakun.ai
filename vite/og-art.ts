@@ -404,9 +404,144 @@ function telemetry(assets: ArtAssets): Node {
   )
 }
 
+/** An SVG as a data URL, for shapes satori can't draw with boxes. */
+const svgUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+
+/** "PostHog Community Demo Day": the talk as a paused video, on the slide with the 148 check-ins. */
+function demoDay(assets: ArtAssets): Node {
+  const left = 640
+  const width = 500
+  const top = 168
+  const height = 304
+  const play = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="${color.amber}"/><path d="M34 27l24 15-24 15z" fill="${color.ground}"/></svg>`
+  )
+  const mono = { fontFamily: 'Geist Mono', letterSpacing: 1.8, textTransform: 'uppercase' }
+  return el(
+    'div',
+    { position: 'absolute', left: 0, top: 0, width: 1200, height: 630, display: 'flex' },
+    [
+      el('img', { position: 'absolute', left: 600, top: 0, width: 600, height: 630 }, undefined, {
+        src: dotGrid(600, 630),
+        width: 600,
+        height: 630,
+      }),
+      el(
+        'img',
+        { position: 'absolute', left: left + width - 196, top: top - 118, width: 166, height: 130 },
+        undefined,
+        { src: assets.raccoon, width: 166, height: 130 }
+      ),
+      // The live chip, above the player on the left.
+      el(
+        'div',
+        {
+          ...mono,
+          position: 'absolute',
+          left,
+          top: top - 52,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '8px 14px',
+          fontSize: 15,
+          color: color.amber,
+          background: 'rgba(255, 181, 71, 0.08)',
+          border: '1px solid rgba(255, 181, 71, 0.35)',
+          borderRadius: 999,
+        },
+        [
+          el('div', { width: 9, height: 9, borderRadius: 5, background: color.amber }),
+          'Live · Demo Day',
+        ]
+      ),
+      // The player: the slide, the play button and the progress bar.
+      el(
+        'div',
+        {
+          position: 'absolute',
+          left,
+          top,
+          width,
+          height,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          boxSizing: 'border-box',
+          padding: '0 36px',
+          background: color.ground,
+          border: `2px solid ${color.amber}`,
+          borderRadius: 14,
+          boxShadow: '0 0 48px rgba(255, 181, 71, 0.18)',
+        },
+        [
+          el(
+            'div',
+            { ...mono, position: 'absolute', left: 36, top: 26, fontSize: 13, color: color.faint },
+            'Chapter 2 · The problem'
+          ),
+          el(
+            'div',
+            {
+              fontSize: 104,
+              fontWeight: 600,
+              color: color.amber,
+              lineHeight: 1,
+              letterSpacing: -3,
+            },
+            '148×'
+          ),
+          el(
+            'div',
+            { fontSize: 34, fontWeight: 600, color: color.text, marginTop: 12 },
+            '“How’s it going?”'
+          ),
+          el(
+            'img',
+            { position: 'absolute', right: 36, top: (height - 84) / 2 - 6, width: 84, height: 84 },
+            undefined,
+            { src: play, width: 84, height: 84 }
+          ),
+          el(
+            'div',
+            {
+              position: 'absolute',
+              left: 36,
+              right: 36,
+              bottom: 24,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+            },
+            [
+              el(
+                'div',
+                {
+                  display: 'flex',
+                  flexGrow: 1,
+                  height: 4,
+                  borderRadius: 2,
+                  background: color.lineStrong,
+                },
+                el('div', { width: '22%', height: 4, borderRadius: 2, background: color.amber })
+              ),
+              el(
+                'div',
+                { fontFamily: 'Geist Mono', fontSize: 14, color: color.muted },
+                'arakun.dev'
+              ),
+            ]
+          ),
+        ]
+      ),
+    ]
+  )
+}
+
 export const arts: Record<string, (assets: ArtAssets) => Node> = {
   architecture,
   benchmark,
+  'demo-day': demoDay,
   telemetry,
 }
 export const artNames = Object.keys(arts)
