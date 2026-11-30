@@ -432,7 +432,7 @@ function demoDay(assets: ArtAssets): Node {
         undefined,
         { src: assets.raccoon, width: 166, height: 130 }
       ),
-      // The live chip, above the player on the left.
+      // The recording chip, above the player on the left.
       el(
         'div',
         {
@@ -452,7 +452,7 @@ function demoDay(assets: ArtAssets): Node {
         },
         [
           el('div', { width: 9, height: 9, borderRadius: 5, background: color.amber }),
-          'Live · Demo Day',
+          'Recording · Demo Day',
         ]
       ),
       // The player: the slide, the play button and the progress bar.
