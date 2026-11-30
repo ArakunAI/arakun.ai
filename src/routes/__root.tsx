@@ -5,6 +5,7 @@ import { useSectionViews } from '#/analytics'
 import { CelebrateProvider } from '#/components/Celebrate'
 import { ConsentBanner } from '#/components/ConsentBanner'
 import { SiteFooter, SiteNav } from '#/components/chrome'
+import { RaccoonSpot } from '#/components/raccoon-art'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -81,6 +82,7 @@ function RootLayout() {
 function NotFound() {
   return (
     <header className="ph wrap">
+      <RaccoonSpot className="nf-rk" mood="asleep" size={96} />
       <span className="mono-label">404</span>
       <h1>This page is not here.</h1>
       <p>The link is wrong or the page moved. The home page is a good place to start again.</p>

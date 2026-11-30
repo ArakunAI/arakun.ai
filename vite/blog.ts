@@ -125,6 +125,19 @@ interface LayerRow {
   label: string
 }
 
+interface MockStep {
+  add?: number
+  del?: number
+  note?: string
+  verb: string
+  what: string
+}
+
+interface TermLine {
+  cmd?: string
+  out?: string
+}
+
 interface ChartRow {
   label: string
   note?: string
@@ -140,6 +153,19 @@ const raw = (value: string): RootContent => ({ type: 'html', value })
 
 /** Each component the blog offers (src/components/blog-mdx.tsx), written as plain Markdown for agents. */
 const asMarkdown: Record<string, (attrs: Attrs, children: string) => string> = {
+  AppMock: (a) =>
+    [
+      `**${a.title}** (${a.agent} in ${a.worktree})`,
+      '',
+      `> ${a.ask}`,
+      '',
+      ...(a.steps as MockStep[]).map(
+        (step) =>
+          `- ${step.verb} \`${step.what}\`${step.add ? ` +${step.add}` : ''}${step.del ? ` −${step.del}` : ''}${step.note ? ` (${step.note})` : ''}`
+      ),
+      ...(a.notify ? ['', `${a.agent} ${a.notify}`] : []),
+      ...(a.caption ? ['', `*${a.caption}*`] : []),
+    ].join('\n'),
   BarChart: (a, _children) =>
     [
       `**${a.title}**${a.subtitle ? ` (${a.subtitle})` : ''}`,
@@ -147,6 +173,12 @@ const asMarkdown: Record<string, (attrs: Attrs, children: string) => string> = {
       ...(a.rows as ChartRow[]).map(
         (row) => `- ${row.label}: ${row.valueLabel}${row.note ? ` (${row.note})` : ''}`
       ),
+    ].join('\n'),
+  BeforeAfter: (a) =>
+    [
+      `![${a.alt} (${a.beforeLabel ?? 'Before'})](${a.before})`,
+      `![${a.alt} (${a.afterLabel ?? 'After'})](${a.after})`,
+      ...(a.caption ? ['', `*${a.caption}*`] : []),
     ].join('\n'),
   Callout: (a, children) =>
     `> **${a.title ?? (a.tone === 'warning' ? 'Warning' : 'Note')}:** ${children.replaceAll('\n', '\n> ')}`,
@@ -169,6 +201,15 @@ const asMarkdown: Record<string, (attrs: Attrs, children: string) => string> = {
   Release: (a) => `[${site.name} ${a.version}](${site.releasesUrl}/tag/${a.version})`,
   Stat: (a) => `- **${a.value}** ${a.label}${a.note ? ` (${a.note})` : ''}`,
   StatGrid: (_a, children) => children.replaceAll('\n\n', '\n'),
+  Tabs: (a, children) => `Tabs: ${(a.labels as string[]).join(', ')}\n\n${children}`,
+  Terminal: (a) =>
+    [
+      '```sh',
+      ...(a.lines as TermLine[]).map((line) => (line.cmd ? `$ ${line.cmd}` : (line.out ?? ''))),
+      '```',
+      ...(a.caption ? ['', `*${a.caption}*`] : []),
+    ].join('\n'),
+  Video: (a) => `[Video: ${a.label}](${a.src})${a.caption ? `\n\n*${a.caption}*` : ''}`,
 }
 export const componentNames = Object.keys(asMarkdown)
 

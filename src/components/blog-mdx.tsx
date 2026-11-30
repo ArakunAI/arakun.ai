@@ -1,6 +1,9 @@
 import type { MDXComponents } from 'mdx/types'
-import type { ComponentProps, CSSProperties, ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { useRef } from 'react'
+import { AppMock, BeforeAfter, Tabs, Terminal, Video } from '#/components/blog-figures'
+import type { RevealHooks } from '#/components/use-reveal'
+import { order, useReveal } from '#/components/use-reveal'
 import { site } from '#/site'
 
 // The components a post can use without importing them. Each one also needs a plain
@@ -8,60 +11,6 @@ import { site } from '#/site'
 // read /blog/<slug> as Markdown get the same facts.
 
 const SCHEME = /^https?:\/\//u
-
-interface RevealHooks<T> {
-  /** Called once the figure is in its start state, before it plays. */
-  onArm?: (el: T) => void
-  /** Called as the figure starts to play. */
-  onPlay?: (el: T) => void
-  /** Called when the component goes away, to put back what `onArm` changed. */
-  onReset?: (el: T) => void
-}
-
-/**
- * Plays a figure's entrance once, the first time it scrolls into view. The server renders
- * the finished figure, so it reads right without JavaScript. Only a figure that is off
- * screen at load, for a visitor who allows motion, gets `data-enter="armed"` (its start
- * state in styles.css) and then `"play"`. One already in view never flashes back to empty.
- * `hooks` must keep the same identity between renders: define it outside the component.
- */
-function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
-  const ref = useRef<T | null>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return
-    }
-    const box = el.getBoundingClientRect()
-    if (box.top < innerHeight && box.bottom > 0) {
-      return
-    }
-    el.dataset.enter = 'armed'
-    hooks?.onArm?.(el)
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) {
-          return
-        }
-        seen.disconnect()
-        el.dataset.enter = 'play'
-        hooks?.onPlay?.(el)
-      },
-      // Plays once the figure is a fifth of the way up the window, so it is seen playing.
-      { rootMargin: '0px 0px -20% 0px' }
-    )
-    seen.observe(el)
-    return () => {
-      seen.disconnect()
-      delete el.dataset.enter
-      hooks?.onReset?.(el)
-    }
-  }, [hooks])
-  return ref
-}
-
-/** `--i` for a row's place in a staggered entrance. */
-const order = (i: number) => ({ '--i': i }) as CSSProperties
 
 export interface BarChartRow {
   /** Draw this bar in the accent color: the result the chart is about. */
@@ -217,6 +166,48 @@ export function Stat({ value, label, note }: { label: string; note?: string; val
   )
 }
 
+/**
+ * An image that opens full size in a dialog when clicked, so a capture's small text can be
+ * read. The dialog closes with Escape, a click anywhere or its button.
+ */
+function Zoomable({
+  src,
+  alt,
+  width,
+  height,
+}: {
+  alt: string
+  height: number
+  src: string
+  width: number
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  return (
+    <>
+      <button
+        aria-label={`Zoom in: ${alt}`}
+        className="zoom"
+        onClick={() => dialog.current?.showModal()}
+        type="button"
+      >
+        <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
+      </button>
+      <dialog
+        aria-label={alt}
+        className="zoom-dialog"
+        onClick={() => dialog.current?.close()}
+        onKeyDown={(event) => event.key === 'Enter' && dialog.current?.close()}
+        ref={dialog}
+      >
+        <img alt="" decoding="async" height={height} loading="lazy" src={src} width={width} />
+        <button className="zoom-close mono-label" type="button">
+          Close
+        </button>
+      </dialog>
+    </>
+  )
+}
+
 /** An image with a caption. Put the file under public/blog/<slug>/. */
 export function Figure({
   src,
@@ -240,7 +231,7 @@ export function Figure({
 }) {
   return (
     <figure className="blog-figure" data-breakout={breakout}>
-      <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
+      <Zoomable alt={alt} height={height} src={src} width={width} />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   )
@@ -468,7 +459,9 @@ export const mdxComponents: MDXComponents = {
   h3: anchored('h3'),
   pre: Pre,
   table: Table,
+  AppMock,
   BarChart,
+  BeforeAfter,
   Callout,
   DataTable,
   Figure,
@@ -477,4 +470,7 @@ export const mdxComponents: MDXComponents = {
   Release,
   Stat,
   StatGrid,
+  Tabs,
+  Terminal,
+  Video,
 }
