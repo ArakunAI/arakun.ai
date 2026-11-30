@@ -47,7 +47,14 @@ function saveConsent(consent: Consent) {
   }
 }
 
+// A dev server sends to the same PostHog project as the site.
+const LOCAL = /^(?:localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/u
+
 function start() {
+  // Its clicks would count as visitors'. The banner still works there; nothing loads.
+  if (LOCAL.test(location.hostname)) {
+    return
+  }
   initPostHog(state.config, {
     // Opting out also deletes PostHog's cookie and storage, and keeps them off.
     opt_out_persistence_by_default: true,
