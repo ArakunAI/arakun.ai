@@ -1,11 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { HeroRaccoon } from '#/components/HeroRaccoon'
+import { HeroDemo } from '#/components/HeroDemo'
 import {
   AppShot,
-  DownloadButton,
   Eyebrow,
+  GetArakun,
   InstallBand,
-  InstallLine,
   Principle,
   SessionRow,
   step,
@@ -14,7 +13,7 @@ import {
   Words,
 } from '#/components/ui'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
-import { agentList, pillars, sessions, site } from '#/site'
+import { agents, pillars, sessions, site } from '#/site'
 
 export const Route = createFileRoute('/')({
   head: () =>
@@ -28,6 +27,9 @@ export const Route = createFileRoute('/')({
   component: Home,
 })
 
+// The benefit first: site.line stays the tagline in titles, metadata and the docs.
+const HEADLINE = 'Run your coding agents side by side.'
+
 function Home() {
   const platform = useVisitorPlatform()
   const latest = useLatest()
@@ -36,25 +38,31 @@ function Home() {
       <section className="hero" data-section="hero">
         <div className="sky" />
         <div className="lit" />
-        <div className="copy wrap">
-          <span className="mono-label eyebrow rise">Native app · Linux, Windows, macOS</span>
-          <h1 className="display">
-            <Words text={site.line} />
-          </h1>
-          <p className="sub rise" style={step(0, 480)}>
-            {agentList} work side by side. Each task gets its own git worktree, so agents don't step
-            on each other.
-          </p>
-          <div className="cta rise" style={step(1, 480)}>
-            <DownloadButton platform={platform} size="lg" />
-            <InstallLine />
+        <div className="hero-in wrap">
+          <div className="copy">
+            <span className="mono-label eyebrow rise">Native app · Linux, Windows, macOS</span>
+            <h1 className="display">
+              <Words text={HEADLINE} />
+            </h1>
+            <p className="sub rise" style={step(0, 480)}>
+              Each agent works in its own git worktree, so they never step on each other. Arakun
+              shows what they do and tells you when one is done or needs you.
+            </p>
+            <div className="cta rise" style={step(1, 480)}>
+              <GetArakun platform={platform} />
+            </div>
+            <ul aria-label="Works with" className="agents rise" style={step(2, 480)}>
+              {agents.map((agent) => (
+                <li key={agent.slug}>
+                  <a href={`${site.docsUrl}/${agent.slug}`}>{agent.name}</a>
+                </li>
+              ))}
+            </ul>
+            <span className="meta rise" style={step(3, 480)}>
+              v{latest.version} · {site.license} · free and open source
+            </span>
           </div>
-          <span className="meta rise" style={step(2, 480)}>
-            v{latest.version} · {site.license} · Windows in beta · macOS in beta
-          </span>
-        </div>
-        <div className="peek">
-          <HeroRaccoon />
+          <HeroDemo />
         </div>
       </section>
 
