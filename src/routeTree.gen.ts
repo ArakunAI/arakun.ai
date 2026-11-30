@@ -29,6 +29,8 @@ import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
 import { Route as DocsLlmsFullDottxtRouteImport } from './routes/docs.llms-full[.]txt'
 import { Route as DocsLlmsDottxtRouteImport } from './routes/docs.llms[.]txt'
+import { Route as VoteIndexRouteImport } from './routes/vote.index'
+import { Route as VoteAdminRouteImport } from './routes/vote.admin'
 import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
 import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
@@ -134,6 +136,16 @@ const DocsLlmsDottxtRoute = DocsLlmsDottxtRouteImport.update({
   path: '/docs/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VoteIndexRoute = VoteIndexRouteImport.update({
+  id: '/vote/',
+  path: '/vote/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoteAdminRoute = VoteAdminRouteImport.update({
+  id: '/vote/admin',
+  path: '/vote/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDocsAskRoute = ApiDocsAskRouteImport.update({
   id: '/api/docs/ask',
   path: '/api/docs/ask',
@@ -174,8 +186,10 @@ export interface FileRoutesByFullPath {
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
+  '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/vote/': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -200,8 +214,10 @@ export interface FileRoutesByTo {
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
+  '/vote/admin': typeof VoteAdminRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/vote': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -227,8 +243,10 @@ export interface FileRoutesById {
   '/docs/$': typeof DocsSplatRoute
   '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
+  '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/vote/': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -255,8 +273,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
+    | '/vote/admin'
     | '/blog/'
     | '/docs/'
+    | '/vote/'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -281,8 +301,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
+    | '/vote/admin'
     | '/blog'
     | '/docs'
+    | '/vote'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -307,8 +329,10 @@ export interface FileRouteTypes {
     | '/docs/$'
     | '/docs/llms-full.txt'
     | '/docs/llms.txt'
+    | '/vote/admin'
     | '/blog/'
     | '/docs/'
+    | '/vote/'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -334,8 +358,10 @@ export interface RootRouteChildren {
   DocsSplatRoute: typeof DocsSplatRoute
   DocsLlmsFullDottxtRoute: typeof DocsLlmsFullDottxtRoute
   DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
+  VoteAdminRoute: typeof VoteAdminRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
+  VoteIndexRoute: typeof VoteIndexRoute
   ApiDocsAskRoute: typeof ApiDocsAskRoute
   ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
@@ -484,6 +510,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsLlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vote/': {
+      id: '/vote/'
+      path: '/vote'
+      fullPath: '/vote/'
+      preLoaderRoute: typeof VoteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vote/admin': {
+      id: '/vote/admin'
+      path: '/vote/admin'
+      fullPath: '/vote/admin'
+      preLoaderRoute: typeof VoteAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/docs/ask': {
       id: '/api/docs/ask'
       path: '/api/docs/ask'
@@ -534,8 +574,10 @@ const rootRouteChildren: RootRouteChildren = {
   DocsSplatRoute: DocsSplatRoute,
   DocsLlmsFullDottxtRoute: DocsLlmsFullDottxtRoute,
   DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
+  VoteAdminRoute: VoteAdminRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
+  VoteIndexRoute: VoteIndexRoute,
   ApiDocsAskRoute: ApiDocsAskRoute,
   ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,
