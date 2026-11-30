@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta content="noindex" name="robots">
+    <title>Overlay · Demo Day · Arakun</title>
+    <!--
+  The OBS browser source for the Demo Day talk (demo.arakun.dev/overlay?key=…), laid
+  over the screen capture. It is see-through until the presenter window turns the
+  overlay on; then the current slide fades in over everything and follows the
+  presenter's slide. The key comes from the presenter window's "Copy the OBS overlay
+  URL" and only opens the deck's embed view (live/src/demo.ts).
+-->
+    <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+    #slides {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      border: 0;
+      opacity: 0;
+      transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    body.on #slides {
+      opacity: 1;
+    }
+    #missing {
+      margin: 24px;
+      font:
+        500 18px system-ui,
+        sans-serif;
+      color: #f2f2f2;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #slides {
+        transition: none;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <script>
+    'use strict'
+    ;(() => {
+      const key = new URLSearchParams(location.search).get('key')
+      if (!key) {
+        document.body.innerHTML =
+          '<p id="missing">Add ?key= to this URL. Copy it from the presenter window: “Copy the OBS overlay URL”.</p>'
+        return
+      }
+      const frame = document.createElement('iframe')
+      frame.id = 'slides'
+      frame.title = 'Slides'
+      frame.src = '/deck?embed&key=' + encodeURIComponent(key)
+      document.body.appendChild(frame)
+
+      let state = { on: false, slide: 0 }
+      // The deck listens for this and moves to the slide without its own controls.
+      const sendSlide = () =>
+        frame.contentWindow &&
+        frame.contentWindow.postMessage(
+          { type: 'arakun-deck', slide: state.slide },
+          location.origin
+        )
+      frame.addEventListener('load', sendSlide)
+
+      // Twice a second, so a toggle shows on stream within half a second.
+      async function poll() {
+        try {
+          const r = await fetch('/api/overlay', { cache: 'no-store' })
+          if (!r.ok) {
+            return
+          }
+          const next = await r.json()
+          if (next.slide !== state.slide) {
+            state = next
+            sendSlide()
+          }
+          state = next
+          document.body.classList.toggle('on', state.on)
+        } catch (e) {
+          /* keep what we had; try again */
+        }
+      }
+      poll()
+      setInterval(poll, 500)
+    })()
+    </script>
+  </body>
+</html>
