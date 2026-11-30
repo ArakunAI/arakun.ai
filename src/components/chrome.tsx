@@ -1,6 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
+import { docPath } from '#/docs-data'
 import { site } from '#/site'
 import { ButtonLink, useLatest } from './ui'
 
@@ -55,7 +56,7 @@ export function SiteNav() {
         </nav>
         <ThemeToggle />
         <span className="ctas">
-          <a className="btn docs" data-tone="ghost" href={site.docsUrl}>
+          <a className="btn docs" data-tone="ghost" href={docPath('index')}>
             Docs
           </a>
           {/* One amber button per view: this one turns amber only when the page shows none. */}
@@ -218,8 +219,8 @@ export function SiteFooter() {
           </div>
           <div className="col">
             <span>Learn</span>
-            <a href={`${site.docsUrl}/the-arakun-command`}>The arakun command</a>
-            <a href={`${site.docsUrl}/keyboard-shortcuts`}>Keyboard shortcuts</a>
+            <a href={docPath('the-arakun-command')}>The arakun command</a>
+            <a href={docPath('keyboard-shortcuts')}>Keyboard shortcuts</a>
           </div>
           <div className="col">
             <span>Source</span>
