@@ -1,19 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useEffect, useId, useState } from 'react'
-import { Answers, LiveDot, votes } from '#/components/vote/Poll'
+import { LiveDot } from '#/components/vote/Poll'
 import type { PollState } from '#/live'
 import { liveEndpoint, useLivePoll } from '#/live'
 import voteCss from '#/vote.css?url'
 
-/**
- * The speaker's controls for /vote, made for a phone: open, close, reset. The token is
- * the arakun-live Worker's ADMIN_TOKEN secret; the Worker checks it, this page only
- * keeps it in localStorage so it is typed once.
- */
 export const Route = createFileRoute('/vote/admin')({
   head: () => ({
-    meta: [{ title: 'Poll admin · Arakun' }, { name: 'robots', content: 'noindex' }],
+    meta: [{ title: 'Live ideas admin · Arakun' }, { name: 'robots', content: 'noindex' }],
     links: [{ rel: 'stylesheet', href: voteCss }],
   }),
   component: Admin,
@@ -27,7 +22,7 @@ type Action = 'open' | 'close' | 'reset'
 function Admin() {
   const { state, connection } = useLivePoll()
   const [token, setToken] = useState<string | null>(null)
-  const [busy, setBusy] = useState<Action | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [resetArmed, setResetArmed] = useState(false)
 
@@ -56,7 +51,7 @@ function Admin() {
         localStorage.removeItem(TOKEN_KEY)
       }
     } catch {
-      // Storage blocked: the token holds for this page only.
+      // Storage blocked.
     }
   }
 
@@ -83,7 +78,23 @@ function Admin() {
         setMessage(done(action))
       }
     } catch {
-      setMessage('Could not reach the poll.')
+      setMessage('Could not reach the room.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const removeIdea = async (ideaId: string) => {
+    setBusy(ideaId)
+    try {
+      await fetch(liveEndpoint('/admin/delete'), {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ideaId }),
+      })
     } finally {
       setBusy(null)
     }
@@ -93,12 +104,14 @@ function Admin() {
     return null
   }
 
+  const ideas = state?.ideas ?? []
+
   return (
     <div className="vote vote-admin">
       <header className="vote-top">
         <a className="vote-brand" href="/vote">
           <img alt="" height="24" src="/brand/app-icon.svg" width="24" />
-          Poll admin
+          Live admin
         </a>
         <LiveDot connection={connection} />
       </header>
@@ -109,9 +122,9 @@ function Admin() {
             <span className="admin-state" data-status={state?.status}>
               {state ? state.status : '…'}
             </span>
-            <span>{votes(state?.total ?? 0)}</span>
+            <span>{state?.totalProposals ?? 0} ideas</span>
+            <span>{state?.totalUpvotes ?? 0} upvotes</span>
             <span>{pages(state?.online ?? 0)}</span>
-            {state?.winner ? <span>Winner #{state.winner}</span> : null}
           </section>
 
           <div className="admin-actions">
@@ -145,10 +158,31 @@ function Admin() {
             </button>
           </div>
           <p className="vote-note" role="status">
-            {message ?? 'Close shows every page the demo that won. Reset clears the votes.'}
+            {message ??
+              'Open lets people propose & upvote. Close locks the top 3 for live-wall.sh.'}
           </p>
 
-          {state ? <Answers results state={state} /> : null}
+          <ol className="idea-list">
+            {ideas.map((idea, index) => (
+              <li className="idea-item" data-top={index < 3 ? '' : undefined} key={idea.id}>
+                <span className="idea-rank">{index < 3 ? `#${index + 1}` : index + 1}</span>
+                <div className="idea-body">
+                  <div className="idea-text">{idea.text}</div>
+                  <div className="idea-by">
+                    {idea.handle} · ▲ {idea.votes}
+                  </div>
+                </div>
+                <button
+                  className="idea-del"
+                  disabled={busy !== null}
+                  onClick={() => removeIdea(idea.id)}
+                  type="button"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ol>
 
           <button className="admin-forget" onClick={() => saveToken('')} type="button">
             Forget the token
@@ -165,9 +199,9 @@ const pages = (n: number) => `${n} ${n === 1 ? 'page' : 'pages'} open`
 
 function done(action: Action) {
   if (action === 'open') {
-    return 'The poll is open.'
+    return 'Open — taking proposals & upvotes.'
   }
-  return action === 'close' ? 'Closed. Every page shows the winner.' : 'Reset. The votes are gone.'
+  return action === 'close' ? 'Closed — top 3 locked.' : 'Reset — board cleared.'
 }
 
 function TokenForm({ onSave }: { onSave: (token: string) => void }) {

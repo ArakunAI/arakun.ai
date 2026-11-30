@@ -1,44 +1,47 @@
-// The live poll behind arakun.dev/vote: one Durable Object holds the poll, every open
-// page keeps a WebSocket to it, and every change goes out to all of them.
+// The live poll & idea board behind arakun.dev/vote: one Durable Object holds the room,
+// every open page keeps a WebSocket to it, and every change goes out to all of them.
 //
-// Paths work with or without the /live prefix, so the same Worker serves the
-// production route (arakun.dev/live/*) and its workers.dev preview.
-//
-//   GET  /ws?voter=<id>    WebSocket; the server sends the state on connect and on change
-//   GET  /state?voter=<id> the same state as JSON, for pages whose socket fails
-//   POST /vote             {option, voter}, for pages whose socket fails
-//   POST /admin/open       Authorization: Bearer <ADMIN_TOKEN>
+// Paths work with or without the /live prefix:
+//   GET  /ws?voter=<id>      WebSocket; state on connect and on every change
+//   GET  /state?voter=<id>   state as JSON
+//   POST /propose            {text, handle?, voter}
+//   POST /upvote             {ideaId, voter}
+//   POST /vote               {option, voter} (legacy)
+//   POST /admin/open         Authorization: Bearer <ADMIN_TOKEN>
 //   POST /admin/close
 //   POST /admin/reset
+//   POST /admin/publish      {elapsedSec, costUsd?, critical?, canvasUrl?, sites:[...]}
+//   POST /admin/delete       {ideaId}
 
 import { DurableObject } from 'cloudflare:workers'
-import type { Option, PollState, Status } from './protocol.ts'
-import { isOption, isVoter, OPTIONS, winnerOf } from './protocol.ts'
+import type { BuiltSummary, Idea, Option, PollState, Status } from './protocol.ts'
+import {
+  isIdeaId,
+  isOption,
+  isVoter,
+  MAX_IDEAS_PER_VOTER,
+  MAX_UPVOTES_PER_VOTER,
+  OPTIONS,
+  sanitizeHandle,
+  sanitizeIdea,
+  winnerOf,
+} from './protocol.ts'
 
 interface LiveEnv {
-  /** A Wrangler secret. Unset turns the admin endpoints off. */
   ADMIN_TOKEN?: string
   POLL: DurableObjectNamespace<Poll>
 }
 
-/** The one poll every page talks to. */
 const POLL_NAME = 'demo-day'
-
-/** Larger messages are not votes; the socket is closed. */
-const MAX_MESSAGE_BYTES = 512
-/**
- * A venue's Wi-Fi puts a whole room behind one address, so the limit per address is
- * loose. It stops a script, not a crowd.
- */
+const MAX_MESSAGE_BYTES = 1024
+const MAX_ADMIN_BYTES = 8192
 const IP_WINDOW_MS = 10_000
-const IP_MAX_MESSAGES = 120
-/** One page sends a vote per tap; more than this is not a person tapping. */
+const IP_MAX_MESSAGES = 160
 const SOCKET_WINDOW_MS = 10_000
-const SOCKET_MAX_MESSAGES = 20
-/** New voter ids one address may add. Changing a vote doesn't count. */
+const SOCKET_MAX_MESSAGES = 25
 const IP_MAX_VOTERS = 400
-/** The poll stops taking new voters here, so storage stays small. */
 const MAX_VOTERS = 5000
+const MAX_IDEAS = 60
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -55,15 +58,11 @@ function json(body: unknown, status = 200) {
 }
 
 const LIVE_PREFIX = /^\/live(?=\/|$)/u
-const ADMIN_PATH = /^\/admin\/(?<action>open|close|reset)$/u
+const ADMIN_PATH = /^\/admin\/(?<action>open|close|reset|publish|delete)$/u
 const BEARER = /^Bearer\s+/iu
 
-type AdminAction = 'open' | 'close' | 'reset'
+type AdminAction = 'open' | 'close' | 'reset' | 'publish' | 'delete'
 
-/**
- * Compares the SHA-256 of both sides, not the tokens. How long a wrong guess takes
- * then depends on the hashes, which tells nothing about the token or its length.
- */
 async function sameToken(given: string, expected: string) {
   const encoder = new TextEncoder()
   const [a, b] = await Promise.all(
@@ -77,11 +76,29 @@ async function sameToken(given: string, expected: string) {
 type PollStub = DurableObjectStub<Poll>
 
 async function handleVote(request: Request, poll: PollStub) {
-  const body = await readSmallJson(request)
+  const body = await readSmallJson(request, MAX_MESSAGE_BYTES)
   if (!(body && isOption(body.option) && isVoter(body.voter))) {
     return json({ error: 'bad vote' }, 400)
   }
   const result = await poll.vote(body.option, body.voter, clientIp(request))
+  return result.ok ? json(result.state) : json({ error: result.error }, result.status)
+}
+
+async function handlePropose(request: Request, poll: PollStub) {
+  const body = await readSmallJson(request, MAX_MESSAGE_BYTES)
+  if (!(body && isVoter(body.voter))) {
+    return json({ error: 'bad proposal' }, 400)
+  }
+  const result = await poll.propose(body.text, body.handle, body.voter, clientIp(request))
+  return result.ok ? json(result.state) : json({ error: result.error }, result.status)
+}
+
+async function handleUpvote(request: Request, poll: PollStub) {
+  const body = await readSmallJson(request, MAX_MESSAGE_BYTES)
+  if (!(body && isIdeaId(body.ideaId) && isVoter(body.voter))) {
+    return json({ error: 'bad upvote' }, 400)
+  }
+  const result = await poll.upvote(body.ideaId, body.voter, clientIp(request))
   return result.ok ? json(result.state) : json({ error: result.error }, result.status)
 }
 
@@ -92,6 +109,20 @@ async function handleAdmin(request: Request, env: LiveEnv, poll: PollStub, actio
   const given = request.headers.get('Authorization')?.replace(BEARER, '') ?? ''
   if (!(await sameToken(given, env.ADMIN_TOKEN))) {
     return json({ error: 'wrong token' }, 401)
+  }
+  if (action === 'publish') {
+    const body = await readSmallJson(request, MAX_ADMIN_BYTES)
+    if (!body || typeof body.elapsedSec !== 'number' || !Array.isArray(body.sites)) {
+      return json({ error: 'bad publish payload' }, 400)
+    }
+    return json(await poll.publish(body as unknown as BuiltSummary))
+  }
+  if (action === 'delete') {
+    const body = await readSmallJson(request, MAX_MESSAGE_BYTES)
+    if (!(body && isIdeaId(body.ideaId))) {
+      return json({ error: 'bad ideaId' }, 400)
+    }
+    return json(await poll.deleteIdea(body.ideaId))
   }
   return json(await poll.admin(action))
 }
@@ -115,6 +146,12 @@ export default {
       const voter = url.searchParams.get('voter')
       return json(await poll.state(isVoter(voter) ? voter : null))
     }
+    if (path === '/propose' && request.method === 'POST') {
+      return handlePropose(request, poll)
+    }
+    if (path === '/upvote' && request.method === 'POST') {
+      return handleUpvote(request, poll)
+    }
     if (path === '/vote' && request.method === 'POST') {
       return handleVote(request, poll)
     }
@@ -122,7 +159,17 @@ export default {
       return handleAdmin(request, env, poll, admin)
     }
     if (path === '/') {
-      return json({ ok: true, endpoints: ['/ws', '/state', '/vote', '/admin/open|close|reset'] })
+      return json({
+        ok: true,
+        endpoints: [
+          '/ws',
+          '/state',
+          '/propose',
+          '/upvote',
+          '/vote',
+          '/admin/open|close|reset|publish|delete',
+        ],
+      })
     }
     return json({ error: 'not found' }, 404)
   },
@@ -132,9 +179,12 @@ function clientIp(request: Request) {
   return request.headers.get('CF-Connecting-IP') ?? 'unknown'
 }
 
-async function readSmallJson(request: Request): Promise<Record<string, unknown> | null> {
+async function readSmallJson(
+  request: Request,
+  limit: number
+): Promise<Record<string, unknown> | null> {
   const text = await request.text()
-  if (text.length > MAX_MESSAGE_BYTES) {
+  if (text.length > limit) {
     return null
   }
   try {
@@ -145,7 +195,6 @@ async function readSmallJson(request: Request): Promise<Record<string, unknown> 
   }
 }
 
-/** Kept on each socket, so it survives the object hibernating. */
 interface Attachment {
   ip: string
   voter: string | null
@@ -156,40 +205,57 @@ interface RateWindow {
   start: number
 }
 
-type VoteResult = { ok: true; state: PollState } | { ok: false; status: number; error: string }
+interface StoredIdea {
+  createdAt: number
+  handle: string
+  id: string
+  owner: string
+  text: string
+}
 
-// The runtime answers a closing socket itself (web_socket_auto_reply_to_close, on by
-// default since the 2026-04-07 compatibility date), so there is no webSocketClose.
+type OpResult = { ok: true; state: PollState } | { ok: false; status: number; error: string }
+
 export class Poll extends DurableObject<LiveEnv> {
   private status: Status = 'waiting'
   private winner: Option | null = null
-  /** Goes up on every reset, so a page can forget a vote from before it. */
   private round = 0
+  private built: BuiltSummary | null = null
   private readonly votes = new Map<string, Option>()
+  private readonly ideas = new Map<string, StoredIdea>()
+  private readonly upvotes = new Map<string, Set<string>>()
   private readonly votersByIp = new Map<string, number>()
-  // Rate limits live in memory only. Waking from hibernation starts them over, which
-  // is fine for a limit this loose.
   private readonly ipWindows = new Map<string, RateWindow>()
   private readonly socketWindows = new WeakMap<WebSocket, RateWindow>()
 
   constructor(ctx: DurableObjectState, env: LiveEnv) {
     super(ctx, env)
-    // Pages ping to keep their socket alive. The runtime answers without waking the object.
     ctx.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair('{"type":"ping"}', '{"type":"pong"}')
     )
     ctx.blockConcurrencyWhile(async () => {
-      const meta = await ctx.storage.get<{ status: Status; winner: Option | null; round: number }>(
-        'meta'
-      )
+      const meta = await ctx.storage.get<{
+        status: Status
+        winner: Option | null
+        round: number
+        built?: BuiltSummary | null
+      }>('meta')
       if (meta) {
         this.status = meta.status
         this.winner = meta.winner
         this.round = meta.round
+        this.built = meta.built ?? null
       }
-      const stored = await ctx.storage.list<Option>({ prefix: 'v:' })
-      for (const [key, option] of stored) {
+      const storedVotes = await ctx.storage.list<Option>({ prefix: 'v:' })
+      for (const [key, option] of storedVotes) {
         this.votes.set(key.slice(2), option)
+      }
+      const storedIdeas = await ctx.storage.list<StoredIdea>({ prefix: 'i:' })
+      for (const [key, idea] of storedIdeas) {
+        this.ideas.set(key.slice(2), idea)
+      }
+      const storedUpvotes = await ctx.storage.list<string[]>({ prefix: 'u:' })
+      for (const [key, list] of storedUpvotes) {
+        this.upvotes.set(key.slice(2), new Set(list))
       }
     })
   }
@@ -216,7 +282,14 @@ export class Poll extends DurableObject<LiveEnv> {
       ws.send(JSON.stringify({ type: 'error', error: 'slow down' }))
       return
     }
-    let data: { type?: unknown; option?: unknown; voter?: unknown }
+    let data: {
+      type?: unknown
+      option?: unknown
+      voter?: unknown
+      text?: unknown
+      handle?: unknown
+      ideaId?: unknown
+    }
     try {
       data = JSON.parse(typeof message === 'string' ? message : new TextDecoder().decode(message))
     } catch {
@@ -227,15 +300,26 @@ export class Poll extends DurableObject<LiveEnv> {
       ws.send(JSON.stringify({ type: 'pong' }))
       return
     }
-    if (data.type !== 'vote' || !isOption(data.option) || !isVoter(data.voter)) {
-      ws.send(JSON.stringify({ type: 'error', error: 'bad vote' }))
+    if (!isVoter(data.voter)) {
+      ws.send(JSON.stringify({ type: 'error', error: 'bad voter' }))
       return
     }
     if (attachment.voter !== data.voter) {
       attachment.voter = data.voter
       ws.serializeAttachment(attachment)
     }
-    const result = await this.vote(data.option, data.voter, attachment.ip)
+
+    let result: OpResult
+    if (data.type === 'propose') {
+      result = await this.propose(data.text, data.handle, data.voter, attachment.ip)
+    } else if (data.type === 'upvote' && isIdeaId(data.ideaId)) {
+      result = await this.upvote(data.ideaId, data.voter, attachment.ip)
+    } else if (data.type === 'vote' && isOption(data.option)) {
+      result = await this.vote(data.option, data.voter, attachment.ip)
+    } else {
+      ws.send(JSON.stringify({ type: 'error', error: 'bad message' }))
+      return
+    }
     if (!result.ok) {
       ws.send(JSON.stringify({ type: 'error', error: result.error }))
     }
@@ -245,7 +329,91 @@ export class Poll extends DurableObject<LiveEnv> {
     return this.snapshot(voter)
   }
 
-  async vote(option: Option, voter: string, ip: string): Promise<VoteResult> {
+  async propose(
+    rawText: unknown,
+    rawHandle: unknown,
+    voter: string,
+    ip: string
+  ): Promise<OpResult> {
+    if (!allow(this.ipWindowFor(ip), IP_WINDOW_MS, IP_MAX_MESSAGES)) {
+      return { ok: false, status: 429, error: 'slow down' }
+    }
+    if (this.status !== 'open') {
+      return { ok: false, status: 409, error: 'Proposals are closed.' }
+    }
+    const clean = sanitizeIdea(rawText)
+    if (!clean.ok) {
+      return { ok: false, status: 400, error: clean.error }
+    }
+    if (this.ideas.size >= MAX_IDEAS) {
+      return { ok: false, status: 429, error: 'Board is full — upvote your favorites.' }
+    }
+    const mineCount = [...this.ideas.values()].filter((item) => item.owner === voter).length
+    if (mineCount >= MAX_IDEAS_PER_VOTER) {
+      return {
+        ok: false,
+        status: 429,
+        error: `Max ${MAX_IDEAS_PER_VOTER} proposals per person — upvote others below.`,
+      }
+    }
+    const dup = [...this.ideas.values()].find(
+      (item) => item.text.toLowerCase() === clean.text.toLowerCase()
+    )
+    if (dup) {
+      return this.upvote(dup.id, voter, ip)
+    }
+
+    const id = crypto.randomUUID().replaceAll('-', '').slice(0, 10)
+    const idea: StoredIdea = {
+      id,
+      text: clean.text,
+      handle: sanitizeHandle(rawHandle),
+      owner: voter,
+      createdAt: Date.now(),
+    }
+    this.ideas.set(id, idea)
+    await this.ctx.storage.put(`i:${id}`, idea)
+
+    const set = this.upvotes.get(voter) ?? new Set<string>()
+    if (set.size < MAX_UPVOTES_PER_VOTER) {
+      set.add(id)
+      this.upvotes.set(voter, set)
+      await this.ctx.storage.put(`u:${voter}`, [...set])
+    }
+    this.broadcast()
+    return { ok: true, state: this.snapshot(voter) }
+  }
+
+  async upvote(ideaId: string, voter: string, ip: string): Promise<OpResult> {
+    if (!allow(this.ipWindowFor(ip), IP_WINDOW_MS, IP_MAX_MESSAGES)) {
+      return { ok: false, status: 429, error: 'slow down' }
+    }
+    if (this.status !== 'open') {
+      return { ok: false, status: 409, error: 'Voting is closed.' }
+    }
+    if (!this.ideas.has(ideaId)) {
+      return { ok: false, status: 404, error: 'Idea not found.' }
+    }
+    const set = this.upvotes.get(voter) ?? new Set<string>()
+    if (set.has(ideaId)) {
+      set.delete(ideaId)
+    } else {
+      if (set.size >= MAX_UPVOTES_PER_VOTER) {
+        return {
+          ok: false,
+          status: 409,
+          error: `Up to ${MAX_UPVOTES_PER_VOTER} upvotes — tap an active one to swap.`,
+        }
+      }
+      set.add(ideaId)
+    }
+    this.upvotes.set(voter, set)
+    await this.ctx.storage.put(`u:${voter}`, [...set])
+    this.broadcast()
+    return { ok: true, state: this.snapshot(voter) }
+  }
+
+  async vote(option: Option, voter: string, ip: string): Promise<OpResult> {
     if (!allow(this.ipWindowFor(ip), IP_WINDOW_MS, IP_MAX_MESSAGES)) {
       return { ok: false, status: 429, error: 'slow down' }
     }
@@ -269,28 +437,67 @@ export class Poll extends DurableObject<LiveEnv> {
     return { ok: true, state: this.snapshot(voter) }
   }
 
-  async admin(action: AdminAction): Promise<PollState> {
+  async admin(action: 'open' | 'close' | 'reset'): Promise<PollState> {
     if (action === 'open') {
       this.status = 'open'
       this.winner = null
+      this.built = null
     } else if (action === 'close') {
       this.status = 'closed'
       this.winner = winnerOf(this.counts())
     } else {
       this.status = 'waiting'
       this.winner = null
+      this.built = null
       this.round += 1
       this.votes.clear()
+      this.ideas.clear()
+      this.upvotes.clear()
       this.votersByIp.clear()
-      await this.ctx.storage.delete([...(await this.ctx.storage.list({ prefix: 'v:' })).keys()])
+      const keys = [
+        ...(await this.ctx.storage.list({ prefix: 'v:' })).keys(),
+        ...(await this.ctx.storage.list({ prefix: 'i:' })).keys(),
+        ...(await this.ctx.storage.list({ prefix: 'u:' })).keys(),
+      ]
+      if (keys.length > 0) {
+        await this.ctx.storage.delete(keys)
+      }
     }
-    await this.ctx.storage.put('meta', {
+    await this.saveMeta()
+    this.broadcast()
+    return this.snapshot(null)
+  }
+
+  async publish(built: BuiltSummary): Promise<PollState> {
+    this.built = built
+    this.status = 'closed'
+    await this.saveMeta()
+    this.broadcast()
+    return this.snapshot(null)
+  }
+
+  async deleteIdea(ideaId: string): Promise<PollState> {
+    if (this.ideas.delete(ideaId)) {
+      await this.ctx.storage.delete(`i:${ideaId}`)
+      const writes: Promise<void>[] = []
+      for (const [voter, set] of this.upvotes) {
+        if (set.delete(ideaId)) {
+          writes.push(this.ctx.storage.put(`u:${voter}`, [...set]))
+        }
+      }
+      await Promise.all(writes)
+      this.broadcast()
+    }
+    return this.snapshot(null)
+  }
+
+  private saveMeta() {
+    return this.ctx.storage.put('meta', {
       status: this.status,
       winner: this.winner,
       round: this.round,
+      built: this.built,
     })
-    this.broadcast()
-    return this.snapshot(null)
   }
 
   private counts() {
@@ -301,8 +508,36 @@ export class Poll extends DurableObject<LiveEnv> {
     return counts
   }
 
+  private rankedIdeas(): { ideas: Idea[]; totalUpvotes: number } {
+    const tally = new Map<string, number>()
+    let totalUpvotes = 0
+    for (const set of this.upvotes.values()) {
+      for (const id of set) {
+        if (this.ideas.has(id)) {
+          tally.set(id, (tally.get(id) ?? 0) + 1)
+          totalUpvotes += 1
+        }
+      }
+    }
+    const ideas: Idea[] = [...this.ideas.values()].map((item) => ({
+      id: item.id,
+      text: item.text,
+      handle: item.handle,
+      createdAt: item.createdAt,
+      votes: tally.get(item.id) ?? 0,
+    }))
+    ideas.sort((a, b) => b.votes - a.votes || a.createdAt - b.createdAt)
+    return { ideas, totalUpvotes }
+  }
+
   private snapshot(voter: string | null): PollState {
     const counts = this.counts()
+    const { ideas, totalUpvotes } = this.rankedIdeas()
+    const mySet = voter ? this.upvotes.get(voter) : undefined
+    const myUpvotes = mySet ? [...mySet].filter((id) => this.ideas.has(id)) : []
+    const myIdeas = voter
+      ? [...this.ideas.values()].filter((item) => item.owner === voter).length
+      : 0
     return {
       type: 'state',
       status: this.status,
@@ -312,19 +547,23 @@ export class Poll extends DurableObject<LiveEnv> {
       round: this.round,
       online: this.ctx.getWebSockets().length,
       mine: voter ? (this.votes.get(voter) ?? null) : null,
+      ideas,
+      top3: ideas.slice(0, 3),
+      myUpvotes,
+      myIdeas,
+      totalProposals: ideas.length,
+      totalUpvotes,
+      built: this.built,
     }
   }
 
-  /** Every page gets the whole state, with its own vote in it. */
   private broadcast() {
-    const shared = this.snapshot(null)
     for (const ws of this.ctx.getWebSockets()) {
       const { voter } = ws.deserializeAttachment() as Attachment
-      const mine = voter ? (this.votes.get(voter) ?? null) : null
       try {
-        ws.send(JSON.stringify({ ...shared, mine }))
+        ws.send(JSON.stringify(this.snapshot(voter)))
       } catch {
-        // The socket is closing; it drops out of getWebSockets() on its own.
+        // Socket closing; drops on its own.
       }
     }
   }

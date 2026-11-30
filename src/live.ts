@@ -3,19 +3,15 @@ import { captureEvent } from '#/analytics'
 import type { ClientMessage, Option, PollState, ServerMessage } from '../live/src/protocol.ts'
 import { OPTIONS } from '../live/src/protocol.ts'
 
-/**
- * The page side of the live poll (live/README.md). The page keeps a WebSocket to the
- * arakun-live Worker; while the socket is down it asks GET /state every 2 seconds and
- * votes with POST /vote, so a phone on bad Wi-Fi still sees the result.
- */
+export type { BuiltSite, BuiltSummary, Idea, Option, PollState } from '../live/src/protocol.ts'
+export {
+  MAX_HANDLE_LEN,
+  MAX_IDEA_LEN,
+  MAX_IDEAS_PER_VOTER,
+  MAX_UPVOTES_PER_VOTER,
+  OPTIONS,
+} from '../live/src/protocol.ts'
 
-export type { Option, PollState } from '../live/src/protocol.ts'
-export { OPTIONS } from '../live/src/protocol.ts'
-
-/**
- * Where the arakun-live Worker answers. On arakun.dev it is the /live/* route; set
- * VITE_LIVE_URL to its workers.dev address to try a preview.
- */
 export const LIVE_URL: string = (import.meta.env.VITE_LIVE_URL as string | undefined) ?? '/live'
 
 const VOTER_KEY = 'live-voter'
@@ -33,7 +29,6 @@ function socketUrl(voter: string) {
 
 export const liveEndpoint = (path: string) => `${LIVE_URL.replace(TRAILING_SLASH, '')}${path}`
 
-/** A random id per browser: one vote each, and the vote can change while the poll is open. */
 function voterId() {
   try {
     const saved = localStorage.getItem(VOTER_KEY)
@@ -44,7 +39,6 @@ function voterId() {
     localStorage.setItem(VOTER_KEY, id)
     return id
   } catch {
-    // Storage blocked: one id for this page only.
     return crypto.randomUUID().replaceAll('-', '')
   }
 }
@@ -84,7 +78,7 @@ export function useLivePoll() {
           apply((await response.json()) as PollState)
         }
       } catch {
-        // Offline for now; the next tick tries again.
+        // Offline; next tick retries.
       }
     }
 
@@ -125,7 +119,7 @@ export function useLivePoll() {
         try {
           apply(JSON.parse(String(event.data)) as ServerMessage)
         } catch {
-          // Not ours; ignore it.
+          // Ignore unknown payload.
         }
       }
       ws.onclose = () => {
@@ -137,13 +131,11 @@ export function useLivePoll() {
           return
         }
         startPolling()
-        // 1 s, 2 s, 4 s, then every 10 s.
         retry += 1
         retryTimer = setTimeout(connect, Math.min(10_000, 500 * 2 ** retry))
       }
     }
 
-    // A phone that slept has a dead socket; try again as soon as the page is back.
     const onVisible = () => {
       if (document.visibilityState === 'visible' && socket.current === null) {
         retry = 0
@@ -163,11 +155,52 @@ export function useLivePoll() {
     }
   }, [])
 
+  const postFallback = async (path: string, payload: Record<string, unknown>) => {
+    try {
+      const response = await fetch(liveEndpoint(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const body = (await response.json()) as PollState | { error: string }
+      if ('error' in body) {
+        setError(body.error)
+        return false
+      }
+      setState(body)
+      setError(null)
+      return true
+    } catch {
+      setError('Could not reach the room. Try again.')
+      return false
+    }
+  }
+
+  const propose = async (text: string, handle: string) => {
+    if (state?.status !== 'open') {
+      return false
+    }
+    captureEvent('demo_idea_propose', { length: text.trim().length })
+    return await postFallback('/propose', { text, handle, voter: voter.current })
+  }
+
+  const upvote = async (ideaId: string) => {
+    if (state?.status !== 'open') {
+      return
+    }
+    captureEvent('demo_idea_upvote', { idea_id: ideaId })
+    const ws = socket.current
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      send(ws, { type: 'upvote', ideaId, voter: voter.current })
+      return
+    }
+    await postFallback('/upvote', { ideaId, voter: voter.current })
+  }
+
   const vote = async (option: Option) => {
     if (state?.status !== 'open' || state.mine === option) {
       return
     }
-    // Show the choice right away; the server's next state confirms it.
     setState({ ...state, mine: option })
     captureEvent('demo_vote', { pain: option, pain_label: OPTIONS[option - 1] })
     const ws = socket.current
@@ -175,24 +208,10 @@ export function useLivePoll() {
       send(ws, { type: 'vote', option, voter: voter.current })
       return
     }
-    try {
-      const response = await fetch(liveEndpoint('/vote'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ option, voter: voter.current }),
-      })
-      const body = (await response.json()) as PollState | { error: string }
-      if ('error' in body) {
-        setError(body.error)
-      } else {
-        setState(body)
-      }
-    } catch {
-      setError('Could not reach the poll. Try again.')
-    }
+    await postFallback('/vote', { option, voter: voter.current })
   }
 
-  return { state, connection, error, vote }
+  return { state, connection, error, propose, upvote, vote }
 }
 
 function send(ws: WebSocket, message: ClientMessage) {
