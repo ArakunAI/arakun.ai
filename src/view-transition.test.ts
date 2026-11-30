@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { moveBetween } from './view-transition.ts'
+import { moveBetween, typesBetween } from './view-transition.ts'
 
 test('sections move in the order of the top bar', () => {
   assert.equal(moveBetween('/', '/features'), 'forward')
@@ -31,4 +31,35 @@ test('docs pages have their own move', () => {
 test('the same page does not move', () => {
   assert.equal(moveBetween('/blog', '/blog'), undefined)
   assert.equal(moveBetween('/blog/', '/blog'), undefined)
+})
+
+test('a page change carries the page type and its move', () => {
+  assert.deepEqual(typesBetween({ pathname: '/' }, { pathname: '/blog' }), ['page', 'forward'])
+})
+
+test('a new search on the same page is a filter', () => {
+  assert.deepEqual(
+    typesBetween(
+      { pathname: '/changelog', searchStr: '' },
+      { pathname: '/changelog', searchStr: '?area=github' }
+    ),
+    ['filter']
+  )
+  assert.deepEqual(
+    typesBetween(
+      { pathname: '/changelog', searchStr: '?area=github' },
+      { pathname: '/changelog', searchStr: '?area=agents' }
+    ),
+    ['filter']
+  )
+})
+
+test('the same page and search does not move', () => {
+  assert.equal(
+    typesBetween(
+      { pathname: '/changelog', searchStr: '?area=github' },
+      { pathname: '/changelog', searchStr: '?area=github' }
+    ),
+    undefined
+  )
 })

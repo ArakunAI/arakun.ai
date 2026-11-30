@@ -396,49 +396,52 @@ function Changelog() {
 
       <AreaFilter area={area} releases={releases} />
 
-      {latest && !filtered ? <Latest group={latest} /> : null}
+      {/* What a filter changes: it moves as one when the filter does (src/styles.css). */}
+      <div className="cl-results">
+        {latest && !filtered ? <Latest group={latest} /> : null}
 
-      {filtered ? (
-        <p aria-live="polite" className="wrap cl-count">
-          {changes} {changes === 1 ? 'change' : 'changes'} in {label} across {filtered.length}{' '}
-          {filtered.length === 1 ? 'release' : 'releases'}.{' '}
-          <Link resetScroll={false} search={{}} to="/changelog">
-            Show everything
-          </Link>
-        </p>
-      ) : null}
-
-      <section
-        className="wrap cl-weeks"
-        data-filtered={filtered ? '' : undefined}
-        data-section="changelog-history"
-      >
-        {weeks.map((week) => {
-          const count = week.groups.reduce((n, group) => n + 1 + group.patches.length, 0)
-          return (
-            <section className="cl-week" key={week.start || 'undated'}>
-              <h2 className="wk">
-                <span>{weekLabel(week.start)}</span>
-                <span className="n mono-label">
-                  {count} {count === 1 ? 'release' : 'releases'}
-                </span>
-              </h2>
-              <div className="list">
-                {week.groups.map((group) => (
-                  <ReleaseEntry group={group} key={group.head.tag} />
-                ))}
-              </div>
-            </section>
-          )
-        })}
-        {first && !filtered ? (
-          <p className="re-end">
-            {first.publishedAt
-              ? `That is the whole history, back to ${first.tag} on ${day.format(new Date(first.publishedAt))}.`
-              : 'That is the whole history.'}
+        {filtered ? (
+          <p aria-live="polite" className="wrap cl-count">
+            {changes} {changes === 1 ? 'change' : 'changes'} in {label} across {filtered.length}{' '}
+            {filtered.length === 1 ? 'release' : 'releases'}.{' '}
+            <Link resetScroll={false} search={{}} to="/changelog">
+              Show everything
+            </Link>
           </p>
         ) : null}
-      </section>
+
+        <section
+          className="wrap cl-weeks"
+          data-filtered={filtered ? '' : undefined}
+          data-section="changelog-history"
+        >
+          {weeks.map((week) => {
+            const count = week.groups.reduce((n, group) => n + 1 + group.patches.length, 0)
+            return (
+              <section className="cl-week" key={week.start || 'undated'}>
+                <h2 className="wk">
+                  <span>{weekLabel(week.start)}</span>
+                  <span className="n mono-label">
+                    {count} {count === 1 ? 'release' : 'releases'}
+                  </span>
+                </h2>
+                <div className="list">
+                  {week.groups.map((group) => (
+                    <ReleaseEntry group={group} key={group.head.tag} />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+          {first && !filtered ? (
+            <p className="re-end">
+              {first.publishedAt
+                ? `That is the whole history, back to ${first.tag} on ${day.format(new Date(first.publishedAt))}.`
+                : 'That is the whole history.'}
+            </p>
+          ) : null}
+        </section>
+      </div>
 
       <InstallBand />
     </>

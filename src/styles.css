@@ -105,6 +105,21 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* Text links that change color on hover fade into it, like the rest of the site. Links
+   with their own transitions set them where they are styled. */
+.more,
+.blog-back,
+.cl-count a,
+.consent a,
+.privacy button.inline,
+.pro-join a:not(.btn),
+.pf .x a,
+.sf .legal a,
+.sf .legal button {
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
+}
 button {
   font: inherit;
   color: inherit;
@@ -199,6 +214,37 @@ svg {
   }
 }
 
+/* Folds (the FAQ, patch releases, a post's contents) grow open and shut instead of
+   jumping. A browser that can't animate to `auto` just jumps. The reduced-motion rule
+   further down can't reach this pseudo-element, so the media query guards it here. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .pro-faq details,
+    .re-patch,
+    .toc-fold {
+      interpolate-size: allow-keywords;
+      /* biome-ignore lint/suspicious/useBaseline: browsers without it open the fold at once, as before. */
+      &::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition:
+          block-size 0.35s var(--ease),
+          opacity 0.3s var(--ease),
+          transform 0.35s var(--ease),
+          content-visibility 0.35s allow-discrete;
+      }
+      /* biome-ignore lint/suspicious/useBaseline: browsers without it open the fold at once, as before. */
+      &[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+}
+
 /* Page changes. The router starts a view transition with the type `page` and one type for
    the move (src/view-transition.ts). The old page leaves fast and the new one settles in
    behind it. Every rule asks for `page`, so the theme switch keeps its plain cross-fade. */
@@ -226,8 +272,11 @@ svg {
       mix-blend-mode: normal;
       animation: vt-in 0.45s var(--ease) 0.08s both;
     }
-    /* The top bar and the consent banner stay where they are. The live one shows at once,
-       so the bar's own transitions play: the pill fills in and the dot pops. */
+  }
+  /* The top bar and the consent banner stay where they are, and above what moves. The live
+     one shows at once, so the bar's own transitions play: the pill fills in and the dot
+     pops. A filter keeps them too. */
+  :root:active-view-transition-type(page, filter) {
     & .sn {
       view-transition-name: site-nav;
     }
@@ -277,6 +326,34 @@ svg {
     &::view-transition-group(docs-mark) {
       animation-duration: 0.45s;
       animation-timing-function: var(--ease);
+    }
+  }
+  /* A filter keeps the page where it is: the old results fade and the new ones rise in
+     their place. The header and the filter stay the same, so the rest switches at once. */
+  :root:active-view-transition-type(filter) {
+    & .cl-results {
+      view-transition-name: filtered-list;
+    }
+    &::view-transition-old(root) {
+      display: none;
+    }
+    &::view-transition-new(root),
+    &::view-transition-group(filtered-list) {
+      animation: none;
+    }
+    &::view-transition-old(filtered-list) {
+      animation: vt-out 0.15s ease-in both;
+    }
+    &::view-transition-new(filtered-list) {
+      animation: vt-in 0.45s var(--ease) 0.06s both;
+    }
+    &::view-transition-old(filtered-list),
+    &::view-transition-new(filtered-list) {
+      --vt-to: translateY(-6px);
+      --vt-from: translateY(24px);
+      height: auto;
+      object-fit: none;
+      object-position: top;
     }
   }
 }
@@ -756,6 +833,8 @@ svg {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
+  /* It shows after the page settles, so it slides in instead of popping up. */
+  animation: rise 0.6s var(--ease) both;
 }
 .consent a {
   color: var(--color-text);
@@ -3338,9 +3417,13 @@ svg {
   font-size: var(--text-lg);
   color: var(--color-text-muted);
   content: '+';
+  transition:
+    color 0.2s var(--ease),
+    transform 0.3s var(--ease);
 }
 .toc-fold[open] summary::after {
-  content: '−';
+  color: var(--color-accent-ink);
+  transform: rotate(45deg);
 }
 .toc-fold nav {
   padding: 0 var(--spacing-4) var(--spacing-4);
@@ -4674,6 +4757,7 @@ svg {
   background: var(--color-ground);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
+  transition: border-color 0.2s var(--ease);
 }
 .pro-join input[type='email']::placeholder {
   color: var(--color-text-faint);
@@ -4719,7 +4803,8 @@ svg {
   border-radius: var(--radius-full);
   transition:
     color 0.2s,
-    border-color 0.2s;
+    border-color 0.2s,
+    background 0.2s;
 }
 .pro-join .chip:hover {
   color: var(--color-text);
@@ -4747,6 +4832,12 @@ svg {
 .pro-join .chip:has(input:checked) span::before {
   color: var(--color-accent-ink);
   content: '✓';
+  animation: tick 0.35s var(--spring);
+}
+@keyframes tick {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+  }
 }
 .pro-join .chip:has(input:focus-visible) {
   outline: 2px solid var(--color-accent);
@@ -4755,6 +4846,7 @@ svg {
 .pro-join .err {
   font-size: var(--text-lg);
   color: var(--color-error);
+  animation: drop 0.3s var(--ease) both;
 }
 .pro-join .fine {
   font-size: var(--text-md);
@@ -4770,6 +4862,7 @@ svg {
 }
 .pro-join[data-done] {
   gap: var(--spacing-3);
+  animation: rise 0.6s var(--ease) both;
 }
 .pro-get {
   display: flex;
@@ -4802,6 +4895,7 @@ svg {
   background: var(--color-ground);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
+  transition: border-color 0.2s var(--ease);
 }
 .pro-ask textarea::placeholder {
   color: var(--color-text-faint);
@@ -4816,6 +4910,7 @@ svg {
 .pro-join .pro-thanks {
   font-size: var(--text-lg);
   color: var(--color-success);
+  animation: rise 0.5s var(--ease) both;
 }
 
 /* Hero: the copy and the form, the close-the-lid scene beside them. */
@@ -5401,7 +5496,9 @@ svg {
   font-family: var(--font-mono);
   color: var(--color-text-faint);
   content: '+';
-  transition: transform 0.3s var(--ease);
+  transition:
+    color 0.2s var(--ease),
+    transform 0.3s var(--ease);
 }
 .pro-faq details[open] summary::after {
   color: var(--color-accent-ink);

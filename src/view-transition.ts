@@ -11,6 +11,26 @@ export type Move = 'back' | 'docs' | 'forward' | 'in' | 'out'
 /** Every page change has this type too, so the styles leave other transitions alone. */
 export const PAGE_CHANGE = 'page'
 
+/** The same page with a new search, such as an area of the changelog: only its list moves. */
+export const FILTER_CHANGE = 'filter'
+
+interface Place {
+  pathname: string
+  searchStr?: string
+}
+
+/** The view transition types for a change of location, or `undefined` for none. */
+export function typesBetween(from: Place, to: Place): string[] | undefined {
+  const move = moveBetween(from.pathname, to.pathname)
+  if (move) {
+    return [PAGE_CHANGE, move]
+  }
+  // A jump to a heading keeps the path and the search, and does not move at all.
+  if (from.pathname === to.pathname && (from.searchStr ?? '') !== (to.searchStr ?? '')) {
+    return [FILTER_CHANGE]
+  }
+}
+
 /** The sections from left to right in the top bar. Home is the brand, at the far left. */
 const ORDER = ['', 'features', 'pro', 'blog', 'changelog', 'about', 'docs', 'download']
 
@@ -49,18 +69,12 @@ export function pageTransition() {
     return false
   }
   return {
-    types: ({
-      fromLocation,
-      toLocation,
-    }: {
-      fromLocation?: { pathname: string }
-      toLocation: { pathname: string }
-    }) => {
-      const move = fromLocation && moveBetween(fromLocation.pathname, toLocation.pathname)
-      if (!move || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    types: ({ fromLocation, toLocation }: { fromLocation?: Place; toLocation: Place }) => {
+      const types = fromLocation && typesBetween(fromLocation, toLocation)
+      if (!types || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return false as const
       }
-      return [PAGE_CHANGE, move]
+      return types
     },
   }
 }
