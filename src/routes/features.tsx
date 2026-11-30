@@ -48,11 +48,11 @@ function Features() {
     <>
       <PageHeader {...page} />
 
-      <section className="wrap" style={{ paddingTop: 'var(--spacing-16)' }}>
+      <section className="wrap" data-section="app" style={{ paddingTop: 'var(--spacing-16)' }}>
         <AppShot eager />
       </section>
 
-      <section className="wrap section tour">
+      <section className="wrap section tour" data-section="tour">
         {tour.map((row, i) => (
           <div className="tour-row" data-reveal="" key={row.shot}>
             <div className="stack">
@@ -65,7 +65,7 @@ function Features() {
         ))}
       </section>
 
-      <section className="wrap section cards" data-reveal="">
+      <section className="wrap section cards" data-reveal="" data-section="cards">
         <FeatureCard
           body="Agents work on separate branches in separate folders, so they don't step on each other."
           label="Worktrees"
@@ -119,7 +119,7 @@ function Features() {
         </FeatureCard>
       </section>
 
-      <section className="wrap section grid-3" data-reveal="">
+      <section className="wrap section grid-3" data-reveal="" data-section="principles">
         <Principle
           body="Arakun is rendered on the GPU. It opens fast and stays fast with many sessions running."
           num="Native"

@@ -1,6 +1,7 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import type { ComponentProps, CSSProperties, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { sectionOf, track } from '#/analytics'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
@@ -91,7 +92,12 @@ export function DownloadButton({
       className="btn"
       data-tone={tone}
       href={latest.downloads[platform]}
-      onClick={(e) =>
+      onClick={(e) => {
+        track('download clicked', {
+          platform,
+          version: latest.version,
+          section: sectionOf(e.currentTarget),
+        })
         celebrate(
           e.currentTarget,
           {
@@ -101,7 +107,7 @@ export function DownloadButton({
           },
           48
         )
-      }
+      }}
     >
       Download for {platform}
     </a>
@@ -130,6 +136,7 @@ export function InstallLine({ shell = 'sh' }: { shell?: keyof typeof installComm
         navigator.clipboard?.writeText(installCommands[shell]).catch(() => {
           // The browser can refuse the clipboard. The command is still on screen to copy.
         })
+        track('install command copied', { shell, section: sectionOf(e.currentTarget) })
         setCopied(true)
         clearTimeout(timer.current)
         timer.current = setTimeout(() => setCopied(false), 2600)
@@ -373,7 +380,7 @@ export function PageHeader({
 export function InstallBand({ note }: { note?: string }) {
   const platform = useVisitorPlatform()
   return (
-    <div className="wrap section" data-reveal="">
+    <div className="wrap section" data-reveal="" data-section="install-band">
       <section className="ib">
         <div className="t">
           <h2 className="h2">Install Arakun</h2>

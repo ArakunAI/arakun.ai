@@ -33,7 +33,7 @@ function Home() {
   const latest = useLatest()
   return (
     <>
-      <section className="hero">
+      <section className="hero" data-section="hero">
         <div className="sky" />
         <div className="lit" />
         <div className="copy wrap">
@@ -58,7 +58,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="">
+      <section className="wrap section" data-reveal="" data-section="app">
         <div className="stack" style={{ maxWidth: 720 }}>
           <Eyebrow label="The app" num="01" />
           <h2 className="h2">Many agents. One calm window.</h2>
@@ -72,13 +72,13 @@ function Home() {
         </div>
       </section>
 
-      <section className="wrap section grid-4" data-reveal="">
+      <section className="wrap section grid-4" data-reveal="" data-section="pillars">
         {pillars.map((pillar, i) => (
           <Principle key={pillar.title} num={`0${i + 1}`} {...pillar} />
         ))}
       </section>
 
-      <section className="wrap section split" data-reveal="">
+      <section className="wrap section split" data-reveal="" data-section="away">
         <div className="stack">
           <Eyebrow label="While you are away" num="02" />
           <h2 className="h2">It tells you what happened. Then it stops.</h2>

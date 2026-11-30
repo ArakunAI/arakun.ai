@@ -1,6 +1,6 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 /**
  * PostHog runs only after the visitor accepts the cookie banner. Until then posthog-js
@@ -121,6 +121,57 @@ export function declineAnalytics() {
 
 export function reopenConsent() {
   update({ reopened: true })
+}
+
+/**
+ * Events the site names itself. Autocapture already sees these clicks, but a name keeps
+ * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
+ * "pro waitlist joined" from the server (`src/waitlist.ts`).
+ */
+export type SiteEvent = 'install command copied' | 'download clicked' | 'section viewed'
+
+/** Sends an event, only after the visitor accepted analytics. */
+export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
+  if (state.consent !== 'granted') {
+    return
+  }
+  withPostHog((posthog) => posthog.capture(event, properties))
+}
+
+/** The `data-section` name of the page part an element is in, so events say where. */
+export function sectionOf(el: Element): string | null {
+  return el.closest('[data-section]')?.getAttribute('data-section') ?? null
+}
+
+/**
+ * Sends "section viewed" once per page view when a `data-section` crosses the middle of
+ * the window. That shows how far visitors read, which scroll depth alone can't tie to
+ * what is on the page.
+ */
+export function useSectionViews(key: string) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key means a new page, whose sections need observing.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) {
+      return
+    }
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            continue
+          }
+          track('section viewed', { section: entry.target.getAttribute('data-section') })
+          seen.unobserve(entry.target)
+        }
+      },
+      // A line across the middle of the window: tall and short sections count alike.
+      { rootMargin: '-50% 0px -50% 0px' }
+    )
+    for (const el of document.querySelectorAll('[data-section]')) {
+      seen.observe(el)
+    }
+    return () => seen.disconnect()
+  }, [key])
 }
 
 const subscribe = (listener: () => void) => {

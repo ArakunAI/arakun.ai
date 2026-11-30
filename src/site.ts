@@ -121,7 +121,7 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-11-27',
+    updated: '2026-11-30',
     num: '05',
     label: 'Privacy',
     tab: 'Privacy: what arakun.dev and the app collect · Arakun',
