@@ -26,6 +26,8 @@
     { "tag": "v2", "new_sqlite_classes": ["DemoDay"] }
   ],
   // The Demo Day deck (demo/deck.html) is bundled as a string and served at /live/demo/deck.
+  // "true" while a talk is on; otherwise demo.arakun.dev says there is no demo.
+  "vars": { "DEMO_OPEN": "false" },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "env": {
     // `wrangler deploy -c live/wrangler.jsonc --env production`. Same Worker, plus the
@@ -35,6 +37,8 @@
     "production": {
       "name": "arakun-live",
       "workers_dev": true,
+      // Vars aren't inherited by an env, so production sets its own.
+      "vars": { "DEMO_OPEN": "false" },
       "routes": [
         { "pattern": "arakun.dev/live/*", "zone_name": "arakun.dev" },
         // The Demo Day talk (src/demo.ts): audience page, deck, OBS overlay and API.

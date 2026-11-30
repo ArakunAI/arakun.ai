@@ -17,12 +17,15 @@
 //   GET  /api/questions   POST /api/stage {stage}   POST /api/overlay {on?, slide?}   POST /api/reset
 
 import { DurableObject } from 'cloudflare:workers'
+import closedHtml from '../demo/closed.html'
 import deckHtml from '../demo/deck.html'
 import overlayHtml from '../demo/overlay.html'
 import voteHtml from '../demo/vote.html'
 
 export interface DemoEnv {
   DEMO: DurableObjectNamespace<DemoDay>
+  /** "true" while a talk is on (live/wrangler.jsonc). */
+  DEMO_OPEN?: string
   DEMO_TOKEN?: string
 }
 
@@ -186,6 +189,13 @@ const PRESENTER = new Set(['GET /questions', 'POST /stage', 'POST /overlay', 'PO
 export function handleDemo(request: Request, env: DemoEnv, path: string, url: URL) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { headers: CORS, status: 204 })
+  }
+  // Between talks every page says there is no demo and the API refuses. The room keeps
+  // its state, so setting DEMO_OPEN back to "true" brings the talk back as it was.
+  if (env.DEMO_OPEN !== 'true') {
+    return request.method === 'GET' && !API_PREFIX.test(path)
+      ? page(closedHtml)
+      : bad('No demo at the moment.', 503)
   }
   if (request.method === 'GET' && (path === '/deck' || path === '/deck/')) {
     return deckResponse(request, env, url)

@@ -80,3 +80,11 @@ pages.
 
 Each vote also sends a `demo_vote` event to PostHog from the browser (`pain`: 1–4 and
 `pain_label`), only for visitors who accepted the cookie banner.
+
+## Between talks
+
+`DEMO_OPEN` in `wrangler.jsonc` is `"false"` between talks. Then every page on
+demo.arakun.dev says there is no demo and its API answers 503; the room keeps its state.
+Set it to `"true"` (top level and `production`) and deploy before the next talk. Every
+response from demo.arakun.dev has `X-Robots-Tag: noindex, nofollow`, so search engines
+leave it out either way.

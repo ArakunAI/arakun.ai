@@ -151,7 +151,12 @@ export default {
     const path = url.pathname.replace(LIVE_PREFIX, '') || '/'
     const demoPath = demoPathOf(url, path)
     if (demoPath !== null) {
-      return handleDemo(request, env, demoPath, url)
+      // The talk lives a few hours; keep its host, pages and API out of search results.
+      // A header, not robots.txt, so crawlers still fetch the page and see it.
+      const demo = await handleDemo(request, env, demoPath, url)
+      const response = new Response(demo.body, demo)
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      return response
     }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS })
