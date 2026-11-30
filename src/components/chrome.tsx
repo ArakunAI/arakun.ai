@@ -41,7 +41,9 @@ export function SiteNav() {
           <Link className="pro" to="/pro">
             Pro
           </Link>
-          <Link to="/blog">Blog</Link>
+          <Link className="bl" to="/blog">
+            Blog
+          </Link>
           <Link className="cl" to="/changelog">
             Changelog
           </Link>
@@ -51,14 +53,17 @@ export function SiteNav() {
         </nav>
         <ThemeToggle />
         <span className="ctas">
-          <a className="btn" data-tone="ghost" href={site.docsUrl}>
+          <a className="btn docs" data-tone="ghost" href={site.docsUrl}>
             Docs
           </a>
-          <span className="dl">
-            <ButtonLink to="/download" tone="ghost">
-              Download
-            </ButtonLink>
-          </span>
+          {/* Amber only when no other amber button is in view: the home hero and the
+              download page have their own. */}
+          <ButtonLink
+            to="/download"
+            tone={heroInView || pathname === '/download' ? 'ghost' : 'primary'}
+          >
+            Download
+          </ButtonLink>
         </span>
         <a className="gh" href={site.githubUrl}>
           <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
@@ -181,38 +186,6 @@ export function SiteFooter() {
       </div>
     </footer>
   )
-}
-
-/**
- * Sections fade up as they scroll into view. Only sections that start below
- * the fold are hidden, so nothing visible on load ever flashes.
- */
-export function useReveal(key: string) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key means a new page, whose sections need observing.
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
-      return
-    }
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue
-          }
-          entry.target.setAttribute('data-reveal', '')
-          seen.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.12 }
-    )
-    for (const el of document.querySelectorAll('[data-reveal]')) {
-      if (el.getBoundingClientRect().top > innerHeight) {
-        el.setAttribute('data-reveal', 'pre')
-        seen.observe(el)
-      }
-    }
-    return () => seen.disconnect()
-  }, [key])
 }
 
 // Shown once PostHog is configured, so a visitor can change their answer to the banner.
