@@ -126,13 +126,17 @@ export function reopenConsent() {
 /**
  * Events the site names itself. Autocapture already sees these clicks, but a name keeps
  * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
- * "pro waitlist joined" from the server (`src/waitlist.ts`).
+ * "pro waitlist joined" from the server (`src/waitlist.ts`), which counts every signup;
+ * "waitlist joined" ties a signup to the visit, for those who accepted analytics.
  */
 export type SiteEvent =
   | 'install command copied'
   | 'download clicked'
   | 'download link saved'
   | 'section viewed'
+  | 'post read'
+  | 'waitlist joined'
+  | 'faq opened'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
@@ -187,6 +191,28 @@ export function useSectionViews(key: string) {
     }
     return () => seen.disconnect()
   }, [key])
+}
+
+/**
+ * Sends "post read" once when the end of the article comes into view, so we see how many
+ * readers finish a post, not just open it. `slug` names the post.
+ */
+export function usePostRead(slug: string, end: { current: Element | null }) {
+  useEffect(() => {
+    const el = end.current
+    if (!(el && 'IntersectionObserver' in window)) {
+      return
+    }
+    const seen = new IntersectionObserver((entries) => {
+      // Like "section viewed": before consent it keeps watching, so it can count later.
+      if (entries.some((entry) => entry.isIntersecting) && state.consent === 'granted') {
+        track('post read', { post: slug })
+        seen.disconnect()
+      }
+    })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [slug, end])
 }
 
 const subscribe = (listener: () => void) => {
