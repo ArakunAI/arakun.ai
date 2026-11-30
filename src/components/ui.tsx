@@ -330,8 +330,11 @@ export function AppShot({
   theme = 'match',
   eager = false,
   sizes = SHOT_SIZES,
+  className,
 }: {
   name?: ShotName
+  /** Extra classes on the frame, such as `zoom` for a crop that scrolls in. */
+  className?: string
   theme?: 'match' | 'opposite'
   eager?: boolean
   /** The `sizes` of the images, for a capture narrower than the page. */
@@ -353,7 +356,11 @@ export function AppShot({
   // An eager shot is the largest thing on the first screen: fetch it before the rest.
   const fetchPriority = eager ? 'high' : 'auto'
   return (
-    <div className="shot" onPointerLeave={rest} onPointerMove={tilt}>
+    <div
+      className={className ? `shot ${className}` : 'shot'}
+      onPointerLeave={rest}
+      onPointerMove={tilt}
+    >
       <img
         alt={onDark.alt}
         className="only-dark"
@@ -441,13 +448,10 @@ export function InstallBand({ note }: { note?: string }) {
           {note ? <span className="note">{note}</span> : null}
         </div>
         <div className="a">
-          <InstallLine />
-          <div className="b">
-            <a className="btn" data-tone="ghost" href={site.docsUrl}>
-              Read the docs
-            </a>
-            <DownloadButton platform={platform} size="lg" />
-          </div>
+          <GetArakun platform={platform} />
+          <a className="go" href={site.docsUrl}>
+            Read the docs
+          </a>
         </div>
       </section>
     </div>

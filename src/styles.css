@@ -1137,14 +1137,12 @@ svg {
 .ib .a {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-4);
   align-items: flex-end;
   max-width: 100%;
 }
-.ib .b {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-3);
+.ib .go {
+  align-self: auto;
 }
 .ib .note {
   font-family: var(--font-mono);
@@ -1645,6 +1643,317 @@ svg {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
+}
+
+/* Home sections */
+.mono-label.eyebrow {
+  color: var(--color-accent-ink);
+}
+.go {
+  align-self: flex-start;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-line-strong);
+  transition: border-color 0.2s;
+}
+.go::after {
+  color: var(--color-accent-ink);
+  content: ' →';
+}
+.go:hover {
+  border-color: var(--color-accent-ink);
+}
+
+/* ProofBand */
+.proof {
+  padding-block: var(--spacing-12) var(--spacing-8);
+  background: var(--color-deep);
+  border-bottom: 1px solid var(--color-line);
+}
+.proof-in {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-8);
+}
+.pf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding-left: var(--spacing-4);
+  border-left: 1px solid var(--color-line-strong);
+}
+.pf .v {
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+.pf .l {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+.pf .x {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+.pf .x a:hover {
+  color: var(--color-text);
+}
+.proof-note {
+  padding-top: var(--spacing-8);
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+.proof-note a {
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .proof-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* WorktreeScene */
+.wt {
+  display: grid;
+  grid-template-columns: auto minmax(40px, 1fr) minmax(0, 300px);
+  align-items: center;
+}
+.wt-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.wt-repo {
+  font-weight: 600;
+}
+.wt code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-accent-ink);
+}
+.wt-lines {
+  width: 100%;
+  height: 300px;
+  overflow: visible;
+}
+.wt-lines path {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.wt-trees {
+  display: grid;
+  grid-template-rows: repeat(3, 100px);
+  align-items: center;
+  height: 300px;
+  padding: 0;
+  list-style: none;
+}
+.wt-trees li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.wt-trees .t {
+  grid-column: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wt-trees .a {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+
+/* The review crop: the diff at about twice its size, from the full-size capture. */
+.review-shot {
+  margin-top: var(--spacing-12);
+}
+.shot.zoom {
+  aspect-ratio: 21 / 9;
+}
+.shot.zoom img {
+  object-fit: cover;
+  object-position: 0 0;
+  /* At 1.75×, this origin frames the diff and the top of the Changes list. */
+  transform: scale(1.75);
+  transform-origin: 36% 15%;
+}
+
+/* Session rows on the home page, staggered. */
+.feed-in {
+  --i: 0;
+}
+
+/* SpeedBars */
+.speed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.bars figcaption {
+  margin-bottom: var(--spacing-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+.bar {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 84px;
+  gap: var(--spacing-3);
+  align-items: center;
+  font-size: var(--text-lg);
+}
+.bar .n {
+  color: var(--color-text-muted);
+}
+.bar[data-us='true'] .n {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.bar .track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--color-raised);
+  border-radius: var(--radius-full);
+}
+.bar .fill {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  background: var(--color-line-strong);
+  border-radius: inherit;
+}
+.bar[data-us='true'] .fill {
+  background: var(--color-accent);
+}
+.bar .v {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+.speed-note {
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+
+/* Scroll scenes. Each runs as its section scrolls in; the end state is what a browser
+   without scroll timelines, and reduced motion, show. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes zoom-out {
+  from {
+    transform: scale(1);
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wt-lines path {
+      /* pathLength is 1, so one dash covers each whole line. */
+      stroke-dasharray: 1 1;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    .wt-trees li {
+      animation: slide-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(20% + var(--i) * 10%) cover calc(40% + var(--i) * 6%);
+    }
+    /* The frame and the bar track clip, which makes them scroll containers, so these
+       follow a named timeline on an outer box instead of view(). */
+    .review-shot {
+      view-timeline-name: --review;
+    }
+    .speed {
+      view-timeline-name: --speed;
+    }
+    .shot.zoom img {
+      animation: zoom-out linear both;
+      animation-timeline: --review;
+      animation-range: entry 0% cover 45%;
+    }
+    .feed-in {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(10% + var(--i) * 12%) cover calc(30% + var(--i) * 6%);
+    }
+    .bar .fill {
+      animation: grow linear both;
+      animation-timeline: --speed;
+      animation-range: entry 30% cover 50%;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .wt {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-4);
+  }
+  .wt-lines {
+    display: none;
+  }
+  .wt-trees {
+    grid-template-rows: none;
+    gap: var(--spacing-3);
+    height: auto;
+  }
+  /* A phone gets the code alone, larger: the frame keeps the capture's 16:10, so the
+     origin maps straight onto it. */
+  .shot.zoom {
+    aspect-ratio: 16 / 10;
+  }
+  .shot.zoom img {
+    transform: scale(2.8);
+    transform-origin: 24% 7%;
+  }
 }
 
 /* HeroRaccoon */
