@@ -438,7 +438,7 @@ function loadWidgets() {
 /**
  * A post on X, such as one with a video: `<XPost url="…" author="…" handle="…" date="…">text</XPost>`.
  * It shows the post's text and a link first. X's script loads only when the reader presses
- * the button, because the privacy page promises no third party loads before they choose.
+ * the button: X can track whoever loads it, so the reader chooses, and the privacy page says so.
  */
 export function XPost({
   url,
@@ -477,7 +477,13 @@ export function XPost({
         dnt: true,
         theme,
       })
-      setState(embed ? 'ready' : 'failed')
+      if (embed) {
+        setState('ready')
+        // The button the reader pressed goes away with the card, so focus moves to the post.
+        target.focus()
+      } else {
+        setState('failed')
+      }
     } catch {
       setState('failed')
     }
@@ -485,7 +491,7 @@ export function XPost({
 
   return (
     <figure className="x-post" data-state={state}>
-      <div className="x-post-slot" ref={slot} />
+      <div className="x-post-slot" ref={slot} tabIndex={-1} />
       {state === 'ready' ? null : (
         <div className="x-post-card">
           <p className="x-post-by">
@@ -508,7 +514,11 @@ export function XPost({
               {state === 'failed' ? 'It did not load. Open it on X' : `Open on X · ${date}`}
             </a>
           </div>
-          <p className="x-post-note">The button loads X's player, which X may use to track you.</p>
+          {id ? (
+            <p className="x-post-note">
+              The button loads X's player, which X may use to track you.
+            </p>
+          ) : null}
         </div>
       )}
     </figure>
