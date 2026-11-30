@@ -240,7 +240,15 @@ export function Figure({
 }) {
   return (
     <figure className="blog-figure" data-breakout={breakout}>
-      <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
+      <img
+        alt={alt}
+        decoding="async"
+        height={height}
+        loading="lazy"
+        src={src}
+        suppressHydrationWarning
+        width={width}
+      />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   )

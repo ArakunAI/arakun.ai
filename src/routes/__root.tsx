@@ -14,6 +14,11 @@ import appCss from '#/styles.css?url'
 // Dark is the default; a saved choice wins, then the system preference.
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){}})()`
 
+// Marks each lazy image once it has loaded or failed, so CSS can fade lazy images in instead of
+// letting them pop in. One listener on the document also covers pages React renders later.
+// The attribute on <html> tells the CSS the marks will come; without it nothing is hidden.
+const IMAGE_SCRIPT = `(function(){document.documentElement.dataset.imgFade='';function m(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.loading==='lazy')t.dataset.loaded=''}document.addEventListener('load',m,true);document.addEventListener('error',m,true)})()`
+
 export const Route = createRootRoute({
   // The release every page offers: the hero, the download buttons and the footer.
   loader: () => getLatest(),
@@ -52,6 +57,8 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours. It sets the theme before the first paint, so the page never flashes the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours. It must listen before the first image loads. */}
+        <script dangerouslySetInnerHTML={{ __html: IMAGE_SCRIPT }} />
         <HeadContent />
         <BuildMeta />
       </head>

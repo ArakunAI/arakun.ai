@@ -150,6 +150,7 @@ function Cover({
         height={630}
         loading={eager ? undefined : 'lazy'}
         src={ogImagePath(`/blog/${post.slug}`)}
+        suppressHydrationWarning
         width={1200}
       />
     </Link>
