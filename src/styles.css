@@ -181,6 +181,80 @@ svg {
   }
 }
 
+/* Page changes. The router starts a view transition with the type `page` and one type for
+   the move (src/view-transition.ts). The old page leaves fast and the new one settles in
+   behind it. Every rule asks for `page`, so the theme switch keeps its plain cross-fade. */
+@supports (view-transition-name: none) {
+  @keyframes vt-out {
+    to {
+      opacity: 0;
+      filter: blur(6px);
+      transform: var(--vt-to);
+    }
+  }
+  @keyframes vt-in {
+    from {
+      opacity: 0;
+      transform: var(--vt-from);
+    }
+  }
+  :root:active-view-transition-type(page) {
+    &::view-transition-old(root) {
+      mix-blend-mode: normal;
+      animation: vt-out 0.18s ease-in both;
+    }
+    &::view-transition-new(root) {
+      /* The two fades are not mirrored, so the browser's additive blend would flash bright. */
+      mix-blend-mode: normal;
+      animation: vt-in 0.45s var(--ease) 0.08s both;
+    }
+    /* The top bar and the consent banner stay where they are. The live one shows at once,
+       so the bar's own transitions play: the pill fills in and the dot pops. */
+    & .sn {
+      view-transition-name: site-nav;
+    }
+    & .consent {
+      view-transition-name: consent;
+    }
+    &::view-transition-old(site-nav),
+    &::view-transition-old(consent),
+    &::view-transition-old(docs-side) {
+      display: none;
+    }
+    &::view-transition-new(site-nav),
+    &::view-transition-new(consent),
+    &::view-transition-new(docs-side) {
+      animation: none;
+    }
+  }
+  /* Sideways between sections, the way the top bar reads. */
+  :root:active-view-transition-type(forward) {
+    --vt-to: translateX(-28px);
+    --vt-from: translateX(44px);
+  }
+  :root:active-view-transition-type(back) {
+    --vt-to: translateX(28px);
+    --vt-from: translateX(-44px);
+  }
+  /* Into a section the old page comes past you and the new one steps up. Out is the reverse. */
+  :root:active-view-transition-type(in) {
+    --vt-to: scale(1.03);
+    --vt-from: scale(0.96);
+  }
+  :root:active-view-transition-type(out) {
+    --vt-to: scale(0.97);
+    --vt-from: scale(1.04);
+  }
+  /* Between docs pages the sidebar holds still and the page rises beside it. */
+  :root:active-view-transition-type(docs) {
+    --vt-to: translateY(-8px);
+    --vt-from: translateY(20px);
+    & .dx-side-col {
+      view-transition-name: docs-side;
+    }
+  }
+}
+
 /* Eyebrow */
 .eb {
   display: flex;
