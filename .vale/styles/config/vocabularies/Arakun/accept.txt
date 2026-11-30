@@ -56,3 +56,4 @@ wordmark
 [Dd]evin
 [Dd]roid
 [Nn]ightlies
+[Ll]ucide
