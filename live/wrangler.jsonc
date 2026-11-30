@@ -38,7 +38,11 @@
       "routes": [
         { "pattern": "arakun.dev/live/*", "zone_name": "arakun.dev" },
         // The Demo Day talk (src/demo.ts): audience page, deck, OBS overlay and API.
-        { "pattern": "demo.arakun.dev", "custom_domain": true }
+        // A route, not a custom domain: the cloud Worker (ArakunHQ/arakun, cloud/) has
+        // the route *.arakun.dev/*, and routes run before custom domains. The more
+        // specific pattern wins, as for admin.arakun.dev and artifacts.arakun.dev. The
+        // zone's wildcard DNS record already points the name at Cloudflare.
+        { "pattern": "demo.arakun.dev/*", "zone_name": "arakun.dev" }
       ],
       "durable_objects": {
         "bindings": [
