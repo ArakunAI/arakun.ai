@@ -27,6 +27,61 @@ export function Words({ text }: { text: string }) {
 /** Sets an element's place in the entrance stagger: `<p className="rise" style={step(2)}>`. */
 export const step = (i: number, at = 0) => ({ '--i': i, '--at': `${at}ms` }) as CSSProperties
 
+const COUNT_FOR = 1100
+
+/**
+ * A number that counts up from zero the first time it scrolls into view. The server
+ * renders the final number, so it reads right without JavaScript, and tabular figures keep
+ * its width, so nothing shifts. It does not count when it is already on screen at load,
+ * or when the visitor asks for reduced motion.
+ */
+export function CountUp({ value, className }: { value: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+    const box = el.getBoundingClientRect()
+    if (box.top < innerHeight && box.bottom > 0) {
+      return
+    }
+    // Off screen, so nobody sees it drop to zero before it counts.
+    el.textContent = '0'
+    let frame = 0
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          return
+        }
+        seen.disconnect()
+        const start = performance.now()
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / COUNT_FOR)
+          // Ease out, so it slows into the final number.
+          el.textContent = String(Math.round(value * (1 - (1 - t) ** 3)))
+          if (t < 1) {
+            frame = requestAnimationFrame(tick)
+          }
+        }
+        frame = requestAnimationFrame(tick)
+      },
+      { threshold: 0.6 }
+    )
+    seen.observe(el)
+    return () => {
+      seen.disconnect()
+      cancelAnimationFrame(frame)
+      el.textContent = String(value)
+    }
+  }, [value])
+  return (
+    <span className={className ? `count ${className}` : 'count'} ref={ref}>
+      {value}
+    </span>
+  )
+}
+
 export function Eyebrow({ num, label }: { num: string; label: string }) {
   return (
     <div className="eb mono-label">

@@ -132,12 +132,12 @@ export const pages = {
   },
   about: {
     path: '/about',
-    updated: '2026-11-27',
+    updated: '2026-11-30',
     num: '06',
     label: 'About',
     tab: 'About Arakun: who builds it and why',
     title: 'Two people, many agents',
-    lead: 'We build Arakun, one native window for your coding agents. This is who we are and why we started.',
+    lead: 'Karlo and Rik build Arakun, one native window for your coding agents. Here is why we started, who we are and how often we ship.',
   },
   pro: {
     path: '/pro',

@@ -3369,7 +3369,7 @@ svg {
   }
 }
 
-/* About */
+/* About. `.about-split` is also used by the pro page. */
 .about-story,
 .about-split {
   display: grid;
@@ -3380,91 +3380,70 @@ svg {
 .about-prose {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: var(--spacing-6);
   max-width: 640px;
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   color: var(--color-text-muted);
 }
-.about-prose p:first-child {
+/* The mess is the turn in the story, so it reads loudest. */
+.about-prose p:nth-child(2) {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
   color: var(--color-text);
+  letter-spacing: var(--tracking-tight);
 }
-.about-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: var(--spacing-16);
-  border-block: 1px solid var(--color-line);
-}
-.about-stats > div {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
-  padding: var(--spacing-6) 0;
-}
-.about-stats > div + div {
-  padding-left: var(--spacing-6);
-  border-left: 1px solid var(--color-line);
-}
-.about-stats b {
-  font-size: var(--text-display);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-.about-stats span {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-faint);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-}
-.about-team,
-.about-cards {
+.about-team {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-6);
-}
-.about-team {
   margin-top: var(--spacing-12);
 }
-.about-person,
-.about-card {
+.about-person {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
+  gap: var(--spacing-6);
   padding: var(--spacing-8);
   background: var(--color-raised);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
+  transition: border-color 0.2s;
+}
+.about-person:hover {
+  border-color: var(--color-line-strong);
+}
+.about-person .top {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: center;
 }
 .about-person .who {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
 }
-.about-person h3,
-.about-card h2 {
+.about-person h3 {
   font-size: var(--text-2xl);
   font-weight: 600;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
 }
-.about-person p,
-.about-card p {
+.about-person p {
   font-size: var(--text-xl);
   color: var(--color-text-muted);
 }
 .about-person .links,
-.about-card .links {
+.about-build .links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2);
-  padding-top: var(--spacing-2);
+}
+.about-person .links {
   margin-top: auto;
 }
 .about-person .links a,
-.about-card .links a {
+.about-build .links a {
   padding: var(--spacing-1) var(--spacing-3);
   font-size: var(--text-md);
   color: var(--color-text-muted);
@@ -3475,17 +3454,263 @@ svg {
     border-color 0.2s;
 }
 .about-person .links a:hover,
-.about-card .links a:hover {
+.about-build .links a:hover {
   color: var(--color-text);
   border-color: var(--color-accent);
 }
-.about-timeline {
+/* Filled in after hydration; the height is kept so the card does not grow. */
+.clock {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  min-height: 1.5em;
+}
+.clock i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-success);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
+  animation: clock-pulse 2.4s ease-in-out infinite;
+}
+.clock[data-awake='false'] i {
+  background: var(--color-draft);
+  box-shadow: none;
+  animation: none;
+}
+@keyframes clock-pulse {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-success) 8%, transparent);
+  }
+}
+
+/* Ship log: one column per day, one dot per release, oldest left. */
+.about-ship .stack {
+  max-width: 720px;
+}
+.ship-count {
+  margin-top: var(--spacing-12);
+  font-size: var(--text-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.ship-count .in {
+  color: var(--color-text-faint);
+}
+.ship-note {
+  margin-top: var(--spacing-3);
+}
+.ship {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(72px, 1.6fr) repeat(var(--days), minmax(0, 1fr));
+  margin-top: var(--spacing-12);
+}
+.ship-day {
+  display: flex;
+  flex-direction: column-reverse;
+  grid-row: 1;
+  gap: 5px;
+  align-items: center;
+  align-self: end;
+  padding-bottom: var(--spacing-3);
+}
+.dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--color-text-muted);
+  border-radius: var(--radius-full);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+/* A bigger target than the dot itself. */
+.dot::before {
+  position: absolute;
+  inset: -3px -8px;
+  content: '';
+}
+.dot[data-pre] {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+  border: 1px solid var(--color-text-faint);
+}
+.dot[data-newest] {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+.dot:hover,
+.dot:focus-visible {
+  z-index: 2;
+  outline: none;
+  background: var(--color-text);
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+.dot .tip {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-3));
+  left: 50%;
+  display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 240px;
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  pointer-events: none;
+  background: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-deep) 60%, transparent);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    visibility 0.15s;
+}
+.dot[data-edge='end'] .tip {
+  right: -8px;
+  left: auto;
+  transform: translateY(4px);
+}
+.dot[data-edge='start'] .tip {
+  left: -8px;
+  transform: translateY(4px);
+}
+.dot:hover .tip,
+.dot:focus-visible .tip {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.dot[data-edge]:hover .tip,
+.dot[data-edge]:focus-visible .tip {
+  transform: none;
+}
+.dot .tip b {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.dot .tip time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+.rk-spot {
+  width: var(--size);
+  cursor: default;
+}
+.ship-rk {
+  margin-bottom: var(--spacing-1);
+}
+.ship-gap,
+.ship-axis {
+  grid-row: 2;
+  align-self: center;
+  transform-origin: left;
+}
+.ship-gap {
+  grid-column: 1;
+  border-top: 2px dashed var(--color-line-strong);
+}
+.ship-axis {
+  grid-column: 2 / -1;
+  height: 2px;
+  background: var(--color-line-strong);
+}
+.ship-label {
+  display: flex;
+  flex-direction: column;
+  grid-row: 3;
+  gap: 2px;
+  align-items: center;
+  justify-self: center;
+  padding-top: var(--spacing-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  white-space: nowrap;
+}
+.ship-label[data-first] {
+  align-items: flex-start;
+  justify-self: start;
+}
+.ship-label b {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ship-label[data-newest] b {
+  color: var(--color-accent-ink);
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ship {
+      view-timeline-name: --ship;
+    }
+    .ship-gap,
+    .ship-axis {
+      animation: grow-x linear both;
+      animation-timeline: --ship;
+    }
+    .ship-gap {
+      animation-range: entry 0% entry 35%;
+    }
+    .ship-axis {
+      animation-range: entry 25% entry 90%;
+    }
+    .ship-day > * {
+      animation: pop linear both;
+      animation-timeline: --ship;
+      animation-range: entry calc(25% + var(--p) * 55%) entry calc(55% + var(--p) * 45%);
+    }
+    .ship-label {
+      animation: rise-in linear both;
+      animation-timeline: --ship;
+      animation-range: entry 50% entry 100%;
+    }
+  }
+}
+
+/* The ship log on a phone, and everywhere when GitHub could not be reached. */
+.ship-list {
   display: flex;
   flex-direction: column;
   padding: 0;
+  margin-top: var(--spacing-8);
   list-style: none;
 }
-.about-timeline li {
+.ship-list[data-only='narrow'] {
+  display: none;
+}
+.ship-list li {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -3493,12 +3718,12 @@ svg {
   padding: 0 0 var(--spacing-8) var(--spacing-8);
   border-left: 1px solid var(--color-line-strong);
 }
-.about-timeline li:last-child {
+.ship-list li.more {
   padding-bottom: 0;
   border-left-color: transparent;
 }
 /* The dot sits on the line, so it is centered on the border. */
-.about-timeline li::before {
+.ship-list li:not(.more)::before {
   position: absolute;
   top: 6px;
   left: -5px;
@@ -3509,44 +3734,72 @@ svg {
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-full);
 }
-.about-timeline li[data-now]::before {
+.ship-list li[data-now]::before {
   background: var(--color-accent);
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
-.about-timeline time {
+.ship-list time {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-accent-ink);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
 }
-.about-timeline h3 {
+.ship-list h3 {
   font-size: var(--text-title);
   font-weight: 600;
   line-height: var(--leading-snug);
 }
-.about-timeline p {
+.ship-list p {
   font-size: var(--text-lg);
   color: var(--color-text-muted);
 }
-.about-timeline a {
+.ship-list a,
+.about-facts a {
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 3px;
 }
-.about-timeline a:hover {
+.ship-list a:hover,
+.about-facts a:hover {
   text-decoration-color: var(--color-accent);
 }
-.about-beliefs {
-  margin-top: var(--spacing-12);
+
+.about-build {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--spacing-12);
+  align-items: end;
 }
+.about-build .links {
+  padding-top: var(--spacing-2);
+}
+.about-facts {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+.about-facts li {
+  padding: var(--spacing-6) 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-line);
+}
+.about-facts b {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 @media (max-width: 900px) {
   .about-story,
   .about-split,
   .about-team,
-  .about-cards {
+  .about-build {
     grid-template-columns: 1fr;
   }
   .about-split .stack {
@@ -3554,17 +3807,16 @@ svg {
   }
 }
 @media (max-width: 560px) {
-  .about-person,
-  .about-card {
+  .about-person {
     padding: var(--spacing-6);
   }
-  .about-stats {
-    grid-template-columns: 1fr;
+}
+@media (max-width: 720px) {
+  .ship {
+    display: none;
   }
-  .about-stats > div + div {
-    padding-left: 0;
-    border-top: 1px solid var(--color-line);
-    border-left: 0;
+  .ship-list[data-only='narrow'] {
+    display: flex;
   }
 }
 
