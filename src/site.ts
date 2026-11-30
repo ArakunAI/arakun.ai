@@ -80,12 +80,12 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-11-22',
+    updated: '2026-11-30',
     num: '01',
     label: 'Features',
     tab: 'Features: many coding agents in one window · Arakun',
-    title: 'Many agents. One calm window.',
-    lead: 'Arakun is quiet, quick, and awake while you are away. This is what it does.',
+    title: 'Everything Arakun does',
+    lead: 'Grouped like the docs, and each part links to the page that explains it in full.',
   },
   download: {
     path: '/download',

@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import type { ComponentProps, CSSProperties, PointerEvent, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, PointerEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import type { Platform } from '#/site'
@@ -387,26 +387,53 @@ export function AppShot({
   )
 }
 
-export function FeatureCard({
-  label,
-  title,
-  body,
-  children,
+/**
+ * A part of a real capture, at the size it has in the app or larger. `x`, `y`, `w` and `h`
+ * are fractions of the capture: where the part starts and how much of it shows.
+ */
+export function ShotCrop({
+  name,
+  x,
+  y,
+  w,
+  h,
+  maxWidth,
 }: {
-  label: string
-  title: string
-  body: string
-  children: ReactNode
+  name: ShotName
+  x: number
+  y: number
+  w: number
+  h: number
+  /** For a tall part, such as a side panel, so it doesn't grow taller than the screen. */
+  maxWidth?: number
 }) {
+  const style = {
+    '--x': x,
+    '--y': y,
+    '--w': w,
+    aspectRatio: `${(w * 2876).toFixed(0)} / ${(h * 1798).toFixed(0)}`,
+    maxWidth,
+  } as CSSProperties
   return (
-    <article className="fc">
-      <div className="v">{children}</div>
-      <div className="b">
-        <span className="l">{label}</span>
-        <h2>{title}</h2>
-        <p>{body}</p>
-      </div>
-    </article>
+    <div className="crop" style={style}>
+      {(['dark', 'light'] as const).map((mode) => {
+        const shot = capture(name, mode)
+        return (
+          <img
+            alt={shot.alt}
+            className={mode === 'dark' ? 'only-dark' : 'only-light'}
+            height={1798}
+            key={mode}
+            loading="lazy"
+            // The part fills the frame, so the capture is drawn 1/w times as wide.
+            sizes={`(min-width: 1280px) ${Math.round(1152 / w)}px, ${Math.round(100 / w)}vw`}
+            src={shot.src}
+            srcSet={shot.srcSet}
+            width={2876}
+          />
+        )
+      })}
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import { markdown as postBodies } from 'virtual:blog/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
+import { featureGroups, featureLink } from '#/features'
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
 import { pageDescription, pageUrl } from '#/seo'
@@ -128,7 +129,14 @@ ${agentLinks}
 
 > ${pageDescription(pages.features)}
 
-${pillars.map((pillar) => `## ${pillar.title}\n\n${pillar.body}`).join('\n\n')}
+${featureGroups
+  .map(
+    (group) =>
+      `## ${group.title}\n\n${group.lead}\n\n${group.items
+        .map((item) => `- [${item.title}](${featureLink(item)}): ${item.body}`)
+        .join('\n')}`
+  )
+  .join('\n\n')}
 
 ## Supported agents
 
