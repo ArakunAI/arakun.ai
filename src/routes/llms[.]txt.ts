@@ -32,7 +32,7 @@ ${posts.map((post) => `- [${post.title}](${pageUrl(postPath(post.slug))}): ${pos
 
 ## Docs
 
-- [${site.name} docs](${site.docsUrl}): install, sessions, agents, the arakun command and settings. The docs have their own index at ${site.docsUrl}/llms.txt.
+- [${site.name} docs](${site.docsUrl}): install, sessions, agents, the arakun command and settings. The docs have their own index at ${site.docsUrl}/llms.txt, and every page as Markdown at ${site.docsUrl}/llms-full.txt.
 
 ## Source
 

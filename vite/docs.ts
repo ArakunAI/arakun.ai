@@ -8,7 +8,9 @@ import { createCssVariablesTheme } from 'shiki'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
 import { DOCS_DIR, DOCS_PATH, docsComponents, docsElements, docsVariables } from '../src/docs-data'
-import { parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog'
+import { site } from '../src/site'
+import type { MarkdownRenderers } from './blog'
+import { flatten, md, parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog'
 
 /**
  * The docs' build step. Pages are Mintlify-format MDX in docs/, listed in docs/docs.json.
@@ -26,7 +28,8 @@ import { parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog'
 
 const PAGES_ID = 'virtual:docs/pages'
 const BODIES_ID = 'virtual:docs/bodies'
-const VIRTUAL_IDS = [PAGES_ID, BODIES_ID]
+const MARKDOWN_ID = 'virtual:docs/markdown'
+const VIRTUAL_IDS = [PAGES_ID, BODIES_ID, MARKDOWN_ID]
 const resolved = (id: string) => `\0${id}`
 
 const DOC_FILE = /\/docs\/[^/]+\.mdx$/u
@@ -37,6 +40,9 @@ const SVG_SPACE = /\s*\n\s*/gu
 const KEBAB = /-(?<letter>[a-z0-9])/gu
 const FIRST = /^./u
 const LEADING_SLASH = /^\//u
+const SITE_LINK = /(?<open>\]\()\/docs\//gu
+const LINE_START = /^/gmu
+const BLANK_LINES = /\n\n+/gu
 const IMAGE_TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
@@ -135,6 +141,61 @@ function remarkDocsComponents() {
   }
 }
 
+const quote = (label: string) => (_a: unknown, children: string) =>
+  `**${label}:** ${children}`.replace(LINE_START, '> ')
+const titled = (a: Record<string, unknown>, children: string) => `**${a.title}**\n\n${children}`
+const inline = (_a: unknown, children: string) => children
+
+/** Each component and element the docs use, as plain Markdown for agents (`/docs/<slug>.md`). */
+const docsMarkdown: MarkdownRenderers = {
+  Accordion: titled,
+  AccordionGroup: inline,
+  Card: (a, children) =>
+    `- [${a.title}](${a.href})${children ? `: ${children.replace(BLANK_LINES, ' ')}` : ''}`,
+  Check: quote('Check'),
+  CodeGroup: inline,
+  Columns: (_a, children) => children.replace(BLANK_LINES, '\n'),
+  Danger: quote('Danger'),
+  Frame: inline,
+  Note: quote('Note'),
+  ParamField: (a, children) => {
+    const meta = [a.type, a.required ? 'required' : undefined].filter(Boolean).join(', ')
+    const name = a.path ?? a.query ?? a.body ?? a.header
+    return `- \`${name}\`${meta ? ` (${meta})` : ''}: ${children.replace(BLANK_LINES, ' ')}`
+  },
+  Step: titled,
+  Steps: inline,
+  Tab: titled,
+  Tabs: inline,
+  Tip: quote('Tip'),
+  Warning: quote('Warning'),
+  a: (a, children) => `[${children}](${a.href})`,
+  br: () => '\n',
+  div: inline,
+  h1: (_a, children) => `# ${children}`,
+  // One picture is enough: the dark theme's copy of an image is left out.
+  img: (a) =>
+    String(a.className ?? '').includes('dark:block') ? '' : `![${a.alt ?? ''}](${a.src})`,
+  kbd: (_a, children) => `\`${children}\``,
+  p: inline,
+  span: inline,
+  strong: (_a, children) => `**${children}**`,
+}
+
+/** A page as Markdown: its title and description, then its body, with links on arakun.dev. */
+function pageMarkdown(
+  prepared: string,
+  meta: { description: string; title: string },
+  file: string
+) {
+  const tree = parser.parse(prepared)
+  const body = md(flatten(tree.children, file, docsMarkdown)).replace(
+    SITE_LINK,
+    `$<open>${site.url}${DOCS_PATH}/`
+  )
+  return `# ${meta.title}\n\n> ${meta.description}\n\n${body}\n`
+}
+
 async function readPages(root: string) {
   const config = await readDocsJson(root)
   const slugs = new Set(config.navigation.groups.flatMap((group) => group.pages))
@@ -144,12 +205,14 @@ async function readPages(root: string) {
       throw new Error(`docs/${name} is in no group in docs/docs.json, so no one can reach it`)
     }
   }
+  const markdown: Record<string, string> = {}
   const read = async (slug: string): Promise<[string, DocsPageMeta]> => {
     const file = `${DOCS_DIR}/${slug}.mdx`
     if (!files.includes(`${slug}.mdx`)) {
       throw new Error(`docs/docs.json lists "${slug}", but ${file} does not exist`)
     }
-    const tree = parser.parse(await readFile(join(root, file), 'utf8'))
+    const source = await readFile(join(root, file), 'utf8')
+    const tree = parser.parse(source)
     remarkHeadingIds()(tree)
     const yaml = tree.children.find((node) => node.type === 'yaml')
     const fm = (yaml ? parseYaml(yaml.value) : {}) ?? {}
@@ -168,6 +231,7 @@ async function readPages(root: string) {
         toc.push({ depth: node.depth, id: String(node.data?.hProperties?.id), text })
       }
     })
+    markdown[slug] = pageMarkdown(prepare(source, config.variables, slugs, file), fm, file)
     return [
       slug,
       {
@@ -184,7 +248,7 @@ async function readPages(root: string) {
     icon: icon(group.icon, 'docs/docs.json'),
     pages: group.pages,
   }))
-  return { config, groups, pages, slugs }
+  return { config, groups, markdown, pages, slugs }
 }
 
 /** Serves docs/images at /docs/images: from the folder while writing, as files in a build. */
@@ -279,10 +343,13 @@ export function docsContent(reader = pageReader()): Plugin {
       if (!VIRTUAL_IDS.some((name) => id === resolved(name))) {
         return
       }
-      const { groups, pages } = await reader.read()
+      const { groups, markdown, pages } = await reader.read()
       this.addWatchFile(join(reader.root, DOCS_DIR, 'docs.json'))
       for (const slug of Object.keys(pages)) {
         this.addWatchFile(join(reader.root, DOCS_DIR, `${slug}.mdx`))
+      }
+      if (id === resolved(MARKDOWN_ID)) {
+        return `export const markdown = ${JSON.stringify(markdown)}`
       }
       if (id === resolved(BODIES_ID)) {
         // One chunk per page, loaded when someone opens it.

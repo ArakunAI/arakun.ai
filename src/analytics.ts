@@ -140,6 +140,10 @@ export type SiteEvent =
   | 'worktree scene completed'
   | 'changelog link copied'
   | 'changelog filter used'
+  // The docs' ⌘K dialog. Never with what was typed: the privacy page says we don't keep it.
+  | 'docs searched'
+  | 'docs search empty'
+  | 'docs question asked'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {

@@ -57,6 +57,17 @@ preview on its own domain. So a page must work for both. See
   inside a component around Markdown.
 - **Checks:** the build also fails on a page missing from `docs/docs.json`, a link to a
   page that doesn't exist and an unknown lucide icon name.
+- **Search and the assistant:** ⌘K on a docs page searches the pages and answers
+  questions, through Mintlify's API (`src/docs-search.ts`). The Worker needs the
+  assistant key from Mintlify's dashboard (API keys, `mint_dsc_…`):
+  `wrangler secret put MINTLIFY_ASSISTANT_KEY`. For `pnpm dev`, put it in `.dev.vars`.
+  Each visitor gets 60 searches and 10 questions a minute (`ratelimits` in
+  `wrangler.jsonc`); set a spending cap in Mintlify's dashboard too.
+- **For agents:** each page is also Markdown, at `/docs/<slug>.md` or with
+  `Accept: text/markdown`. `/docs/llms.txt` lists them, and `/docs/llms-full.txt` holds all
+  of them. `docsMarkdown` in `vite/docs.ts` says how each component reads as Markdown.
+- **docs.arakun.dev:** the Worker sends every request on that name to the same path
+  under `/docs` (`src/start.ts`), once the name points here.
 - **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
   `docs/logo/` and `docs/style.css` style only Mintlify's preview.
 

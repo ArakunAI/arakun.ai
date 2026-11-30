@@ -1,12 +1,13 @@
 import { bodies } from 'virtual:docs/bodies'
-import { ArrowLeft, ArrowRight, ChevronRight, Menu, X } from 'lucide-static'
+import { ArrowLeft, ArrowRight, ChevronRight, Menu, Search, X } from 'lucide-static'
 import type { MDXContent } from 'mdx/types'
 import type { LazyExoticComponent } from 'react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { DocsPageMeta } from '#/docs'
 import { docsGroups, docsPages, groupOf, neighbours } from '#/docs'
-import { docPath } from '#/docs-data'
+import { docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
 import { DocsLink, docsMdxComponents, Icon } from './docs-mdx'
+import { DocsSearch } from './docs-search'
 
 // One chunk per page (vite/docs.ts), so a page ships only its own text.
 const loaded = new Map<string, MDXContent>()
@@ -39,9 +40,22 @@ function bodyOf(slug: string): MDXContent | LazyExoticComponent<MDXContent> | un
   return body
 }
 
-function Sidebar({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
+function Sidebar({
+  current,
+  onNavigate,
+  onSearch,
+}: {
+  current: string
+  onNavigate?: () => void
+  onSearch: () => void
+}) {
   return (
     <nav aria-label="Docs" className="dx-side">
+      <button className="dx-search-field" onClick={onSearch} type="button">
+        <Icon svg={Search} />
+        <span>Search or ask</span>
+        <kbd>⌘K</kbd>
+      </button>
       {docsGroups.map((group) => (
         <div className="dx-group" key={group.group}>
           <p className="mono-label dx-group-label">{group.group}</p>
@@ -159,6 +173,31 @@ export function DocsPage({ slug }: { slug: string }) {
   const group = groupOf(slug)
   const Body = useMemo(() => bodyOf(slug), [slug])
   const [drawer, setDrawer] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const openSearch = () => {
+    setDrawer(false)
+    setSearching(true)
+  }
+  // ⌘K or Ctrl+K anywhere on a docs page, and the search button in the site header.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setDrawer(false)
+        setSearching((open) => !open)
+      }
+    }
+    const onOpen = () => {
+      setDrawer(false)
+      setSearching(true)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener(OPEN_DOCS_SEARCH, onOpen)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener(OPEN_DOCS_SEARCH, onOpen)
+    }
+  }, [])
   useEffect(() => {
     if (!drawer) {
       return
@@ -193,11 +232,19 @@ export function DocsPage({ slug }: { slug: string }) {
             <strong>{page.title}</strong>
           </span>
         </button>
+        <button
+          aria-label="Search the docs"
+          className="dx-bar-button"
+          onClick={openSearch}
+          type="button"
+        >
+          <Icon svg={Search} />
+        </button>
       </div>
 
       <div className="dx-grid wrap">
         <aside className="dx-side-col">
-          <Sidebar current={slug} />
+          <Sidebar current={slug} onSearch={openSearch} />
         </aside>
         <article className="dx-article" data-home={isHome || undefined}>
           {isHome ? null : (
@@ -240,10 +287,11 @@ export function DocsPage({ slug }: { slug: string }) {
             >
               <Icon svg={X} />
             </button>
-            <Sidebar current={slug} onNavigate={() => setDrawer(false)} />
+            <Sidebar current={slug} onNavigate={() => setDrawer(false)} onSearch={openSearch} />
           </div>
         </div>
       ) : null}
+      <DocsSearch onClose={() => setSearching(false)} open={searching} />
     </div>
   )
 }

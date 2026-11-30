@@ -11,3 +11,8 @@ declare module 'virtual:docs/bodies' {
   /** Loads each page's body, by slug. */
   export const bodies: Record<string, () => Promise<{ default: import('mdx/types').MDXContent }>>
 }
+
+declare module 'virtual:docs/markdown' {
+  /** Each page as plain Markdown for agents, by slug. Only the server imports it. */
+  export const markdown: Record<string, string>
+}

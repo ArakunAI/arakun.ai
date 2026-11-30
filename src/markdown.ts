@@ -1,6 +1,8 @@
 import { markdown as postBodies } from 'virtual:blog/markdown'
+import { markdown as docsMarkdown } from 'virtual:docs/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
+import { DOCS_PATH } from '#/docs-data'
 import { featureGroups, featureLink } from '#/features'
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
@@ -85,8 +87,22 @@ export function hasMarkdownPage(pathname: string): boolean {
   if (normalized.startsWith('/blog/')) {
     return getPost(normalized.slice('/blog/'.length)) !== undefined
   }
-  return false
+  return docsSlug(normalized) !== undefined
 }
+
+/** The docs page at a path: /docs is the home (docs/index.mdx), /docs/<slug> the rest. */
+function docsSlug(normalized: string): string | undefined {
+  if (normalized === DOCS_PATH) {
+    return 'index'
+  }
+  const slug = normalized.startsWith(`${DOCS_PATH}/`)
+    ? normalized.slice(DOCS_PATH.length + 1)
+    : undefined
+  return slug && slug !== 'index' && Object.hasOwn(docsMarkdown, slug) ? slug : undefined
+}
+
+/** Every docs page as one Markdown file, for /docs/llms-full.txt. */
+export const docsFullMarkdown = () => Object.values(docsMarkdown).join('\n---\n\n')
 
 const agentLinks = agents
   .map((agent) => `- [${agent.name}](${site.docsUrl}/${agent.slug}.md)`)
@@ -317,6 +333,10 @@ export async function pageMarkdown(pathname: string): Promise<string | null> {
   if (normalized.startsWith('/blog/')) {
     const post = getPost(normalized.slice('/blog/'.length))
     return post ? postMarkdown(post) : null
+  }
+  const slug = docsSlug(normalized)
+  if (slug) {
+    return docsMarkdown[slug] ?? null
   }
   return staticBodies[normalized] ?? null
 }
