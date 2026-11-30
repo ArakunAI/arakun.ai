@@ -100,3 +100,21 @@ hooks.
 - Comments say why, not what. Comments and text on the site use plain, short sentences.
 - Never commit a token. `GITHUB_TOKEN` is a Wrangler secret (`wrangler secret put`),
   and `.dev.vars` is ignored by git.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. See
+`agents/issue-tracker.md`.
+
+### Triage labels
+
+The default five labels (`needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`), plus `Bug`, `Feature` and `Improvement` as categories. See
+`agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root and ADRs in `agents/adr/`, never in `docs/`. See
+`agents/domain.md`.
