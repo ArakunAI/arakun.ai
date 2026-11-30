@@ -2063,26 +2063,8 @@ svg {
   }
 }
 
-/* WorktreeScene. On a wide screen with motion allowed the section is a screen taller
-   than its content and the content sticks, so the scroll drives the scene; the same
-   query is PINNED in WorktreeScene.tsx. Elsewhere it is a plain section. */
-.wt-pin {
-  padding-top: var(--section);
-}
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .wt-pin {
-    height: 220vh;
-    padding-top: 0;
-    margin-top: var(--section);
-  }
-  .wt-pin-stick {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    height: 100vh;
-  }
-}
+/* WorktreeScene. The scene plays once on its own when the section comes into view;
+   the page never pins. */
 .wt {
   position: relative;
   display: grid;

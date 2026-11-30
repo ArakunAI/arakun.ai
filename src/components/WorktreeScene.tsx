@@ -1,11 +1,11 @@
 import type { MotionValue } from 'motion/react'
 import {
+  animate,
   domAnimation,
   LazyMotion,
   m,
   useMotionValue,
   useMotionValueEvent,
-  useScroll,
   useTransform,
 } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
@@ -37,59 +37,64 @@ const WORKTREES = [
   },
 ]
 
-/** Where the section pins; the same query as `.wt-pin` in styles.css. */
-const PINNED = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
+/** Who gets the scene played; everyone else keeps the end state. */
+const ANIMATE = '(prefers-reduced-motion: no-preference)'
 
-/** The share of the scroll where all three agents edit at once. */
+/** How long the scene runs once it starts. */
+const DURATION = 6
+
+/** The share of the timeline where all three agents edit at once. */
 const WORK_FROM = 0.66
 const WORK_TO = 0.92
 
 /**
- * One repository, a worktree per session. On a wide screen the section pins for about a
- * screen of scroll: the branch splits into three worktrees, an agent lands on each and
- * all three edit at once. The server renders the end state, which phones, reduced motion
- * and a page without JavaScript keep.
+ * One repository, a worktree per session. When the section scrolls into view, the scene
+ * plays once on its own: the branch splits into three worktrees, an agent lands on each
+ * and all three edit at once. The page scrolls as normal the whole time. The server
+ * renders the end state, which reduced motion and a page without JavaScript keep.
  */
 export function WorktreeSection({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end end'] })
-  // 1 is the end state. It only follows the scroll while the section pins.
+  const scene = useRef<HTMLDivElement>(null)
+  // 1 is the end state.
   const p = useMotionValue(1)
   const [work, setWork] = useState(1)
-  const told = useRef(false)
-  const pinned = useRef<boolean>(false)
 
   useEffect(() => {
-    const query = matchMedia(PINNED)
-    let stop: (() => void) | undefined
-    const follow = () => {
-      stop?.()
-      pinned.current = query.matches
-      if (!query.matches) {
-        p.set(1)
-        return
-      }
-      p.set(scrollYProgress.get())
-      stop = scrollYProgress.on('change', (v) => p.set(v))
+    const el = scene.current
+    if (!(el && matchMedia(ANIMATE).matches)) {
+      return
     }
-    follow()
-    query.addEventListener('change', follow)
+    // Below the fold, so nobody sees the scene reset before it plays.
+    p.set(0)
+    let run: ReturnType<typeof animate> | undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) {
+          return
+        }
+        observer.disconnect()
+        run = animate(p, 1, {
+          duration: DURATION,
+          ease: 'linear',
+          onComplete: () => track('worktree scene completed'),
+        })
+      },
+      // Start once most of the scene is on screen, not just its top edge.
+      { threshold: 0.5 }
+    )
+    observer.observe(el)
     return () => {
-      stop?.()
-      query.removeEventListener('change', follow)
+      observer.disconnect()
+      run?.stop()
+      p.set(1)
     }
-  }, [p, scrollYProgress])
+  }, [p])
 
   useMotionValueEvent(p, 'change', (v) => {
     // Rounded, so React renders the counters only when a number changes.
     setWork(
       Math.round(Math.min(1, Math.max(0, (v - WORK_FROM) / (WORK_TO - WORK_FROM))) * 100) / 100
     )
-    // A fast scroll can jump straight to the end, so anything near it counts.
-    if (pinned.current && v > 0.97 && !told.current) {
-      told.current = true
-      track('worktree scene completed')
-    }
   })
 
   const trunk = useTransform(p, [0.02, 0.2], [0, 1])
@@ -98,47 +103,45 @@ export function WorktreeSection({ children }: { children: ReactNode }) {
   const badgeY = useTransform(p, [0.88, 0.95], [12, 0])
 
   return (
-    <section className="wt-pin" data-section="worktrees" ref={root}>
-      <div className="wt-pin-stick">
-        <div className="wrap split" data-reveal="">
-          {children}
-          <LazyMotion features={domAnimation} strict>
-            <div aria-hidden="true" className="wt">
-              <div className="wt-main">
-                <span className="wt-repo">shortlink</span>
-                <code>main</code>
-              </div>
-              <svg
-                aria-hidden="true"
-                className="wt-lines"
-                preserveAspectRatio="none"
-                role="presentation"
-                viewBox="0 0 100 300"
-              >
-                <m.path d="M0 150 L 30 150" pathLength={1} style={{ pathLength: trunk }} />
-                <m.path
-                  d="M30 150 C 65 150, 65 50, 100 50"
-                  pathLength={1}
-                  style={{ pathLength: split }}
-                />
-                <m.path d="M30 150 L 100 150" pathLength={1} style={{ pathLength: split }} />
-                <m.path
-                  d="M30 150 C 65 150, 65 250, 100 250"
-                  pathLength={1}
-                  style={{ pathLength: split }}
-                />
-              </svg>
-              <ul className="wt-trees">
-                {WORKTREES.map((tree, i) => (
-                  <Tree i={i} key={tree.branch} p={p} tree={tree} work={work} />
-                ))}
-              </ul>
-              <m.span className="wt-badge" style={{ opacity: badge, y: badgeY }}>
-                3 worktrees · no shared files
-              </m.span>
+    <section className="section" data-section="worktrees">
+      <div className="wrap split" data-reveal="">
+        {children}
+        <LazyMotion features={domAnimation} strict>
+          <div aria-hidden="true" className="wt" ref={scene}>
+            <div className="wt-main">
+              <span className="wt-repo">shortlink</span>
+              <code>main</code>
             </div>
-          </LazyMotion>
-        </div>
+            <svg
+              aria-hidden="true"
+              className="wt-lines"
+              preserveAspectRatio="none"
+              role="presentation"
+              viewBox="0 0 100 300"
+            >
+              <m.path d="M0 150 L 30 150" pathLength={1} style={{ pathLength: trunk }} />
+              <m.path
+                d="M30 150 C 65 150, 65 50, 100 50"
+                pathLength={1}
+                style={{ pathLength: split }}
+              />
+              <m.path d="M30 150 L 100 150" pathLength={1} style={{ pathLength: split }} />
+              <m.path
+                d="M30 150 C 65 150, 65 250, 100 250"
+                pathLength={1}
+                style={{ pathLength: split }}
+              />
+            </svg>
+            <ul className="wt-trees">
+              {WORKTREES.map((tree, i) => (
+                <Tree i={i} key={tree.branch} p={p} tree={tree} work={work} />
+              ))}
+            </ul>
+            <m.span className="wt-badge" style={{ opacity: badge, y: badgeY }}>
+              3 worktrees · no shared files
+            </m.span>
+          </div>
+        </LazyMotion>
       </div>
     </section>
   )
