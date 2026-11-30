@@ -1,14 +1,15 @@
+import type { MotionValue } from 'motion/react'
 import {
   domAnimation,
   LazyMotion,
-  type MotionValue,
   m,
   useMotionValue,
   useMotionValueEvent,
   useScroll,
   useTransform,
 } from 'motion/react'
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { track } from '#/analytics'
 
 const WORKTREES = [

@@ -14,7 +14,7 @@ Use only these components:
   name from https://lucide.dev/icons.
 - `<AccordionGroup>` with `<Accordion title="…">`
 - `<CodeGroup>` around code blocks, each with a language and a title, such as
-  ```` ```sh macOS and Linux ````
+  ` ```sh macOS and Linux `
 - `<Frame>` around images, `<ParamField path="…" type="…" required>` for a flag or
   option, and `<kbd>` for a key
 

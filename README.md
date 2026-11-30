@@ -10,13 +10,13 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Runs the site at http://localhost:3000 in the Workers runtime. |
-| `pnpm build` | Builds the Worker and its static assets into `dist/`, then checks the build: no source map the site would serve, no value shaped like a secret (`workers-bundle-check.config.ts`). |
-| `pnpm preview` | Builds, then serves the production build locally. |
-| `pnpm typecheck` | Runs TypeScript without emitting. |
-| `pnpm run deploy` | Builds and deploys with Wrangler, by hand. Needs `wrangler login` first. Not `pnpm deploy`, which is a pnpm command of its own. |
+| Command           | What it does                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`        | Runs the site at http://localhost:3000 in the Workers runtime.                                                                                                                     |
+| `pnpm build`      | Builds the Worker and its static assets into `dist/`, then checks the build: no source map the site would serve, no value shaped like a secret (`workers-bundle-check.config.ts`). |
+| `pnpm preview`    | Builds, then serves the production build locally.                                                                                                                                  |
+| `pnpm typecheck`  | Runs TypeScript without emitting.                                                                                                                                                  |
+| `pnpm run deploy` | Builds and deploys with Wrangler, by hand. Needs `wrangler login` first. Not `pnpm deploy`, which is a pnpm command of its own.                                                    |
 
 ## Where things are
 

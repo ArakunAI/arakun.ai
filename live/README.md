@@ -22,14 +22,14 @@ It is a Worker of its own, `arakun-live`, with one Durable Object (`Poll`, named
   may send 20 messages per 10 seconds and each address 120 (a venue puts the whole room
   behind one address), and an address may add 400 voters at most.
 
-| Path | What it does |
-| --- | --- |
-| `GET /ws?voter=<id>` | The WebSocket. |
-| `GET /state?voter=<id>` | The state as JSON. |
-| `POST /vote` | `{"option": 2, "voter": "<id>"}` |
-| `POST /admin/open` | Opens the poll. Needs `Authorization: Bearer <ADMIN_TOKEN>`. |
-| `POST /admin/close` | Closes it and picks the winner. |
-| `POST /admin/reset` | Clears the votes and goes back to `waiting`. |
+| Path                    | What it does                                                 |
+| ----------------------- | ------------------------------------------------------------ |
+| `GET /ws?voter=<id>`    | The WebSocket.                                               |
+| `GET /state?voter=<id>` | The state as JSON.                                           |
+| `POST /vote`            | `{"option": 2, "voter": "<id>"}`                             |
+| `POST /admin/open`      | Opens the poll. Needs `Authorization: Bearer <ADMIN_TOKEN>`. |
+| `POST /admin/close`     | Closes it and picks the winner.                              |
+| `POST /admin/reset`     | Clears the votes and goes back to `waiting`.                 |
 
 Each path also works under `/live`, which is how arakun.dev reaches it.
 
