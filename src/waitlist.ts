@@ -79,3 +79,44 @@ export const joinWaitlist = createServerFn({ method: 'POST' })
     })
     return { ok: true }
   })
+
+/** Long enough for a few sentences, short enough that nobody pastes a file into it. */
+const MAX_USE_CASE = 500
+
+export interface UseCaseInput {
+  email: string
+  useCase: string
+  website: string
+}
+
+function parseUseCase(data: unknown): UseCaseInput {
+  const input = (data ?? {}) as Record<string, unknown>
+  const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
+  if (email.length > MAX_EMAIL || !EMAIL.test(email)) {
+    throw new Error('Enter a valid email address.')
+  }
+  const useCase = typeof input.useCase === 'string' ? input.useCase.trim() : ''
+  if (!useCase) {
+    throw new Error('Enter an answer, or skip the question.')
+  }
+  const website = typeof input.website === 'string' ? input.website : ''
+  return { email, useCase: useCase.slice(0, MAX_USE_CASE), website }
+}
+
+/**
+ * The optional answer after joining: what the person would use Pro for. It lands on the
+ * same PostHog person as the signup, so the answer sits next to the address it came with.
+ */
+export const saveUseCase = createServerFn({ method: 'POST' })
+  .validator(parseUseCase)
+  .handler(async ({ data }) => {
+    if (data.website) {
+      return { ok: true }
+    }
+    const { captureServerEvent } = await import('@rivi-software/posthog-tanstack-start/server')
+    captureServerEvent('pro waitlist detail', data.email, {
+      use_case: data.useCase,
+      $set: { pro_use_case: data.useCase },
+    })
+    return { ok: true }
+  })

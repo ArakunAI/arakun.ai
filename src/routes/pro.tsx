@@ -3,11 +3,12 @@ import { useServerFn } from '@tanstack/react-start'
 import type { FormEvent } from 'react'
 import { useId, useState } from 'react'
 import { track } from '#/analytics'
-import { Eyebrow, InstallBand, StatusPill, step, Words } from '#/components/ui'
+import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
+import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
 import { innerPageHead } from '#/seo'
 import { pages, site } from '#/site'
 import type { ProFeatureId } from '#/waitlist'
-import { joinWaitlist, proFeatures } from '#/waitlist'
+import { joinWaitlist, proFeatures, saveUseCase } from '#/waitlist'
 
 const page = pages.pro
 
@@ -16,16 +17,17 @@ export const Route = createFileRoute('/pro')({
   component: Pro,
 })
 
-/** Each feature in a few steps, so a visitor sees how it works before reading the body. */
-const flows: Record<ProFeatureId, string[]> = {
-  cloud: ['close the lid', 'prompt from your phone', 'machine wakes', 'agent done', 'sleeps'],
-  teams: ['you', 'relay holds no key', 'your team'],
-  linear: ['Linear issue', 'assign to Arakun', 'plan posted', 'progress posted'],
-  limits: ['more computers', 'more phones', 'more cloud hours'],
-}
+// The benefit first: pages.pro.title stays the name in titles and metadata.
+const HEADLINE = 'Your agents keep working after you close the lid.'
+const SUB =
+  'Start a task on a cloud machine, close your laptop and follow along from your phone. Pro adds cloud machines, teams and Linear delegation on top of the free app.'
+const PRICE_NOTE =
+  'No price yet. Waitlist members get early access for free and hear the price first.'
+
+const feature = (id: ProFeatureId) => proFeatures.find((f) => f.id === id) ?? proFeatures[0]
 
 const free = [
-  'Every agent, side by side, each on its own git worktree',
+  'Every agent side by side, each on its own git worktree',
   'The arakun command, the Inbox and the Dynamic Island',
   'The phone remote on your network, over Tailscale or through the relay',
   `The whole app, open source under ${site.license}`,
@@ -34,7 +36,7 @@ const free = [
 const faq = [
   {
     q: 'What will Pro cost?',
-    a: 'We have not set a price yet. People on the waitlist hear it first.',
+    a: 'We have not set a price yet. Waitlist members get early access for free and hear the price first.',
   },
   {
     q: 'Does the free app lose anything?',
@@ -51,95 +53,81 @@ const faq = [
 ]
 
 function Pro() {
+  const join = useJoin()
+  const teams = feature('teams')
+  const linear = feature('linear')
+  const limits = feature('limits')
   return (
     <>
       <section className="wrap pro-hero" data-section="pro-hero">
-        <div className="ph">
-          <div className="rise">
-            <Eyebrow label={page.label} num={page.num} />
-          </div>
-          <h1>
-            <Words text={page.title} />
+        <div className="pro-copy">
+          <span className="mono-label eyebrow rise">{site.name} Pro · Waitlist</span>
+          <h1 className="display">
+            <Words text={HEADLINE} />
           </h1>
-          <p className="rise" style={step(0, 380)}>
-            {page.lead}
+          <p className="sub rise" style={step(0, 480)}>
+            {SUB}
           </p>
-          <div className="rise" style={step(1, 380)}>
-            <Waitlist />
+          <div className="rise" style={step(1, 480)}>
+            <Waitlist join={join} main />
           </div>
         </div>
-        <Layers />
-      </section>
-
-      <section className="wrap section" data-reveal="" data-section="pro-features">
-        <div className="stack">
-          <Eyebrow label="What Pro adds" num="01" />
-          <h2 className="h2">For when one computer is not enough</h2>
-        </div>
-        <div className="pro-features">
-          {proFeatures.map((feature, i) => (
-            <article className="pro-feature" key={feature.id}>
-              <div className="top">
-                <StatusPill label={feature.name} tone="accent" />
-                <span className="mono-label">{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-              <ol aria-label={`How ${feature.name} works`} className="flow">
-                {flows[feature.id].map((stepText) => (
-                  <li key={stepText}>{stepText}</li>
-                ))}
-              </ol>
-            </article>
-          ))}
+        <div className="pro-scene rise" style={step(2, 480)}>
+          <LidScene />
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="" data-section="pro-free">
+      <section className="wrap section split" data-reveal="" data-section="pro-teams">
         <div className="stack">
-          <Eyebrow label="Still free" num="02" />
-          <h2 className="h2">The app stays free</h2>
-          <p className="lead pro-why">
+          <span className="mono-label eyebrow">{teams.name}</span>
+          <h2 className="h2">{teams.title}.</h2>
+          <p className="lead">{teams.body}</p>
+        </div>
+        <TeamScene />
+      </section>
+
+      <section className="wrap section split flip" data-reveal="" data-section="pro-linear">
+        <div className="stack">
+          <span className="mono-label eyebrow">{linear.name}</span>
+          <h2 className="h2">{linear.title}.</h2>
+          <p className="lead">{linear.body}</p>
+        </div>
+        <LinearScene />
+      </section>
+
+      <section className="wrap pro-limits" data-reveal="" data-section="pro-limits">
+        <StatusPill label={limits.name} tone="accent" />
+        <p>
+          Pro also raises the limits: {limits.body.charAt(0).toLowerCase()}
+          {limits.body.slice(1)}
+        </p>
+      </section>
+
+      <section className="wrap section pro-free" data-reveal="" data-section="pro-free">
+        <div className="stack">
+          <span className="mono-label eyebrow">Still free</span>
+          <h2 className="h2">The app stays free.</h2>
+          <p className="lead">
             Pro pays for what runs on our servers. Everything on your own computer stays free and
             open source. Nothing moves behind a paywall.
           </p>
+          <Link className="go" to="/download">
+            Download the free app
+          </Link>
         </div>
-        <div className="pro-compare">
-          <div className="col">
-            <div className="head">
-              <span className="mono-label">On your computer</span>
-              <StatusPill label="Free" tone="success" />
-            </div>
-            <ul data-kind="free">
-              {free.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="col" data-pro="">
-            <div className="head">
-              <span className="mono-label">On our servers</span>
-              <StatusPill label="Pro" tone="accent" />
-            </div>
-            <ul data-kind="pro">
-              {proFeatures.map((feature) => (
-                <li key={feature.id}>
-                  <span>
-                    <b>{feature.name}.</b> {feature.title}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ul className="pro-free-list">
+          {free.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </section>
 
-      <section className="wrap section about-split" data-reveal="" data-section="pro-faq">
+      <section className="wrap section split pro-faq" data-reveal="" data-section="pro-faq">
         <div className="stack">
-          <Eyebrow label="Questions" num="03" />
-          <h2 className="h2">Before you sign up</h2>
+          <span className="mono-label eyebrow">Questions</span>
+          <h2 className="h2">Before you sign up.</h2>
         </div>
-        <div className="pro-faq">
+        <div className="pro-faq-list">
           {faq.map((item) => (
             <details
               key={item.q}
@@ -153,107 +141,72 @@ function Pro() {
               <p>{item.a}</p>
             </details>
           ))}
-          <a className="btn" data-tone="secondary" href="#waitlist">
-            Join the waitlist
-          </a>
         </div>
       </section>
 
-      <InstallBand note="Arakun Pro will run on top of the free app." />
+      <section className="wrap section pro-end" data-reveal="" data-section="pro-join">
+        <div className="stack">
+          <span className="mono-label eyebrow">Get in early</span>
+          <h2 className="h2">Be first on a cloud machine.</h2>
+          <p className="lead">{PRICE_NOTE}</p>
+        </div>
+        <Waitlist join={join} />
+      </section>
     </>
-  )
-}
-
-/** Pro sits on our servers, on top of the free app on your computer. */
-function Layers() {
-  return (
-    <div aria-hidden="true" className="pro-layers rise" style={step(2, 380)}>
-      <div className="tier" data-pro="">
-        <div className="head">
-          <span className="mono-label">On our servers</span>
-          <StatusPill label="Pro" tone="accent" />
-        </div>
-        <ul>
-          {proFeatures.map((feature) => (
-            <li key={feature.id}>{feature.name}</li>
-          ))}
-        </ul>
-      </div>
-      <div className="joint">runs on top of</div>
-      <div className="tier">
-        <div className="head">
-          <span className="mono-label">On your computer</span>
-          <StatusPill label="Free" tone="success" />
-        </div>
-        <ul>
-          <li>Agents on git worktrees</li>
-          <li>arakun command</li>
-          <li>Inbox</li>
-          <li>Dynamic Island</li>
-          <li>Phone remote</li>
-        </ul>
-        <span className="mono-label foot">Open source · {site.license}</span>
-      </div>
-    </div>
   )
 }
 
 type State =
   | { kind: 'idle' }
   | { kind: 'sending' }
-  | { kind: 'done' }
+  | { kind: 'done'; email: string }
   | { kind: 'error'; message: string }
 
-function Waitlist() {
+/** One signup for the page: both forms share it, so joining in one fills in the other. */
+function useJoin() {
   const send = useServerFn(joinWaitlist)
   const [state, setState] = useState<State>({ kind: 'idle' })
   const [interests, setInterests] = useState<ProFeatureId[]>([])
-  const id = useId()
 
-  const toggle = (feature: ProFeatureId) =>
+  const toggle = (id: ProFeatureId) =>
     setInterests((current) =>
-      current.includes(feature) ? current.filter((f) => f !== feature) : [...current, feature]
+      current.includes(id) ? current.filter((f) => f !== id) : [...current, id]
     )
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '')
     setState({ kind: 'sending' })
     try {
-      await send({
-        data: {
-          email: String(form.get('email') ?? ''),
-          interests,
-          website: String(form.get('website') ?? ''),
-        },
-      })
+      await send({ data: { email, interests, website: String(form.get('website') ?? '') } })
       track('waitlist joined', { interests: interests.join(',') || null })
-      setState({ kind: 'done' })
+      setState({ kind: 'done', email })
     } catch (error) {
-      const message =
-        error instanceof Error && error.message.startsWith('Enter')
-          ? error.message
-          : 'That did not work. Try again in a minute.'
-      setState({ kind: 'error', message })
+      setState({ kind: 'error', message: errorMessage(error) })
     }
   }
 
+  return { state, interests, toggle, submit }
+}
+
+type Join = ReturnType<typeof useJoin>
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error && error.message.startsWith('Enter')
+    ? error.message
+    : 'That did not work. Try again in a minute.'
+
+function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
+  const id = useId()
+  const { state, interests, toggle, submit } = join
+
   if (state.kind === 'done') {
-    return (
-      <div aria-live="polite" className="pro-join" data-done="" id="waitlist">
-        <StatusPill label="On the list" tone="success" />
-        <h2>Thanks. You are on the list.</h2>
-        <p>
-          We will write when Arakun Pro opens. Until then, the free app does a lot:{' '}
-          <Link to="/download">download it</Link>.
-        </p>
-      </div>
-    )
+    return <Joined email={state.email} main={main} />
   }
 
   return (
-    <form className="pro-join" id="waitlist" onSubmit={onSubmit}>
-      <h2>Join the waitlist</h2>
+    <form className="pro-join" id={main ? 'waitlist' : undefined} onSubmit={submit}>
       <div className="row">
         <label className="sr-only" htmlFor={`${id}-email`}>
           Email address
@@ -268,6 +221,7 @@ function Waitlist() {
         />
         <button
           className="btn"
+          data-size="lg"
           data-tone="primary"
           disabled={state.kind === 'sending'}
           type="submit"
@@ -283,17 +237,18 @@ function Waitlist() {
         name="website"
         tabIndex={-1}
       />
+      {main ? <p className="pro-perk">{PRICE_NOTE}</p> : null}
       <fieldset>
         <legend className="mono-label">What do you want most? (optional)</legend>
         <div className="chips">
-          {proFeatures.map((feature) => (
-            <label className="chip" key={feature.id}>
+          {proFeatures.map((f) => (
+            <label className="chip" key={f.id}>
               <input
-                checked={interests.includes(feature.id)}
-                onChange={() => toggle(feature.id)}
+                checked={interests.includes(f.id)}
+                onChange={() => toggle(f.id)}
                 type="checkbox"
               />
-              <span>{feature.name}</span>
+              <span>{f.name}</span>
             </label>
           ))}
         </div>
@@ -308,5 +263,85 @@ function Waitlist() {
         <Link to="/privacy">privacy</Link>.
       </p>
     </form>
+  )
+}
+
+type Answer =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent' }
+  | { kind: 'error'; message: string }
+
+/** After joining: thanks, the free app for today, and one question that can be skipped. */
+function Joined({ email, main }: { email: string; main: boolean }) {
+  const send = useServerFn(saveUseCase)
+  const platform = useVisitorPlatform()
+  const [answer, setAnswer] = useState<Answer>({ kind: 'idle' })
+  const id = useId()
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setAnswer({ kind: 'sending' })
+    try {
+      await send({
+        data: {
+          email,
+          useCase: String(form.get('useCase') ?? ''),
+          website: String(form.get('website') ?? ''),
+        },
+      })
+      setAnswer({ kind: 'sent' })
+    } catch (error) {
+      setAnswer({ kind: 'error', message: errorMessage(error) })
+    }
+  }
+
+  return (
+    <div aria-live="polite" className="pro-join" data-done="" id={main ? 'waitlist' : undefined}>
+      <StatusPill label="On the list" tone="success" />
+      <h2>Thanks. You are on the list.</h2>
+      <p>We will write when early access opens. Until then, the free app does a lot.</p>
+      <div className="pro-get">
+        <GetArakun platform={platform} />
+      </div>
+      {/* Only the hero asks, so the question shows once on the page. */}
+      {main && answer.kind === 'sent' ? (
+        <p className="pro-thanks">Thanks, that helps us decide what to build first.</p>
+      ) : null}
+      {main && answer.kind !== 'sent' ? (
+        <form className="pro-ask" onSubmit={onSubmit}>
+          <label htmlFor={`${id}-use`}>What would you use Pro for? (optional)</label>
+          <textarea
+            id={`${id}-use`}
+            maxLength={500}
+            name="useCase"
+            placeholder="Long refactors overnight, a team of four on one repo…"
+            required
+            rows={2}
+          />
+          <input
+            aria-hidden="true"
+            autoComplete="off"
+            className="pro-trap"
+            name="website"
+            tabIndex={-1}
+          />
+          <button
+            className="btn"
+            data-tone="secondary"
+            disabled={answer.kind === 'sending'}
+            type="submit"
+          >
+            {answer.kind === 'sending' ? 'Sending…' : 'Send'}
+          </button>
+          {answer.kind === 'error' ? (
+            <p className="err" role="alert">
+              {answer.message}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+    </div>
   )
 }

@@ -141,12 +141,12 @@ export const pages = {
   },
   pro: {
     path: '/pro',
-    updated: '2026-11-27',
+    updated: '2026-11-30',
     num: '07',
     label: 'Pro',
     tab: 'Arakun Pro: cloud machines, teams and more · Waitlist',
     title: 'Arakun Pro is coming',
-    lead: 'Cloud machines, teams and Linear delegation, on top of the free app. Join the waitlist and hear first.',
+    lead: 'Cloud machines, teams and Linear delegation, on top of the free app. Waitlist members get early access for free.',
     description:
       'Arakun Pro adds cloud machines for your coding agents, end to end encrypted teams, Linear delegation and higher limits. Join the waitlist.',
   },
