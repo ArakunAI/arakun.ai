@@ -7,6 +7,7 @@ import { downloadPath } from '#/download-links'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
+import { SiteLink } from './site-link'
 
 export type Tone = 'success' | 'error' | 'attention' | 'draft' | 'accent'
 
@@ -588,9 +589,9 @@ export function InstallBand({
         </div>
         <div className="a">
           <GetArakun platform={platform} />
-          <a className="go" href={docPath('index')}>
+          <SiteLink className="go" href={docPath('index')}>
             Read the docs
-          </a>
+          </SiteLink>
         </div>
       </section>
     </div>

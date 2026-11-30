@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { site } from '#/site'
+import { SiteLink } from './site-link'
 
 // The components a post can use without importing them. Each one also needs a plain
 // Markdown form in vite/blog.ts (asMarkdown), which the build checks, so agents that
@@ -613,7 +614,7 @@ function Anchor({ href = '', ...props }: ComponentProps<'a'>) {
   return isExternal(href) ? (
     <a href={href} rel="noopener" target="_blank" {...props} />
   ) : (
-    <a href={href} {...props} />
+    <SiteLink href={href} {...props} />
   )
 }
 

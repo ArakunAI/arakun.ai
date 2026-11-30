@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { SiteLink } from '#/components/site-link'
 import type { Tone } from '#/components/ui'
 import {
   DownloadButton,
@@ -113,9 +114,9 @@ function Download() {
             <InstallLine shell="server" />
           </div>
           <div className="a" style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
-            <a className="btn" data-tone="secondary" href={docPath('server')}>
+            <SiteLink className="btn" data-tone="secondary" href={docPath('server')}>
               Set up the server
-            </a>
+            </SiteLink>
             {latest.server.x86_64 ? (
               <a
                 className="btn"
@@ -147,7 +148,7 @@ function Download() {
           <h2 className="h2">After the install line</h2>
           <p className="lead">
             Versions, nightlies, uninstalling and the server are in the{' '}
-            <a href={docPath('install')}>install guide</a>.
+            <SiteLink href={docPath('install')}>install guide</SiteLink>.
           </p>
         </div>
         <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>

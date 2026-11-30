@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import {
   Check as CheckIcon,
   ChevronRight,
@@ -21,7 +20,7 @@ import {
   useState,
 } from 'react'
 import type { DocsComponent } from '#/docs-data'
-import { DOCS_PATH } from '#/docs-data'
+import { SiteLink } from './site-link'
 
 /**
  * The Mintlify components the docs use (src/docs-data.ts lists them), drawn in the
@@ -43,30 +42,12 @@ export function Icon({ svg, className = '' }: { svg: string; className?: string 
   )
 }
 
-/** A link inside the site stays in it; a docs page goes through the router. */
-export function DocsLink({ href = '', children, ...props }: ComponentProps<'a'>) {
-  if (href === DOCS_PATH || href.startsWith(`${DOCS_PATH}/`)) {
-    const [path = '', hash] = href.split('#')
-    const slug = path.slice(DOCS_PATH.length + 1)
-    return slug ? (
-      <Link hash={hash} params={{ _splat: slug }} to="/docs/$" {...props}>
-        {children}
-      </Link>
-    ) : (
-      // Exact, or every docs page would count as the docs home and get aria-current.
-      <Link activeOptions={{ exact: true }} hash={hash} to="/docs" {...props}>
-        {children}
-      </Link>
-    )
-  }
+/** A full URL opens in a new tab; a page on this site goes through the router. */
+export function DocsLink({ href = '', ...props }: ComponentProps<'a'>) {
   return SCHEME.test(href) ? (
-    <a href={href} rel="noopener" target="_blank" {...props}>
-      {children}
-    </a>
+    <a href={href} rel="noopener" target="_blank" {...props} />
   ) : (
-    <a href={href} {...props}>
-      {children}
-    </a>
+    <SiteLink href={href} {...props} />
   )
 }
 

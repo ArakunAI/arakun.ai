@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { SiteLink } from '#/components/site-link'
 import { InstallBand, PageHeader, SessionRow, ShotCrop, useGlideToHash } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import type { FeatureGroup } from '#/features'
@@ -89,7 +90,7 @@ function Group({ group }: { group: FeatureGroup }) {
         <ul aria-label="Agents" className="ref-agents">
           {agents.map((agent) => (
             <li key={agent.slug}>
-              <a href={docPath(agent.slug)}>{agent.name}</a>
+              <SiteLink href={docPath(agent.slug)}>{agent.name}</SiteLink>
             </li>
           ))}
         </ul>
@@ -97,10 +98,10 @@ function Group({ group }: { group: FeatureGroup }) {
       <ul className="ref-items">
         {group.items.map((item) => (
           <li key={item.title}>
-            <a href={featureLink(item)}>
+            <SiteLink href={featureLink(item)}>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
-            </a>
+            </SiteLink>
           </li>
         ))}
       </ul>

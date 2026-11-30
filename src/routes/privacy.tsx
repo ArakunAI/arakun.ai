@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
+import { SiteLink } from '#/components/site-link'
 import { PageHeader } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import { innerPageHead } from '#/seo'
@@ -143,8 +144,8 @@ function Privacy() {
               Reports carry a random id, kept in a file named <code>telemetry-id</code> in the app's
               data folder. It is not tied to any account. PostHog builds no profile from it, and it
               does not keep your IP address or use it to find your location. If you delete the file,
-              the app makes a new id. The <a href={docPath('crash-reports')}>docs</a> say where the
-              folder is.
+              the app makes a new id. The <SiteLink href={docPath('crash-reports')}>docs</SiteLink>{' '}
+              say where the folder is.
             </p>
           </Section>
 
