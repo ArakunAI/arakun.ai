@@ -139,7 +139,16 @@ export function track(event: SiteEvent, properties: Record<string, string | null
   if (state.consent !== 'granted') {
     return
   }
-  withPostHog((posthog) => posthog.capture(event, properties))
+  // A download can take the visitor off the page at once, so its event leaves right away,
+  // over a beacon that outlives the page, instead of waiting in the queue.
+  const leaving = event === 'download clicked'
+  withPostHog((posthog) =>
+    posthog.capture(
+      event,
+      properties,
+      leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined
+    )
+  )
 }
 
 /** The `data-section` name of the page part an element is in, so events say where. */
@@ -161,7 +170,9 @@ export function useSectionViews(key: string) {
     const seen = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) {
+          // Before consent nothing is sent, so the section stays watched and counts on a
+          // later view once the visitor accepts.
+          if (!entry.isIntersecting || state.consent !== 'granted') {
             continue
           }
           track('section viewed', { section: entry.target.getAttribute('data-section') })

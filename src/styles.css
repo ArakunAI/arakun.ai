@@ -66,7 +66,7 @@
   --page: 1280px;
   --gutter: clamp(20px, 5vw, 64px);
   --section: clamp(72px, 10vw, 136px);
-  /* Shadows can't use light-dark(), so the light theme sets its own below. */
+  /* The light theme sets its own shadows below: the geometry and alpha differ from dark. */
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --shadow-shot: 0 32px 80px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
