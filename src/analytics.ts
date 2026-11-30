@@ -126,13 +126,16 @@ export function reopenConsent() {
 /**
  * Events the site names itself. Autocapture already sees these clicks, but a name keeps
  * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
- * "pro waitlist joined" from the server (`src/waitlist.ts`).
+ * "pro waitlist joined" from the server (`src/waitlist.ts`), which counts every signup;
+ * "waitlist joined" ties a signup to the visit, for those who accepted analytics.
  */
 export type SiteEvent =
   | 'install command copied'
   | 'download clicked'
   | 'download link saved'
   | 'section viewed'
+  | 'waitlist joined'
+  | 'faq opened'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
