@@ -133,6 +133,7 @@ export type SiteEvent =
   | 'download clicked'
   | 'download link saved'
   | 'section viewed'
+  | 'worktree scene completed'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { HeroDemo } from '#/components/HeroDemo'
-import { ProofBand, SpeedBars, WorktreeScene } from '#/components/home'
+import { ProofBand, SpeedBars } from '#/components/home'
 import {
   AppShot,
   GetArakun,
@@ -12,6 +12,7 @@ import {
   useVisitorPlatform,
   Words,
 } from '#/components/ui'
+import { WorktreeSection } from '#/components/WorktreeScene'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
 import { agents, benchmark, sessions, site } from '#/site'
 
@@ -74,7 +75,7 @@ function Home() {
 
       <ProofBand />
 
-      <section className="wrap section split" data-reveal="" data-section="worktrees">
+      <WorktreeSection>
         <div className="stack">
           <span className="mono-label eyebrow">Worktrees</span>
           <h2 className="h2">Side by side, never in each other's way.</h2>
@@ -86,8 +87,7 @@ function Home() {
             How worktrees work
           </a>
         </div>
-        <WorktreeScene />
-      </section>
+      </WorktreeSection>
 
       <section className="wrap section" data-reveal="" data-section="review">
         <div className="stack" style={{ maxWidth: 720 }}>
