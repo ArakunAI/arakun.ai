@@ -16,9 +16,17 @@
     "head_sampling_rate": 1
   },
   "durable_objects": {
-    "bindings": [{ "name": "POLL", "class_name": "Poll" }]
+    "bindings": [
+      { "name": "POLL", "class_name": "Poll" },
+      { "name": "DEMO", "class_name": "DemoDay" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Poll"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Poll"] },
+    { "tag": "v2", "new_sqlite_classes": ["DemoDay"] }
+  ],
+  // The Demo Day deck (demo/deck.html) is bundled as a string and served at /live/demo/deck.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "env": {
     // `wrangler deploy -c live/wrangler.jsonc --env production`. Same Worker, plus the
     // route. A route runs in front of the site's custom domain, so only /live/* reaches
@@ -27,9 +35,16 @@
     "production": {
       "name": "arakun-live",
       "workers_dev": true,
-      "routes": [{ "pattern": "arakun.dev/live/*", "zone_name": "arakun.dev" }],
+      "routes": [
+        { "pattern": "arakun.dev/live/*", "zone_name": "arakun.dev" },
+        // The Demo Day talk (src/demo.ts): audience page, deck, OBS overlay and API.
+        { "pattern": "demo.arakun.dev", "custom_domain": true }
+      ],
       "durable_objects": {
-        "bindings": [{ "name": "POLL", "class_name": "Poll" }]
+        "bindings": [
+          { "name": "POLL", "class_name": "Poll" },
+          { "name": "DEMO", "class_name": "DemoDay" }
+        ]
       }
     }
   }

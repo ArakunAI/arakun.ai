@@ -12,8 +12,11 @@
 //   POST /admin/reset
 //   POST /admin/publish      {elapsedSec, costUsd?, critical?, canvasUrl?, sites:[...]}
 //   POST /admin/delete       {ideaId}
+//   /demo/*                  the Demo Day talk's room (src/demo.ts)
 
 import { DurableObject } from 'cloudflare:workers'
+import type { DemoEnv } from './demo.ts'
+import { handleDemo } from './demo.ts'
 import type { BuiltSummary, Idea, Option, PollState, Status } from './protocol.ts'
 import {
   isIdeaId,
@@ -27,9 +30,24 @@ import {
   winnerOf,
 } from './protocol.ts'
 
-interface LiveEnv {
+interface LiveEnv extends DemoEnv {
   ADMIN_TOKEN?: string
   POLL: DurableObjectNamespace<Poll>
+}
+
+// Durable Object classes must be exported from the Worker's main module.
+export { DemoDay } from './demo.ts'
+
+const DEMO_PREFIX = /^\/demo(?=\/|$)/u
+const DEMO_HOST = 'demo.arakun.dev'
+
+/** The path in the Demo Day room, or null. demo.arakun.dev is the talk's own host;
+ *  arakun.dev/live/demo/* reaches the same room. */
+function demoPathOf(url: URL, path: string) {
+  if (url.hostname === DEMO_HOST) {
+    return url.pathname
+  }
+  return DEMO_PREFIX.test(path) ? path.replace(DEMO_PREFIX, '') || '/' : null
 }
 
 const POLL_NAME = 'demo-day'
@@ -131,6 +149,10 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url)
     const path = url.pathname.replace(LIVE_PREFIX, '') || '/'
+    const demoPath = demoPathOf(url, path)
+    if (demoPath !== null) {
+      return handleDemo(request, env, demoPath, url)
+    }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS })
     }

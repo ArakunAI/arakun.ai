@@ -6,7 +6,11 @@
       // The SVGs are artwork, served and used as they are.
       "!**/*.svg",
       // A copy of the script in ArakunHQ/arakun. Lint and change it there.
-      "!.github/scripts/cla.mjs"
+      "!.github/scripts/cla.mjs",
+      // The Demo Day pages are single files the arakun-live Worker serves as they are.
+      // The deck is also an Arakun artifact, and its speaker notes keep their line
+      // breaks inside attributes, which the formatter would indent.
+      "!live/demo/*.html"
     ]
   },
   // Keep the style the code already had, so a check doesn't rewrite every line.

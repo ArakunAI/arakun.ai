@@ -148,3 +148,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy --message "$GITHUB_SHA"
+
+      # The arakun-live Worker (live/): the /vote poll and the Demo Day talk at
+      # demo.arakun.dev. Production only, so its routes and custom domain stay on.
+      - name: Deploy arakun-live
+        if: steps.latest.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy -c live/wrangler.jsonc --env production --message "$GITHUB_SHA"
