@@ -27,6 +27,8 @@ export function SiteNav() {
     return () => removeEventListener(HERO_EVENT, seen)
   }, [])
 
+  const amberInView = useAmberInView(pathname)
+
   return (
     <header className="sn" data-hero={heroInView}>
       <div className="wrap">
@@ -56,12 +58,8 @@ export function SiteNav() {
           <a className="btn docs" data-tone="ghost" href={site.docsUrl}>
             Docs
           </a>
-          {/* Amber only when no other amber button is in view: the home hero and the
-              download page have their own. */}
-          <ButtonLink
-            to="/download"
-            tone={heroInView || pathname === '/download' ? 'ghost' : 'primary'}
-          >
+          {/* One amber button per view: this one turns amber only when the page shows none. */}
+          <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
             Download
           </ButtonLink>
         </span>
@@ -74,6 +72,63 @@ export function SiteNav() {
       </div>
     </header>
   )
+}
+
+/** Pages whose first screen has an amber button, so the bar's Download starts plain there. */
+const AMBER_ON_LOAD = new Set(['/', '/download'])
+
+/**
+ * Whether an amber button of the page, outside the top bar, is on screen. It watches each
+ * one, and looks again when the page's content changes, which also covers a client-side
+ * navigation that renders after the URL changes.
+ */
+function useAmberInView(pathname: string) {
+  const [inView, setInView] = useState(AMBER_ON_LOAD.has(pathname))
+  useEffect(() => {
+    const main = document.querySelector('main')
+    if (!(main && 'IntersectionObserver' in window)) {
+      return
+    }
+    const visible = new Set<Element>()
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visible.add(entry.target)
+          } else {
+            visible.delete(entry.target)
+          }
+        }
+        setInView(visible.size > 0)
+      },
+      // Behind the top bar counts as gone.
+      { rootMargin: '-72px 0px 0px 0px' }
+    )
+    let frame = 0
+    const watch = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        seen.disconnect()
+        visible.clear()
+        const buttons = main.querySelectorAll(".btn[data-tone='primary']")
+        for (const button of buttons) {
+          seen.observe(button)
+        }
+        if (buttons.length === 0) {
+          setInView(false)
+        }
+      })
+    }
+    watch()
+    const changed = new MutationObserver(watch)
+    changed.observe(main, { childList: true, subtree: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      changed.disconnect()
+      seen.disconnect()
+    }
+  }, [])
+  return inView
 }
 
 /**
