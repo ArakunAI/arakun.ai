@@ -34,12 +34,13 @@ const ROOM = 'demo-day-2'
 export const STAGES = ['intro', 'vote', 'demo', 'agents', 'thanks'] as const
 export type Stage = (typeof STAGES)[number]
 const AGENTS = ['claude', 'codex', 'cursor', 'opencode', 'droid', 'other'] as const
-const REACTIONS = ['need', 'wow', 'more'] as const
+const REACTIONS = ['heart', 'raccoon', 'like'] as const
 
 // A shared network (an office, a phone carrier) holds several voters, but more than
 // this from one address is someone pressing the button in a loop.
 const MAX_VOTERS_PER_IP = 6
-const REACTION_GAP_MS = 1500
+// Fast enough to tap along, slow enough that one phone can't flood the stream.
+const REACTION_GAP_MS = 700
 const MAX_QUESTIONS_PER_VOTER = 5
 const MAX_QUESTION = 280
 const MAX_BODY = 1024
@@ -207,6 +208,11 @@ export function handleDemo(request: Request, env: DemoEnv, path: string, url: UR
   if (route === 'GET /overlay') {
     return room.overlay().then(json)
   }
+  if (route === 'GET /feed') {
+    const cursor = (name: string) =>
+      url.searchParams.has(name) ? Math.max(0, Number(url.searchParams.get(name)) || 0) : -1
+    return room.feed(cursor('r'), cursor('q')).then(json)
+  }
   if (AUDIENCE.has(route)) {
     return audience(request, room, route.slice('POST /'.length) as Action)
   }
@@ -252,10 +258,19 @@ type Action = 'vote' | 'agent' | 'react' | 'ask'
 type Result<T> = { ok: true; data: T } | { ok: false; status: number; error: string }
 
 export interface Overlay {
+  /** New questions go on the overlay by themselves (GET /feed). */
+  autoQuestions: boolean
   on: boolean
   qr: boolean
   question: { id: number; text: string } | null
   slide: number
+}
+
+export interface Feed {
+  lastQuestion: number
+  lastReaction: number
+  questions: { id: number; text: string }[]
+  reactions: { id: number; kind: string }[]
 }
 
 export interface Results {
@@ -284,7 +299,7 @@ export class DemoDay extends DurableObject<DemoEnv> {
       CREATE TABLE IF NOT EXISTS agent_votes (voter TEXT PRIMARY KEY, agent TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS reactions (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY AUTOINCREMENT, voter TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
-      INSERT OR IGNORE INTO meta (key, value) VALUES ('round', 1), ('stage', 0), ('overlay_on', 0), ('overlay_slide', 0), ('overlay_qr', 0), ('overlay_question', 0);
+      INSERT OR IGNORE INTO meta (key, value) VALUES ('round', 1), ('stage', 0), ('overlay_on', 0), ('overlay_slide', 0), ('overlay_qr', 0), ('overlay_question', 0), ('overlay_auto_q', 1);
     `)
   }
 
@@ -352,6 +367,41 @@ export class DemoDay extends DurableObject<DemoEnv> {
       round: this.meta('round'),
       stage: this.stage(),
       total,
+    }
+  }
+
+  /**
+   * Rows of `table` newer than `since`. With since = -1 (a first poll) it returns none and
+   * only says where the list ends, so a new overlay never replays the past.
+   */
+  private newer<T extends { id: number }>(
+    table: 'reactions' | 'questions',
+    cols: string,
+    since: number
+  ) {
+    if (since < 0) {
+      const { id } = this.sql
+        .exec<{ id: number | null }>(`SELECT MAX(id) AS id FROM ${table}`)
+        .one()
+      return { last: id ?? 0, rows: [] as T[] }
+    }
+    const rows = this.sql
+      .exec<T>(`SELECT ${cols} FROM ${table} WHERE id > ? ORDER BY id LIMIT 40`, since)
+      .toArray()
+    return { last: rows.at(-1)?.id ?? since, rows }
+  }
+
+  /** What the OBS overlay draws as it comes in: reactions, and questions while auto is on. */
+  feed(reactionSince: number, questionSince: number): Feed {
+    const r = this.newer<{ id: number; kind: string }>('reactions', 'id, kind', reactionSince)
+    const q = this.newer<{ id: number; text: string }>('questions', 'id, text', questionSince)
+    const auto = this.meta('overlay_auto_q') === 1
+    return {
+      lastQuestion: q.last,
+      lastReaction: r.last,
+      // With auto off the cursor still moves, so turning it on shows only what comes next.
+      questions: auto ? q.rows : [],
+      reactions: r.rows,
     }
   }
 
@@ -497,6 +547,7 @@ export class DemoDay extends DurableObject<DemoEnv> {
           .toArray()[0] ?? null)
       : null
     return {
+      autoQuestions: this.meta('overlay_auto_q') === 1,
       on: this.meta('overlay_on') === 1,
       qr: this.meta('overlay_qr') === 1,
       question,
@@ -505,20 +556,25 @@ export class DemoDay extends DurableObject<DemoEnv> {
   }
 
   setOverlay(body: Record<string, unknown>): Result<Overlay> {
-    const { on, qr, question, slide } = body
+    const { autoQuestions, on, qr, question, slide } = body
     const slideOk = Number.isInteger(slide) && (slide as number) >= 0 && (slide as number) < 100
     // A question id to show, or 0 or null to hide the card.
     const questionOk =
       question === null || (Number.isInteger(question) && (question as number) >= 0)
-    if (typeof on !== 'boolean' && typeof qr !== 'boolean' && !slideOk && !questionOk) {
+    const flags = [on, qr, autoQuestions].some((v) => typeof v === 'boolean')
+    if (!(flags || slideOk || questionOk)) {
       return {
-        error: 'Send on, qr (true or false), slide (a number) or question (an id, or null).',
+        error:
+          'Send on, qr or autoQuestions (true or false), slide (a number) or question (an id, or null).',
         ok: false,
         status: 400,
       }
     }
     if (typeof on === 'boolean') {
       this.setMeta('overlay_on', on ? 1 : 0)
+    }
+    if (typeof autoQuestions === 'boolean') {
+      this.setMeta('overlay_auto_q', autoQuestions ? 1 : 0)
     }
     if (typeof qr === 'boolean') {
       this.setMeta('overlay_qr', qr ? 1 : 0)
