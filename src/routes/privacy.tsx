@@ -183,9 +183,10 @@ function Privacy() {
           <Section title="The Arakun Pro waitlist">
             <p>
               If you join the waitlist on the <Link to="/pro">Arakun Pro</Link> page, we store your
-              email address, the features you ticked and the time you joined in PostHog. We use them
-              only to tell you about Arakun Pro and to decide what to build first. This works
-              without the cookie banner: it sends nothing about your visit.
+              email address, the features you ticked, the time you joined and, if you write one,
+              your answer to what you would use Pro for, in PostHog. We use them only to tell you
+              about Arakun Pro and to decide what to build first. This works without the cookie
+              banner: it sends nothing about your visit.
             </p>
           </Section>
 

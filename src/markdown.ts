@@ -206,7 +206,7 @@ We met online in October 2026, in the PostHog developer community. We both ran c
 
 > ${pageDescription(pages.pro)}
 
-Arakun Pro has no price yet. Join the waitlist at ${pageUrl('/pro')}.
+Arakun Pro has no price yet. Join the waitlist at ${pageUrl('/pro')}: waitlist members get early access for free and hear the price first.
 
 ## What Pro adds
 
