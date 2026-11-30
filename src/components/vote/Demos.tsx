@@ -72,8 +72,8 @@ export function Demos({ winner }: { winner: Option }) {
         <figcaption>{demo.caption}</figcaption>
         <Component key={shown} />
       </figure>
-      <a className="get-arakun" href={site.url}>
-        Get Arakun <span aria-hidden="true">→</span> arakun.dev
+      <a className="btn get-arakun" data-tone="primary" href={site.url}>
+        Get Arakun <span aria-hidden="true">→</span>
       </a>
     </div>
   )

@@ -60,7 +60,7 @@ function Vote() {
         <section className="vote-result">
           <span className="mono-label">The room picked</span>
           <p className="vote-picked">
-            You picked #{state.winner} · {votes(state.counts[state.winner - 1] ?? 0)}
+            #{state.winner} · {state.counts[state.winner - 1] ?? 0} of {votes(state.total)}
           </p>
           <h1>{OPTIONS[state.winner - 1]}</h1>
           <Demos winner={state.winner} />
