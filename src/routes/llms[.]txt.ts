@@ -26,6 +26,10 @@ ${Object.values(pages)
   .map((page) => `- [${page.label}](${pageUrl(page.path)}): ${pageDescription(page)}`)
   .join('\n')}
 
+## Changelog feed
+
+- [${site.name} changelog](${pageUrl('/changelog.xml')}): every release as an Atom feed, newest first, with its changes.
+
 ## Blog
 
 ${posts.map((post) => `- [${post.title}](${pageUrl(postPath(post.slug))}): ${post.description}`).join('\n')}

@@ -1,6 +1,7 @@
 import type { CategoryId } from '#/areas'
 import { categoryOf } from '#/areas'
 import type { Release } from '#/releases'
+import { site } from '#/site'
 
 /**
  * How the changelog page arranges releases: the newest release on top, the rest by week,
@@ -132,4 +133,22 @@ export function countByCategory(releases: Release[]): Map<CategoryId, number> {
     }
   }
   return counts
+}
+
+// Built from our own name only. A tag from GitHub never goes into a pattern: braces in it
+// would make RegExp throw.
+const NAME_PREFIX = new RegExp(`^${site.name}\\s+`, 'iu')
+const LEADING_V = /^v/iu
+
+/** True if a release name only repeats its tag, as in "Arakun v0.1.0", "v0.1.0" or "0.1.0". */
+function repeatsTag(name: string, tag: string) {
+  const version = (text: string) => text.replace(LEADING_V, '').toLowerCase()
+  return version(name.replace(NAME_PREFIX, '')) === version(tag)
+}
+
+/** "Arakun v0.1.0" says nothing the version beside it doesn't: prefer the written title. */
+export function titleOf(release: Release) {
+  return repeatsTag(release.name, release.tag)
+    ? (release.note?.title ?? release.name)
+    : release.name
 }
