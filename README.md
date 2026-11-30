@@ -86,6 +86,7 @@ Text in Markdown. `##` headings become the "On this page" list.
 - **Authors and categories** live in `src/blog-data.ts`. Add an author there (name, role, a short bio, links and a square avatar under `public/blog/authors/`) before you name them in a post. The build fails on an author or category id it does not know.
 - **Components** work without an import: `BarChart`, `Callout`, `StatGrid` with `Stat`, `Figure`, `DataTable` and `Release`. `src/components/blog-mdx.tsx` documents each one. Put a post's images under `public/blog/<slug>/`.
 - **Width:** the text runs in a column about 680px wide. A `Figure` with `breakout="wide"` runs up to about 1080px, and `breakout="full"` reaches the window's edges.
+- **Motion:** `BarChart`, `Stat`, `Flow`, `Layers` and `DataTable` play once as they scroll into view, and show the finished figure to readers who turn motion off. There is nothing to set.
 - **New component:** add it to `mdxComponents` in `src/components/blog-mdx.tsx` and give it a plain Markdown form in `asMarkdown` in `vite/blog.ts`. Agents that ask for `/blog/<slug>` as Markdown get that form, and the build fails on a component without one.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
