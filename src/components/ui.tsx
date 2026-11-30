@@ -3,6 +3,7 @@ import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import { docPath } from '#/docs-data'
+import { downloadPath } from '#/download-links'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { useCelebrate } from './celebrate-context'
@@ -164,7 +165,19 @@ export function useVisitorPlatform(): Platform {
   return platform
 }
 
-/** Downloads the release archive for a platform and celebrates the click. */
+/**
+ * Tells `/dl` which part of the page the click came from, so the server's count says
+ * so. It is set as the click happens, because the page part is only known in the DOM.
+ */
+export function tagSection(link: HTMLAnchorElement) {
+  const section = sectionOf(link)
+  link.search = section ? `from=${section}` : ''
+}
+
+/**
+ * Downloads the release archive for a platform and celebrates the click. The link goes
+ * through `/dl` (src/routes/dl.$file.ts), which counts it on the server.
+ */
 export function DownloadButton({
   platform,
   tone = 'primary',
@@ -182,13 +195,9 @@ export function DownloadButton({
       className="btn"
       data-size={size}
       data-tone={tone}
-      href={latest.downloads[platform]}
+      href={downloadPath({ platform })}
       onClick={(e) => {
-        track('download clicked', {
-          platform,
-          version: latest.version,
-          section: sectionOf(e.currentTarget),
-        })
+        tagSection(e.currentTarget)
         celebrate(
           e.currentTarget,
           {
@@ -199,6 +208,8 @@ export function DownloadButton({
           48
         )
       }}
+      // A crawler that followed it would only count as a download.
+      rel="nofollow"
     >
       Download for {platform}
     </a>

@@ -3,8 +3,10 @@ import { site } from '#/site'
 
 // Cloudflare puts its content signals above this. The Sitemap line is ours: it is how
 // crawlers find the sitemap.
+// /dl/ redirects to a release file and counts it as a download (src/routes/dl.$file.ts).
 const body = `User-agent: *
 Allow: /
+Disallow: /dl/
 
 Sitemap: ${site.url}/sitemap.xml
 `

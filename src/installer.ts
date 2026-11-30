@@ -6,7 +6,46 @@
  * the script for reading before anyone runs it.
  */
 
+import { site } from './site.ts'
+
 const RELEASES = 'https://github.com/arakunhq/arakun/releases'
+
+/**
+ * The line of each script that downloads the release archive from GitHub, and the same
+ * line through this site's `/dl/release/<tag>/<file>` (src/routes/dl.release.$version.$file.ts),
+ * which counts the download and redirects to the same file. The script still checks it
+ * against the release's signed checksums, so the detour adds no trust in this site.
+ */
+const DOWNLOAD_LINES = [
+  {
+    from: 'curl -fSL --progress-bar -o "$tmp/$file" "$base/$file"',
+    to: (origin: string) =>
+      `curl -fSL --progress-bar -o "$tmp/$file" "${origin}/dl/release/$version/$file"`,
+  },
+  {
+    from: 'Invoke-WebRequest -UseBasicParsing -Uri "$base/$name.zip" -OutFile $zip',
+    to: (origin: string) =>
+      `Invoke-WebRequest -UseBasicParsing -Uri "${origin}/dl/release/$version/$name.zip" -OutFile $zip`,
+  },
+]
+
+// The origin goes into a shell script, so only one that is plainly a host and a port.
+const SAFE_ORIGIN = /^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?$/u
+
+/**
+ * Sends the script's archive download through this site. A script whose download line
+ * has changed is served as it is: the install works, only uncounted, and a warning in
+ * the Worker's logs says the line needs updating here.
+ */
+export function countedDownloads(script: string, origin: string): string {
+  const base = SAFE_ORIGIN.test(origin) ? origin : site.url
+  const line = DOWNLOAD_LINES.find(({ from }) => script.includes(from))
+  if (!line) {
+    console.warn('The install script has no known download line; its downloads go uncounted.')
+    return script
+  }
+  return script.replace(line.from, line.to(base))
+}
 
 /** The last line of tools/install-release.sh, which runs it. Its header asks to keep it as is. */
 const RUN = /\nmain "\$@"\n?$/u
@@ -39,7 +78,15 @@ export interface Installer {
   file: string
 }
 
-export async function installer(spec: Installer, fetcher: typeof fetch = fetch): Promise<Response> {
+/**
+ * `origin`: this site, as the request reached it, for the counted download link. A local
+ * run then counts nothing (src/download-counts.ts skips local hosts).
+ */
+export async function installer(
+  spec: Installer,
+  origin: string = site.url,
+  fetcher: typeof fetch = fetch
+): Promise<Response> {
   let body: string = spec.fail
   try {
     const res = await fetcher(
@@ -50,7 +97,8 @@ export async function installer(spec: Installer, fetcher: typeof fetch = fetch):
     )
     if (res.ok) {
       const script = await res.text()
-      body = spec.edit ? (spec.edit(script) ?? spec.fail) : script
+      const edited = spec.edit ? spec.edit(script) : script
+      body = edited === undefined ? spec.fail : countedDownloads(edited, origin)
     }
   } catch {
     // Same as a failed fetch: a script that stops.
@@ -70,6 +118,6 @@ export async function installer(spec: Installer, fetcher: typeof fetch = fetch):
 
 /** HEAD: the GET's status and headers, without the script. */
 export async function head(spec: Installer, fetcher: typeof fetch = fetch): Promise<Response> {
-  const res = await installer(spec, fetcher)
+  const res = await installer(spec, site.url, fetcher)
   return new Response(null, { status: res.status, headers: res.headers })
 }

@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { sectionOf, track } from '#/analytics'
 import type { Tone } from '#/components/ui'
 import {
   DownloadButton,
@@ -7,9 +6,11 @@ import {
   PageHeader,
   Principle,
   StatusPill,
+  tagSection,
   useLatest,
 } from '#/components/ui'
 import { docPath } from '#/docs-data'
+import { downloadPath } from '#/download-links'
 import { innerPageHead, softwareApplication } from '#/seo'
 import type { Platform } from '#/site'
 import { pages, site } from '#/site'
@@ -119,14 +120,9 @@ function Download() {
               <a
                 className="btn"
                 data-tone="ghost"
-                href={latest.server.x86_64}
-                onClick={(e) =>
-                  track('download clicked', {
-                    platform: 'Server x86_64',
-                    version: latest.version,
-                    section: sectionOf(e.currentTarget),
-                  })
-                }
+                href={downloadPath({ server: 'x86_64' })}
+                onClick={(e) => tagSection(e.currentTarget)}
+                rel="nofollow"
               >
                 Download arakun-server
               </a>
@@ -135,14 +131,9 @@ function Download() {
               <a
                 className="btn"
                 data-tone="ghost"
-                href={latest.server.arm64}
-                onClick={(e) =>
-                  track('download clicked', {
-                    platform: 'Server arm64',
-                    version: latest.version,
-                    section: sectionOf(e.currentTarget),
-                  })
-                }
+                href={downloadPath({ server: 'arm64' })}
+                onClick={(e) => tagSection(e.currentTarget)}
+                rel="nofollow"
               >
                 Download arakun-server for arm64
               </a>
