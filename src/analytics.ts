@@ -138,6 +138,7 @@ export type SiteEvent =
   | 'waitlist joined'
   | 'faq opened'
   | 'worktree scene completed'
+  | 'changelog link copied'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
