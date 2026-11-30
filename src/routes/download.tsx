@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { sectionOf, track } from '#/analytics'
 import type { Tone } from '#/components/ui'
 import {
   DownloadButton,
@@ -55,7 +56,7 @@ function Download() {
     <>
       <PageHeader {...page} />
 
-      <section className="wrap installs">
+      <section className="wrap installs" data-section="install-lines">
         <div>
           <span className="mono-label">macOS and Linux</span>
           <InstallLine />
@@ -68,6 +69,7 @@ function Download() {
 
       <section
         className="wrap grid-3"
+        data-section="platforms"
         style={{ paddingTop: 'var(--spacing-16)', gap: 'var(--spacing-6)' }}
       >
         {platforms.map((platform) => (
@@ -94,7 +96,7 @@ function Download() {
         ))}
       </section>
 
-      <section className="wrap" style={{ paddingTop: 'var(--spacing-6)' }}>
+      <section className="wrap" data-section="server" style={{ paddingTop: 'var(--spacing-6)' }}>
         <article className="pc">
           <div className="h">
             <h2>Server</h2>
@@ -113,12 +115,34 @@ function Download() {
               Set up the server
             </a>
             {latest.server.x86_64 ? (
-              <a className="btn" data-tone="ghost" href={latest.server.x86_64}>
+              <a
+                className="btn"
+                data-tone="ghost"
+                href={latest.server.x86_64}
+                onClick={(e) =>
+                  track('download clicked', {
+                    platform: 'Server x86_64',
+                    version: latest.version,
+                    section: sectionOf(e.currentTarget),
+                  })
+                }
+              >
                 Download arakun-server
               </a>
             ) : null}
             {latest.server.arm64 ? (
-              <a className="btn" data-tone="ghost" href={latest.server.arm64}>
+              <a
+                className="btn"
+                data-tone="ghost"
+                href={latest.server.arm64}
+                onClick={(e) =>
+                  track('download clicked', {
+                    platform: 'Server arm64',
+                    version: latest.version,
+                    section: sectionOf(e.currentTarget),
+                  })
+                }
+              >
                 Download arakun-server for arm64
               </a>
             ) : null}
@@ -126,7 +150,7 @@ function Download() {
         </article>
       </section>
 
-      <section className="wrap section" data-reveal="">
+      <section className="wrap section" data-reveal="" data-section="after-install">
         <div className="stack" style={{ maxWidth: 720 }}>
           <h2 className="h2">After the install line</h2>
           <p className="lead">
@@ -153,7 +177,7 @@ function Download() {
         </div>
       </section>
 
-      <section className="wrap section grid-3" data-reveal="">
+      <section className="wrap section grid-3" data-reveal="" data-section="principles">
         <Principle
           body="The source is on GitHub. Read it, build it, change it."
           num="Open"

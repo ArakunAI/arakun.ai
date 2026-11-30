@@ -218,7 +218,7 @@ Until you accept the cookie banner, the site sets no cookie and loads no analyti
 
 ## If you accept: analytics
 
-PostHog collects pages visited and referrer, clicked links and buttons (never what you type), browser, OS, screen size, rough location (country and city), page load speed, and page errors. PostHog stores a cookie with a random id, uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
+PostHog collects pages visited and referrer, clicked links and buttons (never what you type), how far down a page you scroll and which parts you reach, browser, OS, screen size, rough location (country and city), page load speed, and page errors. PostHog stores a cookie with a random id, uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
 
 ## Error reports from the server
 
@@ -254,7 +254,7 @@ Site analytics, app crash reports, usage counts, feedback, surveys, and the wait
 - Toggle Crash reports and Usage counts in Settings > Privacy in the app, or set \`DO_NOT_TRACK=1\` or \`ARAKUN_TELEMETRY=0\`.
 - Delete \`telemetry-id\` to reset your id, or email ${site.privacyEmail} to inspect or delete data. EU/UK visitors may also complain to their data protection authority.
 
-Last updated November 27, 2026. Full page: ${pageUrl('/privacy')}
+Last updated November 30, 2026. Full page: ${pageUrl('/privacy')}
 `,
 }
 

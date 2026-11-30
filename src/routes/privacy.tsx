@@ -60,6 +60,7 @@ function Privacy() {
             <ul>
               <li>the pages you visit and the page that sent you here</li>
               <li>the links and buttons you click, but never what you type</li>
+              <li>how far down a page you scroll, and which parts of it you reach</li>
               <li>
                 your browser, operating system, screen size and rough location (country and city)
               </li>
@@ -254,7 +255,7 @@ function Privacy() {
             </ul>
           </Section>
 
-          <p className="updated">Last updated November 27, 2026.</p>
+          <p className="updated">Last updated November 30, 2026.</p>
         </article>
       </div>
     </>
