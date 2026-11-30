@@ -185,6 +185,18 @@ const PAGES: Record<string, string> = {
 const AUDIENCE = new Set(['POST /vote', 'POST /agent', 'POST /react', 'POST /ask'])
 const PRESENTER = new Set(['GET /questions', 'POST /stage', 'POST /overlay', 'POST /reset'])
 
+/**
+ * Between talks the API refuses, and the talk's pages say there is no demo. Any other
+ * path is still a 404, as when the demo is open.
+ */
+function closedResponse(request: Request, path: string) {
+  if (API_PREFIX.test(path) || request.method !== 'GET') {
+    return bad('No demo at the moment.', 503)
+  }
+  const known = path in PAGES || path === '/deck' || path === '/deck/'
+  return known ? page(closedHtml) : new Response('Not found.', { status: 404 })
+}
+
 /** Routes a request for demo.arakun.dev. `path` is the URL's path on that host. */
 export function handleDemo(request: Request, env: DemoEnv, path: string, url: URL) {
   if (request.method === 'OPTIONS') {
@@ -193,9 +205,7 @@ export function handleDemo(request: Request, env: DemoEnv, path: string, url: UR
   // Between talks every page says there is no demo and the API refuses. The room keeps
   // its state, so setting DEMO_OPEN back to "true" brings the talk back as it was.
   if (env.DEMO_OPEN !== 'true') {
-    return request.method === 'GET' && !API_PREFIX.test(path)
-      ? page(closedHtml)
-      : bad('No demo at the moment.', 503)
+    return closedResponse(request, path)
   }
   if (request.method === 'GET' && (path === '/deck' || path === '/deck/')) {
     return deckResponse(request, env, url)

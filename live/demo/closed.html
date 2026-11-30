@@ -7,13 +7,10 @@
     <meta content="noindex" name="robots">
     <title>No demo at the moment · Arakun</title>
     <link href="https://arakun.dev/brand/favicon.svg" rel="icon">
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    >
     <!--
   What demo.arakun.dev shows while no talk is on (OPEN in live/src/demo.ts).
   The colors are the site's dark palette (src/styles.css), as on the audience page.
+  It loads no web font, so a visit between talks makes no request to another site.
 -->
     <style>
     :root {
@@ -32,7 +29,7 @@
       gap: 12px;
       min-height: 100vh;
       padding: 28px 20px;
-      font-family: 'Geist', system-ui, sans-serif;
+      font-family: system-ui, sans-serif;
       text-align: center;
       color: var(--text);
       background: var(--ground);
