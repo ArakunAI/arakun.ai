@@ -522,10 +522,17 @@ export function PageHeader({
 }
 
 /** The closing call to install, above the footer on inner pages. */
-export function InstallBand({ note }: { note?: string }) {
+/** `section`: the name events from the band carry, so a download can say which page part led to it. */
+export function InstallBand({
+  note,
+  section = 'install-band',
+}: {
+  note?: string
+  section?: string
+}) {
   const platform = useVisitorPlatform()
   return (
-    <div className="wrap section" data-reveal="" data-section="install-band">
+    <div className="wrap section" data-reveal="" data-section={section}>
       <section className="ib">
         <div className="t">
           <h2 className="h2">Install Arakun</h2>

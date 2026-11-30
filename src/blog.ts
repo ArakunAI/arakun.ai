@@ -79,3 +79,7 @@ export function relatedPosts(post: PostMeta, count = 3): PostMeta[] {
 const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
 /** "November 22, 2026" from "2026-11-22". */
 export const formatDay = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`))
+
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+/** "November 2026" from "2026-11". */
+export const formatMonth = (iso: string) => month.format(new Date(`${iso}-01T00:00:00Z`))
