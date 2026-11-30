@@ -48,9 +48,10 @@ interface Line {
 
 const LINES: Line[] = [
   { verb: 'Read', what: 'src/routes.ts' },
-  { verb: 'Edit', what: 'src/rateLimit.ts', add: 38 },
+  { verb: 'Edit', what: 'src/rateLimit.ts', add: 27 },
   { verb: 'Edit', what: 'src/server.ts', add: 2, del: 1 },
   { verb: 'Edit', what: 'test/rateLimit.test.ts', add: 32 },
+  { verb: 'Edit', what: 'README.md', add: 3 },
   { verb: 'Run', what: 'pnpm test', note: '5 passed' },
 ]
 
@@ -129,6 +130,8 @@ export function HeroDemo() {
     }
   }, [frame.card])
 
+  // A line per task, and the rest once every task is done.
+  const logged = frame.tasks === TASKS.length ? LINES.length : frame.tasks
   const waiting = SESSIONS.filter((s) => frame.states[s.id] === 'need')
   const listed = SESSIONS.filter((s) => frame.states[s.id] !== 'need')
   const busy = SESSIONS.filter((s) => frame.states[s.id] === 'work')
@@ -165,7 +168,7 @@ export function HeroDemo() {
                 >
                   {frame.card === 'done' ? (
                     <p>
-                      <b>Claude Code</b> finished in env/brave-otter. 3 files changed, the tests
+                      <b>Claude Code</b> finished in env/brave-otter. 4 files changed, the tests
                       pass.
                     </p>
                   ) : (
@@ -247,7 +250,7 @@ export function HeroDemo() {
               <ul className="win-log">
                 <AnimatePresence initial={false}>
                   {/* The last three, like a log that scrolls. */}
-                  {LINES.slice(Math.max(0, frame.tasks - 3), frame.tasks).map((line) => (
+                  {LINES.slice(Math.max(0, logged - 3), logged).map((line) => (
                     <m.li
                       animate={{ opacity: 1, y: 0 }}
                       initial={{ opacity: 0, y: 8 }}
