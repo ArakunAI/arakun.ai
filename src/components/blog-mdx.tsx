@@ -436,21 +436,25 @@ function loadWidgets() {
 }
 
 /**
- * A post on X, such as one with a video: `<XPost url="…" author="…" handle="…" date="…">text</XPost>`.
- * It shows the post's text and a link first. X's script loads only when the reader presses
- * the button: X can track whoever loads it, so the reader chooses, and the privacy page says so.
+ * A post on X, such as one with a video:
+ * `<XPost url="…" author="…" handle="…" date="…" avatar="/blog/authors/…">text</XPost>`.
+ * It shows the post's text and a play frame first. X's script loads only when the reader presses
+ * play: X can track whoever loads it, so the reader chooses, and the privacy page says so.
  */
 export function XPost({
   url,
   author,
   handle,
   date,
+  avatar,
   action = 'Show the post from X',
   children,
 }: {
   /** The button's label, such as "Play the video from X". */
   action?: string
   author: string
+  /** A square image under public/. Without one the card shows the author's initial. */
+  avatar?: string
   children: ReactNode
   /** As people should read it, such as "November 30, 2026". */
   date: string
@@ -461,11 +465,11 @@ export function XPost({
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle')
   const slot = useRef<HTMLDivElement | null>(null)
   const id = STATUS_ID.exec(url)?.groups?.id
-  const label = state === 'loading' ? 'Loading…' : action
+  const label = state === 'loading' ? 'Loading the player…' : action
 
   const show = async () => {
     const target = slot.current
-    if (!(id && target)) {
+    if (!(id && target) || state === 'loading') {
       return
     }
     setState('loading')
@@ -494,34 +498,59 @@ export function XPost({
       <div className="x-post-slot" ref={slot} tabIndex={-1} />
       {state === 'ready' ? null : (
         <div className="x-post-card">
-          <p className="x-post-by">
-            <span className="x-post-author">{author}</span>{' '}
-            <span className="mono-label">@{handle}</span>
-          </p>
-          <blockquote className="x-post-text">{children}</blockquote>
-          <div className="x-post-foot">
-            {id ? (
-              <button
-                className="x-post-play"
-                disabled={state === 'loading'}
-                onClick={show}
-                type="button"
-              >
-                {label}
-              </button>
-            ) : null}
-            <a href={url} rel="noopener" target="_blank">
-              {state === 'failed' ? 'It did not load. Open it on X' : `Open on X · ${date}`}
-            </a>
-          </div>
-          {id ? (
-            <p className="x-post-note">
-              The button loads X's player, which X may use to track you.
+          <header className="x-post-head">
+            {avatar ? (
+              <img alt="" className="x-post-avatar" height={40} src={avatar} width={40} />
+            ) : (
+              <span aria-hidden="true" className="x-post-avatar">
+                {author.charAt(0)}
+              </span>
+            )}
+            <p className="x-post-by">
+              <span className="x-post-author">{author}</span>
+              <span className="mono-label">@{handle}</span>
             </p>
+            <XMark />
+          </header>
+          <blockquote className="x-post-text">{children}</blockquote>
+          {id ? (
+            <button
+              aria-busy={state === 'loading'}
+              className="x-post-stage"
+              onClick={show}
+              type="button"
+            >
+              <span className="x-post-play">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+                </svg>
+              </span>
+              <span className="x-post-action">{label}</span>
+              <span className="x-post-note">
+                {state === 'failed'
+                  ? 'It did not load. Try again, or open it on X.'
+                  : 'This loads X’s player, which X may use to track you.'}
+              </span>
+            </button>
           ) : null}
+          <footer className="x-post-foot">
+            <time className="mono-label">{date}</time>
+            <a href={url} rel="noopener" target="_blank">
+              Open on X <span aria-hidden="true">↗</span>
+            </a>
+          </footer>
         </div>
       )}
     </figure>
+  )
+}
+
+/** X's logo, drawn as a mark so the card says where the post lives. */
+function XMark() {
+  return (
+    <svg aria-hidden="true" className="x-post-mark" viewBox="0 0 24 24">
+      <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.18h1.7L7.4 4.72H5.58l11.09 14.46Z" />
+    </svg>
   )
 }
 
