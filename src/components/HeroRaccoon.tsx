@@ -10,7 +10,8 @@ const HOLD: Partial<Record<Mood, number>> = { wink: 520, hello: 1150, happy: 100
 const ENTER = 2200
 
 /**
- * The mascot for the home hero, drawn in layers so it can move.
+ * The mascot on the Dynamic Island in the home hero's demo (`HeroDemo`), drawn in layers
+ * so it can move.
  * Fur, mask, nose and eyes shift at different depths toward the pointer.
  * It rises into the hero on load and opens its eyes, then blinks, ducks and
  * peeks on the first pointer move after that, winks on click,

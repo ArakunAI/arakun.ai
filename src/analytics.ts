@@ -128,7 +128,11 @@ export function reopenConsent() {
  * the numbers steady when the markup changes in a redesign. The Pro waitlist sends
  * "pro waitlist joined" from the server (`src/waitlist.ts`).
  */
-export type SiteEvent = 'install command copied' | 'download clicked' | 'section viewed'
+export type SiteEvent =
+  | 'install command copied'
+  | 'download clicked'
+  | 'download link saved'
+  | 'section viewed'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {

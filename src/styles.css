@@ -1180,21 +1180,30 @@ svg {
   mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), #000, transparent);
   transition: opacity 0.4s;
 }
-.hero .copy {
+.hero-in {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--spacing-12);
+  align-items: center;
+  min-height: calc(100svh - 72px);
+  padding-block: var(--spacing-12);
+}
+.hero .copy {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-6);
-  align-items: center;
-  padding-top: var(--spacing-16);
-  text-align: center;
+  align-items: flex-start;
+}
+.hero .display {
+  font-size: clamp(44px, 5.4vw, 76px);
 }
 .hero .eyebrow {
   color: var(--color-accent-ink);
 }
 .hero .sub {
-  max-width: 540px;
-  font-size: var(--text-title);
+  max-width: 520px;
+  font-size: var(--text-lead);
   line-height: var(--leading-snug);
   color: var(--color-text-muted);
 }
@@ -1203,23 +1212,396 @@ svg {
   flex-wrap: wrap;
   gap: var(--spacing-3);
   align-items: center;
-  justify-content: center;
   max-width: 100%;
+}
+.hero .agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  max-width: 520px;
+  padding: 0;
+  list-style: none;
+}
+.hero .agents a {
+  display: inline-block;
+  padding: 2px var(--spacing-3);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.hero .agents a:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-faint);
 }
 .hero .meta {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   color: var(--color-text-faint);
 }
-.hero .peek {
+/* Stacked: the copy centered on top, the demo under it, its top still in the first screen. */
+@media (max-width: 1080px) {
+  .hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: var(--spacing-12);
+  }
+  .hero .copy {
+    align-items: center;
+    text-align: center;
+  }
+  .hero .agents {
+    justify-content: center;
+  }
+  .hero .cta {
+    justify-content: center;
+  }
+}
+
+/* GetArakun: a touch-only device gets the link button instead of the download. */
+.get-desk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: inherit;
+  align-items: center;
+  justify-content: inherit;
+  max-width: 100%;
+}
+.get-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .get-desk {
+    display: none;
+  }
+  .get-touch {
+    display: inline-flex;
+  }
+}
+
+/* HeroDemo: the app at work, in HTML. */
+.demo {
+  margin: 0;
+  container-type: inline-size;
+  animation: rise 0.9s var(--ease) 0.5s both;
+}
+.demo-stage {
   position: relative;
-  width: min(716px, 90vw);
-  /* Only the top of the head shows: the raccoon peeks over the fold. */
-  aspect-ratio: 716 / 430;
-  padding: 48px 8px 0;
-  margin: 0 auto;
+  padding-top: 28px;
+}
+.island {
+  /* The island is black in both themes, as on a real screen, so the raccoon on it keeps
+     its dark-theme colors. */
+  --color-mascot-fur: var(--color-brand-paper);
+  --color-mascot-ink: var(--color-brand-ink);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: min(340px, 78cqi);
+  overflow: hidden;
+  color: var(--color-brand-paper);
+  background: var(--color-brand-ink);
+  border-radius: 22px;
+  box-shadow: var(--shadow-shot);
+  translate: -50% 0;
+}
+.island-bar {
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 var(--spacing-4) 0 var(--spacing-3);
+}
+.island-rk {
+  width: 30px;
+  padding-top: 4px;
+}
+.island .rk .zz {
+  top: -40%;
+  font-size: var(--text-xs);
+}
+.island-dots {
+  display: flex;
+  gap: 6px;
+}
+.island-dots i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-brand-amber);
+  border-radius: var(--radius-full);
+  animation: dot 1.6s ease-in-out infinite;
+}
+.island-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.island-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+.island-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: 0 var(--spacing-4);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}
+.island-card p {
+  padding-top: var(--spacing-1);
+  color: color-mix(in srgb, var(--color-brand-paper) 72%, transparent);
+}
+.island-card b {
+  font-weight: 600;
+  color: var(--color-brand-paper);
+}
+.island-card code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-brand-amber);
+}
+.island-acts {
+  display: flex;
+  gap: var(--spacing-2);
+  justify-content: flex-end;
+  padding-bottom: var(--spacing-3);
+}
+.island-acts span {
+  padding: 2px var(--spacing-3);
+  font-size: var(--text-sm);
+  border: 1px solid color-mix(in srgb, var(--color-brand-paper) 22%, transparent);
+  border-radius: var(--radius-full);
+}
+.island-acts span[data-main='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-brand-amber);
+  border-color: transparent;
+}
+
+.win {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 34% 1fr;
+  height: clamp(360px, 68cqi, 480px);
+  margin-top: 36px;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  background: var(--color-ground);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-shot);
+}
+.win-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--spacing-1);
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--spacing-3);
+  background: var(--color-deep);
+  border-bottom: 1px solid var(--color-line);
+}
+.win-tab {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  padding: 3px var(--spacing-3);
+  color: var(--color-text-faint);
+  border-radius: var(--radius-md);
+}
+.win-tab[data-on='true'] {
+  color: var(--color-text);
+  background: var(--color-raised);
+}
+.win-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  overflow: hidden;
+  background: var(--color-deep);
+  border-right: 1px solid var(--color-line);
+}
+.win-search {
+  padding: 4px var(--spacing-3);
+  color: var(--color-text-faint);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.win-group {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
+.win-head {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+.win-head b {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.win-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: var(--spacing-2);
+  align-items: center;
+  padding: 5px var(--spacing-2);
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+}
+.win-row[data-open='true'] {
+  background: var(--color-raised);
+}
+.win-row .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.win-row .a {
+  grid-column: 2;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.mk {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: var(--radius-full);
+}
+.mk[data-state='work'] {
+  border: 1.5px solid var(--color-line-strong);
+  border-top-color: var(--color-accent);
+  animation: spin 0.9s linear infinite;
+}
+.mk[data-state='need'] {
+  color: var(--color-on-accent);
+  background: var(--color-attention);
+}
+.mk[data-state='done'] {
+  color: var(--color-ground);
+  background: var(--color-success);
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.win-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-width: 0;
+  padding: var(--spacing-4);
+  overflow: hidden;
+}
+.win-ask {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: var(--spacing-2) var(--spacing-3);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.win-tasks {
+  padding: var(--spacing-2);
+  background: var(--color-deep);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.win-tasks ul,
+.win-log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+.win-tasks li {
+  position: relative;
+  padding: 1px var(--spacing-2) 1px 22px;
+  color: var(--color-text-muted);
+  transition: color 0.3s;
+}
+.win-tasks li::before {
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-2);
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  content: '';
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.win-tasks li[data-done='true'] {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+.win-tasks li[data-done='true']::before {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+.win-log li {
+  color: var(--color-text-muted);
+}
+.win-log .v {
+  color: var(--color-text-faint);
+}
+.win-log code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+.win-log .add {
+  color: var(--color-success);
+}
+.win-log .del {
+  color: var(--color-error);
+}
+.win-input {
+  padding: var(--spacing-2) var(--spacing-3);
+  margin-top: auto;
+  color: var(--color-text-faint);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+}
+/* Narrow: the sidebar and the island tell the story; the open session steps out. */
+@container (max-width: 520px) {
+  .win {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+  }
+  .win-side {
+    border-right: 0;
+  }
+  .win-chat {
+    display: none;
+  }
+}
+
 /* Features tour: text beside a capture, the sides swapping each row. */
 .tour {
   display: flex;

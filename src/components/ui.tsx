@@ -118,6 +118,55 @@ export function DownloadButton({
   )
 }
 
+/**
+ * The main way to get Arakun: the download and the install line on a computer. A phone
+ * or tablet can't run either, so it gets a button that shares or copies the download
+ * page's link for later instead. CSS picks one (`.get-touch`), so the first paint is
+ * already right and nothing moves after hydration.
+ */
+export function GetArakun({ platform }: { platform: Platform }) {
+  const celebrate = useCelebrate()
+  const url = `${site.url}/download`
+  return (
+    <>
+      <span className="get-desk">
+        <DownloadButton platform={platform} size="lg" />
+        <InstallLine />
+      </span>
+      <button
+        className="btn get-touch"
+        data-size="lg"
+        data-tone="primary"
+        onClick={async (e) => {
+          const button = e.currentTarget
+          const section = sectionOf(button)
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: `Download ${site.name}`, url })
+              track('download link saved', { method: 'share', section })
+            } catch {
+              // The visitor closed the share sheet.
+            }
+            return
+          }
+          navigator.clipboard?.writeText(url).catch(() => {
+            // The browser can refuse the clipboard; the download page is one tap away in the bar.
+          })
+          track('download link saved', { method: 'copy', section })
+          celebrate(
+            button,
+            { text: 'Link copied. Open it on your computer.', label: 'Copied', tone: 'success' },
+            24
+          )
+        }}
+        type="button"
+      >
+        Send the link to your computer
+      </button>
+    </>
+  )
+}
+
 export function StatusPill({ tone = 'success', label }: { tone?: Tone; label: string }) {
   return (
     <span className="pill" data-tone={tone}>
