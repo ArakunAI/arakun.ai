@@ -389,7 +389,7 @@ const srcSet = (name: string) =>
   `/img/${name}-720.webp 719w, /img/${name}-1440.webp 1438w, /img/${name}.webp 2876w`
 
 // As wide as .wrap's content at most: var(--page) less two gutters.
-const SHOT_SIZES = '(min-width: 1280px) 1152px, 100vw'
+const SHOT_SIZES = '(min-width: 1440px) 1312px, 100vw'
 
 /** Real captures of Arakun v0.23.0 with the demo project of tools/product-shots.sh in the app repo, taken with `arakun dev`. */
 const shots = {
@@ -531,7 +531,7 @@ export function ShotCrop({
             key={mode}
             loading="lazy"
             // The part fills the frame, so the capture is drawn 1/w times as wide.
-            sizes={`(min-width: 1280px) ${Math.round(1152 / w)}px, ${Math.round(100 / w)}vw`}
+            sizes={`(min-width: 1440px) ${Math.round(1312 / w)}px, ${Math.round(100 / w)}vw`}
             src={shot.src}
             srcSet={shot.srcSet}
             suppressHydrationWarning

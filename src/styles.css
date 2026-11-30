@@ -63,7 +63,7 @@
   --tracking-tight: -0.03em;
   --tracking-wide: 0.08em;
 
-  --page: 1280px;
+  --page: 1440px;
   /* Blog posts: the text column, and how far wide figures may run. */
   --measure: 680px;
   --measure-wide: 1080px;
@@ -5586,7 +5586,6 @@ svg {
   grid-template-columns: var(--dx-side) minmax(0, 1fr) var(--dx-toc);
   gap: var(--spacing-12);
   align-items: start;
-  max-width: calc(var(--page) + var(--spacing-24) * 2);
 }
 .dx-side-col,
 .dx-toc-col {
