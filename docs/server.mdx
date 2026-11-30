@@ -121,7 +121,7 @@ Its sessions open in the same tabs, with the same composer, as sessions here. Se
 - A terminal is a shell in that folder on the server. The project commands from Settings run there too.
 - The Changes panel shows that folder's changes. Stage, discard, commit, pull, push and the pull request button run there, with the server's `git` and `gh` logins.
 - The Explorer lists its files, and they open in file tabs (text only). `@` in the composer completes its paths.
-- A file you attach from this computer, such as an image, a log or a PDF, goes to the server with the prompt: up to 5 MB each and 15 MB for one prompt. A relative path still names a file in the server's folder. An older `arakun-server` takes images only.
+- A file you attach from this computer, such as an image, a log or a PDF, goes to the server with the prompt: up to 5 MB each and 15 MB for one prompt. A larger image goes as a smaller copy. A relative path still names a file in the server's folder. An older `arakun-server` takes images only.
 - The [Artifacts tab](/more-tabs#artifacts) shows the pages of the folder's `artifacts/`, and **New artifact** and **Change** start their session on the server.
 - Fork, compact, rewind and `/stage` run on the server. "Continue with" hands the session to another agent on that server.
 - When an agent there needs a login, token or password, it asks with the same [private card](/start-a-session#when-the-agent-needs-a-secret) as in the app, and the phone page shows it too. What you type goes only over an encrypted connection: the relay, Tailscale or https. Over `--reach lan`, the card offers only **Decline**. A sandboxed agent on a server doesn't get the card yet.
@@ -135,7 +135,7 @@ To spread new environments across machines, turn on **Spread new environments** 
 
 ### Add a folder on a server
 
-To add a folder on a server, pick it in the Computers tab and press **Add a folder**. Clone runs that machine's git, with its logins. You can also paste a clone URL in Add project (<kbd>Ctrl+O</kbd>) and pick the item that clones it on the server, such as **Clone owner/app on box**. The new folder opens in its project once the server has it. If the clone fails, a notice says so.
+To add a folder on a server, pick it in the Computers tab and press **Add a folder**. Clone runs that machine's git, with its logins, and puts the repository in the folder that holds most of the server's folders. A folder right under the root, such as a cloud environment's `/work`, holds the clones itself (`/work/<repo>`). You can also paste a clone URL in Add project (<kbd>Ctrl+O</kbd>) and pick the item that clones it on the server, such as **Clone owner/app on box**. The new folder opens in its project once the server has it. If the clone fails, a notice says so.
 
 ### Plugins, skills and MCP servers
 
@@ -171,7 +171,7 @@ With access, **New cloud environment** makes one. The first start takes a few mi
 
 **Sleep after** sets how long a cloud environment may run before it stops: 1, 2, 4 or 8 hours, or **No limit**. Until you choose, your plan's default applies, and the choice marks it. With no limit, a stuck agent can use the month's hours. The phone's Computers screen has the same choice.
 
-A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder.
+A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder. Terminals there run as the same user as the agents, so agents can change what you clone from a terminal.
 
 To let a cloud environment clone your private repositories and push branches, install the Arakun Cloud GitHub App on the repositories you choose, or on your whole account. Your own GitHub account must also be able to read the repository, and write to it for a push. No GitHub token is stored in the environment: Arakun adds a short-lived token for the one repository on each `git` request.
 

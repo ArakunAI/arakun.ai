@@ -146,7 +146,7 @@ Pages an agent makes for you to look at, keep and share: a diagram, a chart, a s
 
 Agents make an artifact on their own when a picture or a page explains better than text: an illustration, a diagram, a chart, a dashboard, a comparison, a report or a deck. A session that may not write files, such as one in plan mode, draws `chart` and `mermaid` blocks in its reply instead.
 
-When an agent writes or edits a page in `artifacts/`, its Write or Edit row in the chat has an **Open artifact** button. It shows the page in the Artifacts tab beside the chat.
+Under the agent's reply, the chat shows a card for each artifact the turn made or changed, with its file name, and its title and description when the page has them. A server's session shows only the file name. **Open** shows the page in the Artifacts tab beside the chat. The Write or Edit row of the file in the steps has an **Open artifact** button too.
 
 For an environment on a [server](/server), the tab shows the pages of that server's `artifacts/` folder. Arakun keeps a copy in its data folder and syncs it every two seconds while the tab is on screen. **New artifact** and **Change** start their session on the server. An older server needs an update first.
 
@@ -158,11 +158,11 @@ Until you share one, pages are served from this computer only, and only the file
 
 Sharing needs an Arakun account, and access is given by hand for now. The first time, Share offers **Request access** and then says where your request stands.
 
-The phone page and the iOS app list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
+The phone page and the iOS and Android apps list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
 
 ### The artifact kit
 
-A page can load Arakun's kit, which draws in two looks: a line drawing and a lit one.
+A page can load Arakun's kit. The **Look** menu in the bar offers eight looks, dark and light. **Custom colors** makes your own from a background, a text and an accent color. Arakun keeps the choice for the project's other artifacts. An artifact can bring its own looks too.
 
 - **Scenes:** animated isometric illustrations in real 3D. Turn them with the mouse, play them or step through them, and save a PNG, an SVG, an animated SVG of the loop or a video from the page's own bar. Where the browser can't draw 3D, a scene still plays as a flat line drawing.
 - **Diagrams** from flowchart text in the `mermaid` syntax. The kit lays out the nodes, edges and group frames itself. Zoom and pan, step through the parts in Guide mode, switch to an isometric drawing, and save an SVG or a PNG.

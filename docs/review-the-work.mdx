@@ -71,6 +71,16 @@ None of them pushes, replies or resolves anything on GitHub.
 It reads GitHub through the `gh` CLI, so install `gh` and sign in first.
 </Note>
 
+## Watch a pull request a session opened
+
+When a turn opens a pull request, the session offers to watch it: press **Watch** above the box, or the Watch chip on the Session tab's pull request card. Arakun then reads the pull request with `gh` about every three minutes.
+
+- New review threads, from a bot such as cubic or from a person, and new failed checks go back to the session as a prompt. Each goes once, and only while the session is idle.
+- The agent fixes them, commits and pushes to the pull request's branch. It doesn't reply to or resolve anything on GitHub. It lists what it did with each thread.
+- After three rounds of failed checks in a row, the agent says so once and leaves them to you, until the checks pass or you write to the session.
+
+Watching another pull request replaces the watch. The watch ends when the pull request is merged or closed, or when you click **Watching** on the card. A session on a server can't watch a pull request.
+
 ## After the merge
 
 Once an environment's pull request is merged, Arakun archives it: its open review threads are resolved, its notifications are marked read, and its sessions from before the merge are archived. Turn this off in Settings › Branches › Archive after merge.

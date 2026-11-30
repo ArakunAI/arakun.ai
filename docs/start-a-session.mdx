@@ -49,6 +49,7 @@ The menu next to the composer lists the models of the agent in use, its reasonin
 - <kbd>Enter</kbd> sends. <kbd>Shift+Enter</kbd> adds a line.
 - <kbd>Up</kbd> on an empty composer recalls earlier prompts.
 - Paste or drop files to attach them, or press **+** to pick files in the system's file picker. They wait above the text, images as pictures and other files as chips. A click opens one beside the chat, and the cross takes it out. Images go along as images, other files as `@` mentions.
+- An image over 5 MB, or more than 1568 pixels on its long side, goes to the agent as a smaller copy, since the API refuses larger images. The file you attached doesn't change, and its path stays in the prompt. Arakun keeps the copies for a week in `cache/images` in its data folder.
 - In a Claude Code session, an attached PDF goes to Claude as a document, so Claude reads it directly. It waits above the text as a chip with its name. A PDF over 24 MB is not sent. Other agents get the PDF as an `@` mention.
 
 </Step>
