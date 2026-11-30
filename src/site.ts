@@ -80,7 +80,7 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-11-30',
+    updated: '2026-11-22',
     num: '01',
     label: 'Features',
     tab: 'Features: many coding agents in one window · Arakun',
