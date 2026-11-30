@@ -63,47 +63,6 @@ function Stat({
   )
 }
 
-const WORKTREES = [
-  { branch: 'env/brave-otter', agent: 'Claude Code', task: 'Rate limit POST /shorten' },
-  { branch: 'env/quiet-heron', agent: 'Codex', task: 'Fix the flaky upload test' },
-  { branch: 'env/slow-lynx', agent: 'OpenCode', task: 'Dark mode for settings' },
-]
-
-/**
- * One repository, a worktree per session. The branches draw themselves as the section
- * scrolls in (CSS scroll timeline); without one they are simply drawn.
- */
-export function WorktreeScene() {
-  return (
-    <div aria-hidden="true" className="wt">
-      <div className="wt-main">
-        <span className="wt-repo">shortlink</span>
-        <code>main</code>
-      </div>
-      <svg
-        aria-hidden="true"
-        className="wt-lines"
-        preserveAspectRatio="none"
-        role="presentation"
-        viewBox="0 0 100 300"
-      >
-        <path d="M0 150 C 50 150, 50 50, 100 50" pathLength={1} />
-        <path d="M0 150 L 100 150" pathLength={1} />
-        <path d="M0 150 C 50 150, 50 250, 100 250" pathLength={1} />
-      </svg>
-      <ul className="wt-trees">
-        {WORKTREES.map((tree, i) => (
-          <li key={tree.branch} style={{ '--i': i } as CSSProperties}>
-            <code>{tree.branch}</code>
-            <span className="t">{tree.task}</span>
-            <span className="a">{tree.agent}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /** Bars that grow as the section scrolls in; the numbers are the benchmark post's. */
 export function SpeedBars({
   title,
