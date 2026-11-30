@@ -108,6 +108,9 @@
     [data-show] {
       display: none;
     }
+    body[data-stage='loading'] .always {
+      display: none;
+    }
     body[data-stage='loading'] [data-show~='loading'],
     body[data-stage='intro'] [data-show~='intro'],
     body[data-stage='vote'] [data-show~='vote'],
@@ -287,6 +290,52 @@
       padding-top: 22px;
       margin-top: 32px;
       border-top: 1px solid var(--line);
+    }
+    /* Three big reaction buttons: heart, raccoon, like. */
+    .reacts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .react {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 8px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--raised);
+      color: var(--text);
+      font: 500 15px 'Geist', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.12s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .react svg {
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .react:active {
+      transform: scale(0.94);
+    }
+    .react.pop {
+      border-color: var(--accent);
+      animation: pop 0.3s var(--ease);
+    }
+    .fly svg,
+    .fly img {
+      width: 30px;
+      height: 30px;
+      fill: var(--accent);
+      stroke: none;
     }
     .chips {
       display: flex;
@@ -548,15 +597,6 @@
             </li>
           </ol>
           <p id="status" role="status"></p>
-          <div class="block" id="reactions">
-            <h2>React while you watch</h2>
-            <p class="hint">Your reactions fly across the slides on stream.</p>
-            <div class="chips">
-              <button class="chip react" data-kind="need">I need this</button>
-              <button class="chip react" data-kind="wow">Wow</button>
-              <button class="chip react" data-kind="more">Show me more</button>
-            </div>
-          </div>
         </section>
 
         <section data-show="agents">
@@ -593,10 +633,20 @@
           </p>
         </section>
 
-        <section data-show="agents thanks">
+        <!-- Reactions and questions are open the whole talk, whatever the stage. -->
+        <section class="always">
+          <div class="block">
+            <h2>React</h2>
+            <p class="hint">Tap as much as you like. It flies across the stream.</p>
+            <div class="reacts">
+              <button class="react" data-kind="heart" type="button" aria-label="Send a heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Heart</span></button>
+              <button class="react" data-kind="raccoon" type="button" aria-label="Send a raccoon"><img src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="" width="34" height="34"><span>Raccoon</span></button>
+              <button class="react" data-kind="like" type="button" aria-label="Send a like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 16.9 20H7"/></svg><span>Like</span></button>
+            </div>
+          </div>
           <form class="block" id="ask-form">
             <h2>Ask Rik something</h2>
-            <p class="hint">Or tell us what would stop you from using it. Only Rik sees it.</p>
+            <p class="hint">Or tell us what would stop you from using it. It can show on the stream.</p>
             <label class="sr" for="ask">Your question</label>
             <textarea
               id="ask"
@@ -837,12 +887,12 @@
         })
       )
 
-      // One reaction per phone every 1.5 seconds; the Worker refuses faster ones anyway.
+      // One reaction per phone every 0.7 seconds; the Worker refuses faster ones anyway.
       let lastReact = 0
       document.querySelectorAll('.react').forEach((b) =>
         b.addEventListener('click', () => {
           const now = Date.now()
-          if (now - lastReact < 1500) {
+          if (now - lastReact < 700) {
             return
           }
           lastReact = now
@@ -852,7 +902,7 @@
           const r = b.getBoundingClientRect(),
             fly = document.createElement('span')
           fly.className = 'fly'
-          fly.textContent = '+1'
+          fly.appendChild(b.querySelector('svg, img').cloneNode(true))
           fly.style.left = r.left + r.width / 2 + 'px'
           fly.style.top = r.top - 6 + 'px'
           document.body.appendChild(fly)

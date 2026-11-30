@@ -9,7 +9,7 @@
   The OBS browser source for the Demo Day talk (demo.arakun.dev/overlay?key=…).
   Drawn on a 3840 x 2160 canvas and scaled to the source, so set the source to 3840 x 2160
   (or any 16:9 size). Everything is see-through except what the presenter window turns on:
-  - the current slide, over the whole screen ("Slides on stream", or O);
+  - the current slide, over the whole screen and above everything else ("Slides on stream", or O);
   - the QR card, bottom right ("QR on stream");
   - one question from the page, bottom left ("Show on stream" next to it);
   - reactions from the page, rising up the right side, always.
@@ -23,7 +23,8 @@
   #canvas { position: fixed; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0;
             font-family: "Geist", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
 
-  #slides { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0;
+  /* The slides cover everything else while they are on: cards and reactions wait underneath. */
+  #slides { position: absolute; inset: 0; z-index: 10; width: 100%; height: 100%; border: 0; opacity: 0;
             transition: opacity .35s var(--ease); pointer-events: none; }
   body.on #slides { opacity: 1; }
 
@@ -46,14 +47,16 @@
 
   /* Reactions rise up the right side, above the QR card's height. */
   #reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .rx { position: absolute; bottom: -120px; padding: 22px 40px; border-radius: 20px; background: var(--card);
-        border: 3px solid var(--accent); color: var(--accent); font: 600 52px "Geist", sans-serif; white-space: nowrap;
+  .rx { position: absolute; bottom: -180px; width: 150px; height: 150px; border-radius: 50%; background: var(--card);
+        border: 3px solid var(--accent); display: grid; place-items: center;
         animation: rx 3.6s var(--ease) forwards; }
+  .rx svg { width: 84px; height: 84px; fill: var(--accent); }
+  .rx img { width: 96px; height: 96px; }
   @keyframes rx {
-    0% { transform: translate(0, 0) scale(.8); opacity: 0; }
-    12% { transform: translate(0, -180px) scale(1); opacity: 1; }
+    0% { transform: translate(0, 0) scale(.6) rotate(0); opacity: 0; }
+    12% { transform: translate(0, -180px) scale(1.05) rotate(var(--tilt)); opacity: 1; }
     75% { opacity: 1; }
-    100% { transform: translate(var(--dx), -1250px) scale(1); opacity: 0; }
+    100% { transform: translate(var(--dx), -1300px) scale(1) rotate(calc(var(--tilt) * -1)); opacity: 0; }
   }
 
   #missing { position: absolute; left: 120px; top: 120px; font: 600 64px "Geist", sans-serif; }
@@ -95,30 +98,50 @@
   frame.id = 'slides';
   frame.title = 'Slides';
   frame.src = '/deck?embed&key=' + encodeURIComponent(key);
-  canvas.prepend(frame);
+  canvas.append(frame);
 
   let state = { on: false, slide: 0, qr: false, question: null };
   // The deck listens for this and moves to the slide without its own controls.
   const sendSlide = () => frame.contentWindow && frame.contentWindow.postMessage({ type: 'arakun-deck', slide: state.slide }, location.origin);
   frame.addEventListener('load', sendSlide);
 
+  // The question card shows the question the presenter pinned; otherwise, while auto is on,
+  // each new question from the page for 10 seconds, one after the other.
   const questionCard = document.getElementById('question');
-  let shownQuestion = 0;
+  const questionText = document.getElementById('question-text');
+  const queue = [];
+  let shown = null;        // { id, text } on the card now
+  let shownUntil = 0;      // when an auto question leaves the card
+  const AUTO_MS = 10000;
+
+  function show(q) {
+    if (shown && q && shown.id === q.id) return;
+    const swap = Boolean(shown);
+    questionCard.classList.remove('show');
+    shown = q;
+    if (!q) return;
+    // Slide the old one out first, then the new one in.
+    setTimeout(() => { if (shown === q) { questionText.textContent = q.text; questionCard.classList.add('show'); } }, swap ? 450 : 0);
+  }
+
+  function tickQuestions() {
+    if (state.question) { show(state.question); return; }  // pinned wins
+    if (shown && Date.now() < shownUntil && !shown.pinned) return;
+    const next = queue.shift();
+    if (next) { shownUntil = Date.now() + AUTO_MS; show(next); }
+    else if (shown) show(null);
+  }
+
   function apply(next) {
     if (next.slide !== state.slide) { state = next; sendSlide(); }
+    // A pinned question was taken off: let the queue continue at once.
+    if (state.question && !next.question) shownUntil = 0;
     state = next;
+    if (state.question) state.question.pinned = true;
     // Boolean(): toggle() with undefined flips the class on every poll, which flashes in OBS.
     document.body.classList.toggle('on', Boolean(state.on));
     document.getElementById('qr').classList.toggle('show', Boolean(state.qr));
-    const q = state.question;
-    if (q && q.id !== shownQuestion) {
-      // A new question: slide the old one out first, then the new one in.
-      questionCard.classList.remove('show');
-      setTimeout(() => { document.getElementById('question-text').textContent = q.text; questionCard.classList.add('show'); }, shownQuestion ? 450 : 0);
-    } else if (!q) {
-      questionCard.classList.remove('show');
-    }
-    shownQuestion = q ? q.id : 0;
+    tickQuestions();
   }
 
   // Twice a second, so a toggle shows on stream within half a second.
@@ -130,33 +153,47 @@
   }
   pollOverlay();
   setInterval(pollOverlay, 500);
+  setInterval(tickQuestions, 500);
 
-  // Reactions: the first answer only says where the list ends; later ones bring what is new.
-  const LABEL = { need: 'I need this', wow: 'Wow', more: 'Show me more' };
+  // Reactions as icon bubbles rising up the right side.
+  const ICONS = {
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    like: '<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 16.9 20H7z"/></svg>',
+    raccoon: '<img src="https://doop.arakun.dev/a/aLt0-FPXqF.svg" alt="">',
+  };
   const layer = document.getElementById('reactions');
-  let since = -1;
-  async function pollReactions() {
+  function bubble(kind, i) {
+    setTimeout(() => {
+      if (layer.childElementCount > 40) return;
+      const el = document.createElement('div');
+      el.className = 'rx rx-' + kind;
+      el.innerHTML = ICONS[kind] || ICONS.heart;
+      el.style.left = (3040 + Math.random() * 420) + 'px';
+      el.style.setProperty('--dx', (Math.random() * 220 - 110) + 'px');
+      el.style.setProperty('--tilt', (Math.random() * 30 - 15) + 'deg');
+      // Start above the QR card while it is up, so they never cross it.
+      el.style.bottom = state.qr ? '760px' : '-180px';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3700);
+    }, i * 120);
+  }
+
+  // The feed: the first answer only says where the lists end; later ones bring what is new.
+  let rSince = -1, qSince = -1;
+  async function pollFeed() {
     try {
-      const r = await fetch('/api/results' + (since >= 0 ? '?since=' + since : ''), { cache: 'no-store' });
+      const q = rSince < 0 ? '' : '?r=' + rSince + '&q=' + qSince;
+      const r = await fetch('/api/feed' + q, { cache: 'no-store' });
       if (!r.ok) return;
       const data = await r.json();
-      (data.reactions || []).slice(-16).forEach((x, i) => setTimeout(() => {
-        if (layer.childElementCount > 24) return;
-        const el = document.createElement('div');
-        el.className = 'rx';
-        el.textContent = LABEL[x.kind] || 'Wow';
-        el.style.left = (2900 + Math.random() * 380) + 'px';
-        el.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-        // Start above the QR card while it is up, so they never cross it.
-        el.style.bottom = state.qr ? '760px' : '-120px';
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 3700);
-      }, i * 200));
-      since = data.lastReaction || 0;
+      (data.reactions || []).slice(-30).forEach((x, i) => bubble(x.kind, i));
+      (data.questions || []).forEach(x => queue.push(x));
+      rSince = data.lastReaction || 0;
+      qSince = data.lastQuestion || 0;
     } catch (e) { /* try again next round */ }
   }
-  pollReactions();
-  setInterval(pollReactions, 1500);
+  pollFeed();
+  setInterval(pollFeed, 1000);
 })();
 </script>
 </body>
