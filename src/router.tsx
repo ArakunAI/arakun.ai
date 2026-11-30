@@ -10,12 +10,15 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import { createRouter as createTanStackRouter, ErrorComponent } from '@tanstack/react-router'
 import { setupAnalytics } from './analytics'
 import { routeTree } from './routeTree.gen'
+import { pageTransition } from './view-transition'
 
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
+    // Each page change moves by where it goes. The motion is in styles.css.
+    defaultViewTransition: pageTransition(),
     defaultErrorComponent: RouteError,
     // PostHog's settings are Worker vars: read during SSR, handed to the browser here.
     dehydrate: () => ({ posthog: getPostHogBrowserConfig() }),
