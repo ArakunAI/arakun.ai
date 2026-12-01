@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types'
-import type { ComponentProps, ReactNode } from 'react'
-import { useRef, useState } from 'react'
-import { AppMock, BeforeAfter, Tabs, Terminal, Video } from '#/components/blog-figures'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
+import type * as Figures from '#/components/blog-figures'
 import type { RevealHooks } from '#/components/use-reveal'
 import { order, useReveal } from '#/components/use-reveal'
 import { site } from '#/site'
@@ -625,6 +625,56 @@ function Table(props: ComponentProps<'table'>) {
     </div>
   )
 }
+
+let figures: typeof Figures | undefined
+
+/**
+ * Loads the code of AppMock, Terminal and the other figures. Only a post that uses one
+ * needs it, so the post route calls this for such a post (`figures` in its metadata).
+ */
+export const loadFigures = () =>
+  import('#/components/blog-figures').then((module) => {
+    figures = module
+    return module
+  })
+
+const lazyFigures = {
+  AppMock: lazy(() => loadFigures().then((module) => ({ default: module.AppMock }))),
+  BeforeAfter: lazy(() => loadFigures().then((module) => ({ default: module.BeforeAfter }))),
+  Tabs: lazy(() => loadFigures().then((module) => ({ default: module.Tabs }))),
+  Terminal: lazy(() => loadFigures().then((module) => ({ default: module.Terminal }))),
+  Video: lazy(() => loadFigures().then((module) => ({ default: module.Video }))),
+}
+
+/**
+ * A figure that renders at once when `loadFigures` has run, as the route's loader does.
+ * A page React hydrates before then keeps the server's markup until the code arrives.
+ * The Suspense is there in both cases, so the server's markup and the client's match.
+ */
+function FigureSlot({ name, props }: { name: keyof typeof lazyFigures; props: object }) {
+  const Ready = (figures?.[name] ?? lazyFigures[name]) as ComponentType<object>
+  return (
+    <Suspense>
+      <Ready {...props} />
+    </Suspense>
+  )
+}
+
+const AppMock = (props: ComponentProps<typeof Figures.AppMock>) => (
+  <FigureSlot name="AppMock" props={props} />
+)
+const BeforeAfter = (props: ComponentProps<typeof Figures.BeforeAfter>) => (
+  <FigureSlot name="BeforeAfter" props={props} />
+)
+const Tabs = (props: ComponentProps<typeof Figures.Tabs>) => (
+  <FigureSlot name="Tabs" props={props} />
+)
+const Terminal = (props: ComponentProps<typeof Figures.Terminal>) => (
+  <FigureSlot name="Terminal" props={props} />
+)
+const Video = (props: ComponentProps<typeof Figures.Video>) => (
+  <FigureSlot name="Video" props={props} />
+)
 
 export const mdxComponents: MDXComponents = {
   a: Anchor,

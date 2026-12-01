@@ -11,7 +11,7 @@ import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
-import { authors, categories, postTabTitle, slugify } from '../src/blog-data'
+import { authors, categories, figureNames, postTabTitle, slugify } from '../src/blog-data'
 import { site } from '../src/site'
 import { artNames } from './og-art'
 
@@ -143,6 +143,14 @@ interface MockStep {
   what: string
 }
 
+interface MockSession {
+  agent: string
+  state: 'work' | 'need' | 'done'
+  title: string
+}
+
+const sessionState = { work: 'working', need: 'needs you', done: 'done' }
+
 interface TermLine {
   cmd?: string
   out?: string
@@ -174,6 +182,15 @@ const asMarkdown: MarkdownRenderers = {
           `- ${step.verb} \`${step.what}\`${step.add ? ` +${step.add}` : ''}${step.del ? ` −${step.del}` : ''}${step.note ? ` (${step.note})` : ''}`
       ),
       ...(a.notify ? ['', `${a.agent} ${a.notify}`] : []),
+      ...((a.sessions as MockSession[] | undefined)?.length
+        ? [
+            '',
+            'Other sessions:',
+            ...(a.sessions as MockSession[]).map(
+              (s) => `- ${s.title} (${s.agent}, ${sessionState[s.state]})`
+            ),
+          ]
+        : []),
       ...(a.caption ? ['', `*${a.caption}*`] : []),
     ].join('\n'),
   BarChart: (a, _children) =>
@@ -216,9 +233,10 @@ const asMarkdown: MarkdownRenderers = {
   Tabs: (a, children) => `Tabs: ${(a.labels as string[]).join(', ')}\n\n${children}`,
   Terminal: (a) =>
     [
-      '```sh',
+      // Four backticks, so output that holds a ``` fence stays inside the block.
+      '````sh',
       ...(a.lines as TermLine[]).map((line) => (line.cmd ? `$ ${line.cmd}` : (line.out ?? ''))),
-      '```',
+      '````',
       ...(a.caption ? ['', `*${a.caption}*`] : []),
     ].join('\n'),
   Video: (a) => `[Video: ${a.label}](${a.src})${a.caption ? `\n\n*${a.caption}*` : ''}`,
@@ -354,6 +372,16 @@ async function readPost(root: string, name: string) {
     .filter((node): node is Heading => node.type === 'heading' && node.depth === 2)
     .map((node) => ({ id: String(node.data?.hProperties?.id), text: textOf(node) }))
 
+  let figures = false
+  visit(tree, (node) => {
+    if (
+      (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') &&
+      (figureNames as readonly (string | null)[]).includes(node.name)
+    ) {
+      figures = true
+    }
+  })
+
   const body = md(flatten(tree.children, file))
   const words = body.match(WORD)?.length ?? 0
   return {
@@ -369,6 +397,7 @@ async function readPost(root: string, name: string) {
       authors: fm.authors,
       categories: fm.categories,
       featured: fm.featured === true,
+      figures,
       draft: fm.draft === true,
       readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
       toc,

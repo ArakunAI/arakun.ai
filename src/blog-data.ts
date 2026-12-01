@@ -96,6 +96,12 @@ export const categories = {
 /** A post's <title>: its search title, then the site's name. The build keeps it to 60 characters. */
 export const postTabTitle = (title: string) => `${title} · ${site.name}`
 
+/**
+ * The post components whose code loads only with a post that uses one
+ * (src/components/blog-figures.tsx). The build marks such a post (`figures` in vite/blog.ts).
+ */
+export const figureNames = ['AppMock', 'BeforeAfter', 'Tabs', 'Terminal', 'Video'] as const
+
 export type AuthorId = keyof typeof authors
 export type CategoryId = keyof typeof categories
 
