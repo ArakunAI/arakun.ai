@@ -301,7 +301,7 @@ const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const oneLine = (value: string, max: number) => value.replace(SPACES, ' ').slice(0, max)
 
 /** A data request says what it wants in its answers; only a correction needs words. */
-export const messageRequired = (topic: TopicId, kind: RequestKind | null) =>
+export const messageRequired = (topic: TopicId | null, kind: RequestKind | null) =>
   topic !== 'privacy' || kind === 'correct'
 
 /** The ids of the data areas a request of this kind can name. */

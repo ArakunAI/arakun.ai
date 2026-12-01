@@ -285,7 +285,7 @@ function answer(stepId: ChoiceStep, value: string, draft: Draft): Partial<Draft>
 
 function messageProblem(draft: Draft): string | null {
   const { length } = draft.message.trim()
-  if (length === 0 && messageRequired(draft.topic ?? 'help', draft.kind)) {
+  if (length === 0 && messageRequired(draft.topic, draft.kind)) {
     return contactErrors.message
   }
   return length > MAX_MESSAGE ? contactErrors.long : null
@@ -1467,30 +1467,27 @@ export function InlineContact({
 }) {
   const [own, setOwn] = useState<TopicId | null>(null)
   const current = open === undefined ? own : open
-  const change = onOpen ?? setOwn
-  const setOpen = (topic: TopicId | null) => {
-    // Closed after a link opened it: drop the hash, so the next click on the link opens it again.
-    if (topic === null && id && location.hash === `#${id}`) {
-      history.replaceState(history.state, '', location.pathname + location.search)
-    }
-    change(topic)
-  }
+  const setOpen = onOpen ?? setOwn
   const formId = useId()
   const only = actions.length === 1 ? actions[0].topic : null
 
+  // An address ending in #<id> opens the form on load. A click on a link to it opens it too,
+  // even when the address already ends in it and no hashchange fires, as after a close.
   useEffect(() => {
     if (!(id && only)) {
       return
     }
-    const onHash = () => {
-      if (location.hash === `#${id}`) {
-        change(only)
+    if (location.hash === `#${id}`) {
+      setOpen(only)
+    }
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
+        setOpen(only)
       }
     }
-    onHash()
-    addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
-  }, [id, only, change])
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [id, only, setOpen])
 
   return (
     <section className="ct-inline" data-section="contact-inline" id={id}>
