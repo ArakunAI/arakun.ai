@@ -549,7 +549,7 @@ svg {
 .sn .brand:hover img {
   transform: rotate(-8deg) scale(1.06);
 }
-.sn nav {
+.sn .wrap nav {
   display: flex;
   gap: var(--spacing-2);
   align-items: center;
@@ -559,7 +559,7 @@ svg {
 }
 /* Each link is a pill. The active one fills in and makes room for its dot, so the
    dot sits inside the pill instead of in the gap next to the previous link. */
-.sn nav a {
+.sn .wrap nav a {
   position: relative;
   padding: var(--spacing-1) var(--spacing-3);
   border: 1px solid transparent;
@@ -570,17 +570,17 @@ svg {
     border-color 0.2s,
     padding 0.3s var(--ease);
 }
-.sn nav a:hover {
+.sn .wrap nav a:hover {
   color: var(--color-text);
   background: var(--color-raised);
 }
-.sn nav a[data-status='active'] {
+.sn .wrap nav a[data-status='active'] {
   padding-left: calc(var(--spacing-3) + 6px + var(--spacing-2));
   color: var(--color-text);
   background: var(--color-raised);
   border-color: var(--color-line-strong);
 }
-.sn nav a::before {
+.sn .wrap nav a::before {
   position: absolute;
   top: 50%;
   left: var(--spacing-3);
@@ -597,7 +597,7 @@ svg {
     opacity 0.2s,
     transform 0.3s cubic-bezier(0.3, 1.6, 0.4, 1);
 }
-.sn nav a[data-status='active']::before {
+.sn .wrap nav a[data-status='active']::before {
   opacity: 1;
   transform: scale(1);
 }
@@ -645,11 +645,11 @@ svg {
   transform: rotate(30deg);
 }
 /* As the bar narrows, links that the footer also has step out first, so Download always
-   fits: About, Contact and Changelog, then Docs, then Pro and GitHub, then Blog. */
+   fits: About, Contact and Changelog, then Docs. Phones get the menu instead. */
 @media (max-width: 1024px) {
-  .sn nav .cl,
-  .sn nav .ab,
-  .sn nav .co {
+  .sn .wrap nav .cl,
+  .sn .wrap nav .ab,
+  .sn .wrap nav .co {
     display: none;
   }
 }
@@ -658,47 +658,176 @@ svg {
     display: none;
   }
 }
+/* The raccoon comes back while the menu covers the hero. */
+.sn[data-hero='true'][data-menu='true'] .mark {
+  width: 28px;
+  margin-right: 7px;
+  opacity: 1;
+  transform: none;
+}
+
+/* Menu button: two bars that cross into an X. Only on narrow screens. */
+.sn .mb {
+  position: relative;
+  display: none;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  transition: background 0.2s;
+}
+.sn .mb:hover {
+  background: var(--color-line);
+}
+.sn .mb span {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: var(--radius-full);
+  transition:
+    top 0.2s var(--ease) 0.15s,
+    transform 0.3s var(--spring);
+}
+.sn .mb span:first-child {
+  top: 14px;
+}
+.sn .mb span:last-child {
+  top: 21px;
+}
+.sn[data-menu='true'] .mb span {
+  top: 17.5px;
+  transition:
+    top 0.2s var(--ease),
+    transform 0.35s var(--spring) 0.15s;
+}
+.sn[data-menu='true'] .mb span:first-child {
+  transform: rotate(45deg);
+}
+.sn[data-menu='true'] .mb span:last-child {
+  transform: rotate(-45deg);
+}
+
+/* SiteNav menu: covers the screen below the bar, which stays on top with the X. */
+.sm {
+  position: fixed;
+  inset: 73px 0 0;
+  z-index: 9;
+  display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  padding: var(--spacing-2) var(--gutter) calc(var(--spacing-8) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-ground);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.45s var(--ease),
+    visibility 0s 0.45s;
+}
+.sm[data-open='true'] {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.5s var(--ease);
+}
+html:has(.sm[data-open='true']) {
+  overflow: hidden;
+}
+.sm nav {
+  display: flex;
+  flex-direction: column;
+}
+.sm nav a {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: baseline;
+  padding: var(--spacing-3) 0;
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  border-bottom: 1px solid var(--color-line);
+}
+.sm .n {
+  width: 2ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-text-faint);
+  letter-spacing: 0;
+}
+.sm nav a[data-status='active'] .n {
+  color: var(--color-accent-ink);
+}
+.sm nav a[data-status='active']::after {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  content: '';
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+.sm nav a:active {
+  color: var(--color-accent-ink);
+}
+.sm .foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  align-items: center;
+  padding-top: var(--spacing-8);
+  margin-top: auto;
+}
+.sm .foot .btn {
+  height: 44px;
+  font-size: var(--text-xl);
+}
+.sm .foot .mono-label {
+  margin-left: auto;
+}
+/* Rows rise in one after another on open, and drop back together on close. */
+.sm nav a,
+.sm .foot {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+}
+.sm[data-open='true'] nav a,
+.sm[data-open='true'] .foot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s calc(0.08s + var(--i) * 0.04s),
+    transform 0.5s var(--ease) calc(0.08s + var(--i) * 0.04s);
+}
+
+/* Phones: every link moves into the menu, and the bar keeps the theme and the button. */
 @media (max-width: 640px) {
   .sn .wrap {
     gap: var(--spacing-3);
   }
-  .sn .tt {
-    margin-right: 0;
+  .sn .brand {
+    margin-right: auto;
   }
-  .sn nav {
-    gap: 0;
-    font-size: var(--text-md);
-  }
-  .sn nav a {
-    padding-inline: var(--spacing-2);
-  }
-  .sn nav a[data-status='active'] {
-    padding-left: calc(var(--spacing-2) + 6px + var(--spacing-2) - 2px);
-  }
-  .sn nav a::before {
-    left: var(--spacing-2);
-  }
-  .sn nav .pro,
+  .sn .wrap nav,
+  .sn .ctas,
   .sn .gh {
     display: none;
   }
-  .sn .ctas .btn {
-    height: 36px;
-    padding-inline: var(--spacing-3);
-    font-size: var(--text-md);
-  }
-}
-@media (max-width: 420px) {
-  .sn .wrap {
-    gap: var(--spacing-2);
-  }
-  .sn nav .bl {
-    display: none;
-  }
-}
-/* The smallest phones keep the theme the system picked. */
-@media (max-width: 380px) {
   .sn .tt {
+    margin-right: calc(var(--spacing-1) - var(--spacing-3));
+  }
+  .sn .mb {
+    display: block;
+  }
+}
+@media (min-width: 641px) {
+  .sm {
     display: none;
   }
 }

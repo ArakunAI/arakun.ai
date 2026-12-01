@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { DOCS_PATH, docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
 import { site } from '#/site'
@@ -32,74 +33,173 @@ export function SiteNav() {
 
   const amberInView = useAmberInView(pathname)
 
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+
+  // A new page closes the menu. Links to the page you are on close it themselves.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger, not an input.
+  useEffect(() => setMenuOpen(false), [pathname])
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return
+    }
+    // The menu covers the page, so the page must not take focus or clicks behind it.
+    const behind = document.querySelectorAll('main, .sf')
+    for (const el of behind) {
+      el.setAttribute('inert', '')
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    // Turning a tablet sideways can bring back the full bar, which has no menu button.
+    const wide = matchMedia('(min-width: 641px)')
+    const onWide = () => wide.matches && setMenuOpen(false)
+    addEventListener('keydown', onKey)
+    wide.addEventListener('change', onWide)
+    return () => {
+      for (const el of behind) {
+        el.removeAttribute('inert')
+      }
+      removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', onWide)
+    }
+  }, [menuOpen])
+
   return (
-    <header className="sn" data-hero={heroInView}>
-      <div className="wrap">
-        <Link className="brand" to="/">
-          <span className="mark">
-            <img alt="" height={28} src="/brand/app-icon.svg" width={28} />
+    <>
+      <header className="sn" data-hero={heroInView} data-menu={menuOpen}>
+        <div className="wrap">
+          <Link className="brand" to="/">
+            <span className="mark">
+              <img alt="" height={28} src="/brand/app-icon.svg" width={28} />
+            </span>
+            <span>{site.name}</span>
+          </Link>
+          <nav aria-label="Main">
+            <Link to="/features">Features</Link>
+            <Link className="pro" to="/pro">
+              Pro
+            </Link>
+            <Link className="bl" to="/blog">
+              Blog
+            </Link>
+            <Link className="cl" to="/changelog">
+              Changelog
+            </Link>
+            <Link className="ab" to="/about">
+              About
+            </Link>
+            <Link className="co" to="/contact">
+              Contact
+            </Link>
+          </nav>
+          {onDocs ? (
+            <button
+              aria-label="Search the docs"
+              className="sn-search"
+              onClick={() => window.dispatchEvent(new Event(OPEN_DOCS_SEARCH))}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="18"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+              </svg>
+            </button>
+          ) : null}
+          <ThemeToggle />
+          <span className="ctas">
+            <SiteLink className="btn docs" data-tone="ghost" href={docPath('index')}>
+              Docs
+            </SiteLink>
+            {/* One amber button per view: this one turns amber only when the page shows none. */}
+            <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
+              Download
+            </ButtonLink>
           </span>
-          <span>{site.name}</span>
-        </Link>
-        <nav aria-label="Main">
-          <Link to="/features">Features</Link>
-          <Link className="pro" to="/pro">
-            Pro
-          </Link>
-          <Link className="bl" to="/blog">
-            Blog
-          </Link>
-          <Link className="cl" to="/changelog">
-            Changelog
-          </Link>
-          <Link className="ab" to="/about">
-            About
-          </Link>
-          <Link className="co" to="/contact">
-            Contact
-          </Link>
-        </nav>
-        {onDocs ? (
+          <a className="gh" href={site.githubUrl}>
+            <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
+              <title>arakun on GitHub</title>
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+          </a>
           <button
-            aria-label="Search the docs"
-            className="sn-search"
-            onClick={() => window.dispatchEvent(new Event(OPEN_DOCS_SEARCH))}
+            aria-controls="site-menu"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="mb"
+            onClick={() => setMenuOpen((o) => !o)}
+            ref={menuButton}
             type="button"
           >
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="18"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              width="18"
-            >
-              <path d="m21 21-4.34-4.34" />
-              <circle cx="11" cy="11" r="8" />
-            </svg>
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
           </button>
-        ) : null}
-        <ThemeToggle />
-        <span className="ctas">
-          <SiteLink className="btn docs" data-tone="ghost" href={docPath('index')}>
-            Docs
-          </SiteLink>
-          {/* One amber button per view: this one turns amber only when the page shows none. */}
-          <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
-            Download
-          </ButtonLink>
-        </span>
-        <a className="gh" href={site.githubUrl}>
-          <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
-            <title>arakun on GitHub</title>
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-          </svg>
+        </div>
+      </header>
+      {/* A sibling, not a child: the bar's entrance animation would make it the box the
+          fixed menu is sized against. */}
+      <MobileMenu close={() => setMenuOpen(false)} open={menuOpen} />
+    </>
+  )
+}
+
+const MENU_LINKS = [
+  { to: '/features', label: 'Features' },
+  { to: '/pro', label: 'Pro' },
+  { to: '/download', label: 'Download' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/changelog', label: 'Changelog' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+] as const
+
+const nr = (i: number) => String(i + 1).padStart(2, '0')
+
+/**
+ * The full-screen menu for narrow screens. It stays in the page while closed, so it can
+ * animate both ways; `inert` keeps it out of reach until it opens.
+ */
+function MobileMenu({ open, close }: { open: boolean; close: () => void }) {
+  const latest = useLatest()
+  const docs = MENU_LINKS.length
+  return (
+    <div className="sm" data-open={open} id="site-menu" inert={!open}>
+      <nav aria-label="Menu">
+        {MENU_LINKS.map((l, i) => (
+          <Link key={l.to} onClick={close} style={{ '--i': i } as CSSProperties} to={l.to}>
+            <span className="n">{nr(i)}</span>
+            {l.label}
+          </Link>
+        ))}
+        <SiteLink href={docPath('index')} onClick={close} style={{ '--i': docs } as CSSProperties}>
+          <span className="n">{nr(docs)}</span>
+          Docs
+        </SiteLink>
+      </nav>
+      <div className="foot" style={{ '--i': docs + 1 } as CSSProperties}>
+        <ButtonLink onClick={close} to="/download">
+          Download v{latest.version}
+        </ButtonLink>
+        <a className="btn" data-tone="ghost" href={site.githubUrl}>
+          GitHub
         </a>
+        <span className="mono-label">{site.license}</span>
       </div>
-    </header>
+    </div>
   )
 }
 
