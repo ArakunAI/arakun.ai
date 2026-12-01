@@ -4232,6 +4232,435 @@ svg {
   }
 }
 
+/* Figures that show the app at work (src/components/blog-figures.tsx) */
+.mock-fig,
+.tty-fig,
+.ba-fig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin: var(--spacing-8) 0;
+}
+.fig-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  text-align: center;
+}
+.fig-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.fig-sub {
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+.mock {
+  position: relative;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  background: var(--color-ground);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-shot);
+}
+.mock-bar {
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 var(--spacing-3);
+  background: var(--color-raised);
+  border-bottom: 1px solid var(--color-line);
+}
+.mock-tab {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  min-width: 0;
+  padding: 3px var(--spacing-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+  white-space: nowrap;
+  background: var(--color-ground);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+.mock-tree {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+.mock-body {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  min-height: 240px;
+}
+.mock-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-3) var(--spacing-2);
+  border-right: 1px solid var(--color-line);
+}
+.mock-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  column-gap: var(--spacing-2);
+  align-items: center;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+.mock-row[data-open='true'] {
+  background: var(--color-raised);
+}
+.mock-row .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.mock-row .a {
+  grid-column: 2;
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+/* The open session's mark: the ring while it works, then the check. Without motion it is done. */
+.mock-mark {
+  display: grid;
+}
+.mock-mark > .mk {
+  grid-area: 1 / 1;
+}
+.mock-mark > .mk[data-state='work'] {
+  opacity: 0;
+}
+.mock-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+.mock-ask {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--spacing-2) var(--spacing-3);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border-radius: var(--radius-md);
+}
+.mock-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.mock-log li {
+  color: var(--color-text-muted);
+}
+.mock-log .v {
+  color: var(--color-text-faint);
+}
+.mock-log code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+.mock-log .add {
+  color: var(--color-success);
+}
+.mock-log .del {
+  color: var(--color-error);
+}
+/* The Dynamic Island's card above the window, overlapping its top edge. */
+.mock-island {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: min(420px, calc(100% - var(--spacing-8)));
+  padding: var(--spacing-3) var(--spacing-4);
+  margin-bottom: calc(var(--spacing-6) * -1);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  color: color-mix(in srgb, var(--color-brand-paper) 72%, transparent);
+  background: var(--color-brand-ink);
+  /* The island is near black in both themes; the border keeps it off a dark page. */
+  border: 1px solid color-mix(in srgb, var(--color-brand-paper) 12%, transparent);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+.mock-island b {
+  font-weight: 600;
+  color: var(--color-brand-paper);
+}
+[data-enter='play'] .mock-log li {
+  transition:
+    opacity 0.35s var(--ease) calc(var(--i, 0) * 450ms + 300ms),
+    transform 0.35s var(--ease) calc(var(--i, 0) * 450ms + 300ms);
+}
+[data-enter='armed'] .mock-log li {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.mock-fig[data-enter] .mock-mark > .mk[data-state='work'] {
+  opacity: 1;
+}
+.mock-fig[data-enter] .mock-mark > .mk[data-state='done'] {
+  opacity: 0;
+}
+.mock-fig[data-enter='play'] .mock-mark > .mk[data-state='work'] {
+  opacity: 0;
+  transition: opacity 0.2s calc(var(--done) + 300ms);
+}
+.mock-fig[data-enter='play'] .mock-mark > .mk[data-state='done'] {
+  opacity: 1;
+  transition: opacity 0.2s calc(var(--done) + 300ms);
+}
+[data-enter='play'] .mock-island {
+  transition:
+    opacity 0.4s var(--ease) calc(var(--done) + 500ms),
+    transform 0.5s var(--spring) calc(var(--done) + 500ms);
+}
+[data-enter='armed'] .mock-island {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.92);
+}
+@media (max-width: 560px) {
+  .mock-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mock-side {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}
+
+/* Terminal */
+.tty {
+  overflow: hidden;
+  background: var(--color-deep);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+}
+.tty-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  border-bottom: 1px solid var(--color-line);
+}
+.tty-bar i {
+  width: 10px;
+  height: 10px;
+  background: var(--color-line-strong);
+  border-radius: var(--radius-full);
+}
+.tty-bar span {
+  margin-left: var(--spacing-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+}
+.blog-post .tty-body {
+  padding: var(--spacing-4);
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+.tty-cmd {
+  color: var(--color-text);
+}
+.tty-prompt {
+  color: var(--color-accent-ink);
+}
+.tty-typed {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: pre;
+}
+[data-enter='armed'] .tty-typed {
+  width: 0;
+}
+[data-enter='play'] .tty-typed {
+  width: calc(var(--chars) * 1ch);
+  transition: width var(--for) steps(var(--chars)) var(--at);
+}
+[data-enter='armed'] .tty-cmd,
+[data-enter='armed'] .tty-out {
+  opacity: 0;
+}
+[data-enter='play'] .tty-cmd,
+[data-enter='play'] .tty-out {
+  transition: opacity 0.01s var(--at);
+}
+
+/* Before and after */
+.ba {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.ba img {
+  width: 100%;
+  height: auto;
+}
+.ba .ba-after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 0 var(--pos));
+}
+.ba-handle {
+  position: absolute;
+  inset-block: 0;
+  left: var(--pos);
+  width: 2px;
+  pointer-events: none;
+  background: var(--color-accent);
+  transform: translateX(-1px);
+}
+.ba-handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  content: '';
+  background: var(--color-accent);
+  border: 3px solid var(--color-ground);
+  border-radius: var(--radius-full);
+  transform: translate(-50%, -50%);
+}
+.ba:has(.ba-range:focus-visible) .ba-handle::after {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
+}
+/* The range input covers the image, unseen, so dragging anywhere moves the line. */
+.ba-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+.ba-label {
+  position: absolute;
+  top: var(--spacing-3);
+  padding: 2px var(--spacing-2);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  pointer-events: none;
+  background: var(--color-ground);
+  border-radius: var(--radius-sm);
+}
+.ba-label[data-side='before'] {
+  left: var(--spacing-3);
+}
+.ba-label[data-side='after'] {
+  right: var(--spacing-3);
+}
+
+/* Tabs */
+.tabs {
+  margin-top: var(--spacing-6);
+}
+.tabs-list {
+  display: flex;
+  gap: var(--spacing-1);
+  border-bottom: 1px solid var(--color-line);
+}
+.tabs-tab {
+  padding: var(--spacing-2) var(--spacing-3);
+  margin-bottom: -1px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.tabs-tab:hover {
+  color: var(--color-text);
+}
+.tabs-tab[aria-selected='true'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+.tabs-panel > .blog-code-wrap {
+  margin-top: var(--spacing-3);
+}
+
+/* Zoomable captures */
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  border-radius: var(--radius-lg);
+}
+.zoom-dialog {
+  max-width: min(1600px, 96vw);
+  max-height: 94vh;
+  padding: 0;
+  overflow: visible;
+  cursor: zoom-out;
+  background: transparent;
+  border: 0;
+}
+.zoom-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ground) 88%, transparent);
+}
+.zoom-dialog img {
+  width: auto;
+  max-width: 100%;
+  max-height: 90vh;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.zoom-close {
+  position: absolute;
+  top: calc(var(--spacing-8) * -1);
+  right: 0;
+  color: var(--color-text-muted);
+}
+.blog-video {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Raccoons: one peeks over the install band at the end of a post, one sleeps on the 404 */
+.ib[data-peek='true'] {
+  position: relative;
+}
+.ib-peek {
+  position: absolute;
+  top: 0;
+  right: clamp(24px, 6vw, 72px);
+  transform: translateY(-62%);
+}
+.nf-rk {
+  margin-bottom: var(--spacing-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
