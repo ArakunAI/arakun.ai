@@ -1,5 +1,8 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { Children, isValidElement, useEffect, useId, useRef, useState } from 'react'
+import type { AgentId, SessionStatus, WindowSession } from '#/components/app-window'
+import { AppWindow, Beacon, Prompt, ToolRow, WorkedFor, WorkGroup } from '#/components/app-window'
+import { RaccoonSvg } from '#/components/raccoon-art'
 import { order, useReveal } from '#/components/use-reveal'
 
 // Figures a post can use to show the app at work. Each has a plain Markdown form in
@@ -22,13 +25,13 @@ function Caption({ title, caption }: { caption?: string; title?: string }) {
 type Breakout = 'wide' | 'full'
 
 export interface MockStep {
-  /** Lines added, shown in green, as the app's log does. */
+  /** Lines added, shown in green, as the app's row does. */
   add?: number
   /** Lines removed, shown in red. */
   del?: number
-  /** A short result after the step, such as "5 passed". */
+  /** Only for the post's Markdown form: the app's row shows no result. */
   note?: string
-  /** What the agent did: "Read", "Edit" or "Run". */
+  /** What the agent did, as the app words it: "Read", "Write", "Edit", "Ran", "Start", "Browse". */
   verb: string
   /** The file or command. */
   what: string
@@ -40,26 +43,35 @@ export interface MockSession {
   title: string
 }
 
-/** The sidebar's marks: a ring while an agent works, ! when it needs you, a check when done. */
-function Mark({ state }: { state: MockSession['state'] }) {
-  return (
-    <span className="mk" data-state={state}>
-      {state === 'need' ? '!' : null}
-      {state === 'done' ? '✓' : null}
-    </span>
-  )
+const AGENTS: Record<string, AgentId> = {
+  'Claude Code': 'claude',
+  Codex: 'codex',
+  OpenCode: 'opencode',
 }
 
-/** How long each log line waits after the one before, in ms. */
+const STATUS: Record<MockSession['state'], SessionStatus> = {
+  work: 'work',
+  need: 'need',
+  done: 'idle',
+}
+
+/** Worktree names as the app makes them, for the other sessions' branches. */
+const WORKTREES = ['quiet-heron', 'slow-lynx', 'calm-finch']
+
+/** How long each step waits after the one before, in ms. */
 const STEP_GAP = 450
 
+/** The rows the app shows a file in a chip for. */
+const FILE_VERBS = new Set(['Read', 'Write', 'Edit'])
+
 /**
- * A small Arakun window running one session: the prompt, the agent's log line by line,
- * then the Dynamic Island's card when it finishes. It plays once as it scrolls into view.
- * Show only what the app really does.
+ * The Arakun window (app-window.tsx) running one session: the prompt, then the agent's
+ * steps one by one as the app shows them. With `notify`, the turn then settles and the
+ * Dynamic Island says the agent finished; without, it is still at work. It plays once as
+ * it scrolls into view. Show only what the app really does.
  *
  * `<AppMock title="Rate limit POST /shorten" agent="Claude Code" worktree="env/brave-otter"
- *   ask="…" steps={[{ verb: "Edit", what: "src/rateLimit.ts", add: 27 }]} notify="…" />`
+ *   ask="…" steps={[{ verb: "Write", what: "src/rateLimit.ts", add: 27 }]} notify="…" />`
  */
 export function AppMock({
   title,
@@ -76,7 +88,7 @@ export function AppMock({
   ask: string
   breakout?: Breakout
   caption?: string
-  /** The Dynamic Island's card once the agent is done, such as "finished in env/brave-otter". */
+  /** The line under "<agent> finished" on the Dynamic Island's card, once the agent is done. */
   notify?: string
   /** Other sessions in the sidebar, below this one. */
   sessions?: MockSession[]
@@ -85,6 +97,30 @@ export function AppMock({
   worktree: string
 }) {
   const ref = useReveal<HTMLElement>()
+  // The server renders the end; while the steps play, the session is still at work.
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!(el && notify)) {
+      return
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const watch = new MutationObserver(() => {
+      const { enter } = el.dataset
+      if (enter === 'armed') {
+        setLive(true)
+      } else if (enter === 'play') {
+        clearTimeout(timer)
+        timer = setTimeout(() => setLive(false), steps.length * STEP_GAP + 300)
+      }
+    })
+    watch.observe(el, { attributeFilter: ['data-enter'] })
+    return () => {
+      watch.disconnect()
+      clearTimeout(timer)
+    }
+  }, [ref, notify, steps.length])
+
   // A scene can repeat a step, such as two test runs, so a repeat gets its count in the key.
   const seen = new Map<string, number>()
   const keys = steps.map((step) => {
@@ -93,64 +129,76 @@ export function AppMock({
     seen.set(line, count)
     return `${line} ${count}`
   })
+  const added = steps.reduce((n, s) => n + (s.add ?? 0), 0)
+  const removed = steps.reduce((n, s) => n + (s.del ?? 0), 0)
+  const finished = Boolean(notify) && !live
+  const me = AGENTS[agent] ?? 'claude'
+  const project = worktree.split('/').pop() ?? worktree
+  const list: WindowSession[] = [
+    {
+      id: 'open',
+      agent: me,
+      title,
+      branch: 'main',
+      status: finished ? 'idle' : 'work',
+      age: 'now',
+      added,
+      removed,
+    },
+    ...sessions.map(
+      (s, i): WindowSession => ({
+        id: `s${i}`,
+        agent: AGENTS[s.agent] ?? 'claude',
+        title: s.title,
+        branch: WORKTREES[i % WORKTREES.length],
+        status: STATUS[s.state],
+        age: `${i + 2}m`,
+        added: 0,
+        removed: 0,
+      })
+    ),
+  ]
+  const rows = steps.map((step, i) => (
+    <div className="mock-step" key={keys[i]} style={order(i)}>
+      <ToolRow
+        added={step.add}
+        file={FILE_VERBS.has(step.verb)}
+        removed={step.del}
+        verb={step.verb}
+        what={step.what}
+      />
+    </div>
+  ))
+  const files = steps.filter((s) => s.verb === 'Write' || s.verb === 'Edit').length
   const done = { '--done': `${steps.length * STEP_GAP}ms` } as CSSProperties
   return (
     <figure className="mock-fig" data-breakout={breakout} ref={ref} style={done}>
-      {/* Above the window, as the island sits at the top of the screen. */}
-      {notify ? (
-        <div aria-hidden="true" className="mock-island">
-          <p>
-            <b>{agent}</b> {notify}
-          </p>
-        </div>
-      ) : null}
       <div
-        aria-label={`${agent} in ${worktree}: ${title}. ${steps.length} steps${notify ? `, then: ${agent} ${notify}` : ''}.`}
+        aria-label={`${agent} in ${worktree}: ${title}. ${steps.length} steps${notify ? `, then: ${agent} finished. ${notify}` : ''}.`}
         className="mock"
         role="img"
       >
-        <div aria-hidden="true" className="mock-bar">
-          <span className="mock-tab">
-            <span className="mock-mark">
-              <Mark state="work" />
-              <Mark state="done" />
+        <AppWindow agent={me} files={files} open="open" project={project} sessions={list}>
+          <Prompt>{ask}</Prompt>
+          {finished ? (
+            <WorkedFor added={added} agent={me} files={files} open removed={removed} time="52s" />
+          ) : (
+            <Beacon agent={me} time={`${steps.length * 6 + 4}s`} />
+          )}
+          <WorkGroup steps={steps}>{rows}</WorkGroup>
+        </AppWindow>
+        {/* Hangs from the window's top edge, as the island hangs from the screen's. */}
+        {notify ? (
+          <div aria-hidden="true" className="mock-island">
+            <span className="mock-island-rk">
+              <RaccoonSvg />
             </span>
-            {title}
-          </span>
-          <span className="mock-tree">{worktree}</span>
-        </div>
-        <div aria-hidden="true" className="mock-body">
-          <aside className="mock-side">
-            <div className="mock-row" data-open="true">
-              <span className="mock-mark">
-                <Mark state="work" />
-                <Mark state="done" />
-              </span>
-              <span className="t">{title}</span>
-              <span className="a">{agent}</span>
-            </div>
-            {sessions.map((session) => (
-              <div className="mock-row" key={session.title}>
-                <Mark state={session.state} />
-                <span className="t">{session.title}</span>
-                <span className="a">{session.agent}</span>
-              </div>
-            ))}
-          </aside>
-          <div className="mock-chat">
-            <p className="mock-ask">{ask}</p>
-            <ul className="mock-log">
-              {steps.map((step, i) => (
-                <li key={keys[i]} style={order(i)}>
-                  <span className="v">{step.verb}</span> <code>{step.what}</code>
-                  {step.add ? <span className="add"> +{step.add}</span> : null}
-                  {step.del ? <span className="del"> −{step.del}</span> : null}
-                  {step.note ? <span className="add"> {step.note}</span> : null}
-                </li>
-              ))}
-            </ul>
+            <span className="mock-island-t">
+              <b>{agent} finished</b>
+              <span>{notify}</span>
+            </span>
           </div>
-        </div>
+        ) : null}
       </div>
       <Caption caption={caption} />
     </figure>

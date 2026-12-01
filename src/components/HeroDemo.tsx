@@ -1,85 +1,171 @@
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import type { WindowSession } from './app-window'
+import {
+  AppWindow,
+  Beacon,
+  FileChip,
+  Prompt,
+  Reply,
+  TasksCard,
+  ToolRow,
+  TurnMeta,
+  WorkedFor,
+  WorkGroup,
+} from './app-window'
 import { MOOD_EVENT } from './Celebrate'
 import { HeroRaccoon } from './HeroRaccoon'
 import { RaccoonSvg } from './raccoon-art'
 
 /**
- * The home hero's picture of the app at work, drawn in HTML so it is sharp at every size
- * and follows the theme. It only shows what Arakun does: sessions in the sidebar with
- * their state, the Needs you list, the open session's tasks and the Dynamic Island's
- * cards. The real captures further down the page show the same window.
+ * The home hero's picture of the app at work: the real Arakun window (app-window.tsx)
+ * with three agents in brave-otter, and the Dynamic Island over it. Claude Code works
+ * through its plan and finishes, Codex stops to ask, OpenCode keeps going. Every frame
+ * is a state the app shows; the last is the product shot further down the page.
  */
 
-type State = 'work' | 'need' | 'done'
+type Status = WindowSession['status']
 
-interface Session {
-  agent: string
-  id: string
-  title: string
-  worktree: string
-}
-
-const SESSIONS: Session[] = [
-  {
-    id: 'claude',
-    agent: 'Claude Code',
-    title: 'Rate limit POST /shorten',
-    worktree: 'env/brave-otter',
-  },
-  { id: 'codex', agent: 'Codex', title: 'Fix the flaky upload test', worktree: 'env/quiet-heron' },
-  { id: 'opencode', agent: 'OpenCode', title: 'Dark mode for settings', worktree: 'env/slow-lynx' },
-]
+const ASK =
+  'Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that. Cover it with tests.'
 
 const TASKS = [
   'Read the routes and the existing tests',
-  'Write a rate-limit middleware',
+  'Write a rate limit middleware',
   'Use it on POST /shorten',
-  'Test the limit and the 429',
+  'Test the limit, the 429 and per-client counts',
   'Run the tests',
 ]
 
-interface Line {
-  add?: number
-  del?: number
-  note?: string
+interface Step {
+  added?: number
+  file?: boolean
+  removed?: number
   verb: string
   what: string
 }
 
-const LINES: Line[] = [
-  { verb: 'Read', what: 'src/routes.ts' },
-  { verb: 'Edit', what: 'src/rateLimit.ts', add: 27 },
-  { verb: 'Edit', what: 'src/server.ts', add: 2, del: 1 },
-  { verb: 'Edit', what: 'test/rateLimit.test.ts', add: 32 },
-  { verb: 'Edit', what: 'README.md', add: 3 },
-  { verb: 'Run', what: 'pnpm test', note: '5 passed' },
+/** Claude Code's tool calls, as its turn shows them. */
+const STEPS: Step[] = [
+  { verb: 'Read', what: 'src/server.ts', file: true },
+  { verb: 'Write', what: 'src/rateLimit.ts', file: true, added: 27 },
+  { verb: 'Edit', what: 'src/server.ts', file: true, added: 2, removed: 1 },
+  { verb: 'Write', what: 'test/rateLimit.test.ts', file: true, added: 32 },
+  { verb: 'Edit', what: 'README.md', file: true, added: 3 },
+  { verb: 'Ran', what: 'npm test' },
 ]
 
 interface Frame {
   card?: 'need' | 'done'
   /** How long this frame holds, in ms. */
   hold: number
-  states: Record<string, State>
+  /** Claude Code's steps so far. */
+  steps: number
   tasks: number
 }
 
-const working = { claude: 'work', codex: 'work', opencode: 'work' } as const
-const codexWaits = { ...working, codex: 'need' } as const
-const claudeDone = { ...codexWaits, claude: 'done' } as const
-
 const FRAMES: Frame[] = [
-  { hold: 1400, tasks: 0, states: working },
-  { hold: 1000, tasks: 1, states: working },
-  { hold: 1000, tasks: 2, states: working },
-  { hold: 3000, tasks: 2, states: codexWaits, card: 'need' },
-  { hold: 1000, tasks: 3, states: codexWaits },
-  { hold: 1000, tasks: 4, states: codexWaits },
-  { hold: 1100, tasks: 5, states: codexWaits },
-  { hold: 4200, tasks: 5, states: claudeDone, card: 'done' },
+  { hold: 1400, steps: 1, tasks: 0 },
+  { hold: 1000, steps: 2, tasks: 1 },
+  { hold: 1000, steps: 3, tasks: 2 },
+  { hold: 3000, steps: 3, tasks: 2, card: 'need' },
+  { hold: 1000, steps: 4, tasks: 3 },
+  { hold: 1000, steps: 5, tasks: 4 },
+  { hold: 1100, steps: 6, tasks: 4 },
+  { hold: 4200, steps: 6, tasks: 5, card: 'done' },
 ]
+
 /** What reduced motion shows: one done, one waiting, one at work. */
 const STILL = FRAMES.length - 1
+
+function sessions(frame: Frame, at: number): WindowSession[] {
+  const done = frame.card === 'done'
+  const shown = STEPS.slice(0, frame.steps)
+  const codexWaits = at >= 3
+  return [
+    {
+      id: 'claude',
+      agent: 'claude',
+      title: 'Rate limit POST /shorten',
+      branch: 'main',
+      status: done ? 'idle' : 'work',
+      age: 'now',
+      added: shown.reduce((n, s) => n + (s.added ?? 0), 0),
+      removed: shown.reduce((n, s) => n + (s.removed ?? 0), 0),
+    },
+    {
+      id: 'codex',
+      agent: 'codex',
+      title: 'Fix the flaky upload test',
+      branch: 'quiet-heron',
+      status: (codexWaits ? 'need' : 'work') as Status,
+      age: '1m',
+      added: 14,
+      removed: 0,
+    },
+    {
+      id: 'opencode',
+      agent: 'opencode',
+      title: 'Dark mode for settings',
+      branch: 'slow-lynx',
+      status: 'work',
+      age: '3m',
+      added: 41,
+      removed: 3,
+    },
+  ]
+}
+
+/** The open session's turn: live while Claude Code works, then as it settles. */
+function Turn({ frame, at }: { frame: Frame; at: number }) {
+  if (frame.card === 'done') {
+    return (
+      <>
+        <Prompt>{ASK}</Prompt>
+        <WorkedFor added={64} agent="claude" files={4} removed={1} time="1m 34s" />
+        <TasksCard done={5} running={false} tasks={TASKS} />
+        <Reply>
+          <p>
+            Done. <code>POST /shorten</code> now allows 20 requests a minute per client.
+          </p>
+          <ul>
+            <li>
+              <FileChip>src/rateLimit.ts</FileChip>: a small Hono middleware with a fixed window per
+              client address. It sets <code>RateLimit-Limit</code> and{' '}
+              <code>RateLimit-Remaining</code>, and past the limit answers <code>429</code> with{' '}
+              <code>Retry-After</code>.
+            </li>
+            <li>
+              <FileChip>src/server.ts</FileChip>: the route uses it; redirects stay unlimited.
+            </li>
+            <li>
+              <FileChip>test/rateLimit.test.ts</FileChip>: the limit, the <code>429</code> and that
+              clients count apart. All 5 tests pass.
+            </li>
+          </ul>
+          <p>
+            The counts live in memory, so they reset on restart and aren't shared between instances.
+            If you run more than one, a store like Redis would be the next step.
+          </p>
+        </Reply>
+        <TurnMeta>14:55 · 48.2k tokens</TurnMeta>
+      </>
+    )
+  }
+  const shown = STEPS.slice(0, frame.steps)
+  return (
+    <>
+      <Prompt>{ASK}</Prompt>
+      <Beacon agent="claude" time={`${12 + at * 11}s`} />
+      <WorkGroup plan steps={shown}>
+        <TasksCard done={frame.tasks} tasks={TASKS} />
+        {shown.map((step) => (
+          <ToolRow key={`${step.verb} ${step.what}`} {...step} />
+        ))}
+      </WorkGroup>
+    </>
+  )
+}
 
 const spring = { type: 'spring', stiffness: 420, damping: 32 } as const
 
@@ -89,6 +175,7 @@ const spring = { type: 'spring', stiffness: 420, damping: 32 } as const
  * agent finishes. Only one raccoon is ever on screen.
  */
 type Seat = 'home' | 'away' | 'peek' | 'hop'
+
 /** When the peek starts: after the window's entrance and the island's drop in styles.css. */
 const PEEK_AT = 2100
 /** The peek box in styles.css is 44px tall: the raccoon waits a little below its bottom edge. */
@@ -96,6 +183,9 @@ const PEEK_HIDDEN = 52
 const PEEK_UP = 12
 /** How high the hop arcs above its straight line to the island. */
 const HOP_ARC = 64
+
+/** The island's dot colors: working, waiting. */
+type Dot = 'work' | 'need'
 
 export function HeroDemo() {
   const root = useRef<HTMLDivElement>(null)
@@ -183,62 +273,57 @@ export function HeroDemo() {
     }
   }
 
-  // A line per task, and the rest once every task is done.
-  const logged = frame.tasks === TASKS.length ? LINES.length : frame.tasks
-  const waiting = SESSIONS.filter((s) => frame.states[s.id] === 'need')
-  const listed = SESSIONS.filter((s) => frame.states[s.id] !== 'need')
-  const busy = SESSIONS.filter((s) => frame.states[s.id] === 'work')
+  const list = sessions(frame, at)
+  // A dot per session at work or waiting, as on the real island.
+  const dots: Dot[] = list.flatMap((s): Dot[] => (s.status === 'idle' ? [] : [s.status]))
 
   return (
     <LazyMotion features={domAnimation} strict>
       <figure
-        aria-label="Arakun with three agents: Claude Code finishes its task, Codex waits for an answer, OpenCode keeps working, and the Dynamic Island says so."
+        aria-label="Arakun with three agents: Claude Code finishes its task, Codex waits for your decision, OpenCode keeps working, and the Dynamic Island says so."
         className="demo"
         ref={root}
       >
         <div aria-hidden="true" className="demo-stage">
-          <m.div className="island" layout transition={spring}>
+          <m.div className="island" data-card={frame.card ?? 'none'} layout transition={spring}>
             <div className="island-bar">
               <span className="island-rk" data-away={seat !== 'home'} ref={perch}>
                 <HeroRaccoon />
               </span>
-              {/* A dot per busy session, as on the real island. */}
-              <span className="island-dots">
-                {busy.map((s) => (
-                  <i key={s.id} />
-                ))}
-              </span>
-            </div>
-            <AnimatePresence initial={false} mode="wait">
-              {frame.card ? (
-                <m.div
-                  animate={{ opacity: 1, height: 'auto' }}
-                  className="island-card"
-                  exit={{ opacity: 0, height: 0 }}
-                  initial={{ opacity: 0, height: 0 }}
-                  key={frame.card}
-                  transition={spring}
-                >
-                  {frame.card === 'done' ? (
-                    <p>
-                      <b>Claude Code</b> finished in env/brave-otter. 4 files changed, the tests
-                      pass.
-                    </p>
-                  ) : (
-                    <p>
-                      <b>Codex</b> needs you in env/quiet-heron: may it run{' '}
-                      <code>pnpm add -D msw</code>?
-                    </p>
-                  )}
-                  <span className="island-acts">
-                    <span>Later</span>
-                    <span data-main="true">View</span>
+              <AnimatePresence initial={false} mode="wait">
+                {frame.card ? (
+                  <m.div
+                    animate={{ opacity: 1 }}
+                    className="island-text"
+                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0 }}
+                    key={frame.card}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {frame.card === 'done' ? (
+                      <>
+                        <b>Claude Code finished</b>
+                        <span>Done. POST /shorten now allows 20 requests a minute per client.</span>
+                      </>
+                    ) : (
+                      <>
+                        <b>Codex needs your decision</b>
+                        <span>pnpm add -D msw</span>
+                      </>
+                    )}
+                  </m.div>
+                ) : (
+                  <span className="island-dots" key="dots">
+                    {dots.map((dot, i) => (
+                      // The dots only change in place, so their order is their key.
+                      // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                      <i data-dot={dot} key={i} />
+                    ))}
                   </span>
-                </m.div>
-              ) : null}
-            </AnimatePresence>
+                )}
+              </AnimatePresence>
+            </div>
           </m.div>
-
           {seat === 'home' ? null : (
             <div className="peek">
               <m.div
@@ -265,120 +350,13 @@ export function HeroDemo() {
               </m.div>
             </div>
           )}
-
           <div className="win">
-            <div className="win-bar">
-              <span className="win-tab" data-on="true">
-                <Mark state={frame.states.claude} />
-                Rate limit POST /shorten
-              </span>
-              <span className="win-tab">Changes</span>
-            </div>
-            <aside className="win-side">
-              <span className="win-search">Search</span>
-              <AnimatePresence initial={false}>
-                {waiting.length ? (
-                  <m.div
-                    animate={{ opacity: 1, height: 'auto' }}
-                    className="win-group"
-                    exit={{ opacity: 0, height: 0 }}
-                    initial={{ opacity: 0, height: 0 }}
-                    key="needs"
-                    transition={spring}
-                  >
-                    <span className="win-head">Needs you · {waiting.length}</span>
-                    {waiting.map((s) => (
-                      <Row key={s.id} open={false} session={s} state="need" />
-                    ))}
-                  </m.div>
-                ) : null}
-              </AnimatePresence>
-              <div className="win-group">
-                <span className="win-head">shortlink</span>
-                <AnimatePresence initial={false}>
-                  {listed.map((s) => (
-                    <m.div
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      initial={{ opacity: 0, height: 0 }}
-                      key={s.id}
-                      transition={spring}
-                    >
-                      <Row open={s.id === 'claude'} session={s} state={frame.states[s.id]} />
-                    </m.div>
-                  ))}
-                </AnimatePresence>
-              </div>
-            </aside>
-            <div className="win-chat">
-              <p className="win-ask">
-                Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with
-                Retry-After past that. Cover it with tests.
-              </p>
-              <div className="win-tasks">
-                <span className="win-head">
-                  Tasks <b>{frame.tasks}/5</b>
-                </span>
-                <ul>
-                  {TASKS.map((task, i) => (
-                    <li data-done={i < frame.tasks} key={task}>
-                      {task}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <ul className="win-log">
-                <AnimatePresence initial={false}>
-                  {/* The last three, like a log that scrolls. */}
-                  {LINES.slice(Math.max(0, logged - 3), logged).map((line) => (
-                    <m.li
-                      animate={{ opacity: 1, y: 0 }}
-                      initial={{ opacity: 0, y: 8 }}
-                      key={line.what}
-                      transition={spring}
-                    >
-                      <span className="v">{line.verb}</span> <code>{line.what}</code>
-                      {line.add ? <span className="add"> +{line.add}</span> : null}
-                      {line.del ? <span className="del"> −{line.del}</span> : null}
-                      {line.note ? <span className="add"> {line.note}</span> : null}
-                    </m.li>
-                  ))}
-                </AnimatePresence>
-              </ul>
-              <div className="win-input">Ask, build, / for commands</div>
-            </div>
+            <AppWindow files={Math.min(frame.steps, 5) - 1} open="claude" sessions={list}>
+              <Turn at={at} frame={frame} />
+            </AppWindow>
           </div>
         </div>
       </figure>
     </LazyMotion>
   )
-}
-
-function Row({ session, state, open }: { session: Session; state: State; open: boolean }) {
-  return (
-    <div className="win-row" data-open={open}>
-      <Mark state={state} />
-      <span className="t">{session.title}</span>
-      <span className="a">{session.agent}</span>
-    </div>
-  )
-}
-
-/** The sidebar's state marks: a ring while it works, ! when it needs you, a check when done. */
-function Mark({ state }: { state: State }) {
-  if (state === 'need') {
-    return (
-      <span className="mk" data-state="need">
-        !
-      </span>
-    )
-  }
-  if (state === 'done') {
-    return (
-      <span className="mk" data-state="done">
-        ✓
-      </span>
-    )
-  }
-  return <span className="mk" data-state="work" />
 }

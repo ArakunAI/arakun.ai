@@ -23,6 +23,26 @@
   --color-success: light-dark(#1a7f37, #3fb950);
   --color-error: light-dark(#cf222e, #f85149);
   --color-attention: light-dark(#9a6700, #d29922);
+  /* The Arakun app's own colors (black palette, v0.36.0), for the app mocks only. */
+  --app-ground: light-dark(#f7f7f7, #0b0b0b);
+  --app-surface: light-dark(#ffffff, #131313);
+  --app-raised: light-dark(#f9f9f9, #1a1a1a);
+  --app-field: light-dark(#e7e7e7, #1b1b1b);
+  --app-selected: light-dark(#dbdbdb, #272727);
+  --app-seg-on: light-dark(#cdcdcd, #353535);
+  --app-code: light-dark(#ececec, #242424);
+  --app-button: light-dark(#dddddd, #343434);
+  --app-text: light-dark(#121212, #ebebeb);
+  --app-add: light-dark(#1a7f37, #6ee7b7);
+  --app-del: light-dark(#cf222e, #fda4af);
+  --app-working: light-dark(#3b5fc0, #86a6f2);
+  --app-success: light-dark(#1a7f37, #3fb950);
+  --app-project: #6fd3a0;
+  /* "Needs you": the amber, made darker on light so it reads. */
+  --app-accent: light-dark(#d47f00, #ffb547);
+  /* The stop button and the island's action are white in both themes. */
+  --app-white: #ffffff;
+  --app-black: #000000;
   --color-draft: #9198a1;
 
   --radius-sm: 4px;
@@ -2156,8 +2176,10 @@ html:has(.sm[data-open='true']) {
   animation: fade 0.4s ease 0.3s both;
 }
 .demo-stage {
+  /* App pixels to the page's: the window's width over the app's 1440. */
+  --k: tan(atan2(100cqw, 1440px));
   position: relative;
-  padding-top: 28px;
+  padding-top: 48px;
 }
 /* An amber glow under the window, as if it lit the desk. */
 .demo-stage::before {
@@ -2221,11 +2243,11 @@ html:has(.sm[data-open='true']) {
   }
 }
 
-/* The raccoon peeking over the window's top edge (64px into the stage). Only the bottom
+/* The raccoon peeking over the window's top edge (48px into the stage). Only the bottom
    edge clips, so it can hop up and out to the island. */
 .peek {
   position: absolute;
-  top: 20px;
+  top: 4px;
   right: 14%;
   z-index: 3;
   width: 56px;
@@ -2251,52 +2273,91 @@ html:has(.sm[data-open='true']) {
 .island-rk[data-away='true'] {
   visibility: hidden;
 }
+/* The Dynamic Island, at the window's scale (--k, app pixels to the page's) and with
+   the app's sizes (core/src/island.rs): it hangs from the window's top edge, as from the
+   bezel over a maximized window. A pill with the raccoon and a dot per busy session, or a card with the news. */
 .island {
   /* The island is black in both themes, as on a real screen, so the raccoon on it keeps
      its dark-theme colors. */
   --color-mascot-fur: var(--color-brand-paper);
   --color-mascot-ink: var(--color-brand-ink);
   position: absolute;
-  top: 0;
+  top: 48px;
   left: 50%;
   z-index: 2;
-  width: min(340px, 78cqi);
   overflow: hidden;
-  color: var(--color-brand-paper);
-  background: var(--color-brand-ink);
-  border-radius: 22px;
-  box-shadow: var(--shadow-shot);
+  color: var(--app-white);
+  background: var(--app-black);
+  border-radius: 0 0 calc(16px * var(--k)) calc(16px * var(--k));
   translate: -50% 0;
   /* Motion's layout animation owns transform here, so the entrance uses scale. */
   animation: island-in 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--enter-at) + var(--enter-for))
     backwards;
 }
+.island[data-card='done'],
+.island[data-card='need'] {
+  width: calc(440px * var(--k));
+  border-radius: 0 0 calc(22px * var(--k)) calc(22px * var(--k));
+}
 .island-bar {
   display: flex;
-  gap: var(--spacing-3);
+  gap: calc(10px * var(--k));
   align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 var(--spacing-4) 0 var(--spacing-3);
+  height: calc(32px * var(--k));
+  padding: 0 calc(16px * var(--k)) 0 calc(12px * var(--k));
+}
+.island[data-card='done'] .island-bar,
+.island[data-card='need'] .island-bar {
+  align-items: flex-start;
+  height: auto;
+  padding: calc(14px * var(--k)) calc(18px * var(--k));
 }
 .island-rk {
-  width: 30px;
-  padding-top: 4px;
+  flex: none;
+  width: calc(30px * var(--k));
+}
+.island[data-card='done'] .island-rk,
+.island[data-card='need'] .island-rk {
+  width: calc(46px * var(--k));
 }
 .island .rk .zz {
   top: -40%;
-  font-size: var(--text-xs);
+  font-size: calc(11px * var(--k));
+}
+.island-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3px * var(--k));
+  min-width: 0;
+}
+.island-text b {
+  font-size: calc(14.5px * var(--k));
+  font-weight: 600;
+  line-height: calc(19px * var(--k));
+  color: var(--app-white);
+}
+.island-text span {
+  font-size: calc(12.5px * var(--k));
+  line-height: calc(17px * var(--k));
+  color: color-mix(in srgb, var(--app-white) 66%, transparent);
 }
 .island-dots {
   display: flex;
-  gap: 6px;
+  gap: calc(6px * var(--k));
 }
 .island-dots i {
-  width: 7px;
-  height: 7px;
-  background: var(--color-brand-amber);
+  width: calc(7px * var(--k));
+  height: calc(7px * var(--k));
+  background: var(--color-success);
   border-radius: var(--radius-full);
   animation: dot 1.6s ease-in-out infinite;
+}
+/* The island's own colors: GitHub's green and attention yellow, the same in both themes. */
+.island-dots i[data-dot='work'] {
+  background: #3fb950;
+}
+.island-dots i[data-dot='need'] {
+  background: #d29922;
 }
 .island-dots i:nth-child(2) {
   animation-delay: 0.2s;
@@ -2309,54 +2370,11 @@ html:has(.sm[data-open='true']) {
     opacity: 0.35;
   }
 }
-.island-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  padding: 0 var(--spacing-4);
-  font-size: var(--text-md);
-  line-height: var(--leading-snug);
-}
-.island-card p {
-  padding-top: var(--spacing-1);
-  color: color-mix(in srgb, var(--color-brand-paper) 72%, transparent);
-}
-.island-card b {
-  font-weight: 600;
-  color: var(--color-brand-paper);
-}
-.island-card code {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-brand-amber);
-}
-.island-acts {
-  display: flex;
-  gap: var(--spacing-2);
-  justify-content: flex-end;
-  padding-bottom: var(--spacing-3);
-}
-.island-acts span {
-  padding: 2px var(--spacing-3);
-  font-size: var(--text-sm);
-  border: 1px solid color-mix(in srgb, var(--color-brand-paper) 22%, transparent);
-  border-radius: var(--radius-full);
-}
-.island-acts span[data-main='true'] {
-  color: var(--color-on-accent);
-  background: var(--color-brand-amber);
-  border-color: transparent;
-}
 
+/* The window: the real one (app-window.tsx), below the island. */
 .win {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: 34% 1fr;
-  height: clamp(360px, 68cqi, 480px);
-  margin-top: 36px;
+  position: relative;
   overflow: hidden;
-  font-size: var(--text-sm);
-  background: var(--color-ground);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-shot);
@@ -2373,8 +2391,8 @@ html:has(.sm[data-open='true']) {
     opacity: 1;
   }
 }
-/* A light passes over the title bar as the window settles, then the panes fill in. */
-.win-bar::after {
+/* A light passes over the window as it settles, then the panes fill in. */
+.win::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -2382,7 +2400,7 @@ html:has(.sm[data-open='true']) {
   background: linear-gradient(
     100deg,
     transparent 30%,
-    color-mix(in srgb, var(--color-brand-amber) 35%, transparent) 50%,
+    color-mix(in srgb, var(--color-brand-amber) 22%, transparent) 50%,
     transparent 70%
   );
   transform: translateX(-100%);
@@ -2399,226 +2417,17 @@ html:has(.sm[data-open='true']) {
     transform: translateX(100%);
   }
 }
-.win-side,
-.win-chat > * {
+.win .aw-side,
+.win .aw-scroll,
+.win .aw-panel {
   animation: rise 0.5s var(--ease) both;
   animation-delay: calc(var(--enter-at) + var(--enter-for) * 0.7 + var(--n, 0) * 90ms);
 }
-.win-chat > :nth-child(1) {
+.win .aw-scroll {
   --n: 1;
 }
-.win-chat > :nth-child(2) {
+.win .aw-panel {
   --n: 2;
-}
-.win-chat > :nth-child(3) {
-  --n: 3;
-}
-.win-chat > :nth-child(4) {
-  --n: 4;
-}
-.win-bar {
-  position: relative;
-  display: flex;
-  grid-column: 1 / -1;
-  gap: var(--spacing-1);
-  align-items: center;
-  height: 36px;
-  padding: 0 var(--spacing-3);
-  overflow: hidden;
-  background: var(--color-deep);
-  border-bottom: 1px solid var(--color-line);
-}
-.win-tab {
-  display: flex;
-  gap: var(--spacing-2);
-  align-items: center;
-  padding: 3px var(--spacing-3);
-  color: var(--color-text-faint);
-  border-radius: var(--radius-md);
-}
-.win-tab[data-on='true'] {
-  color: var(--color-text);
-  background: var(--color-raised);
-}
-.win-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  padding: var(--spacing-3);
-  overflow: hidden;
-  background: var(--color-deep);
-  border-right: 1px solid var(--color-line);
-}
-.win-search {
-  padding: 4px var(--spacing-3);
-  color: var(--color-text-faint);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-}
-.win-group {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.win-head {
-  padding: var(--spacing-1) var(--spacing-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-faint);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-}
-.win-head b {
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-.win-row {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr);
-  column-gap: var(--spacing-2);
-  align-items: center;
-  padding: 5px var(--spacing-2);
-  margin-top: 2px;
-  border-radius: var(--radius-md);
-}
-.win-row[data-open='true'] {
-  background: var(--color-raised);
-}
-.win-row .t {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--color-text);
-  white-space: nowrap;
-}
-.win-row .a {
-  grid-column: 2;
-  font-size: var(--text-xs);
-  color: var(--color-text-faint);
-}
-.mk {
-  display: grid;
-  place-items: center;
-  width: 12px;
-  height: 12px;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  border-radius: var(--radius-full);
-}
-.mk[data-state='work'] {
-  border: 1.5px solid var(--color-line-strong);
-  border-top-color: var(--color-accent);
-  animation: spin 0.9s linear infinite;
-}
-.mk[data-state='need'] {
-  color: var(--color-on-accent);
-  background: var(--color-attention);
-}
-.mk[data-state='done'] {
-  color: var(--color-ground);
-  background: var(--color-success);
-}
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-.win-chat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  min-width: 0;
-  padding: var(--spacing-4);
-  overflow: hidden;
-}
-.win-ask {
-  align-self: flex-end;
-  max-width: 88%;
-  padding: var(--spacing-2) var(--spacing-3);
-  color: var(--color-text);
-  background: var(--color-raised);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-}
-.win-tasks {
-  padding: var(--spacing-2);
-  background: var(--color-deep);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-}
-.win-tasks ul,
-.win-log {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0;
-  list-style: none;
-}
-.win-tasks li {
-  position: relative;
-  padding: 1px var(--spacing-2) 1px 22px;
-  color: var(--color-text-muted);
-  transition: color 0.3s;
-}
-.win-tasks li::before {
-  position: absolute;
-  top: 50%;
-  left: var(--spacing-2);
-  width: 9px;
-  height: 9px;
-  margin-top: -5px;
-  content: '';
-  border: 1.5px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  transition:
-    background 0.3s,
-    border-color 0.3s;
-}
-.win-tasks li[data-done='true'] {
-  color: var(--color-text-faint);
-  text-decoration: line-through;
-}
-.win-tasks li[data-done='true']::before {
-  background: var(--color-success);
-  border-color: var(--color-success);
-}
-.win-log li {
-  color: var(--color-text-muted);
-}
-.win-log .v {
-  color: var(--color-text-faint);
-}
-.win-log code {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text);
-}
-.win-log .add {
-  color: var(--color-success);
-}
-.win-log .del {
-  color: var(--color-error);
-}
-.win-input {
-  padding: var(--spacing-2) var(--spacing-3);
-  margin-top: auto;
-  color: var(--color-text-faint);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-md);
-}
-/* Narrow: the sidebar and the island tell the story; the open session steps out. */
-@container (max-width: 520px) {
-  .win {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    min-height: 0;
-  }
-  .win-side {
-    border-right: 0;
-  }
-  .win-chat {
-    display: none;
-  }
 }
 
 .split {
@@ -3968,16 +3777,17 @@ html:has(.sm[data-open='true']) {
 .heading-anchor:hover {
   color: var(--color-accent-ink);
 }
-.blog-post p,
-.blog-post li {
+/* The app window mock (.aw) keeps the app's own text, so post styles skip it. */
+.blog-post p:not(:where(.aw *)),
+.blog-post li:not(:where(.aw *)) {
   font-size: var(--text-xl);
   line-height: 1.7;
   color: var(--color-text-muted);
 }
-.blog-post p {
+.blog-post p:not(:where(.aw *)) {
   margin-top: var(--spacing-4);
 }
-.blog-post strong {
+.blog-post strong:not(:where(.aw *)) {
   font-weight: 600;
   color: var(--color-text);
 }
@@ -3992,18 +3802,18 @@ html:has(.sm[data-open='true']) {
 .blog-post li a:hover {
   text-decoration-color: var(--color-accent-ink);
 }
-.blog-post ul,
-.blog-post ol {
+.blog-post ul:not(:where(.aw *)),
+.blog-post ol:not(:where(.aw *)) {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-3);
   padding-left: var(--spacing-6);
   margin-top: var(--spacing-4);
 }
-.blog-post li::marker {
+.blog-post li:not(:where(.aw *))::marker {
   color: var(--color-text-faint);
 }
-.blog-post :not(pre) > code {
+.blog-post :not(pre) > code:not(:where(.aw *)) {
   padding: 1px 5px;
   font-family: var(--font-mono);
   font-size: 0.86em;
@@ -5226,178 +5036,77 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text-faint);
 }
 .mock {
+  /* App pixels to the page's: the window's width over the app's 1440. */
+  --k: tan(atan2(100cqw, 1440px));
   position: relative;
   overflow: hidden;
-  font-size: var(--text-sm);
-  background: var(--color-ground);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-shot);
 }
-.mock-bar {
-  display: flex;
-  gap: var(--spacing-3);
-  align-items: center;
-  justify-content: space-between;
-  height: 36px;
-  padding: 0 var(--spacing-3);
-  background: var(--color-raised);
-  border-bottom: 1px solid var(--color-line);
+.mock-fig {
+  container-type: inline-size;
 }
-.mock-tab {
-  display: flex;
-  gap: var(--spacing-2);
-  align-items: center;
-  min-width: 0;
-  padding: 3px var(--spacing-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--color-text);
-  white-space: nowrap;
-  background: var(--color-ground);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-}
-.mock-tree {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-faint);
-  white-space: nowrap;
-}
-.mock-body {
-  display: grid;
-  grid-template-columns: 34% minmax(0, 1fr);
-  min-height: 240px;
-}
-.mock-side {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--spacing-3) var(--spacing-2);
-  border-right: 1px solid var(--color-line);
-}
-.mock-row {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr);
-  column-gap: var(--spacing-2);
-  align-items: center;
-  padding: var(--spacing-2);
-  border-radius: var(--radius-sm);
-}
-.mock-row[data-open='true'] {
-  background: var(--color-raised);
-}
-.mock-row .t {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--color-text);
-  white-space: nowrap;
-}
-.mock-row .a {
-  grid-column: 2;
-  font-size: var(--text-xs);
-  color: var(--color-text-faint);
-}
-/* The open session's mark: the ring while it works, then the check. Without motion it is done. */
-.mock-mark {
-  display: grid;
-}
-.mock-mark > .mk {
-  grid-area: 1 / 1;
-}
-.mock-mark > .mk[data-state='work'] {
-  opacity: 0;
-}
-.mock-chat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
-}
-.mock-ask {
-  align-self: flex-end;
-  max-width: 85%;
-  padding: var(--spacing-2) var(--spacing-3);
-  line-height: var(--leading-snug);
-  color: var(--color-text);
-  background: var(--color-raised);
-  border-radius: var(--radius-md);
-}
-.mock-log {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.mock-log li {
-  color: var(--color-text-muted);
-}
-.mock-log .v {
-  color: var(--color-text-faint);
-}
-.mock-log code {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text);
-}
-.mock-log .add {
-  color: var(--color-success);
-}
-.mock-log .del {
-  color: var(--color-error);
-}
-/* The Dynamic Island's card above the window, overlapping its top edge. */
+/* The Dynamic Island's card, at the window's scale and with the app's sizes
+   (core/src/island.rs), hanging from the window's top edge. Black in both themes. */
 .mock-island {
-  position: relative;
-  z-index: 1;
-  align-self: center;
-  width: min(420px, calc(100% - var(--spacing-8)));
-  padding: var(--spacing-3) var(--spacing-4);
-  margin-bottom: calc(var(--spacing-6) * -1);
-  font-size: var(--text-md);
-  line-height: var(--leading-snug);
-  color: color-mix(in srgb, var(--color-brand-paper) 72%, transparent);
-  background: var(--color-brand-ink);
-  /* The island is near black in both themes; the border keeps it off a dark page. */
-  border: 1px solid color-mix(in srgb, var(--color-brand-paper) 12%, transparent);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  --color-mascot-fur: var(--color-brand-paper);
+  --color-mascot-ink: var(--color-brand-ink);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  gap: calc(10px * var(--k));
+  align-items: flex-start;
+  width: calc(440px * var(--k));
+  padding: calc(14px * var(--k)) calc(18px * var(--k));
+  color: var(--app-white);
+  background: var(--app-black);
+  border-radius: 0 0 calc(22px * var(--k)) calc(22px * var(--k));
+  translate: -50% 0;
 }
-/* In a post, .blog-post p would give the card the page's text color, size and margin. */
-.mock-island p {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
+.mock-island-rk {
+  flex: none;
+  width: calc(46px * var(--k));
 }
-.mock-island b {
+.mock-island-rk svg {
+  display: block;
+  width: 100%;
+}
+.mock-island-rk .fur {
+  fill: var(--color-mascot-fur);
+}
+.mock-island-rk .ink {
+  fill: var(--color-mascot-ink);
+}
+.mock-island-rk .eye {
+  fill: var(--color-brand-amber);
+}
+.mock-island-t {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3px * var(--k));
+  min-width: 0;
+}
+.mock-island-t b {
+  font-size: calc(14.5px * var(--k));
   font-weight: 600;
-  color: var(--color-brand-paper);
+  line-height: calc(19px * var(--k));
+  color: var(--app-white);
 }
-[data-enter='play'] .mock-log li {
+.mock-island-t span {
+  font-size: calc(12.5px * var(--k));
+  line-height: calc(17px * var(--k));
+  color: color-mix(in srgb, var(--app-white) 66%, transparent);
+}
+[data-enter='play'] .mock-step {
   transition:
     opacity 0.35s var(--ease) calc(var(--i, 0) * 450ms + 300ms),
     transform 0.35s var(--ease) calc(var(--i, 0) * 450ms + 300ms);
 }
-[data-enter='armed'] .mock-log li {
+[data-enter='armed'] .mock-step {
   opacity: 0;
   transform: translateY(6px);
-}
-.mock-fig[data-enter] .mock-mark > .mk[data-state='work'] {
-  opacity: 1;
-}
-.mock-fig[data-enter] .mock-mark > .mk[data-state='done'] {
-  opacity: 0;
-}
-.mock-fig[data-enter='play'] .mock-mark > .mk[data-state='work'] {
-  opacity: 0;
-  transition: opacity 0.2s calc(var(--done) + 300ms);
-}
-.mock-fig[data-enter='play'] .mock-mark > .mk[data-state='done'] {
-  opacity: 1;
-  transition: opacity 0.2s calc(var(--done) + 300ms);
 }
 [data-enter='play'] .mock-island {
   transition:
@@ -5408,16 +5117,6 @@ html:has(.sm[data-open='true']) {
   opacity: 0;
   transform: translateY(-12px) scale(0.92);
 }
-@media (max-width: 560px) {
-  .mock-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mock-side {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-}
-
 /* Terminal */
 .tty {
   overflow: hidden;
@@ -8833,4 +8532,828 @@ a.dx-card:hover .dx-card-icon {
   .ct-choice-note {
     display: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * The app window mock (app-window.tsx): the Arakun window at its real 1440x900,
+ * laid out from the app's product shots, then scaled to its frame as one picture.
+ * The sizes are the app's, in its own pixels: keep them as the app has them.
+ * ------------------------------------------------------------------------ */
+.aw-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1440 / 900;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.aw {
+  --aw-muted: color-mix(in srgb, var(--app-text) 72%, transparent);
+  --aw-subtle: color-mix(in srgb, var(--app-text) 52%, transparent);
+  --aw-faint: color-mix(in srgb, var(--app-text) 39%, transparent);
+  --aw-border: color-mix(in srgb, var(--app-text) 10%, transparent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 900px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--app-text);
+  text-align: left;
+  letter-spacing: 0;
+  background: var(--app-ground);
+  /* 100cqw over 1440px, as a plain number: the frame's width in app pixels. */
+  transform: scale(tan(atan2(100cqw, 1440px)));
+  transform-origin: 0 0;
+}
+.aw * {
+  box-sizing: border-box;
+}
+.aw code,
+.aw kbd {
+  font-family: var(--font-mono);
+}
+.aw kbd {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-i {
+  flex: none;
+  color: inherit;
+}
+.aw-logo {
+  flex: none;
+}
+.aw-logo[data-agent='claude'] {
+  color: #d97757;
+}
+.aw-logo[data-agent='codex'],
+.aw-logo[data-agent='opencode'] {
+  color: var(--app-text);
+}
+.aw-grow {
+  flex: 1;
+  min-width: 0;
+}
+.aw-proj {
+  flex: none;
+  fill: var(--app-project);
+  shape-rendering: crispEdges;
+}
+.aw-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+}
+.aw-mark i {
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--app-text) 25%, transparent);
+  border-radius: 50%;
+}
+.aw-mark[data-status='work'] i {
+  width: 7px;
+  height: 7px;
+  background: none;
+  border: 1px solid var(--app-working);
+}
+.aw-mark[data-status='need'] {
+  color: var(--app-accent);
+}
+.aw-diff {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.aw-add {
+  color: var(--app-add);
+}
+.aw-del {
+  color: var(--app-del);
+}
+
+/* The title bar row: the rail's buttons, the tabs, the window's tools. */
+.aw-top {
+  position: absolute;
+  top: 14px;
+  right: 274px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+.aw-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  width: 271px;
+  padding-right: 25px;
+  color: var(--aw-subtle);
+}
+.aw-nav > span[data-on='true'] {
+  display: flex;
+  color: var(--app-text);
+}
+.aw-tab {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 180px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  background: var(--app-selected);
+  border-radius: 8px;
+}
+.aw-tab .aw-proj {
+  width: 14px;
+  height: 14px;
+}
+.aw-tab-t {
+  min-width: 0;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw-tools,
+.aw-ctl {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--aw-muted);
+}
+.aw-tools {
+  margin-right: 2px;
+}
+.aw-ctl {
+  gap: 14px;
+  padding-right: 14px;
+  margin-left: 66px;
+}
+
+/* The rail on the left. */
+.aw-side {
+  position: absolute;
+  top: 54px;
+  bottom: 57px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  width: 232px;
+}
+.aw-search {
+  display: flex;
+  gap: 6px;
+  height: 32px;
+  margin-bottom: 22px;
+}
+.aw-field {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  padding: 0 8px 0 9px;
+  color: var(--aw-muted);
+  background: var(--app-field);
+  border-radius: 8px;
+}
+.aw-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  color: var(--aw-muted);
+  background: var(--app-field);
+  border-radius: 8px;
+}
+.aw-needs {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: -11px 0 21px;
+}
+.aw-needs-h {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--aw-subtle);
+}
+.aw-needs-h b {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--app-accent);
+}
+.aw-projects {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px 0 8px;
+  margin-bottom: 11px;
+  font-size: 12px;
+  color: var(--aw-muted);
+}
+.aw-projects .aw-i {
+  color: var(--aw-muted);
+}
+.aw-recent {
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-project {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+  padding: 0 11px 0 4px;
+  margin-bottom: 6px;
+}
+.aw-project .aw-proj {
+  margin-right: 2px;
+}
+.aw-project > .aw-i {
+  color: var(--aw-subtle);
+}
+.aw-project b {
+  font-weight: 600;
+}
+.aw-count {
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 29px;
+  padding: 0 9px;
+  margin-left: 14px;
+  border-radius: 6px;
+}
+.aw-needs .aw-row {
+  margin-left: 0;
+}
+.aw-row[data-open='true'] {
+  background: var(--app-selected);
+}
+.aw-row-t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw-archived {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 20px;
+  padding-left: 11px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--aw-muted);
+}
+.aw-now {
+  font-size: 11px;
+  color: var(--app-accent);
+}
+.aw-needs .aw-row .aw-proj {
+  width: 14px;
+  height: 14px;
+}
+.aw-badge-n {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  color: var(--color-on-accent);
+  background: var(--app-accent);
+  border: 2px solid var(--app-ground);
+  border-radius: 50%;
+}
+.aw-row > .aw-i {
+  color: var(--aw-muted);
+}
+.aw-views {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: auto;
+}
+.aw-views > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 33px;
+  padding: 0 8px;
+  color: var(--aw-muted);
+}
+.aw-views > .aw-signin {
+  height: 32px;
+  margin: 8px 0 1px;
+  font-weight: 600;
+  color: var(--app-text);
+  border: 1px solid var(--aw-border);
+  border-radius: 8px;
+}
+.aw-views > .aw-usage {
+  font-size: 12px;
+}
+
+/* The chat in the middle. */
+.aw-chat {
+  position: absolute;
+  top: 48px;
+  bottom: 50px;
+  left: 266px;
+  width: 900px;
+  overflow: hidden;
+  background: var(--app-surface);
+  border-radius: 12px;
+}
+.aw-ssh {
+  position: absolute;
+  top: 8px;
+  right: 23px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.aw-scroll {
+  position: absolute;
+  top: 58px;
+  right: 24px;
+  bottom: 96px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.aw-prompt {
+  align-self: flex-end;
+  max-width: 576px;
+  padding: 7px 12px 8px;
+  margin: 0 0 25px;
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--app-raised);
+  border-radius: 12px;
+}
+.aw-worked {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px 0 1px;
+  margin-bottom: 11px;
+  font-size: 14px;
+  color: var(--aw-muted);
+}
+.aw-worked .aw-diff {
+  margin-left: 2px;
+  font-size: 12px;
+}
+.aw-worked > .aw-i {
+  margin-right: -1px;
+  color: var(--aw-muted);
+}
+.aw-worked span:has(> .aw-add) {
+  margin-left: 4px;
+}
+.aw-tool {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 31px;
+  font-size: 14px;
+  color: var(--aw-muted);
+}
+.aw-tool > .aw-i:first-child {
+  margin: 0 0 0 6px;
+  color: var(--aw-subtle);
+}
+.aw-beacon {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 22px;
+  padding-left: 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--aw-muted);
+}
+.aw-beacon i {
+  width: 6px;
+  height: 6px;
+  margin-right: 3px;
+  background: var(--app-working);
+  border-radius: 50%;
+}
+.aw-beacon[data-waiting='true'] i {
+  background: var(--app-accent);
+}
+.aw-beacon[data-waiting='true'] .aw-beacon-s {
+  color: var(--app-accent);
+}
+.aw-dot {
+  color: var(--aw-faint);
+}
+.aw-group-h {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 22px;
+  padding-left: 1px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  color: var(--aw-muted);
+}
+.aw-group-h > .aw-i {
+  color: var(--aw-subtle);
+}
+.aw-group-h > .aw-i:last-child {
+  margin-left: 4px;
+}
+.aw-group-b {
+  padding-left: 11px;
+  margin-left: 8px;
+  border-left: 1px solid var(--aw-border);
+}
+.aw-group-b > .aw-tasks {
+  margin: 0 0 6px;
+}
+.aw-perm {
+  padding: 10px 12px 11px;
+  margin-top: 6px;
+  border: 1px solid color-mix(in srgb, var(--app-accent) 55%, transparent);
+  border-radius: 10px;
+}
+.aw-perm-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 24px;
+  margin: 0 0 7px 8px;
+  font-size: 13px;
+}
+.aw-perm-h > .aw-i {
+  color: var(--app-accent);
+}
+.aw-perm-c {
+  display: block;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 36px;
+  background: var(--app-code);
+  border-radius: 8px;
+}
+.aw-perm-b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.aw-perm-b > span:not(.aw-grow) {
+  padding: 4px 10px;
+  color: var(--aw-muted);
+  background: var(--app-selected);
+  border-radius: 6px;
+}
+.aw-perm-b > span[data-main='true'] {
+  color: var(--app-surface);
+  background: var(--app-text);
+}
+.aw-perm-b i {
+  margin-left: 4px;
+  font-style: normal;
+  opacity: 0.5;
+}
+.aw-perm-b small {
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-tool > code {
+  font-size: 13px;
+  color: var(--app-text);
+}
+.aw-tool > .aw-i {
+  color: var(--aw-subtle);
+}
+.aw-tool .aw-diff {
+  margin-left: 2px;
+  font-size: 12px;
+}
+.aw-chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+  padding: 0 5px 0 4px;
+  margin-left: -2px;
+  font-size: 13px;
+  vertical-align: middle;
+  color: var(--app-text);
+  background: var(--app-code);
+  border-radius: 6px;
+}
+.aw-chip .aw-i {
+  color: var(--aw-muted);
+}
+.aw-chip-b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.aw-tasks {
+  padding: 0 10px 2px;
+  margin: 0 0 6px;
+  background: var(--app-raised);
+  border-radius: 10px;
+}
+.aw-tasks-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 34px;
+  margin-bottom: 6px;
+}
+.aw-tasks-h > .aw-i {
+  color: var(--aw-muted);
+}
+.aw-tasks-h b {
+  font-weight: 600;
+}
+.aw-badge {
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--aw-muted);
+  background: var(--app-selected);
+  border-radius: 6px;
+}
+.aw-tasks ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.aw-tasks li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 30px;
+}
+.aw-tasks li[data-state='done'] {
+  color: var(--aw-faint);
+  text-decoration: line-through;
+}
+.aw-task-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--aw-subtle);
+  border-radius: 50%;
+}
+li[data-state='done'] > .aw-task-mark {
+  color: var(--app-success);
+  background: color-mix(in srgb, var(--app-success) 20%, transparent);
+  border: 0;
+}
+li[data-state='now'] > .aw-task-mark {
+  color: var(--app-working);
+  border: 0;
+}
+.aw-reply {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.aw-reply p {
+  margin: 0 0 14px;
+}
+.aw-reply ul {
+  padding-left: 26px;
+  margin: 0 0 14px;
+}
+.aw-reply li {
+  margin-bottom: 6px;
+}
+.aw-reply li::marker {
+  color: var(--aw-muted);
+}
+.aw-reply code:not(.aw-chip) {
+  padding: 1px 4px;
+  font-size: 14px;
+  background: var(--app-code);
+  border-radius: 4px;
+}
+.aw-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-left: 2px;
+  margin-top: -5px;
+  font-size: 12px;
+  color: var(--aw-subtle);
+}
+.aw-mascot {
+  position: absolute;
+  right: 44px;
+  bottom: 88px;
+  width: 60px;
+  height: 46px;
+}
+.aw-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.aw-mascot .fur {
+  fill: var(--color-brand-paper);
+}
+.aw-mascot .ink,
+.aw-mascot .nose {
+  fill: var(--color-brand-ink);
+}
+.aw-mascot .eye {
+  fill: var(--color-brand-amber);
+}
+.aw-composer {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  height: 80px;
+  padding: 14px 10px 0 9px;
+  background: var(--app-raised);
+  border: 1px solid var(--aw-border);
+  border-radius: 14px;
+}
+.aw-ph {
+  padding-left: 3px;
+  font-size: 14px;
+  color: var(--aw-subtle);
+}
+.aw-composer-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 15px;
+}
+.aw-composer-bar > .aw-i {
+  color: var(--aw-muted);
+}
+.aw-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  color: var(--aw-muted);
+  background: var(--app-button);
+  border-radius: 6px;
+}
+.aw-btn:last-child {
+  margin: 0 0 0 4px;
+}
+.aw-btn[data-stop='true'] {
+  color: var(--app-black);
+  background: var(--app-white);
+}
+.aw-cost {
+  margin-left: 10px;
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+
+/* The Workspace panel on the right. */
+.aw-panel {
+  position: absolute;
+  top: 14px;
+  left: 1180px;
+  width: 248px;
+}
+.aw-panel-h {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding: 0 6px 0 8px;
+}
+.aw-panel-h b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.aw-panel-h > .aw-i {
+  color: var(--aw-muted);
+}
+.aw-panel-h > .aw-i:last-child {
+  margin-left: 6px;
+}
+.aw-seg {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  padding: 3px;
+  margin: 12px 2px 0;
+  background: var(--app-field);
+  border-radius: 8px;
+}
+.aw-seg span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--aw-muted);
+  border-radius: 6px;
+}
+.aw-seg span[data-on='true'] {
+  color: var(--app-text);
+  background: var(--app-seg-on);
+}
+.aw-seg i {
+  padding: 0 4px;
+  font-size: 11px;
+  font-style: normal;
+  background: var(--app-seg-on);
+  border-radius: 4px;
+}
+.aw-find {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 8px 0 9px;
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--aw-muted);
+}
+.aw-find > .aw-i:last-child {
+  margin-left: 6px;
+}
+.aw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 10px 10px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+}
+.aw-card[data-open='true'] {
+  background: var(--app-selected);
+}
+.aw-card b {
+  font-weight: 600;
+}
+.aw-card-top,
+.aw-card-bot {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-card-top [data-tone='work'] {
+  color: var(--app-working);
+}
+.aw-card-top [data-tone='need'] {
+  color: var(--app-accent);
+}
+.aw-card-bot {
+  color: var(--aw-muted);
+}
+
+/* The status bar along the bottom. */
+.aw-status {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  left: 20px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  font-size: 11px;
+  color: var(--aw-muted);
+}
+.aw-status > code {
+  margin-left: 12px;
+  color: var(--aw-subtle);
 }
