@@ -22,7 +22,7 @@ const CHARS = '*#%+=:-'
 const COLORS = ['--color-accent-ink', '--color-text', '--color-text-faint', '--color-text']
 
 /** A burst of the characters the app draws its ASCII raccoon with. */
-function burst(anchor: HTMLElement, count: number) {
+export function burst(anchor: HTMLElement, count: number) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return
   }

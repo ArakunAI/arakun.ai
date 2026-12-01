@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
-import type { FormEvent, ReactNode } from 'react'
+import type { Variants } from 'motion/react'
+import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
+import type { FormEvent, ReactNode, RefObject } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { track } from '#/analytics'
 import { authors } from '#/blog-data'
@@ -21,6 +23,7 @@ import {
 import { sendContact } from '#/contact-send'
 import { docPath } from '#/docs-data'
 import { site } from '#/site'
+import { burst } from './Celebrate'
 import { RaccoonSpot } from './raccoon-art'
 import { SiteLink } from './site-link'
 import { StatusPill, step, useVisitorPlatform, Words } from './ui'
@@ -264,22 +267,34 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
   )
   const [status, setStatus] = useState<Status>({ kind: 'editing' })
   const [problem, setProblem] = useState<string | null>(null)
-  const [flash, setFlash] = useState<string | null>(null)
+  const [flash, setFlash] = useState<Flash | null>(null)
+  const [move, setMove] = useState<Move>({ way: 1, quick: false, still: false })
+  const cardRef = useRef<HTMLFormElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const stepRef = useRef<HTMLDivElement>(null)
   // Focus follows the visitor's moves, never the first load, so the page does not jump.
-  const [moves, setMoves] = useState(0)
+  const moved = useRef<boolean>(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useGlideHeight(cardRef, bodyRef)
 
   const steps = stepsFor(draft.topic)
   const index = Math.min(at, steps.length - 1)
   const stepId = steps[index] ?? 'topic'
   const last = index === steps.length - 1
   const sending = status.kind === 'sending'
+  const sent = status.kind === 'sent'
 
-  const go = (next: number) => {
+  /** Sets which way the next step slides, before the change that brings it. */
+  const aim = (way: Way, quick = false) => {
+    moved.current = true
+    setMove({ way, quick, still: reducedMotion() })
+  }
+
+  // Relative, so a click on a step that is already sliding away still lands right.
+  const go = (way: Way, quick = false) => {
     setProblem(null)
-    setAt(next)
-    setMoves((count) => count + 1)
+    aim(way, quick)
+    setAt((current) => Math.max(0, current + way))
   }
 
   const update = (change: Partial<Draft>) => {
@@ -289,18 +304,17 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
   }
 
   /** Records a picked answer, flashes it so the visitor sees which, then moves on. */
-  const pick = (from: ChoiceStep, value: string) => {
+  const pick = (from: ChoiceStep, value: string, key = false) => {
     if (from === 'topic') {
       track('contact topic chosen', { topic: value })
     }
     update(answer(from, value))
-    setFlash(value)
+    setFlash({ id: value, key })
     clearTimeout(timer.current)
-    const next = index + 1
     timer.current = setTimeout(
       () => {
         setFlash(null)
-        go(next)
+        go(1, true)
       },
       reducedMotion() ? 0 : 260
     )
@@ -308,42 +322,50 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  useLetterKeys(isChoice(stepId) && status.kind !== 'sent', (letter) => {
+  useLetterKeys(isChoice(stepId) && !sent, (letter) => {
     if (isChoice(stepId)) {
       const option = choiceSteps[stepId].options[letter]
       if (option) {
-        pick(stepId, option.id)
+        pick(stepId, option.id, true)
       }
     }
   })
 
-  // A new question, or the result, takes focus, so a keyboard or a screen reader follows.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a move or the result is what moves focus; the elements are read when it runs.
-  useEffect(() => {
-    if (moves === 0) {
+  /**
+   * A new question, or the result, takes focus once it is in, so a keyboard or a screen
+   * reader follows. The result also throws a burst from the raccoon.
+   */
+  const onEnter = (frame: HTMLElement) => {
+    if (!moved.current) {
       return
     }
-    stepRef.current?.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
+    frame.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true })
     // A shorter step can leave the card's top above the window, as on a phone: bring it back.
-    const card = stepRef.current?.closest('.ct')
+    const card = cardRef.current
     if (card && card.getBoundingClientRect().top < 0) {
       card.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' })
     }
-  }, [moves, status.kind])
+    const raccoon = frame.querySelector<HTMLElement>('.ct-rk')
+    if (raccoon) {
+      burst(raccoon, 28)
+    }
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (sending) {
+    if (sending || sent) {
       return
     }
     const missing = problemWith(stepId, draft)
     if (missing) {
       setProblem(missing)
-      stepRef.current?.querySelector<HTMLElement>('[data-focus]')?.focus()
+      const field = stepRef.current?.querySelector<HTMLElement>('[data-focus]')
+      field?.focus()
+      nudge(field?.closest<HTMLElement>('.ct-field, .ct-choices'))
       return
     }
     if (!last) {
-      go(index + 1)
+      go(1)
       return
     }
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
@@ -351,8 +373,8 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
     try {
       await send({ data: { ...draft, website } })
       track('contact sent', { topic: draft.topic })
+      aim(1)
       setStatus({ kind: 'sent' })
-      setMoves((count) => count + 1)
     } catch (error) {
       setStatus({ kind: 'error', message: shownError(error) })
     }
@@ -361,82 +383,236 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
   const restart = () => {
     setDraft(EMPTY)
     setStatus({ kind: 'editing' })
-    go(0)
-  }
-
-  if (status.kind === 'sent') {
-    return (
-      <div className="ct" data-section="contact-form" data-state="sent" ref={stepRef}>
-        <Sent draft={draft} onRestart={restart} />
-      </div>
-    )
+    setProblem(null)
+    aim(-1)
+    setAt(0)
   }
 
   return (
-    <form className="ct" data-section="contact-form" noValidate onSubmit={onSubmit}>
-      <Progress index={index} total={steps.length} />
-      <div className="ct-meta">
-        {index > 0 ? (
-          <button
-            className="ct-back"
-            disabled={sending}
-            onClick={() => go(index - 1)}
-            type="button"
-          >
-            Back
-          </button>
-        ) : (
-          <span />
-        )}
-        <span className="ct-count">
-          {index + 1} of {steps.length}
-        </span>
-      </div>
+    <LazyMotion features={domAnimation} strict>
+      <form
+        className="ct"
+        data-section="contact-form"
+        data-state={status.kind}
+        noValidate
+        onSubmit={onSubmit}
+        ref={cardRef}
+      >
+        <Progress index={index} state={status.kind} total={steps.length} />
+        <div className="ct-body" ref={bodyRef}>
+          {/* The step leaves before the next one comes in; the first load only rises. */}
+          <AnimatePresence custom={move} initial={false} mode="wait">
+            <StepFrame
+              box={stepRef}
+              className={sent ? 'ct-done' : 'ct-step'}
+              key={sent ? 'sent' : stepId}
+              move={move}
+              onEnter={onEnter}
+            >
+              {sent ? (
+                <Sent draft={draft} onRestart={restart} />
+              ) : (
+                <>
+                  <div className="ct-meta">
+                    {index > 0 ? (
+                      <button
+                        className="ct-back"
+                        disabled={sending}
+                        onClick={() => go(-1)}
+                        type="button"
+                      >
+                        Back
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="ct-count">
+                      {index + 1} of {steps.length}
+                    </span>
+                  </div>
+                  <Question
+                    draft={draft}
+                    flash={flash}
+                    last={last}
+                    onPick={pick}
+                    problem={problem}
+                    sending={sending}
+                    status={status}
+                    stepId={stepId}
+                    update={update}
+                  />
+                </>
+              )}
+            </StepFrame>
+          </AnimatePresence>
+        </div>
 
-      <div className="ct-step" key={stepId} ref={stepRef}>
-        <Question
-          draft={draft}
-          flash={flash}
-          last={last}
-          onPick={pick}
-          problem={problem}
-          sending={sending}
-          status={status}
-          stepId={stepId}
-          update={update}
+        {/* Hidden from people and screen readers. A bot that fills it in is ignored. */}
+        <input
+          aria-hidden="true"
+          autoComplete="off"
+          className="pro-trap"
+          name="website"
+          tabIndex={-1}
         />
-      </div>
-
-      {/* Hidden from people and screen readers. A bot that fills it in is ignored. */}
-      <input
-        aria-hidden="true"
-        autoComplete="off"
-        className="pro-trap"
-        name="website"
-        tabIndex={-1}
-      />
-      <noscript>
-        <p className="ct-route">
-          This form needs JavaScript. Write to {site.supportEmail} instead, or to one of the
-          addresses beside it.
-        </p>
-      </noscript>
-    </form>
+        <noscript>
+          <p className="ct-route">
+            This form needs JavaScript. Write to {site.supportEmail} instead, or to one of the
+            addresses beside it.
+          </p>
+        </noscript>
+      </form>
+    </LazyMotion>
   )
 }
 
-function Progress({ index, total }: { index: number; total: number }) {
+/** Which way the form moves: on to the next question, or back to the one before. */
+type Way = 1 | -1
+
+/** How a step leaves and the next comes in. `quick` follows a pick's flash, which already waited. */
+interface Move {
+  quick: boolean
+  still: boolean
+  way: Way
+}
+
+/** The picked answer that flashes, and whether its letter key picked it. */
+interface Flash {
+  id: string
+  key: boolean
+}
+
+const EASE_OUT = [0.2, 0.8, 0.2, 1] as const
+const EASE_IN = [0.4, 0, 1, 1] as const
+// A short slide: enough to say which way the form went, not so far that it feels slow.
+const SHIFT = 28
+
+const slide: Variants = {
+  enter: ({ way, still }: Move) => (still ? { opacity: 1, x: 0 } : { opacity: 0, x: SHIFT * way }),
+  shown: ({ still }: Move) => ({
+    opacity: 1,
+    x: 0,
+    transition: still ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT },
+  }),
+  leave: ({ way, quick, still }: Move) => ({
+    opacity: 0,
+    x: -SHIFT * way,
+    transition: still ? { duration: 0 } : { duration: quick ? 0.16 : 0.2, ease: EASE_IN },
+  }),
+}
+
+/** One step in the card. It slides in and out, and calls `onEnter` once it is in the page. */
+function StepFrame({
+  box,
+  className,
+  move,
+  onEnter,
+  children,
+}: {
+  box: RefObject<HTMLDivElement | null>
+  className: string
+  move: Move
+  onEnter: (step: HTMLElement) => void
+  children: ReactNode
+}) {
+  const latest = useRef(onEnter)
+  latest.current = onEnter
+  // Once per step, even where React runs effects twice, so focus and the burst fire once.
+  const entered = useRef<boolean>(false)
+  useEffect(() => {
+    if (box.current && !entered.current) {
+      entered.current = true
+      latest.current(box.current)
+    }
+  }, [box])
+  return (
+    <m.div
+      animate="shown"
+      className={className}
+      custom={move}
+      exit="leave"
+      initial="enter"
+      ref={box}
+      variants={slide}
+    >
+      {children}
+    </m.div>
+  )
+}
+
+/**
+ * Eases the card to the height of the step in it, instead of jumping. The card has a
+ * padding and a border around the measured body, so they are added back.
+ */
+function useGlideHeight(
+  cardRef: RefObject<HTMLElement | null>,
+  bodyRef: RefObject<HTMLElement | null>
+) {
+  useEffect(() => {
+    const card = cardRef.current
+    const body = bodyRef.current
+    if (!(card && body)) {
+      return
+    }
+    const observer = new ResizeObserver(() => {
+      const style = getComputedStyle(card)
+      const frame =
+        Number.parseFloat(style.paddingTop) +
+        Number.parseFloat(style.paddingBottom) +
+        Number.parseFloat(style.borderTopWidth) +
+        Number.parseFloat(style.borderBottomWidth)
+      card.style.setProperty('--h', `${body.offsetHeight + frame}px`)
+    })
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [cardRef, bodyRef])
+}
+
+/** A short shake of a field the visitor has to fix. */
+function nudge(field: HTMLElement | null | undefined) {
+  if (!field || reducedMotion()) {
+    return
+  }
+  field.animate(
+    [
+      { translate: '0 0' },
+      { translate: '-4px 0' },
+      { translate: '3px 0' },
+      { translate: '-2px 0' },
+      { translate: '0 0' },
+    ],
+    { duration: 320, easing: 'ease-out' }
+  )
+}
+
+/**
+ * The bar along the card's top. It reaches the end when the message is sent, not on the
+ * last question, and shimmers while the message is on its way.
+ */
+function Progress({
+  index,
+  total,
+  state,
+}: {
+  index: number
+  total: number
+  state: Status['kind']
+}) {
+  const done = state === 'sent'
+  const share = done ? 1 : (index + 1) / (total + 1)
   return (
     <div
+      aria-hidden={done ? true : undefined}
       aria-label="Progress"
       aria-valuemax={total}
       aria-valuemin={1}
       aria-valuenow={index + 1}
       aria-valuetext={`Question ${index + 1} of ${total}`}
       className="ct-bar"
+      data-state={state}
       role="progressbar"
     >
-      <span style={{ transform: `scaleX(${(index + 1) / total})` }} />
+      <span style={{ transform: `scaleX(${share})` }} />
     </div>
   )
 }
@@ -455,7 +631,7 @@ function Question({
 }: {
   stepId: StepId
   draft: Draft
-  flash: string | null
+  flash: Flash | null
   problem: string | null
   status: Status
   sending: boolean
@@ -517,7 +693,7 @@ function questionParts({
 }: {
   stepId: StepId
   draft: Draft
-  flash: string | null
+  flash: Flash | null
   invalid: boolean
   labelledBy: string
   describedBy: string
@@ -612,7 +788,7 @@ function Choices({
 }: {
   options: Option[]
   value: string | null
-  flash: string | null
+  flash: Flash | null
   labelledBy: string
   onPick: (id: string) => void
 }) {
@@ -625,8 +801,9 @@ function Choices({
           <button
             aria-pressed={value === option.id}
             className="ct-choice rise"
-            data-flash={flash === option.id ? '' : undefined}
+            data-flash={flash?.id === option.id ? '' : undefined}
             data-focus={focus ? '' : undefined}
+            data-key={flash?.id === option.id && flash.key ? '' : undefined}
             key={option.id}
             onClick={() => onPick(option.id)}
             style={step(i, 260)}
@@ -889,7 +1066,7 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
 function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
   const { title, where, reply, next } = sentCopy(draft)
   return (
-    <div className="ct-done">
+    <>
       <RaccoonSpot className="ct-rk" mood="happy" size={64} />
       <StatusPill label={`Delivered · ${where}`} tone="success" />
       <h2 className="ct-q" data-focus="" tabIndex={-1}>
@@ -904,7 +1081,7 @@ function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
         </button>
         {next}
       </div>
-    </div>
+    </>
   )
 }
 
