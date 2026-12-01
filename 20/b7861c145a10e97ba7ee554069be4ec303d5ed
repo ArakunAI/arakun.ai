@@ -1,0 +1,19 @@
+.vale/styles/config/vocabularies/Arakun/accept.txt
+  s_001c9dd5b2b3d6::t_25e2dc7eb7a7ee 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "20b7861c145a10e97ba7ee554069be4ec303d5ed",
+  "prompts": {},
+  "sessions": {
+    "s_001c9dd5b2b3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c382f0be-f59a-4946-8a72-d69384bbb8d8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
