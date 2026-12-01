@@ -105,14 +105,24 @@ hooks.
 
 ## Agent skills
 
+The engineering skills come from [SuperMatt](https://github.com/svyatov/supermatt).
+`.claude/settings.json` turns the plugin on for Claude Code: accept the prompt to
+install it. In Codex, run `codex plugin marketplace add svyatov/supermatt` and
+`codex plugin add supermatt@supermatt`. Don't install mattpocock/skills next to it;
+the names clash.
+
+The skills look for their settings in `docs/agents/`. In this repo they live in
+`agents/`, because the site publishes `docs/`: read `docs/agents/<file>` as
+`agents/<file>`, and write there too.
+
 ### Issue tracker
 
-Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. See
-`agents/issue-tracker.md`.
+Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. Pull
+requests stay on GitHub. See `agents/issue-tracker.md`.
 
 ### Triage labels
 
-The default five labels (`needs-triage`, `needs-info`, `ready-for-agent`,
+The default five state labels (`needs-triage`, `needs-info`, `ready-for-agent`,
 `ready-for-human`, `wontfix`), plus `Bug`, `Feature` and `Improvement` as categories. See
 `agents/triage-labels.md`.
 
@@ -120,3 +130,8 @@ The default five labels (`needs-triage`, `needs-info`, `ready-for-agent`,
 
 Single-context: `GLOSSARY.md` at the root and ADRs in `agents/adr/`, never in `docs/`. See
 `agents/domain.md`.
+
+### External peers
+
+`auto`: `code-review` and `jury` pick a Claude or Codex peer at high effort with the
+default model. See `agents/cross-model.json`.
