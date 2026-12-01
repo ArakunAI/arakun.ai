@@ -68,8 +68,9 @@ preview on its own domain. So a page must work for both. See
 - **For agents:** each page is also Markdown, at `/docs/<slug>.md` or with
   `Accept: text/markdown`. `/docs/llms.txt` lists them, and `/docs/llms-full.txt` holds all
   of them. `docsMarkdown` in `vite/docs.ts` says how each component reads as Markdown.
-- **docs.arakun.dev:** the Worker sends every request on that name to the same path
-  under `/docs` (`src/start.ts`), once the name points here.
+- **docs.arakun.dev:** a custom domain of the Worker (`routes` in `wrangler.jsonc`). The
+  Worker sends every request on that name to the same path under `/docs`, with a 301
+  (`src/start.ts`).
 - **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
   `docs/logo/` and `docs/style.css` style only Mintlify's preview.
 
