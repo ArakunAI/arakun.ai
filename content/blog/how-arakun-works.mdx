@@ -25,11 +25,30 @@ This post follows one task through the app: you launch it, open a project, start
   ]}
 />
 
+<Figure
+  src="/img/app-dark.webp"
+  light="/img/app-light.webp"
+  alt="The Arakun window: a sidebar with the brave-otter environment and its sessions, a finished Claude Code session in the middle, and the worktree's changed files on the right"
+  caption="One task in the window: the environment and its sessions, the agent's session, and the files it changed."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
 ## One binary with several jobs
 
 The first lines of `main` decide what this run of the binary is for, before any window exists.
 
 If Chromium started it as one of its helper processes, it becomes that helper. If you typed `arakun open file.rs` in a terminal, it sends the request to the app that is already running and exits. Only when neither applies does it load fonts, bind keys and open the window.
+
+<Terminal
+  title="zsh"
+  lines={[
+    { cmd: "arakun open src/server.ts" },
+    { out: "opened /tmp/brave-otter/src/server.ts" },
+  ]}
+  caption="The same binary as the window. It hands the file to the running app, prints its answer and exits."
+/>
 
 Using the same binary for the command line has a practical benefit. The app puts a small `arakun` shim first on `PATH` for everything it starts, and the shim points back at the binary that is running. The command always matches the app, and it works even when Arakun was never installed system-wide.
 
@@ -45,11 +64,37 @@ The model has three levels. A project is a git repository. An environment is one
 
 Giving every task its own worktree is what lets several agents work on one repository at once. Each has its own files and its own branch, so one agent's half-finished edit never breaks another's build.
 
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that."
+  steps={[
+    { verb: "Read", what: "src/server.ts" },
+    { verb: "Read", what: "test/server.test.ts" },
+  ]}
+  sessions={[
+    { title: "Fix the flaky upload test", agent: "Codex", state: "work" },
+    { title: "Update the README badges", agent: "OpenCode", state: "need" },
+  ]}
+  caption="Three agents on one repository. Each session in the sidebar works in a worktree of its own."
+/>
+
 Arakun does not link a git library. It runs the `git` command line, always on background threads, and three rules keep that safe:
 
 - **Every call has a time limit.** The background pool has only a few threads, and a hung call would hold one for good.
 - **Polling never takes the index lock.** The app sets `GIT_OPTIONAL_LOCKS=0`, so its `git status` cannot block an agent that is committing in the same worktree.
 - **The first frame does not wait for git.** The list of worktrees is saved with the rest of the state, so the window shows the real list at once and corrects it when git answers.
+
+<Figure
+  src="/blog/how-arakun-works/changes-dark.webp"
+  light="/blog/how-arakun-works/changes-light.webp"
+  alt="A diff of src/server.ts beside the Changes panel, which lists four changed files on the main branch"
+  caption="The Changes panel and its diffs come from the git command line, run on a background thread."
+  width={2444}
+  height={724}
+  breakout="wide"
+/>
 
 ## Driving an agent
 
@@ -65,6 +110,21 @@ The app talks to that process in JSON-RPC 2.0 over its standard input and output
     { label: "Agent process", note: "JSON-RPC on stdio" },
     { label: "Transcript", note: "built from what streams back" },
   ]}
+/>
+
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that. Cover it with tests."
+  steps={[
+    { verb: "Read", what: "src/server.ts" },
+    { verb: "Edit", what: "src/rateLimit.ts", add: 27 },
+    { verb: "Edit", what: "src/server.ts", add: 2, del: 1 },
+    { verb: "Edit", what: "test/rateLimit.test.ts", add: 32 },
+    { verb: "Run", what: "pnpm test", note: "5 passed" },
+  ]}
+  caption="Each line is a transcript entry that Thread built from what the agent streamed back."
 />
 
 The piece in the middle is called `Thread`. It owns one agent process and one session, and it turns whatever the agent sends into the same transcript entries. The view that draws the conversation never learns which protocol ran. Workers AI is the one agent Arakun runs itself. Its tool loop lives in the app, and it still speaks ACP to its `Thread`, only over in-memory channels.
@@ -106,6 +166,20 @@ Everything Arakun starts inherits `ARAKUN_SOCKET` and the `arakun` shim. When an
     { label: "Control socket", note: "one JSON line each way", highlight: true },
     { label: "Window", note: "opens the tab" },
   ]}
+/>
+
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Start the dev server and check that the 21st request gets a 429."
+  steps={[
+    { verb: "Start", what: "pnpm dev" },
+    { verb: "Browse", what: "http://localhost:3000" },
+    { verb: "Run", what: "pnpm test", note: "5 passed" },
+  ]}
+  notify="finished in env/brave-otter"
+  caption="Start and Browse are the agent running the arakun command. The Dynamic Island says when it is done."
 />
 
 Through that socket an agent can open pages and files, read a terminal's recent output, run the project's check and notify you. A sandboxed agent reaches a stricter socket, which refuses any command that would run or open something outside the sandbox.

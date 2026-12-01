@@ -5139,6 +5139,14 @@ svg {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
+/* display: block above beats .only-dark and .only-light, so the dialog sets them again. */
+.zoom-dialog .only-light,
+:root[data-theme='light'] .zoom-dialog .only-dark {
+  display: none;
+}
+:root[data-theme='light'] .zoom-dialog .only-light {
+  display: block;
+}
 .zoom-close {
   position: absolute;
   top: 0;

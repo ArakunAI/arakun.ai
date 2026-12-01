@@ -56,6 +56,16 @@ Each app ran one warm-up launch where we dismissed onboarding and added the same
   ]}
 />
 
+<Figure
+  src="/img/app-dark.webp"
+  light="/img/app-light.webp"
+  alt="The Arakun window with a project open: its sessions on the left, a finished agent session in the middle and the changed files on the right"
+  caption="Each launch opened into a project like this one, not a welcome screen. The capture is from a later version."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
 ## Memory with a project and 10 live terminals
 
 For multi-process apps, summing RSS double-counts shared libraries across Electron helpers. We read Proportional Set Size (PSS) from `/proc/<pid>/smaps_rollup` across every process in each app tree, both idle with the project open and after opening 1, 5 and 10 interactive shells.
@@ -76,6 +86,15 @@ Going from an open project (112.9 MiB total, 109.6 MiB app-only excluding the de
 ## Terminal flood throughput (14.8 MB of output)
 
 Coding agents stream huge test logs, compiler errors and diffs. To measure real PTY backpressure, we ran `seq 1 2000000` (~14.8 MB of text) three times in a visible terminal inside the open repository and timed how long the command took to exit.
+
+<Terminal
+  title="Arakun terminal"
+  lines={[
+    { cmd: "seq 1 2000000" },
+    { out: "1\n2\n3\n⋮\n1999998\n1999999\n2000000" },
+  ]}
+  caption="One flood, replayed. seq exits only when the terminal has drained all ~14.8 MB: 489 ms in Arakun, 1,764 ms in Orca."
+/>
 
 Because kernel PTY buffers are small, seq cannot finish until the terminal emulator drains its output. Arakun drained 14.8 MB in 489 ms median (~30.3 MB/s) at 138% CPU and finished all three floods at 185.9 MiB PSS (opening a new dock terminal per flood, so all three stayed in scrollback). Orca took 1,764 ms median (~8.4 MB/s — 3.6× slower) at 236% CPU and ended at 1,258.2 MiB PSS. T3 Code has no CLI to send commands into its terminal drawer, so we left it out of the flood comparison rather than testing a different path.
 
@@ -113,6 +132,18 @@ Running this benchmark in the open immediately paid off:
 - T3 Code background codex process: on startup, T3 Code auto-spawned 1 codex process (78.4 MiB) alongside 7 t3code Electron processes (761.9 MiB) and 1 node process (10.2 MiB). Excluding codex, T3 Code still uses ~776 MiB idle (6.9× Arakun).
 - Orca run 1 spike and GC dip: Orca hit 1,084.2 MiB PSS and 57.69% CPU on run 1 during CLI discovery before settling to 932–940 MiB and 0.40–0.50% CPU on runs 2–5. During the browser test, Orca peaked at 1,210.3 MiB on tab 1 before Chromium GC brought it to 932.9–962.9 MiB on tabs 2–3.
 - Active agent CLIs: these numbers measure the workspace apps themselves. Running Claude Code, Codex or Devin sessions adds each CLI process on top of whichever app hosts it.
+
+<BarChart
+  title="Idle CPU on the project start view (lower is better)"
+  subtitle="10-second sample · percent CPU"
+  max={14}
+  rows={[
+    {label: "Arakun v0.17.0",value: 12.98,valueLabel: "12.98%",note: "before the fix"},
+    {label: "Arakun v0.18.1",value: 0.62,valueLabel: "0.62% (21× lower)",highlight: true},
+    {label: "T3 Code v0.1.11",value: 1.9,valueLabel: "1.90%"},
+    {label: "Orca v1.4.269",value: 0.5,valueLabel: "0.50%"},
+  ]}
+/>
 
 ## What landed next on `main` (queued for v0.18.2)
 
