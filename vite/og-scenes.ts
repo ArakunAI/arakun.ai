@@ -4,8 +4,8 @@
  * newest post, the page itself in its docs group, the install line.
  */
 
-import type { Scene, SceneRow } from '../src/og-cards'
-import type { ArtAssets, Node } from './og-kit'
+import type { Scene, SceneRow } from '../src/og-cards.ts'
+import type { ArtAssets, Node } from './og-kit.ts'
 import {
   color,
   commandLine,
@@ -18,7 +18,7 @@ import {
   panel,
   panelLabel,
   stage,
-} from './og-kit'
+} from './og-kit.ts'
 
 const top = 150
 

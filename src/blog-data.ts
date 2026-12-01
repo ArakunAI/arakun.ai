@@ -1,4 +1,4 @@
-import { site } from './site'
+import { site } from './site.ts'
 
 // The blog's authors and categories. A post names them by id in its frontmatter
 // (content/blog/<slug>.mdx); the build fails on an id that is not here.

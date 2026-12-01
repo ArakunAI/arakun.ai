@@ -14,9 +14,9 @@ import type {
   CoverTemplate,
   LayersCover,
   PlayerCover,
-} from '../src/covers'
-import { barShare, coverNames, coverOf } from '../src/covers'
-import type { ArtAssets, Node } from './og-kit'
+} from '../src/covers.ts'
+import { barShare, coverNames, coverOf } from '../src/covers.ts'
+import type { ArtAssets, Node } from './og-kit.ts'
 import {
   amberGlow,
   chip,
@@ -31,9 +31,9 @@ import {
   panelLabel,
   stage,
   svgUrl,
-} from './og-kit'
+} from './og-kit.ts'
 
-export type { ArtAssets, Node } from './og-kit'
+export type { ArtAssets, Node } from './og-kit.ts'
 
 function band(label: string, items: string[], accent = false) {
   return panel(
