@@ -355,10 +355,13 @@ function parseRequest(input: Record<string, unknown>): DataRequest {
 // characters through, so nothing that reads as a mail header gets in.
 const ID = /^[\w-]{1,100}$/u
 
+/** An analytics id or a telemetry id has this shape. */
+export const isDataId = (value: string) => ID.test(value)
+
 /** An id as given, or empty when left out. */
 function idOf(value: unknown): string {
   const id = text(value)
-  if (id && !ID.test(id)) {
+  if (id && !isDataId(id)) {
     throw new Error(contactErrors.id)
   }
   return id
@@ -428,6 +431,15 @@ function subjectOf(input: ContactInput) {
   return input.founder ? `Message for ${founderOf(input.founder).name}` : 'Message'
 }
 
+/** An id's line: the id, why it is missing, or nothing when the request needs no such id. */
+function idFact(request: DataRequest, area: DataAreaId, id: string): string {
+  if (id || !request.areas.includes(area)) {
+    return id
+  }
+  // Only the form sends the analytics id, and only when this browser accepted analytics.
+  return area === 'analytics' ? 'none, this browser had not accepted analytics' : 'not given'
+}
+
 /** What a data request asks, as lines for the person who handles it. */
 function requestFacts(request: DataRequest | null): [string, string][] {
   if (!request) {
@@ -439,8 +451,8 @@ function requestFacts(request: DataRequest | null): [string, string][] {
       'Data',
       request.areas.map((id) => dataAreas.find((area) => area.id === id)?.label ?? id).join(', '),
     ],
-    ['Analytics id', request.analyticsId],
-    ['Telemetry id', request.telemetryId],
+    ['Analytics id', idFact(request, 'analytics', request.analyticsId)],
+    ['Telemetry id', idFact(request, 'app', request.telemetryId)],
   ]
 }
 

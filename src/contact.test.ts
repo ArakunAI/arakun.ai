@@ -343,3 +343,17 @@ test('a bug report carries the release it is about', () => {
   }
   assert.equal(parseContact({ ...base, topic: 'help', version: '0.35.0' }).version, '')
 })
+
+test('a data request says when an id it needs is missing', () => {
+  const mail = mailOf(parseContact({ ...privacy, kind: 'see', areas: ['analytics', 'app'] }))
+  assert.ok(
+    mail.text.includes('Analytics id: none, this browser had not accepted analytics'),
+    mail.text
+  )
+  assert.ok(mail.text.includes('Telemetry id: not given'), mail.text)
+})
+
+test('a data request names no id it does not need', () => {
+  const mail = mailOf(parseContact({ ...privacy, kind: 'leave', areas: ['waitlist'] }))
+  assert.ok(!mail.text.includes(' id:'), mail.text)
+})
