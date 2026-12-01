@@ -1,0 +1,19 @@
+agents/issue-tracker.md
+  s_49d9cfb08f0bbc::t_d9f16a78a16312 7-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db8d0745ade8ab6f5946dd674cc6882de53cbfc9",
+  "prompts": {},
+  "sessions": {
+    "s_49d9cfb08f0bbc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af429d0c-f7c1-443d-9d1e-41f28a7dde4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
