@@ -14,11 +14,11 @@ import {
   founderOf,
   founders,
   isEmail,
+  listedTopics,
   MAX_MESSAGE,
   platforms,
   routeLabel,
   topicOf,
-  topics,
 } from '#/contact'
 import { sendContact } from '#/contact-send'
 import { docPath } from '#/docs-data'
@@ -111,6 +111,11 @@ const asks: Record<
     hint: 'Tell us what it would help you with. A real example helps us most.',
     placeholder: 'Let me pin a session, so it stays at the top…',
   },
+  docs: {
+    question: 'What is wrong on this page?',
+    hint: 'Quote the sentence or the step, and say what happened when you followed it.',
+    placeholder: 'The second step says to open Settings, but…',
+  },
   sales: {
     question: 'What would you like to talk about?',
     hint: 'A team, Pro, a commercial license or working together: tell us what you have in mind.',
@@ -152,7 +157,12 @@ interface Option {
 const choiceSteps: Record<ChoiceStep, { question: string; options: Option[] }> = {
   topic: {
     question: 'What is it about?',
-    options: topics.map((t) => ({ id: t.id, label: t.label, hint: t.hint, note: routeLabel(t) })),
+    options: listedTopics.map((t) => ({
+      id: t.id,
+      label: t.label,
+      hint: t.hint,
+      note: routeLabel(t),
+    })),
   },
   founder: {
     question: 'Who would you like to write to?',
@@ -965,6 +975,9 @@ function RouteText({
   if (to.kind === 'support') {
     return <>This opens a ticket in our support inbox. We answer by email.</>
   }
+  if (to.kind === 'linear' && to.team === 'website') {
+    return <>This goes to the issue tracker for the website, where we fix the docs.</>
+  }
   if (to.kind === 'linear') {
     return (
       <>
@@ -1022,7 +1035,7 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
   }
   if (to.kind === 'linear') {
     return {
-      title: topic === 'bug' ? 'Thanks for the report.' : 'Thanks for the idea.',
+      title: to.label === 'Bug' ? 'Thanks for the report.' : 'Thanks for the idea.',
       where: 'Issue tracker',
       reply: email
         ? `It is in our issue tracker. We may write to you at ${email}.`

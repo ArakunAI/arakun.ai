@@ -5,7 +5,9 @@ import {
   CONTACT_FROM,
   contactErrors,
   destinationOf,
+  detailsOf,
   fallbackAddress,
+  listedTopics,
   MAX_MESSAGE,
   mailOf,
   mailRecipients,
@@ -27,8 +29,14 @@ const base = {
 
 test('each topic goes where the form says', () => {
   assert.deepEqual(destinationOf('help', null), { kind: 'support' })
-  assert.deepEqual(destinationOf('bug', null), { kind: 'linear', label: 'Bug' })
-  assert.deepEqual(destinationOf('feature', null), { kind: 'linear', label: 'Feature' })
+  assert.deepEqual(destinationOf('bug', null), { kind: 'linear', label: 'Bug', team: 'app' })
+  assert.deepEqual(destinationOf('feature', null), {
+    kind: 'linear',
+    label: 'Feature',
+    team: 'app',
+  })
+  // A problem in the docs is the website's, not the app's.
+  assert.deepEqual(destinationOf('docs', null), { kind: 'linear', label: 'Bug', team: 'website' })
   assert.deepEqual(destinationOf('sales', null), { kind: 'email', to: site.salesEmail })
   assert.deepEqual(destinationOf('privacy', null), { kind: 'email', to: site.privacyEmail })
   assert.deepEqual(destinationOf('founder', 'rik-visser'), {
@@ -204,6 +212,8 @@ test('the email binding allows exactly the inboxes the form sends to', () => {
   assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
 })
 
+const PAGE_LINE = /^Page: https:\/\/arakun\.dev\/docs\/crash-reports$/mu
+
 const privacy = { topic: 'privacy', email: 'ann@example.com', message: '' }
 
 test('a data request says what to do and which data it is about', () => {
@@ -301,4 +311,35 @@ test('other mail keeps its subject and facts', () => {
   assert.equal(mail.subject, 'Sales question from Ann')
   assert.ok(mail.text.includes('Company: Acme'), mail.text)
   assert.ok(!mail.text.includes('Request:'), mail.text)
+})
+
+test('the topic list leaves out the docs topic, which only a docs page opens', () => {
+  const listed = listedTopics.map((topic) => topic.id)
+  assert.ok(!listed.includes('docs'), listed.join())
+  assert.ok(listed.includes('privacy'), listed.join())
+})
+
+test('a docs report carries the page it is about', () => {
+  const docs = { ...base, topic: 'docs', email: '' }
+  assert.equal(parseContact({ ...docs, page: '/docs/crash-reports' }).page, '/docs/crash-reports')
+  assert.match(detailsOf(parseContact({ ...docs, page: '/docs/crash-reports' })), PAGE_LINE)
+  // Only a docs page, and only on the docs topic.
+  for (const page of ['https://evil.example/docs', '/pro', '/docs/a b', '/docs/../x']) {
+    assert.equal(parseContact({ ...docs, page }).page, '', page)
+  }
+  assert.equal(parseContact({ ...base, topic: 'help', page: '/docs/x' }).page, '')
+})
+
+test('a bug report carries the release it is about', () => {
+  const bug = parseContact({ ...base, topic: 'bug', version: '0.35.0', platform: 'linux' })
+  assert.equal(bug.version, '0.35.0')
+  assert.equal(detailsOf(bug), 'Platform: Linux\nVersion: v0.35.0\n')
+  assert.equal(
+    parseContact({ ...base, topic: 'bug', version: '0.36.0-beta.2' }).version,
+    '0.36.0-beta.2'
+  )
+  for (const version of ['latest', '0.35.0\nBcc: x@y.z', 'v0.35.0']) {
+    assert.equal(parseContact({ ...base, topic: 'bug', version }).version, '', version)
+  }
+  assert.equal(parseContact({ ...base, topic: 'help', version: '0.35.0' }).version, '')
 })

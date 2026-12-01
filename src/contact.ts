@@ -18,7 +18,8 @@ import { site } from './site.ts'
 /** Where a message goes. */
 export type Destination =
   | { kind: 'support' }
-  | { kind: 'linear'; label: 'Bug' | 'Feature' }
+  /** `team` is the app's team, or the website's for a problem in the docs. */
+  | { kind: 'linear'; label: 'Bug' | 'Feature'; team: 'app' | 'website' }
   | { kind: 'email'; to: string }
 
 /** The founders a visitor can write to, by their id in src/blog-data.ts. */
@@ -100,7 +101,7 @@ export const topics = [
     id: 'bug',
     label: 'Report a bug',
     hint: 'Something broke, or does the wrong thing.',
-    to: { kind: 'linear', label: 'Bug' },
+    to: { kind: 'linear', label: 'Bug', team: 'app' },
     platform: true,
     name: false,
     company: false,
@@ -110,7 +111,18 @@ export const topics = [
     id: 'feature',
     label: 'Suggest a feature',
     hint: 'An idea for what Arakun should do next.',
-    to: { kind: 'linear', label: 'Feature' },
+    to: { kind: 'linear', label: 'Feature', team: 'app' },
+    platform: false,
+    name: false,
+    company: false,
+    email: 'optional',
+  },
+  {
+    id: 'docs',
+    label: 'Something wrong in the docs',
+    hint: 'A mistake, a gap or a step that does not work on this page.',
+    to: { kind: 'linear', label: 'Bug', team: 'website' },
+    listed: false,
     platform: false,
     name: false,
     company: false,
@@ -151,6 +163,8 @@ export const topics = [
   label: string
   hint: string
   to: Destination | 'founder'
+  /** False for a topic the list leaves out, because only one place opens it. */
+  listed?: false
   platform: boolean
   name: boolean
   company: boolean
@@ -159,6 +173,9 @@ export const topics = [
 
 export type Topic = (typeof topics)[number]
 export type TopicId = Topic['id']
+
+/** The topics the form lists to pick from. */
+export const listedTopics = topics.filter((topic) => !('listed' in topic))
 
 export const isTopicId = (value: unknown): value is TopicId =>
   topics.some((topic) => topic.id === value)
@@ -224,6 +241,9 @@ const MAX_EMAIL = 254
 // Loose on purpose: it catches typos, and the characters that have a meaning in a mail header.
 const EMAIL = /^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[^\s@<>()[\],;:"]+$/u
 const SPACES = /\s+/gu
+// A path on the site's docs, made of the characters its slugs use.
+const DOCS_PAGE = /^\/docs(?:\/[a-z\d][\w-]*)*\/?$/u
+const VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/u
 
 export const isEmail = (value: string) => value.length <= MAX_EMAIL && EMAIL.test(value)
 
@@ -248,10 +268,14 @@ export interface ContactInput {
   founder: FounderId | null
   message: string
   name: string
+  /** The docs page a docs report was sent from, such as /docs/crash-reports. Else empty. */
+  page: string
   platform: PlatformId | null
   /** What a data request asks for. Null on every other topic. */
   request: DataRequest | null
   topic: TopicId
+  /** The release a bug report is about, such as 0.35.0, when it came from the changelog. */
+  version: string
   /** A field people never see. Bots fill it in. */
   website: string
 }
@@ -296,8 +320,16 @@ export function parseContact(data: unknown): ContactInput {
     company: topic.company ? oneLine(text(input.company), MAX_NAME) : '',
     platform,
     request,
+    page: topic.id === 'docs' ? matching(input.page, DOCS_PAGE) : '',
+    version: topic.id === 'bug' ? matching(input.version, VERSION) : '',
     website: text(input.website),
   }
+}
+
+/** The value when it has the shape, or empty: a page or a version is never worth a refusal. */
+function matching(value: unknown, shape: RegExp): string {
+  const given = text(value)
+  return shape.test(given) ? given : ''
 }
 
 function parseRequest(input: Record<string, unknown>): DataRequest {
@@ -433,4 +465,19 @@ export function mailOf(input: ContactInput): { subject: string; text: string } {
     subject: `${subjectOf(input)} from ${input.name || input.email}`,
     text: `${message}---\n${facts}\n\n${SOURCE} Reply to this email to answer.\n`,
   }
+}
+
+/**
+ * The facts under a message in the tracker or the support inbox: the system it runs on,
+ * the release it is about and the docs page it was sent from, where the form has them.
+ */
+export function detailsOf(input: ContactInput): string {
+  return [
+    input.platform ? `Platform: ${platformLabel(input.platform)}` : '',
+    input.version ? `Version: v${input.version}` : '',
+    input.page ? `Page: ${site.url}${input.page}` : '',
+  ]
+    .filter(Boolean)
+    .map((line) => `${line}\n`)
+    .join('')
 }
