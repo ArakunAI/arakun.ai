@@ -181,6 +181,19 @@ export const listedTopics = topics.filter((topic) => !('listed' in topic))
 export const isListedTopicId = (value: unknown): value is TopicId =>
   listedTopics.some((topic) => topic.id === value)
 
+/**
+ * What a link to the contact page may set: /contact?topic=sales, or
+ * /contact?topic=founder&to=rik-visser for one founder. Anything else, such as the docs
+ * topic only a docs page opens, is dropped. Each key is set, even to undefined: a key left
+ * out keeps the raw value the root route already read from the address.
+ */
+export const contactSearchOf = (
+  search: Record<string, unknown>
+): { topic?: TopicId; to?: FounderId } => ({
+  topic: isListedTopicId(search.topic) ? search.topic : undefined,
+  to: isFounderId(search.to) ? search.to : undefined,
+})
+
 export const isTopicId = (value: unknown): value is TopicId =>
   topics.some((topic) => topic.id === value)
 
@@ -287,6 +300,14 @@ export interface ContactInput {
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const oneLine = (value: string, max: number) => value.replace(SPACES, ' ').slice(0, max)
 
+/** A data request says what it wants in its answers; only a correction needs words. */
+export const messageRequired = (topic: TopicId, kind: RequestKind | null) =>
+  topic !== 'privacy' || kind === 'correct'
+
+/** The ids of the data areas a request of this kind can name. */
+export const areaIdsFor = (kind: RequestKind | null): DataAreaId[] =>
+  areasFor(kind).map((area) => area.id)
+
 /** The message as the server takes it, or an error the page can show. */
 export function parseContact(data: unknown): ContactInput {
   const input = (data ?? {}) as Record<string, unknown>
@@ -300,8 +321,7 @@ export function parseContact(data: unknown): ContactInput {
   }
   const request = topic.id === 'privacy' ? parseRequest(input) : null
   const message = text(input.message)
-  // A data request says what it wants in its answers; only a correction needs words.
-  if (!message && (request === null || request.kind === 'correct')) {
+  if (!message && messageRequired(topic.id, request?.kind ?? null)) {
     throw new Error(contactErrors.message)
   }
   if (message.length > MAX_MESSAGE) {
@@ -341,7 +361,7 @@ function parseRequest(input: Record<string, unknown>): DataRequest {
   if (!isRequestKind(kind)) {
     throw new Error(contactErrors.kind)
   }
-  const allowed = areasFor(kind).map((area) => area.id as string)
+  const allowed: string[] = areaIdsFor(kind)
   const picked = Array.isArray(input.areas) ? input.areas : []
   if (picked.length === 0 || !picked.every((area) => allowed.includes(area))) {
     throw new Error(contactErrors.areas)
@@ -440,7 +460,7 @@ function idFact(request: DataRequest, area: DataAreaId, id: string): string {
   if (id || !request.areas.includes(area)) {
     return id
   }
-  // Only the form sends the analytics id, and only when this browser accepted analytics.
+  // The form sends the analytics id only when this browser accepted analytics.
   return area === 'analytics' ? 'none, this browser had not accepted analytics' : 'not given'
 }
 
@@ -455,8 +475,9 @@ function requestFacts(request: DataRequest | null): [string, string][] {
       'Data',
       request.areas.map((id) => dataAreas.find((area) => area.id === id)?.label ?? id).join(', '),
     ],
-    ['Analytics id', idFact(request, 'analytics', request.analyticsId)],
-    ['Telemetry id', idFact(request, 'app', request.telemetryId)],
+    // Anyone can send any id with their own address: check it before you send data out.
+    ['Analytics id (not checked)', idFact(request, 'analytics', request.analyticsId)],
+    ['Telemetry id (not checked)', idFact(request, 'app', request.telemetryId)],
   ]
 }
 

@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   CONTACT_FROM,
   contactErrors,
+  contactSearchOf,
   destinationOf,
   detailsOf,
   fallbackAddress,
@@ -12,6 +13,7 @@ import {
   MAX_MESSAGE,
   mailOf,
   mailRecipients,
+  messageRequired,
   parseContact,
   scrub,
   scrubKeys,
@@ -299,8 +301,8 @@ test('a data request reaches the privacy inbox with what it asks, in plain words
     'Thanks.',
     'Request: Delete it',
     'Data: Site analytics, App reports, The beta list',
-    'Analytics id: abc-123',
-    'Telemetry id: def-456',
+    'Analytics id (not checked): abc-123',
+    'Telemetry id (not checked): def-456',
     'Email: ann@example.com',
   ]) {
     assert.ok(mail.text.includes(line), `missing "${line}" in:\n${mail.text}`)
@@ -348,10 +350,10 @@ test('a bug report carries the release it is about', () => {
 test('a data request says when an id it needs is missing', () => {
   const mail = mailOf(parseContact({ ...privacy, kind: 'see', areas: ['analytics', 'app'] }))
   assert.ok(
-    mail.text.includes('Analytics id: none, this browser had not accepted analytics'),
+    mail.text.includes('Analytics id (not checked): none, this browser had not accepted analytics'),
     mail.text
   )
-  assert.ok(mail.text.includes('Telemetry id: not given'), mail.text)
+  assert.ok(mail.text.includes('Telemetry id (not checked): not given'), mail.text)
 })
 
 test('a data request names no id it does not need', () => {
@@ -363,4 +365,38 @@ test('a link to the contact page can open only a listed topic', () => {
   assert.equal(isListedTopicId('privacy'), true)
   assert.equal(isListedTopicId('docs'), false)
   assert.equal(isListedTopicId('nope'), false)
+})
+
+test('a data request marks the ids it carries as unchecked', () => {
+  // Anyone can send any id with their own address, so the person who handles it checks it.
+  const mail = mailOf(
+    parseContact({
+      ...privacy,
+      kind: 'see',
+      areas: ['analytics', 'app'],
+      analyticsId: 'a-1',
+      telemetryId: 't-2',
+    })
+  )
+  assert.ok(mail.text.includes('Analytics id (not checked): a-1'), mail.text)
+  assert.ok(mail.text.includes('Telemetry id (not checked): t-2'), mail.text)
+})
+
+test('only a correction needs words, for the form and the server alike', () => {
+  assert.equal(messageRequired('privacy', 'see'), false)
+  assert.equal(messageRequired('privacy', 'correct'), true)
+  assert.equal(messageRequired('help', null), true)
+})
+
+test('a link to the contact page keeps only a listed topic and a real founder', () => {
+  assert.deepEqual(contactSearchOf({ topic: 'sales' }), { topic: 'sales', to: undefined })
+  assert.deepEqual(contactSearchOf({ topic: 'founder', to: 'rik-visser' }), {
+    topic: 'founder',
+    to: 'rik-visser',
+  })
+  // Each key is set, even to undefined, so the raw value from the address can't leak through.
+  assert.deepEqual(contactSearchOf({ topic: 'docs', to: 'someone' }), {
+    topic: undefined,
+    to: undefined,
+  })
 })

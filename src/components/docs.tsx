@@ -321,18 +321,16 @@ export function DocsPage({ slug }: { slug: string }) {
               </Suspense>
             ) : null}
           </div>
-          {isHome ? null : (
-            <InlineContact
-              actions={[
-                { label: 'Something wrong here', topic: 'docs' },
-                { label: 'Get help', topic: 'help' },
-              ]}
-              key={slug}
-              lead="Tell us about a mistake on this page, or ask for help with Arakun."
-              page={docPath(slug)}
-              title="Did this page help?"
-            />
-          )}
+          <InlineContact
+            actions={[
+              { label: 'Something wrong on this page', topic: 'docs' },
+              { label: 'Get help', topic: 'help' },
+            ]}
+            key={slug}
+            lead="Tell us about a mistake on this page, or ask for help with Arakun."
+            page={docPath(slug)}
+            title="Did this page help?"
+          />
           <PrevNext slug={slug} />
         </article>
         <aside className="dx-toc-col">

@@ -15,6 +15,7 @@ import type {
   TopicId,
 } from '#/contact'
 import {
+  areaIdsFor,
   areasFor,
   contactErrors,
   destinationOf,
@@ -25,6 +26,7 @@ import {
   isEmail,
   listedTopics,
   MAX_MESSAGE,
+  messageRequired,
   platforms,
   requestKinds,
   routeLabel,
@@ -275,7 +277,7 @@ function answer(stepId: ChoiceStep, value: string, draft: Draft): Partial<Draft>
   }
   if (stepId === 'kind') {
     // Leaving a list names only the lists: other areas picked before fall away.
-    const allowed = areasFor(value as RequestKind).map((area) => area.id as DataAreaId)
+    const allowed = areaIdsFor(value as RequestKind)
     return { kind: value as RequestKind, areas: draft.areas.filter((id) => allowed.includes(id)) }
   }
   return stepId === 'founder' ? { founder: value as FounderId } : { platform: value as PlatformId }
@@ -283,9 +285,7 @@ function answer(stepId: ChoiceStep, value: string, draft: Draft): Partial<Draft>
 
 function messageProblem(draft: Draft): string | null {
   const { length } = draft.message.trim()
-  // A data request says what it wants in its answers; only a correction needs words.
-  const optional = draft.topic === 'privacy' && draft.kind !== 'correct'
-  if (length === 0 && !optional) {
+  if (length === 0 && messageRequired(draft.topic ?? 'help', draft.kind)) {
     return contactErrors.message
   }
   return length > MAX_MESSAGE ? contactErrors.long : null
@@ -1467,7 +1467,14 @@ export function InlineContact({
 }) {
   const [own, setOwn] = useState<TopicId | null>(null)
   const current = open === undefined ? own : open
-  const setOpen = onOpen ?? setOwn
+  const change = onOpen ?? setOwn
+  const setOpen = (topic: TopicId | null) => {
+    // Closed after a link opened it: drop the hash, so the next click on the link opens it again.
+    if (topic === null && id && location.hash === `#${id}`) {
+      history.replaceState(history.state, '', location.pathname + location.search)
+    }
+    change(topic)
+  }
   const formId = useId()
   const only = actions.length === 1 ? actions[0].topic : null
 
@@ -1477,13 +1484,13 @@ export function InlineContact({
     }
     const onHash = () => {
       if (location.hash === `#${id}`) {
-        setOpen(only)
+        change(only)
       }
     }
     onHash()
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
-  }, [id, only, setOpen])
+  }, [id, only, change])
 
   return (
     <section className="ct-inline" data-section="contact-inline" id={id}>
