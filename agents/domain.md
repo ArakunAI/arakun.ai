@@ -2,40 +2,27 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
+This repo is **single-context**: one glossary at `GLOSSARY.md` in the repo root, and ADRs in `agents/adr/`.
+
+ADRs don't go in `docs/`. The site publishes that folder at arakun.dev/docs, so anything
+in it is public.
+
 ## Before exploring, read these
 
-- **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`agents/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/agents/adr/` for context-scoped decisions.
+- **`GLOSSARY.md`** at the repo root.
+- **`agents/adr/`**: read ADRs that touch the area you're about to work in.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached through the grilling flows, `/triage`, `/wayfinder`, and `/improve-architecture`, or directly) creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
-
-Single-context repo (most repos):
 
 ```
 /
 ├── GLOSSARY.md
 ├── agents/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
+│   ├── 0001-render-the-docs-on-the-site.md
+│   └── 0002-<next-decision>.md
 └── src/
-```
-
-Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
-
-```
-/
-├── GLOSSARY-MAP.md
-├── agents/adr/                          ← system-wide decisions
-└── src/
-    ├── ordering/
-    │   ├── GLOSSARY.md
-    │   └── agents/adr/                  ← context-specific decisions
-    └── billing/
-        ├── GLOSSARY.md
-        └── agents/adr/
 ```
 
 ## Use the glossary's vocabulary
@@ -49,10 +36,3 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
-
-## Layout in this repo
-
-Single-context: `GLOSSARY.md` at the repo root and ADRs in `agents/adr/`.
-
-ADRs don't go in `docs/`. The site publishes that folder at arakun.dev/docs, so
-anything in it is public.
