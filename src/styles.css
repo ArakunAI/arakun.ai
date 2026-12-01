@@ -273,9 +273,9 @@ svg {
       animation: vt-in 0.45s var(--ease) 0.08s both;
     }
   }
-  /* The top bar and the consent banner stay where they are, and above what moves. The live
-     one shows at once, so the bar's own transitions play: the pill fills in and the dot
-     pops. A filter keeps them too. */
+  /* The top bar, the consent banner and the support chat stay where they are, and above
+     what moves. The live one shows at once, so the bar's own transitions play: the pill
+     fills in and the dot pops. A filter keeps them too. */
   :root:active-view-transition-type(page, filter) {
     & .sn {
       view-transition-name: site-nav;
@@ -283,13 +283,18 @@ svg {
     & .consent {
       view-transition-name: consent;
     }
+    & .sc {
+      view-transition-name: support-chat;
+    }
     &::view-transition-old(site-nav),
     &::view-transition-old(consent),
+    &::view-transition-old(support-chat),
     &::view-transition-old(docs-side) {
       display: none;
     }
     &::view-transition-new(site-nav),
     &::view-transition-new(consent),
+    &::view-transition-new(support-chat),
     &::view-transition-new(docs-side) {
       animation: none;
     }
