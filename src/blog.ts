@@ -21,6 +21,8 @@ export interface PostMeta {
   description: string
   draft: boolean
   featured: boolean
+  /** Uses a component from src/components/blog-figures.tsx, so its page loads that code. */
+  figures: boolean
   published: string
   readingMinutes: number
   /** A shorter title for search results and the tab, when the full one is too long for them. */

@@ -85,6 +85,14 @@ export function AppMock({
   worktree: string
 }) {
   const ref = useReveal<HTMLElement>()
+  // A scene can repeat a step, such as two test runs, so a repeat gets its count in the key.
+  const seen = new Map<string, number>()
+  const keys = steps.map((step) => {
+    const line = `${step.verb} ${step.what}`
+    const count = (seen.get(line) ?? 0) + 1
+    seen.set(line, count)
+    return `${line} ${count}`
+  })
   const done = { '--done': `${steps.length * STEP_GAP}ms` } as CSSProperties
   return (
     <figure className="mock-fig" data-breakout={breakout} ref={ref} style={done}>
@@ -133,7 +141,7 @@ export function AppMock({
             <p className="mock-ask">{ask}</p>
             <ul className="mock-log">
               {steps.map((step, i) => (
-                <li key={`${step.verb} ${step.what}`} style={order(i)}>
+                <li key={keys[i]} style={order(i)}>
                   <span className="v">{step.verb}</span> <code>{step.what}</code>
                   {step.add ? <span className="add"> +{step.add}</span> : null}
                   {step.del ? <span className="del"> −{step.del}</span> : null}
@@ -408,7 +416,8 @@ export function Video({
     let inView = false
     const update = () => {
       if (inView && document.visibilityState === 'visible') {
-        video.play().catch(() => setStill(true))
+        // A pause() while play() is pending rejects with AbortError; that is not a failure.
+        video.play().catch((error: Error) => error.name !== 'AbortError' && setStill(true))
       } else {
         video.pause()
       }
