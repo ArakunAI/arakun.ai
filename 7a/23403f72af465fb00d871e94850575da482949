@@ -1,0 +1,28 @@
+src/routes/contact.tsx
+  s_001c9dd5b2b3d6::t_c30568a4ca0e63 5,13-14
+  s_001c9dd5b2b3d6::t_bda995bd649c10 22-23,25-26
+src/contact.ts
+  s_001c9dd5b2b3d6::t_c30568a4ca0e63 144,180-183
+src/components/contact.tsx
+  s_001c9dd5b2b3d6::t_33ad6740dd3814 1386-1387,1402
+  s_001c9dd5b2b3d6::t_bcfe05186aff05 337-346,361-363,372,461-475,558,1376-1384
+src/contact.test.ts
+  s_001c9dd5b2b3d6::t_254b44bcc7c79c 10,361-365
+  s_001c9dd5b2b3d6::t_0ddd0d9b19cf1a 366
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7a23403f72af465fb00d871e94850575da482949",
+  "prompts": {},
+  "sessions": {
+    "s_001c9dd5b2b3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c382f0be-f59a-4946-8a72-d69384bbb8d8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
