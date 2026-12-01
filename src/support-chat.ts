@@ -1,0 +1,237 @@
+/**
+ * The chat in the corner of the site talks to our PostHog Support inbox through the
+ * endpoints PostHog's own support widget uses. We draw the chat ourselves (see
+ * components/SupportChat.tsx), so posthog-js is not needed: the chat works without the
+ * cookie banner, and sends nothing until the visitor writes.
+ */
+
+export interface SupportConfig {
+  /** PostHog's API host, our proxy on events.arakun.dev. */
+  host: string
+  /** The public support token, as PostHog's widget sends it from every browser. */
+  token: string
+}
+
+let current: SupportConfig | null = null
+
+/** Called once in the browser, from the router's hydrate. */
+export function setSupportConfig(config: SupportConfig | null) {
+  current = config
+}
+
+/** The chat's settings in the browser; null before hydration and when the chat is off. */
+export function supportConfig(): SupportConfig | null {
+  return current
+}
+
+export type Author = 'customer' | 'AI' | 'human'
+
+export interface ChatMessage {
+  author_name?: string
+  author_type: Author
+  content: string
+  created_at: string
+  id: string
+  is_private?: boolean
+}
+
+export type TicketStatus = 'new' | 'open' | 'pending' | 'on_hold' | 'resolved'
+
+export interface SentMessage {
+  created_at: string
+  message_id: string
+  ticket_id: string
+  ticket_status: TicketStatus
+}
+
+export interface MessagePage {
+  has_more: boolean
+  messages: ChatMessage[]
+  ticket_id: string
+  ticket_status: TicketStatus
+  unread_count: number
+}
+
+/** PostHog asked us to slow down. The chat waits longer before it asks again. */
+export class RateLimited extends Error {}
+
+export interface SupportApi {
+  markRead: (session: string, ticket: string) => Promise<void>
+  messages: (session: string, ticket: string, after?: string) => Promise<MessagePage>
+  send: (input: {
+    session: string
+    distinctId: string
+    ticket: string | null
+    message: string
+    email: string | null
+  }) => Promise<SentMessage>
+}
+
+const TIMEOUT_MS = 10_000
+
+export function supportApi({ host, token }: SupportConfig): SupportApi {
+  const base = `${host}/api/conversations/v1/widget`
+  async function call<T>(path: string, init?: RequestInit): Promise<T> {
+    const res = await fetch(`${base}${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', 'X-Conversations-Token': token },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (res.status === 429) {
+      throw new RateLimited('PostHog Support asked us to slow down')
+    }
+    if (!res.ok) {
+      throw new Error(`PostHog Support answered ${res.status}`)
+    }
+    return (await res.json()) as T
+  }
+  return {
+    send: ({ session, distinctId, ticket, message, email }) =>
+      call<SentMessage>('/message', {
+        method: 'POST',
+        body: JSON.stringify({
+          widget_session_id: session,
+          distinct_id: distinctId,
+          message,
+          traits: { name: null, email },
+          ticket_id: ticket,
+          // Where the visitor was when they started, with no query: it can hold tokens.
+          ...(ticket
+            ? {}
+            : { session_context: { current_url: location.origin + location.pathname } }),
+        }),
+      }),
+    messages: (session, ticket, after) => {
+      const query = new URLSearchParams({ widget_session_id: session, limit: '50' })
+      if (after) {
+        query.set('after', after)
+      }
+      return call<MessagePage>(`/messages/${encodeURIComponent(ticket)}?${query}`)
+    },
+    markRead: async (session, ticket) => {
+      await call(`/messages/${encodeURIComponent(ticket)}/read`, {
+        method: 'POST',
+        body: JSON.stringify({ widget_session_id: session }),
+      })
+    },
+  }
+}
+
+/**
+ * On a dev server the chat opens no ticket. It answers once, after a moment, so the whole
+ * conversation can be tried out.
+ */
+export function localSupportApi(): SupportApi {
+  const log: ChatMessage[] = []
+  let replied = false
+  const stamp = () => new Date().toISOString()
+  return {
+    send: async ({ ticket, message }) => {
+      await new Promise((done) => setTimeout(done, 400))
+      const sent: ChatMessage = {
+        id: crypto.randomUUID(),
+        content: message,
+        author_type: 'customer',
+        created_at: stamp(),
+      }
+      log.push(sent)
+      if (!replied) {
+        replied = true
+        setTimeout(() => {
+          log.push({
+            id: crypto.randomUUID(),
+            content:
+              'This is a dev server, so no ticket was opened. On arakun.dev, our answer shows up here.',
+            author_type: 'human',
+            author_name: 'Arakun',
+            created_at: stamp(),
+          })
+        }, 2500)
+      }
+      return {
+        ticket_id: ticket ?? 'local',
+        message_id: sent.id,
+        ticket_status: 'new',
+        created_at: sent.created_at,
+      }
+    },
+    messages: async (_session, ticket, after) => ({
+      ticket_id: ticket,
+      ticket_status: 'open',
+      messages: log.filter((message) => !after || message.created_at > after),
+      has_more: false,
+      unread_count: 0,
+    }),
+    markRead: async () => undefined,
+  }
+}
+
+/** What the browser keeps so the visitor finds the conversation again on the next page. */
+export interface Saved {
+  /** A random id for the ticket's contact. It is not the analytics id. */
+  distinctId: string
+  email: string | null
+  /** The widget session: only this browser can read tickets opened with it. */
+  session: string
+  ticket: string | null
+}
+
+const KEY = 'support-chat'
+
+export function loadSaved(): Saved | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null
+    if (value && typeof value.session === 'string' && typeof value.distinctId === 'string') {
+      return {
+        session: value.session,
+        distinctId: value.distinctId,
+        ticket: typeof value.ticket === 'string' ? value.ticket : null,
+        email: typeof value.email === 'string' ? value.email : null,
+      }
+    }
+  } catch {
+    // Unreadable or blocked: the visitor starts a new conversation.
+  }
+  return null
+}
+
+export function save(saved: Saved | null) {
+  try {
+    if (saved) {
+      localStorage.setItem(KEY, JSON.stringify(saved))
+    } else {
+      localStorage.removeItem(KEY)
+    }
+  } catch {
+    // Storage blocked: the conversation lasts as long as this page.
+  }
+}
+
+/** Merges new messages in by id, oldest first, and leaves out internal notes. */
+export function merge(list: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const byId = new Map(list.map((message) => [message.id, message]))
+  for (const message of incoming) {
+    if (!message.is_private) {
+      byId.set(message.id, message)
+    }
+  }
+  return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
+}
+
+/** Splits text into plain parts and web links, so a link in an answer can be clicked. */
+export function linkParts(text: string): { text: string; href?: string }[] {
+  const parts: { text: string; href?: string }[] = []
+  let last = 0
+  for (const match of text.matchAll(/https?:\/\/[^\s<>"')\]]+[^\s<>"')\].,;:!?]/gu)) {
+    const at = match.index
+    if (at > last) {
+      parts.push({ text: text.slice(last, at) })
+    }
+    parts.push({ text: match[0], href: match[0] })
+    last = at + match[0].length
+  }
+  if (last < text.length) {
+    parts.push({ text: text.slice(last) })
+  }
+  return parts
+}

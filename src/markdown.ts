@@ -294,9 +294,13 @@ The form at ${pageUrl('/contact')} sends your message, and the name, email addre
 
 Before a message leaves the site, anything that looks like a key or a token is taken out. To stop floods, the site counts the messages from each IP address over a minute. That count is not stored.
 
+## The support chat
+
+The chat in the corner of each page sends your messages, and the email address if you give one, to our support inbox in PostHog, with the page you started on. It works without the cookie banner: nothing is sent until you write, and nothing about your visit goes with it. Your browser keeps two random ids and the conversation's id in local storage (\`support-chat\`), so you find the conversation on the next page. They are not your analytics id.
+
 ## Legal basis, storage and retention
 
-Site analytics, app crash reports, usage counts, feedback, surveys, the waitlist and the contact form rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
+Site analytics, app crash reports, usage counts, feedback, surveys, the waitlist, the contact form and the support chat rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
 
 ## Your choices
 
