@@ -7,11 +7,10 @@ import {
   formatMonth,
   postAuthors,
   postCategories,
-  postPath,
   posts,
   postsInCategory,
 } from '#/blog'
-import { ogImagePath, ogThumbPath, ogThumbWidth } from '#/seo'
+import { PostCoverArt } from './blog-covers'
 import { useGlideToHash } from './ui'
 
 const initials = (name: string) =>
@@ -125,16 +124,8 @@ export function CategoryNav({ current }: { current?: string }) {
   )
 }
 
-/** `eager`: the cover is in the first screen, so it loads at once and before other images. */
-function Cover({
-  post,
-  eager,
-  size = 'card',
-}: {
-  post: PostMeta
-  eager?: boolean
-  size?: 'card' | 'thumb'
-}) {
+/** A post's cover, linking to it. `thumb` is the small one beside a row of the list. */
+function Cover({ post, size = 'card' }: { post: PostMeta; size?: 'card' | 'thumb' }) {
   return (
     <Link
       aria-label={post.title}
@@ -144,30 +135,16 @@ function Cover({
       tabIndex={-1}
       to="/blog/$slug"
     >
-      <img
-        alt=""
-        decoding="async"
-        fetchPriority={eager ? 'high' : undefined}
-        height={630}
-        loading={eager ? undefined : 'lazy'}
-        // A thumb is 240px beside its row until the row stacks; a card is at most about 700px.
-        sizes={
-          size === 'thumb' ? '(max-width: 640px) 100vw, 240px' : '(max-width: 900px) 100vw, 700px'
-        }
-        src={ogImagePath(postPath(post.slug))}
-        srcSet={`${ogThumbPath(postPath(post.slug))} ${ogThumbWidth}w, ${ogImagePath(postPath(post.slug))} 1200w`}
-        suppressHydrationWarning
-        width={1200}
-      />
+      <PostCoverArt name={post.cover} />
     </Link>
   )
 }
 
 /** A post in a list: cover, categories, title, description and byline. */
-export function PostCard({ post, eager }: { post: PostMeta; eager?: boolean }) {
+export function PostCard({ post }: { post: PostMeta }) {
   return (
     <article className="post-card">
-      <Cover eager={eager} post={post} />
+      <Cover post={post} />
       <div className="post-card-body">
         <CategoryChips categories={postCategories(post)} />
         <h3>
@@ -186,7 +163,7 @@ export function PostCard({ post, eager }: { post: PostMeta; eager?: boolean }) {
 export function FeaturedPost({ post }: { post: PostMeta }) {
   return (
     <article className="post-featured wrap">
-      <Cover eager post={post} />
+      <Cover post={post} />
       <div className="post-featured-body">
         <span className="mono-label post-featured-label">Latest</span>
         <CategoryChips categories={postCategories(post)} />
@@ -205,12 +182,11 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
   )
 }
 
-/** `eagerFirst`: the grid opens the page, so its first cover is in the first screen. */
-export function PostGrid({ posts: list, eagerFirst }: { posts: PostMeta[]; eagerFirst?: boolean }) {
+export function PostGrid({ posts: list }: { posts: PostMeta[] }) {
   return (
     <div className="post-grid">
-      {list.map((post, i) => (
-        <PostCard eager={eagerFirst && i === 0} key={post.slug} post={post} />
+      {list.map((post) => (
+        <PostCard key={post.slug} post={post} />
       ))}
     </div>
   )
@@ -251,7 +227,7 @@ export function AuthorCard({ author, heading = 'h3' }: { author: Author; heading
 }
 
 /** A post as one row of the list: date, title, description, byline and a small cover. */
-function PostRow({ post, eager }: { post: PostMeta; eager?: boolean }) {
+function PostRow({ post }: { post: PostMeta }) {
   return (
     <article className="post-row">
       <time className="mono-label post-row-date" dateTime={post.published}>
@@ -269,7 +245,7 @@ function PostRow({ post, eager }: { post: PostMeta; eager?: boolean }) {
           <CategoryChips categories={postCategories(post)} />
         </div>
       </div>
-      <Cover eager={eager} post={post} size="thumb" />
+      <Cover post={post} size="thumb" />
     </article>
   )
 }
@@ -292,17 +268,16 @@ function byMonth(list: PostMeta[]) {
 /**
  * Posts as a dated list, grouped by month, like a changelog. A list reads well with
  * a few posts and with many, where a grid of three looks empty.
- * `eagerFirst`: the list opens the page, so its first cover is in the first screen.
  */
-export function PostList({ posts: list, eagerFirst }: { posts: PostMeta[]; eagerFirst?: boolean }) {
+export function PostList({ posts: list }: { posts: PostMeta[] }) {
   return (
     <div className="post-list">
-      {byMonth(list).map((group, g) => (
+      {byMonth(list).map((group) => (
         <section aria-label={formatMonth(group.month)} className="post-month" key={group.month}>
           <h3 className="mono-label post-month-title">{formatMonth(group.month)}</h3>
           <div className="post-month-rows">
-            {group.posts.map((post, i) => (
-              <PostRow eager={eagerFirst && g === 0 && i === 0} key={post.slug} post={post} />
+            {group.posts.map((post) => (
+              <PostRow key={post.slug} post={post} />
             ))}
           </div>
         </section>

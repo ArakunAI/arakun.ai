@@ -8,7 +8,7 @@ import { runnerImport } from 'vite'
 import type * as Cards from '../src/og-cards'
 import { blogContent } from './blog'
 import { docsContent } from './docs'
-import { arts } from './og-art'
+import { drawCover } from './og-art'
 import type { ArtAssets, Node } from './og-kit'
 import { color, commandLine, el, glowSpot, H, img, W } from './og-kit'
 import { drawScene, sceneImages } from './og-scenes'
@@ -20,7 +20,7 @@ type OgCard = Cards.OgCard
  * the client build at /og/<page>.png, served on request in dev. The layout is
  * the Brandbook's social card (Doop canvas pr25gtHBtk, "OG card · dark"):
  * black ground, a mono label, the title and one line on the left, and on the
- * right the page's art: a post's cover (vite/og-art.ts), a page's scene
+ * right the page's art: a post's cover (src/covers.ts, drawn by vite/og-art.ts), a page's scene
  * (vite/og-scenes.ts), or else the bare raccoon cropped at the right edge.
  */
 
@@ -160,14 +160,11 @@ function bigRaccoon(assets: Assets) {
 }
 
 function layout(card: OgCard, assets: Assets): Node {
-  const art = card.art ? arts[card.art] : undefined
+  const { art } = card
   const size = titleSize(card.title, Boolean(art || card.scene))
-  if (card.art && !art) {
-    throw new Error(`${card.path}: no cover art named "${card.art}" in vite/og-art.ts`)
-  }
   let stageArt: Node
   if (art) {
-    stageArt = art(assets)
+    stageArt = drawCover(art, assets)
   } else if (card.scene) {
     stageArt = drawScene(card.scene, assets)
   } else {
@@ -254,8 +251,8 @@ async function toSvg(card: OgCard, assets: Assets, root: string) {
   })
 }
 
-const toPng = (svg: string, width = W) =>
-  new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: false } })
+const toPng = (svg: string) =>
+  new Resvg(svg, { fitTo: { mode: 'width', value: W }, font: { loadSystemFonts: false } })
     .render()
     .asPng()
 
@@ -282,8 +279,6 @@ export function ogCards(): Plugin {
     return module.ogCards.map((card) => ({
       card,
       file: module.ogImagePath(card.path),
-      thumb: module.hasOgThumb(card.path) ? module.ogThumbPath(card.path) : undefined,
-      thumbWidth: module.ogThumbWidth,
     }))
   }
 
@@ -300,12 +295,12 @@ export function ogCards(): Plugin {
           return next()
         }
         try {
-          const match = (await loadCards()).find((c) => c.file === url || c.thumb === url)
+          const match = (await loadCards()).find((c) => c.file === url)
           if (!match) {
             return next()
           }
           const svg = await toSvg(match.card, await getAssets(), root)
-          const png = toPng(svg, url === match.thumb ? match.thumbWidth : W)
+          const png = toPng(svg)
           res.setHeader('Content-Type', 'image/png')
           res.setHeader('Cache-Control', 'no-store')
           res.end(png)
@@ -321,12 +316,8 @@ export function ogCards(): Plugin {
       const loaded = await getAssets()
       const cards = await loadCards()
       const svgs = await Promise.all(cards.map(({ card }) => toSvg(card, loaded, root)))
-      for (const [i, { file, thumb, thumbWidth }] of cards.entries()) {
-        const svg = svgs[i] as string
-        this.emitFile({ type: 'asset', fileName: file.slice(1), source: toPng(svg) })
-        if (thumb) {
-          this.emitFile({ type: 'asset', fileName: thumb.slice(1), source: toPng(svg, thumbWidth) })
-        }
+      for (const [i, { file }] of cards.entries()) {
+        this.emitFile({ type: 'asset', fileName: file.slice(1), source: toPng(svgs[i] as string) })
       }
     },
   }

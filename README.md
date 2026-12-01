@@ -95,6 +95,7 @@ updated: 2026-11-22 # optional, when you change a published post
 authors: [arakun-team]
 categories: [benchmarks, performance]
 featured: true # optional: the overview leads with the newest featured post
+cover: benchmark # optional: the post's cover art, from src/covers.ts
 draft: true # optional: shows in `pnpm dev`, left out of every build
 ---
 
@@ -106,6 +107,7 @@ Text in Markdown. `##` headings become the "On this page" list.
 - **Authors and categories** live in `src/blog-data.ts`. Add an author there (name, role, a short bio, links and a square avatar under `public/blog/authors/`) before you name them in a post. The build fails on an author or category id it does not know.
 - **Components** work without an import: `BarChart`, `Callout`, `StatGrid` with `Stat`, `Figure`, `DataTable`, `Release` and `XPost` (a post on X, such as a video, that loads X's player only when the reader presses its button). `src/components/blog-mdx.tsx` documents each one. Put a post's images under `public/blog/<slug>/`.
 - **Showing the app:** `AppMock` plays one session in a small Arakun window, `Terminal` types commands and prints their output, `BeforeAfter` compares two images with a slider, `Tabs` holds one code block per tab, and `Video` plays a short silent clip while it is on screen. A `Figure` opens full size when clicked. Use `AppMock` before `Video`, and show only what the app really does. `src/components/blog-figures.tsx` documents each one.
+- **Cover:** `cover` names an entry in `src/covers.ts`. Each entry is a template (`bars`, `layers`, `consent` or `player`) and the data it draws. The build draws it twice: the dark link preview card (`vite/og-art.ts`) and the cover under the title and in the blog lists (`src/components/blog-covers.tsx`), which follows the theme and animates once. For a new post, add an entry with an existing template and your own data. If none fits, add a template: its type in `src/covers.ts`, then a drawing in both files, with the same sizes. A post without a cover shows the raccoon.
 - **Width:** the text runs in a column about 680px wide. A `Figure` with `breakout="wide"` runs up to about 1080px, and `breakout="full"` reaches the window's edges.
 - **Motion:** `BarChart`, `Stat`, `Flow`, `Layers` and `DataTable` play once as they scroll into view, and show the finished figure to readers who turn motion off. There is nothing to set.
 - **New component:** add it to `mdxComponents` in `src/components/blog-mdx.tsx` and give it a plain Markdown form in `asMarkdown` in `vite/blog.ts`. Agents that ask for `/blog/<slug>` as Markdown get that form, and the build fails on a component without one.

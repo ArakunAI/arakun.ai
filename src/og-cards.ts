@@ -16,7 +16,7 @@ import { docPath } from '#/docs-data'
 import { installCommands, pages, site } from '#/site'
 
 // The plugin loads this file through Vite, so it gets the path rule from here rather than importing src itself.
-export { hasOgThumb, ogImagePath, ogThumbPath, ogThumbWidth } from '#/seo'
+export { ogImagePath } from '#/seo'
 
 /** A row in a scene's list; `on` lights the one the card is about. */
 export interface SceneRow {
@@ -45,7 +45,7 @@ export type Scene =
  * og:image at it with pageMeta (src/seo.ts). Only the plugin imports this file.
  */
 export interface OgCard {
-  /** Cover art from vite/og-art.ts, drawn instead of the large raccoon. */
+  /** A post cover from src/covers.ts, drawn instead of the large raccoon. */
   art?: string
   /** The install line, under the line. The home card only. */
   install?: string
