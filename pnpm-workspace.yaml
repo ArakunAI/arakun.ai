@@ -5,5 +5,13 @@ allowBuilds:
   lightningcss: true
   sharp: true
   workerd: true
+# pnpm holds back releases younger than a day. These are PostHog patches and our own
+# posthog-tanstack-start 2.0.0, taken on the day they came out.
+minimumReleaseAgeExclude:
+  - "@posthog/browser-common@0.15.0"
+  - "@posthog/core@1.69.7 || 1.69.8"
+  - "@rivi-software/posthog-tanstack-start@2.0.0"
+  - posthog-js@1.456.4
+  - posthog-node@6.2.3
 packages:
   - .
