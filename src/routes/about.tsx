@@ -144,8 +144,11 @@ function About() {
             <Link to="/privacy">What we collect</Link>
           </li>
           <li>
-            <b>Questions about the app?</b> Write to{' '}
-            <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
+            <b>Questions about the app?</b>{' '}
+            <Link search={{ topic: 'help' }} to="/contact">
+              Ask us
+            </Link>{' '}
+            or write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
           </li>
         </ul>
       </section>

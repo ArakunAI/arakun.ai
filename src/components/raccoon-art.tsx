@@ -48,14 +48,15 @@ export function Snore() {
 
 /**
  * A small raccoon placed in a page, such as on the latest release in the about page's
- * ship log. It does not follow the pointer; it blinks, or sleeps. Decoration only.
+ * ship log. It does not follow the pointer; it blinks, sleeps, or cheers once when
+ * something worked, such as a sent message. Decoration only.
  */
 export function RaccoonSpot({
   mood = 'awake',
   size = 48,
   className,
 }: {
-  mood?: 'awake' | 'asleep'
+  mood?: 'awake' | 'asleep' | 'happy'
   size?: number
   className?: string
 }) {
