@@ -54,5 +54,5 @@ If your output contradicts an existing ADR, surface it explicitly rather than si
 
 Single-context: `GLOSSARY.md` at the repo root and ADRs in `agents/adr/`.
 
-ADRs don't go in `docs/`. That folder is the Mintlify site, published at
-docs.arakun.dev, and anything in it can end up public.
+ADRs don't go in `docs/`. The site publishes that folder at arakun.dev/docs, so
+anything in it is public.
