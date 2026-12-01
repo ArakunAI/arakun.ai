@@ -645,10 +645,11 @@ svg {
   transform: rotate(30deg);
 }
 /* As the bar narrows, links that the footer also has step out first, so Download always
-   fits: About and Changelog, then Docs, then Pro and GitHub, then Blog. */
+   fits: About, Contact and Changelog, then Docs, then Pro and GitHub, then Blog. */
 @media (max-width: 1024px) {
   .sn nav .cl,
-  .sn nav .ab {
+  .sn nav .ab,
+  .sn nav .co {
     display: none;
   }
 }

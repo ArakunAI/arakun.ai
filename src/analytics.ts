@@ -178,14 +178,18 @@ export function sectionOf(el: Element): string | null {
 }
 
 /**
- * Sends "section viewed" once per page view when a `data-section` crosses the middle of
- * the window. That shows how far visitors read, which scroll depth alone can't tie to
- * what is on the page.
+ * Sends "section viewed" once each time a `data-section` is put on the page and crosses
+ * the middle of the window. That shows how far visitors read, which scroll depth alone
+ * can't tie to what is on the page.
+ *
+ * It watches the page for sections as they appear, instead of looking for them when the
+ * address changes: a page change runs in a view transition, so the old page is still
+ * there when the address changes. Looking then counted the old page's sections for the
+ * new one, and never saw the new one's.
  */
-export function useSectionViews(key: string) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new key means a new page, whose sections need observing.
+export function useSectionViews() {
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window && 'MutationObserver' in window)) {
       return
     }
     const seen = new IntersectionObserver(
@@ -203,11 +207,33 @@ export function useSectionViews(key: string) {
       // A line across the middle of the window: tall and short sections count alike.
       { rootMargin: '-50% 0px -50% 0px' }
     )
-    for (const el of document.querySelectorAll('[data-section]')) {
+    const sectionsIn = (node: Node): Element[] =>
+      node instanceof Element
+        ? [
+            ...(node.matches('[data-section]') ? [node] : []),
+            ...node.querySelectorAll('[data-section]'),
+          ]
+        : []
+    for (const el of sectionsIn(document.body)) {
       seen.observe(el)
     }
-    return () => seen.disconnect()
-  }, [key])
+    const changes = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const el of [...record.addedNodes].flatMap(sectionsIn)) {
+          seen.observe(el)
+        }
+        // A section that left the page can't be read any more.
+        for (const el of [...record.removedNodes].flatMap(sectionsIn)) {
+          seen.unobserve(el)
+        }
+      }
+    })
+    changes.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      seen.disconnect()
+      changes.disconnect()
+    }
+  }, [])
 }
 
 /**

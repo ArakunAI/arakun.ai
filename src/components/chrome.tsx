@@ -55,6 +55,9 @@ export function SiteNav() {
           <Link className="ab" to="/about">
             About
           </Link>
+          <Link className="co" to="/contact">
+            Contact
+          </Link>
         </nav>
         {onDocs ? (
           <button
