@@ -169,20 +169,44 @@ export function Stat({ value, label, note }: { label: string; note?: string; val
 
 /**
  * An image that opens full size in a dialog when clicked, so a capture's small text can be
- * read. The dialog closes with Escape, a click anywhere or its button.
+ * read. The dialog closes with Escape, a click anywhere or its button. With `light`, each
+ * theme shows its own capture, in the page and in the dialog.
  */
 function Zoomable({
   src,
+  light,
   alt,
   width,
   height,
 }: {
   alt: string
   height: number
+  light?: string
   src: string
   width: number
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  // A hidden lazy image is never fetched, so each reader loads only their theme's capture.
+  const sources = light
+    ? [
+        { theme: 'only-dark', url: src },
+        { theme: 'only-light', url: light },
+      ]
+    : [{ theme: undefined, url: src }]
+  const images = (shown: string) =>
+    sources.map(({ theme, url }) => (
+      <img
+        alt={shown}
+        className={theme}
+        decoding="async"
+        height={height}
+        key={url}
+        loading="lazy"
+        src={url}
+        suppressHydrationWarning
+        width={width}
+      />
+    ))
   return (
     <>
       <button
@@ -191,15 +215,7 @@ function Zoomable({
         onClick={() => dialog.current?.showModal()}
         type="button"
       >
-        <img
-          alt={alt}
-          decoding="async"
-          height={height}
-          loading="lazy"
-          src={src}
-          suppressHydrationWarning
-          width={width}
-        />
+        {images(alt)}
       </button>
       <dialog
         aria-label={alt}
@@ -208,15 +224,7 @@ function Zoomable({
         onKeyDown={(event) => event.key === 'Enter' && dialog.current?.close()}
         ref={dialog}
       >
-        <img
-          alt=""
-          decoding="async"
-          height={height}
-          loading="lazy"
-          src={src}
-          suppressHydrationWarning
-          width={width}
-        />
+        {images('')}
         <button className="zoom-close mono-label" type="button">
           Close
         </button>
@@ -228,6 +236,7 @@ function Zoomable({
 /** An image with a caption. Put the file under public/blog/<slug>/. */
 export function Figure({
   src,
+  light,
   alt,
   caption,
   width,
@@ -241,6 +250,8 @@ export function Figure({
   caption?: string
   /** The image's size in pixels, so the page does not jump while it loads. */
   height: number
+  /** The same capture in the light theme; `src` is then the dark one. Both need the same size. */
+  light?: string
   src: string
   width: number
   /** The same as `breakout="wide"`, kept for posts that use it. */
@@ -248,7 +259,7 @@ export function Figure({
 }) {
   return (
     <figure className="blog-figure" data-breakout={breakout}>
-      <Zoomable alt={alt} height={height} src={src} width={width} />
+      <Zoomable alt={alt} height={height} light={light} src={src} width={width} />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   )
