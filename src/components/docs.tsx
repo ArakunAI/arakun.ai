@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { DocsPageMeta } from '#/docs'
 import { docsGroups, docsPages, groupOf, neighbours } from '#/docs'
 import { docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
+import { InlineContact } from './contact'
 import { DocsLink, docsMdxComponents, Icon, useMarker } from './docs-mdx'
 import { DocsSearch } from './docs-search'
 import { useGlideToHash } from './ui'
@@ -320,6 +321,18 @@ export function DocsPage({ slug }: { slug: string }) {
               </Suspense>
             ) : null}
           </div>
+          {isHome ? null : (
+            <InlineContact
+              actions={[
+                { label: 'Something wrong here', topic: 'docs' },
+                { label: 'Get help', topic: 'help' },
+              ]}
+              key={slug}
+              lead="Tell us about a mistake on this page, or ask for help with Arakun."
+              page={docPath(slug)}
+              title="Did this page help?"
+            />
+          )}
           <PrevNext slug={slug} />
         </article>
         <aside className="dx-toc-col">
