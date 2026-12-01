@@ -6,6 +6,7 @@ import { CelebrateProvider } from '#/components/Celebrate'
 import { ConsentBanner } from '#/components/ConsentBanner'
 import { SiteFooter, SiteNav } from '#/components/chrome'
 import { RaccoonSpot } from '#/components/raccoon-art'
+import { SupportChat } from '#/components/SupportChat'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -83,7 +84,11 @@ function RootLayout() {
         <Outlet />
       </main>
       {!bare && <SiteFooter />}
-      <ConsentBanner />
+      {/* One corner for both: the chat's button sits above the banner, not under it. */}
+      <div className="dock">
+        {!bare && <SupportChat />}
+        <ConsentBanner />
+      </div>
     </CelebrateProvider>
   )
 }

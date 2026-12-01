@@ -10,6 +10,8 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import { createRouter as createTanStackRouter, ErrorComponent } from '@tanstack/react-router'
 import { setupAnalytics } from './analytics'
 import { routeTree } from './routeTree.gen'
+import { setSupportConfig } from './support-chat'
+import { getSupportConfig } from './support-config'
 import { pageTransition } from './view-transition'
 
 export function getRouter() {
@@ -20,9 +22,13 @@ export function getRouter() {
     // Each page change moves by where it goes. The motion is in styles.css.
     defaultViewTransition: pageTransition(),
     defaultErrorComponent: RouteError,
-    // PostHog's settings are Worker vars: read during SSR, handed to the browser here.
-    dehydrate: () => ({ posthog: getPostHogBrowserConfig() }),
-    hydrate: ({ posthog }) => setupAnalytics(posthog),
+    // PostHog's and the support chat's settings are Worker vars: read during SSR, handed to
+    // the browser here.
+    dehydrate: () => ({ posthog: getPostHogBrowserConfig(), support: getSupportConfig() }),
+    hydrate: ({ posthog, support }) => {
+      setupAnalytics(posthog)
+      setSupportConfig(support)
+    },
     // A missing chunk that reloads the page is not worth a report. Without consent, nothing is sent.
     defaultOnCatch: (error) => {
       void recoverFromChunkError(error).then(
