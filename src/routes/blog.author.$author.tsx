@@ -46,7 +46,7 @@ function AuthorPage() {
         <h2 className="mono-label blog-section-title">
           {list.length} {list.length === 1 ? 'post' : 'posts'}
         </h2>
-        <PostList eagerFirst posts={list} />
+        <PostList posts={list} />
       </section>
       <div className="blog-end" />
       <InstallBand />

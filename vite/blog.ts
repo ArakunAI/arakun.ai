@@ -12,8 +12,8 @@ import { unified } from 'unified'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
 import { authors, categories, postTabTitle, slugify } from '../src/blog-data'
+import { coverNames, coverOf } from '../src/covers'
 import { site } from '../src/site'
-import { artNames } from './og-art'
 
 /**
  * The blog's build step. Posts are MDX files in content/blog/<slug>.mdx:
@@ -282,11 +282,11 @@ function isDate(value: string) {
   return DATE.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value)
 }
 
-/** A cover names art in vite/og-art.ts, so a typo fails the build instead of showing the raccoon. */
+/** A cover names one in src/covers.ts, so a typo fails the build instead of showing the raccoon. */
 function checkCover(cover: string | undefined, file: string) {
-  if (cover !== undefined && !artNames.includes(cover)) {
+  if (cover !== undefined && !coverOf(cover)) {
     throw new Error(
-      `${file}: unknown cover "${cover}". Use one of: ${artNames.join(', ')} (vite/og-art.ts)`
+      `${file}: unknown cover "${cover}". Use one of: ${coverNames.join(', ')} (src/covers.ts)`
     )
   }
 }

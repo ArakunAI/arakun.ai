@@ -6,16 +6,6 @@ import { site } from '#/site'
 /** Where a page's preview card is served: / is /og/home.png, /features is /og/features.png. */
 export const ogImagePath = (path: string) => `/og/${path === '/' ? 'home' : path.slice(1)}.png`
 
-/** Blog lists show a post's card small, so vite/og.ts also renders it this wide. */
-export const ogThumbWidth = 600
-
-/** The small copy of a post's card: /og/blog/<slug>.png is /og/blog/<slug>-600.png. */
-export const ogThumbPath = (path: string) => `/og${path}-${ogThumbWidth}.png`
-
-/** Only a post's card is shown on the site, so only posts get a small copy. */
-export const hasOgThumb = (path: string) =>
-  path.startsWith('/blog/') && path.split('/').length === 3
-
 /** The one URL a page is known by: https, no www, no trailing slash except on the home page. */
 export const pageUrl = (path: string) => `${site.url}${path}`
 

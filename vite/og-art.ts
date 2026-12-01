@@ -1,10 +1,21 @@
 /**
- * Cover art for blog posts. A post picks one with `cover: <name>` in its
- * frontmatter, and vite/og.ts draws it on the stage of the post's card in
- * place of the large raccoon. The card is the post's cover on the blog and its
- * link preview, so the art is always on the dark card.
+ * Post covers on the link preview card. A post picks one with `cover: <name>` in its
+ * frontmatter; src/covers.ts holds what each cover shows, and vite/og.ts draws it here
+ * on the stage of the post's card, in place of the large raccoon. Link previews can't
+ * follow the theme, so this rendition is always dark. The page draws the same data in
+ * src/components/blog-covers.tsx.
  */
 
+import type {
+  BarsCover,
+  ConsentCover,
+  CoverArt,
+  CoverBar,
+  CoverTemplate,
+  LayersCover,
+  PlayerCover,
+} from '../src/covers'
+import { barShare, coverNames, coverOf } from '../src/covers'
 import type { ArtAssets, Node } from './og-kit'
 import {
   amberGlow,
@@ -50,8 +61,8 @@ function link() {
   ])
 }
 
-/** "How Arakun works": the app's three layers, with the raccoon sitting on top of the stack. */
-function architecture(assets: ArtAssets): Node {
+/** The layers, with the raccoon sitting on top of the stack. */
+function layers(cover: LayersCover, assets: ArtAssets): Node {
   return onStage(assets, [
     glowSpot(stage.left + stage.width / 2, 343, 300),
     el(
@@ -65,30 +76,19 @@ function architecture(assets: ArtAssets): Node {
         flexDirection: 'column',
         alignItems: 'stretch',
       },
-      [
-        band('Window', ['rail', 'tabs', 'sessions', 'dock']),
-        link(),
-        band('arakun-core', ['agent', 'terminal', 'git', 'browser'], true),
-        link(),
-        band('Child processes', ['agents', 'shells', 'git', 'Chromium']),
-      ]
+      cover.layers.flatMap((layer, i) => [
+        ...(i > 0 ? [link()] : []),
+        band(layer.label, layer.items, layer.accent),
+      ])
     ),
   ])
 }
 
-interface Bar {
-  /** The value as people should read it. */
-  label: string
-  name: string
-  value: number
-}
-
 /** One result: a mono title, then a bar per app scaled to the longest, Arakun's first and in amber. */
-function results(title: string, bars: Bar[]) {
-  const top = Math.max(...bars.map((bar) => bar.value))
+function results(title: string, chart: CoverBar[]) {
   return panel([
     panelLabel(title),
-    ...bars.map((bar, i) => {
+    ...chart.map((bar, i) => {
       const lead = i === 0
       return el('div', { display: 'flex', alignItems: 'center', gap: 14, height: 24 }, [
         el(
@@ -109,7 +109,7 @@ function results(title: string, bars: Bar[]) {
           { display: 'flex', flexGrow: 1, height: 12, borderRadius: 6, background: color.line },
           [
             el('div', {
-              width: `${Math.max(3, (bar.value / top) * 100)}%`,
+              width: `${barShare(bar, chart) * 100}%`,
               height: 12,
               borderRadius: 6,
               background: lead ? color.amber : '#4a4a4a',
@@ -134,8 +134,8 @@ function results(title: string, bars: Bar[]) {
   ])
 }
 
-/** "Arakun vs T3 Code vs Orca": the post's headline results as bars, the raccoon on top. */
-function benchmark(assets: ArtAssets): Node {
+/** Results as bars, the raccoon on top. */
+function bars(cover: BarsCover, assets: ArtAssets): Node {
   return onStage(assets, [
     // The light sits on the short amber bars, the numbers the post is about.
     glowSpot(stage.left + 170, 330, 260, 0.13),
@@ -150,19 +150,7 @@ function benchmark(assets: ArtAssets): Node {
         flexDirection: 'column',
         gap: 20,
       },
-      // The numbers in the post's summary table, rounded the way its stats print them.
-      [
-        results('Launch into a project', [
-          { name: 'Arakun', label: '309 ms', value: 309 },
-          { name: 'T3 Code', label: '779 ms', value: 778.5 },
-          { name: 'Orca', label: '1,451 ms', value: 1451.2 },
-        ]),
-        results('Memory, 10 terminals', [
-          { name: 'Arakun', label: '136 MiB', value: 135.9 },
-          { name: 'T3 Code', label: '912 MiB', value: 911.6 },
-          { name: 'Orca', label: '996 MiB', value: 995.8 },
-        ]),
-      ]
+      cover.charts.map((chart) => results(chart.title, chart.bars))
     ),
   ])
 }
@@ -207,23 +195,22 @@ function consentRow(label: string, note: string) {
   )
 }
 
-/** "What Arakun sends home": the first-launch question with both switches off, the raccoon peeking over it. */
-function telemetry(assets: ArtAssets): Node {
+/** The question with every switch off, the raccoon peeking over it. */
+function consent(cover: ConsentCover, assets: ArtAssets): Node {
   return onStage(assets, [
     glowSpot(stage.left + stage.width / 2, 290, 300),
     panel(
       [
         el('div', { display: 'flex', alignItems: 'center', gap: 10 }, [
           dot(true),
-          panelLabel('First launch', true),
+          panelLabel(cover.label, true),
         ]),
         el(
           'div',
           { fontSize: 24, fontWeight: 600, color: color.text, marginBottom: 2 },
-          'Send crash reports and usage counts?'
+          cover.question
         ),
-        consentRow('Crash reports', 'off until you say yes'),
-        consentRow('Usage counts', 'off until you say yes'),
+        ...cover.rows.map((row) => consentRow(row.label, row.note)),
       ],
       {
         accent: true,
@@ -257,19 +244,19 @@ function telemetry(assets: ArtAssets): Node {
       [
         el('div', { display: 'flex', gap: 12 }, [
           el('span', { color: color.faint }, '$'),
-          el('span', { color: color.text }, 'export DO_NOT_TRACK=1'),
+          el('span', { color: color.text }, cover.command),
         ]),
         el('div', { display: 'flex', alignItems: 'center', gap: 10, color: color.amber }, [
           dot(true),
-          '0 events',
+          cover.result,
         ]),
       ]
     ),
   ])
 }
 
-/** "PostHog Community Demo Day": the talk as a paused video, on the slide with the 148 check-ins. */
-function demoDay(assets: ArtAssets): Node {
+/** The talk as a paused video, on one slide. */
+function player(cover: PlayerCover, assets: ArtAssets): Node {
   const top = 168
   const height = 304
   const play = svgUrl(
@@ -297,7 +284,7 @@ function demoDay(assets: ArtAssets): Node {
           border: `1px solid ${color.amberEdge}`,
           borderRadius: 999,
         },
-        [dot(true, 9), 'Recording · Demo Day']
+        [dot(true, 9), cover.chip]
       ),
       // The player: the slide, the play button and the progress bar.
       el(
@@ -322,7 +309,7 @@ function demoDay(assets: ArtAssets): Node {
           el(
             'div',
             { ...mono, position: 'absolute', left: 36, top: 26, fontSize: 13, color: color.faint },
-            'Chapter 2 · The problem'
+            cover.chapter
           ),
           el(
             'div',
@@ -334,12 +321,12 @@ function demoDay(assets: ArtAssets): Node {
               letterSpacing: -3,
               textShadow: '0 0 36px rgba(255, 181, 71, 0.35)',
             },
-            '148×'
+            cover.stat
           ),
           el(
             'div',
             { fontSize: 34, fontWeight: 600, color: color.text, marginTop: 12 },
-            '“How’s it going?”'
+            cover.quote
           ),
           img(play, {
             position: 'absolute',
@@ -373,7 +360,12 @@ function demoDay(assets: ArtAssets): Node {
                   background: color.lineStrong,
                 },
                 [
-                  el('div', { width: '22%', height: 4, borderRadius: 2, background: color.amber }),
+                  el('div', {
+                    width: `${cover.progress * 100}%`,
+                    height: 4,
+                    borderRadius: 2,
+                    background: color.amber,
+                  }),
                   // The playhead.
                   el('div', {
                     width: 12,
@@ -388,7 +380,7 @@ function demoDay(assets: ArtAssets): Node {
               el(
                 'div',
                 { fontFamily: 'Geist Mono', fontSize: 14, color: color.muted },
-                'arakun.dev'
+                cover.caption
               ),
             ]
           ),
@@ -399,10 +391,18 @@ function demoDay(assets: ArtAssets): Node {
   )
 }
 
-export const arts: Record<string, (assets: ArtAssets) => Node> = {
-  architecture,
-  benchmark,
-  'demo-day': demoDay,
-  telemetry,
+// Each template takes only its own data, which the mapped type checks.
+const templates: {
+  [T in CoverTemplate]: (cover: Extract<CoverArt, { template: T }>, assets: ArtAssets) => Node
+} = { bars, consent, layers, player }
+
+/** The art for the cover named `name` in src/covers.ts. */
+export function drawCover(name: string, assets: ArtAssets): Node {
+  const cover = coverOf(name)
+  if (!cover) {
+    throw new Error(
+      `no cover named "${name}" in src/covers.ts. Use one of: ${coverNames.join(', ')}`
+    )
+  }
+  return (templates[cover.template] as (c: CoverArt, a: ArtAssets) => Node)(cover, assets)
 }
-export const artNames = Object.keys(arts)
