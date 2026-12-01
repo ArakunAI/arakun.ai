@@ -300,7 +300,10 @@ function problemWith(stepId: StepId, draft: Draft): string | null {
     return stepId === 'platform' ? 'Pick one, or “Not installed yet”.' : contactErrors[stepId]
   }
   if (stepId === 'areas') {
-    return draft.areas.length > 0 ? null : contactErrors.areas
+    if (draft.areas.length > 0) {
+      return null
+    }
+    return draft.kind === 'leave' ? 'Pick the lists to leave.' : contactErrors.areas
   }
   if (stepId === 'ids') {
     const id = draft.telemetryId.trim()
@@ -1481,7 +1484,13 @@ export function InlineContact({
       setOpen(only)
     }
     const onClick = (event: MouseEvent) => {
-      if ((event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
+      // A link that handles itself, such as a release's on the changelog, or a click that
+      // opens a new tab, is not ours to answer.
+      const plain =
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      if (plain && (event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
         setOpen(only)
       }
     }
