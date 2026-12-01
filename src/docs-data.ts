@@ -1,4 +1,4 @@
-import { site } from './site'
+import { site } from './site.ts'
 
 /**
  * The docs: Mintlify-format MDX in docs/, rendered on this site at /docs. Mintlify's

@@ -7,11 +7,17 @@ import type { Heading, Nodes, Root } from 'mdast'
 import { createCssVariablesTheme } from 'shiki'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
-import { DOCS_DIR, DOCS_PATH, docsComponents, docsElements, docsVariables } from '../src/docs-data'
-import { docsImageSrcSet } from '../src/docs-images'
-import { site } from '../src/site'
-import type { MarkdownRenderers } from './blog'
-import { flatten, md, parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog'
+import {
+  DOCS_DIR,
+  DOCS_PATH,
+  docsComponents,
+  docsElements,
+  docsVariables,
+} from '../src/docs-data.ts'
+import { docsImageSrcSet } from '../src/docs-images.ts'
+import { site } from '../src/site.ts'
+import type { MarkdownRenderers } from './blog.ts'
+import { flatten, md, parser, remarkHeadingIds, remarkPlugins, textOf, visit } from './blog.ts'
 
 /**
  * The docs' build step. Pages are Mintlify-format MDX in docs/, listed in docs/docs.json.
@@ -406,7 +412,14 @@ export function docs(): Plugin[] {
           return
         }
         const { config, slugs } = await reader.read()
-        return prepare(code, config.variables, slugs, id.slice(id.indexOf(`${DOCS_DIR}/`)))
+        const prepared = prepare(
+          code,
+          config.variables,
+          slugs,
+          id.slice(id.indexOf(`${DOCS_DIR}/`))
+        )
+        // The swaps stay inside a line, so the lines still match the source and no map is needed.
+        return { code: prepared, map: null }
       },
     },
     {

@@ -11,9 +11,9 @@ import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import type { Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
-import { authors, categories, figureNames, postTabTitle, slugify } from '../src/blog-data'
-import { coverNames, coverOf } from '../src/covers'
-import { site } from '../src/site'
+import { authors, categories, figureNames, postTabTitle, slugify } from '../src/blog-data.ts'
+import { coverNames, coverOf } from '../src/covers.ts'
+import { site } from '../src/site.ts'
 
 /**
  * The blog's build step. Posts are MDX files in content/blog/<slug>.mdx:
