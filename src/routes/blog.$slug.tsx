@@ -7,7 +7,7 @@ import { usePostRead } from '#/analytics'
 import { getPost, postAuthors, postCategories, postPath, postTabTitle, relatedPosts } from '#/blog'
 import { AuthorCard, Byline, CategoryChips, PostGrid, Toc, TocDisclosure } from '#/components/blog'
 import { PostCoverArt } from '#/components/blog-covers'
-import { mdxComponents } from '#/components/blog-mdx'
+import { loadFigures, mdxComponents } from '#/components/blog-mdx'
 import { InstallBand } from '#/components/ui'
 import { blogPosting, pageHead } from '#/seo'
 import { pages } from '#/site'
@@ -42,7 +42,8 @@ export const Route = createFileRoute('/blog/$slug')({
     if (!(post && load)) {
       throw notFound()
     }
-    loaded.set(post.slug, (await load()).default)
+    const [body] = await Promise.all([load(), post.figures ? loadFigures() : null])
+    loaded.set(post.slug, body.default)
     return post
   },
   head: ({ loaderData: post }) =>

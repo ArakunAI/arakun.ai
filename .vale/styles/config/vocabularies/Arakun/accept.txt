@@ -57,3 +57,4 @@ wordmark
 [Dd]roid
 [Nn]ightlies
 [Ll]ucide
+[Cc]ubic

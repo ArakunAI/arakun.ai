@@ -15,6 +15,7 @@ export interface RevealHooks<T> {
  * the finished figure, so it reads right without JavaScript. Only a figure that is off
  * screen at load, for a visitor who allows motion, gets `data-enter="armed"` (its start
  * state in styles.css) and then `"play"`. One already in view never flashes back to empty.
+ * Once playing, it pauses while off screen or in a hidden tab.
  * `hooks` must keep the same identity between renders: define it outside the component.
  */
 export function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
@@ -30,6 +31,33 @@ export function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
     }
     el.dataset.enter = 'armed'
     hooks?.onArm?.(el)
+    // While it plays, the figure's transitions pause when it leaves the window or the tab
+    // is hidden, so a long scene such as AppMock is not over before the reader is back.
+    // It stops watching once they end; an endless one, such as a working ring, keeps it on.
+    let inView = true
+    const hold = () => {
+      const running = el.getAnimations({ subtree: true })
+      if (running.length === 0) {
+        stopHolding()
+        return
+      }
+      const go = inView && document.visibilityState === 'visible'
+      for (const animation of running) {
+        if (go) {
+          animation.play()
+        } else {
+          animation.pause()
+        }
+      }
+    }
+    const watch = new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting)
+      hold()
+    })
+    const stopHolding = () => {
+      watch.disconnect()
+      document.removeEventListener('visibilitychange', hold)
+    }
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) {
@@ -38,6 +66,8 @@ export function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
         seen.disconnect()
         el.dataset.enter = 'play'
         hooks?.onPlay?.(el)
+        watch.observe(el)
+        document.addEventListener('visibilitychange', hold)
       },
       // Plays once the figure is a fifth of the way up the window, so it is seen playing.
       { rootMargin: '0px 0px -20% 0px' }
@@ -45,6 +75,7 @@ export function useReveal<T extends HTMLElement>(hooks?: RevealHooks<T>) {
     seen.observe(el)
     return () => {
       seen.disconnect()
+      stopHolding()
       delete el.dataset.enter
       hooks?.onReset?.(el)
     }
