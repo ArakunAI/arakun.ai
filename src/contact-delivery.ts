@@ -10,6 +10,7 @@ import {
   SOURCE,
   scrub,
   scrubKeys,
+  supportTicketOf,
   titleOf,
 } from '#/contact'
 import { isLocalHost } from '#/download-links'
@@ -28,8 +29,8 @@ interface ContactEnv {
   CONTACT_LIMIT?: RateLimit
   LINEAR_API_KEY?: string
   LINEAR_TEAM_ID?: string
-  POSTHOG_HOST?: string
-  POSTHOG_SUPPORT_TOKEN?: string
+  POSTHOG_PROJECT_ID?: string
+  POSTHOG_SUPPORT_KEY?: string
 }
 // Each may be missing: a preview Worker has none of them. The form then offers the
 // address to write to instead.
@@ -63,39 +64,59 @@ export async function deliver(input: ContactInput): Promise<void> {
   }
 }
 
+/** PostHog's own API. The reverse proxy in POSTHOG_HOST only takes events. */
+const POSTHOG_API = 'https://us.posthog.com'
+
 /**
- * A ticket in our PostHog Support inbox, through the endpoint PostHog's support widget
- * uses. The name and email go in the ticket's contact fields, so a reply reaches the
- * visitor by email. The ticket is not tied to the visit: it gets an id of its own.
+ * A ticket in our PostHog Support inbox. It opens as an email ticket: Support emails the
+ * visitor from our support address, and their reply joins the ticket. A widget ticket
+ * can't do that. The visitor never sees the widget, so its replies went out by a
+ * Workflow email, and an answer to that email opened a new ticket.
+ *
+ * The message goes in a note on the ticket, not in the email (supportTicketOf). Compose
+ * and notes return the first result when a request repeats, so a retry after a failed
+ * note sends no second email.
  */
 async function toSupport(input: ContactInput, local: boolean) {
-  const body = {
-    message: `${scrubKeys(input.message)}\n\n${detailsOf(input)}${SOURCE}`,
-    traits: { name: input.name || null, email: input.email },
-    // A new ticket. The Worker never reads it back, so it needs no session to return to.
-    ticket_id: null,
-    widget_session_id: crypto.randomUUID(),
-    distinct_id: crypto.randomUUID(),
-  }
+  const ticket = supportTicketOf(input)
   if (local) {
-    console.info('contact form: would open a PostHog Support ticket', body)
+    console.info('contact form: would open a PostHog Support ticket', {
+      to: input.email,
+      ...ticket,
+    })
     return
   }
-  const token = config.POSTHOG_SUPPORT_TOKEN
-  const host = config.POSTHOG_HOST
-  if (!(token && host)) {
-    throw new Error('PostHog Support is not set up: POSTHOG_SUPPORT_TOKEN or POSTHOG_HOST is empty')
+  const key = config.POSTHOG_SUPPORT_KEY
+  const project = config.POSTHOG_PROJECT_ID
+  if (!(key && project)) {
+    throw new Error(
+      'PostHog Support is not set up: POSTHOG_SUPPORT_KEY or POSTHOG_PROJECT_ID is empty'
+    )
   }
-  const res = await fetch(`${host}/api/conversations/v1/widget/message`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Conversations-Token': token },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+  const tickets = `${POSTHOG_API}/api/projects/${project}/conversations/tickets`
+  const post = async (url: string, body: Record<string, unknown>) => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (!res.ok) {
+      const why = (await res.text().catch(() => '')).slice(0, 200)
+      throw new Error(`PostHog Support answered ${res.status}: ${why}`)
+    }
+    return (await res.json().catch(() => null)) as { id?: string } | null
+  }
+  const created = await post(`${tickets}/compose/`, {
+    recipient_email: input.email,
+    email_subject: ticket.subject,
+    message: ticket.message,
+    tags: ['contact-form'],
   })
-  if (!res.ok) {
-    const why = (await res.text().catch(() => '')).slice(0, 200)
-    throw new Error(`PostHog Support answered ${res.status}: ${why}`)
+  if (!created?.id) {
+    throw new Error('PostHog Support did not return the new ticket')
   }
+  await post(`${tickets}/${created.id}/notes/`, { message: ticket.note })
 }
 
 type Linear = <T>(query: string, variables: Record<string, unknown>) => Promise<T>

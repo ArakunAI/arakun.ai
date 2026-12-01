@@ -238,7 +238,8 @@ function Privacy() {
             <ul>
               <li>
                 <strong>Help:</strong> a ticket in our support inbox in PostHog, with your name and
-                email address, so we can answer you by email.
+                email address. PostHog emails you from our support address, so we can answer you by
+                email.
               </li>
               <li>
                 <strong>Bugs and feature ideas:</strong> a customer request in Linear, with your

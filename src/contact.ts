@@ -519,3 +519,35 @@ export function detailsOf(input: ContactInput): string {
     .map((line) => `${line}\n`)
     .join('')
 }
+
+/** The most PostHog takes in one ticket message or note. */
+const SUPPORT_MAX = 5000
+
+/**
+ * A help ticket in PostHog Support. It starts as an email from our support address to
+ * the visitor, so their reply lands on the same ticket (src/contact-delivery.ts).
+ *
+ * Anyone can type anyone's address into the form, so that email holds only our words:
+ * none of theirs, not even the name. Their message goes in a note, which only the team
+ * sees, with keys taken out.
+ */
+export function supportTicketOf(input: ContactInput): {
+  subject: string
+  message: string
+  note: string
+} {
+  const facts = `${detailsOf(input)}${input.name ? `Name: ${input.name}\n` : ''}${SOURCE}`
+  const room = SUPPORT_MAX - facts.length - 2
+  const words = scrubKeys(input.message)
+  const message = words.length > room ? `${words.slice(0, room - 1)}…` : words
+  return {
+    subject: 'Your question to Arakun',
+    message: [
+      'Hi,',
+      'Thanks for your question. It is in our support inbox, and we will answer in this email thread.',
+      'To add anything, such as a screenshot, reply to this email.',
+      'The Arakun team',
+    ].join('\n\n'),
+    note: `${message}\n\n${facts}`,
+  }
+}
