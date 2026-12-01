@@ -1,0 +1,20 @@
+src/components/contact.tsx
+  s_001c9dd5b2b3d6::t_c5f528d015c2ed 1487-1493
+  s_001c9dd5b2b3d6::t_fd7b465823bc99 303-306
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91287d7d5fe59dbe39c65bf23a7f3f10520ea794",
+  "prompts": {},
+  "sessions": {
+    "s_001c9dd5b2b3d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c382f0be-f59a-4946-8a72-d69384bbb8d8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
