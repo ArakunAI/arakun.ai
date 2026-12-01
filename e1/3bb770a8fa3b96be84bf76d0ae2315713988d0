@@ -1,0 +1,29 @@
+agents/cross-model.json
+  s_49d9cfb08f0bbc::t_8a1cc8f96a4142 1-7
+.claude/settings.json
+  s_49d9cfb08f0bbc::t_8a1cc8f96a4142 1-6
+agents/triage-labels.md
+  s_49d9cfb08f0bbc::t_8bec293ea656a4 1,3-5,7-15,17-18,20-21
+agents/issue-tracker.md
+  s_49d9cfb08f0bbc::t_1293bd2fa3c805 3-5,7-17,21-28,41,43,45,47,49,51-54,58-74
+agents/domain.md
+  s_49d9cfb08f0bbc::t_8bec293ea656a4 5-9,12-13,15,23-24
+AGENTS.md
+  s_49d9cfb08f0bbc::t_e58d529a89b85d 108-117,120-121,125,133-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e13bb770a8fa3b96be84bf76d0ae2315713988d0",
+  "prompts": {},
+  "sessions": {
+    "s_49d9cfb08f0bbc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af429d0c-f7c1-443d-9d1e-41f28a7dde4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
