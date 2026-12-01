@@ -121,7 +121,7 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
 
 | Topic                                                             | Where it goes                                                                                                                                                                                               |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Get help with Arakun                                              | A ticket in PostHog Support, through the support widget's endpoint. The Support workflows in PostHog send the confirmation and the replies.                                                                 |
+| Get help with Arakun                                              | An email ticket in PostHog Support. Support emails the visitor from `support@arakun.dev`, and their reply joins the ticket. The message is a note on the ticket, which only the team sees.                  |
 | Report a bug, Suggest a feature                                   | An issue in the Arakun team in Linear, with the message as a customer request, as the app's feedback does. Linear copies the issue to GitHub, so it holds the message without links, emails, keys or paths. |
 | Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.dev`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                     |
 
@@ -137,8 +137,9 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
      Routing. Until then, emails fail and the form shows the address to write to.
   2. `wrangler secret put LINEAR_API_KEY`: a personal API key of a Linear member who can
      create issues and customers in the Arakun team, like the app's cloud Worker has.
-  3. `POSTHOG_SUPPORT_TOKEN` in `wrangler.jsonc` is the support widget's public token,
-     from Support's settings in PostHog. It can only open tickets.
+  3. `wrangler secret put POSTHOG_SUPPORT_KEY`: a PostHog personal API key with the
+     `ticket:write` scope, limited to the project in `POSTHOG_PROJECT_ID`. Support needs
+     `support@arakun.dev` as its default email channel, with a verified domain.
 - In `pnpm dev`, nothing reaches an inbox: help and bug topics log the ticket or issue
   they would open, and Wrangler writes the email to `.wrangler/tmp/email/` instead of
   sending it.

@@ -15,8 +15,10 @@ import {
   mailRecipients,
   messageRequired,
   parseContact,
+  SOURCE,
   scrub,
   scrubKeys,
+  supportTicketOf,
   titleOf,
   topics,
 } from './contact.ts'
@@ -399,4 +401,47 @@ test('a link to the contact page keeps only a listed topic and a real founder', 
     topic: undefined,
     to: undefined,
   })
+})
+
+test('a help ticket emails the visitor our words, never theirs', () => {
+  // Anyone can type anyone's address, so the email from support@ carries none of the
+  // visitor's words: no link, no name, nothing a spammer could send through us.
+  const ticket = supportTicketOf(
+    parseContact({
+      ...base,
+      topic: 'help',
+      name: 'Visit https://evil.example now',
+      message: 'Click www.evil.example to claim your prize.',
+    })
+  )
+  for (const text of [ticket.subject, ticket.message]) {
+    assert.ok(!text.includes('evil'), text)
+    assert.ok(!text.includes('Visit'), text)
+  }
+  assert.ok(ticket.message.includes('reply to this email'), ticket.message)
+})
+
+test('a help ticket keeps the whole message in a note for the team', () => {
+  const ticket = supportTicketOf(
+    parseContact({
+      ...base,
+      topic: 'help',
+      name: 'Ann',
+      platform: 'linux',
+      message: 'See https://example.com/log. My key is sk-ant-api03-abcdefghijklmnopqrstuvwxyz.',
+    })
+  )
+  assert.ok(ticket.note.includes('See https://example.com/log.'), ticket.note)
+  assert.ok(!ticket.note.includes('sk-ant-api03-abcdefghijklmnopqrstuvwxyz'), ticket.note)
+  assert.ok(ticket.note.includes('Platform: Linux'), ticket.note)
+  assert.ok(ticket.note.includes('Name: Ann'), ticket.note)
+  assert.ok(ticket.note.endsWith(SOURCE), ticket.note)
+})
+
+test('a help ticket fits what PostHog takes', () => {
+  const ticket = supportTicketOf(
+    parseContact({ ...base, topic: 'help', platform: 'macos', message: 'a'.repeat(MAX_MESSAGE) })
+  )
+  assert.ok(ticket.note.length <= 5000, `${ticket.note.length}`)
+  assert.ok(ticket.note.endsWith(SOURCE), ticket.note.slice(-200))
 })
