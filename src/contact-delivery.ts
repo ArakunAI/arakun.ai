@@ -5,12 +5,12 @@ import {
   CONTACT_FROM,
   contactErrors,
   destinationOf,
-  founderOf,
+  mailOf,
   platformLabel,
+  SOURCE,
   scrub,
   scrubKeys,
   titleOf,
-  topicOf,
 } from '#/contact'
 import { isLocalHost } from '#/download-links'
 
@@ -36,7 +36,6 @@ interface ContactEnv {
 const config = env as ContactEnv
 
 const TIMEOUT_MS = 10_000
-const SOURCE = 'Sent with the contact form on arakun.dev.'
 
 export async function deliver(input: ContactInput): Promise<void> {
   const request = getRequest()
@@ -217,31 +216,6 @@ async function toInbox(input: ContactInput, to: string) {
     from: { email: CONTACT_FROM, name: 'arakun.dev contact form' },
     to,
     replyTo: input.name ? { email: input.email, name: input.name } : input.email,
-    subject: `${subjectOf(input)} from ${input.name || input.email}`,
-    text: mailText(input),
+    ...mailOf(input),
   })
-}
-
-function subjectOf(input: ContactInput) {
-  if (input.topic === 'sales') {
-    return 'Sales question'
-  }
-  if (input.topic === 'privacy') {
-    return 'Privacy request'
-  }
-  return input.founder ? `Message for ${founderOf(input.founder).name}` : 'Message'
-}
-
-/** The message, then the facts a reader looks for, then how to answer. */
-function mailText(input: ContactInput) {
-  const facts = [
-    ['Topic', topicOf(input.topic).label],
-    ['Name', input.name],
-    ['Email', input.email],
-    ['Company', input.company],
-  ]
-    .filter(([, value]) => value !== '')
-    .map(([label, value]) => `${label}: ${value}`)
-    .join('\n')
-  return `${scrubKeys(input.message)}\n\n---\n${facts}\n\n${SOURCE} Reply to this email to answer.\n`
 }

@@ -7,6 +7,7 @@ import {
   destinationOf,
   fallbackAddress,
   MAX_MESSAGE,
+  mailOf,
   mailRecipients,
   parseContact,
   scrub,
@@ -16,7 +17,13 @@ import {
 } from './contact.ts'
 import { site } from './site.ts'
 
-const base = { message: 'It crashes when I open a second tab.', email: 'Ann@Example.com' }
+// A data request's answers ride along on every topic; only the privacy topic reads them.
+const base = {
+  message: 'It crashes when I open a second tab.',
+  email: 'Ann@Example.com',
+  kind: 'see',
+  areas: ['messages'],
+}
 
 test('each topic goes where the form says', () => {
   assert.deepEqual(destinationOf('help', null), { kind: 'support' })
@@ -195,4 +202,103 @@ test('the email binding allows exactly the inboxes the form sends to', () => {
     [...mailRecipients].sort()
   )
   assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
+})
+
+const privacy = { topic: 'privacy', email: 'ann@example.com', message: '' }
+
+test('a data request says what to do and which data it is about', () => {
+  const input = parseContact({ ...privacy, kind: 'delete', areas: ['waitlist', 'messages'] })
+  assert.deepEqual(input.request, {
+    kind: 'delete',
+    areas: ['waitlist', 'messages'],
+    analyticsId: '',
+    telemetryId: '',
+  })
+  assert.throws(() => parseContact({ ...privacy, areas: ['waitlist'] }), {
+    message: contactErrors.kind,
+  })
+  assert.throws(() => parseContact({ ...privacy, kind: 'delete', areas: [] }), {
+    message: contactErrors.areas,
+  })
+  assert.throws(() => parseContact({ ...privacy, kind: 'delete', areas: ['everything'] }), {
+    message: contactErrors.areas,
+  })
+})
+
+test('leaving a list names only the lists', () => {
+  assert.deepEqual(
+    parseContact({ ...privacy, kind: 'leave', areas: ['beta', 'waitlist'] }).request?.areas,
+    ['waitlist', 'beta']
+  )
+  assert.throws(() => parseContact({ ...privacy, kind: 'leave', areas: ['analytics'] }), {
+    message: contactErrors.areas,
+  })
+})
+
+test('only a correction needs a message', () => {
+  assert.equal(parseContact({ ...privacy, kind: 'see', areas: ['beta'] }).message, '')
+  assert.throws(() => parseContact({ ...privacy, kind: 'correct', areas: ['beta'] }), {
+    message: contactErrors.message,
+  })
+})
+
+test('a data request keeps the id that finds each area', () => {
+  const analyticsId = '019a8b7c-1d2e-7f30-8a4b-5c6d7e8f9a0b'
+  const telemetryId = 'e3a586ae-8edc-4b3f-c6be-11dab7f5d204'
+  const both = parseContact({
+    ...privacy,
+    kind: 'delete',
+    areas: ['analytics', 'app'],
+    analyticsId,
+    telemetryId: `  ${telemetryId}\n`,
+  })
+  assert.equal(both.request?.analyticsId, analyticsId)
+  assert.equal(both.request?.telemetryId, telemetryId)
+  // An id for an area the request leaves out is dropped.
+  const none = parseContact({
+    ...privacy,
+    kind: 'delete',
+    areas: ['beta'],
+    analyticsId,
+    telemetryId,
+  })
+  assert.equal(none.request?.analyticsId, '')
+  assert.equal(none.request?.telemetryId, '')
+  assert.throws(
+    () =>
+      parseContact({ ...privacy, kind: 'see', areas: ['app'], telemetryId: 'not an id\nBcc: x' }),
+    { message: contactErrors.id }
+  )
+})
+
+test('a data request reaches the privacy inbox with what it asks, in plain words', () => {
+  const mail = mailOf(
+    parseContact({
+      ...privacy,
+      name: 'Ann',
+      message: 'Thanks.',
+      kind: 'delete',
+      areas: ['analytics', 'app', 'beta'],
+      analyticsId: 'abc-123',
+      telemetryId: 'def-456',
+    })
+  )
+  assert.equal(mail.subject, 'Data request (delete) from Ann')
+  for (const line of [
+    'Thanks.',
+    'Request: Delete it',
+    'Data: Site analytics, App reports, The beta list',
+    'Analytics id: abc-123',
+    'Telemetry id: def-456',
+    'Email: ann@example.com',
+  ]) {
+    assert.ok(mail.text.includes(line), `missing "${line}" in:\n${mail.text}`)
+  }
+})
+
+test('other mail keeps its subject and facts', () => {
+  const mail = mailOf(parseContact({ ...base, topic: 'sales', name: 'Ann', company: 'Acme' }))
+  assert.equal(mail.subject, 'Sales question from Ann')
+  assert.ok(mail.text.includes('Company: Acme'), mail.text)
+  assert.ok(!mail.text.includes('Request:'), mail.text)
 })

@@ -38,6 +38,47 @@ export const platforms = [
 
 export type PlatformId = (typeof platforms)[number]['id']
 
+/** What a data request asks us to do, in the order the form lists them. */
+export const requestKinds = [
+  { id: 'see', label: 'See what you hold about me' },
+  { id: 'delete', label: 'Delete it' },
+  { id: 'correct', label: 'Correct it' },
+  { id: 'leave', label: 'Take me off a list' },
+] as const
+
+export type RequestKind = (typeof requestKinds)[number]['id']
+
+/**
+ * The data areas: each place where we hold data about a visitor. `list` marks the ones a
+ * visitor can leave. Site analytics and app reports hold no email address: only the
+ * analytics id and the telemetry id find them.
+ */
+export const dataAreas = [
+  { id: 'analytics', label: 'Site analytics', list: false },
+  { id: 'app', label: 'App reports', list: false },
+  { id: 'waitlist', label: 'The Pro waitlist', list: true },
+  { id: 'beta', label: 'The beta list', list: true },
+  { id: 'messages', label: 'Messages from the contact form', list: false },
+] as const
+
+export type DataAreaId = (typeof dataAreas)[number]['id']
+
+export interface DataRequest {
+  /** The analytics id from the visitor's browser, when the request covers site analytics. */
+  analyticsId: string
+  areas: DataAreaId[]
+  kind: RequestKind
+  /** The id from the app's telemetry-id file, when the request covers app reports. */
+  telemetryId: string
+}
+
+export const isRequestKind = (value: unknown): value is RequestKind =>
+  requestKinds.some((kind) => kind.id === value)
+
+/** The data areas a request of this kind can name: leaving a list names only the lists. */
+export const areasFor = (kind: RequestKind | null) =>
+  dataAreas.filter((area) => kind !== 'leave' || area.list)
+
 /**
  * The topics, in the order the form lists them. `to` is where the message goes, and
  * `founder` stands for the founder the visitor picks. The flags say what else the form
@@ -164,6 +205,9 @@ export const mailRecipients = [
   ]),
 ]
 
+/** The line every message ends on, so whoever reads it knows where it came from. */
+export const SOURCE = 'Sent with the contact form on arakun.dev.'
+
 /** The address messages come from. wrangler.jsonc allows only this one as the sender. */
 export const CONTACT_FROM = 'contact@arakun.dev'
 
@@ -190,6 +234,9 @@ export const contactErrors = {
   message: 'Write your message first.',
   long: `Keep your message under ${MAX_MESSAGE} characters.`,
   email: 'Enter a valid email address.',
+  kind: 'Pick what you want us to do.',
+  areas: 'Pick the data it is about.',
+  id: 'That id does not look right. Copy it again from the file.',
   busy: 'Too many messages from your network. Wait a minute, then try again.',
   failed: 'We could not send your message.',
 } as const
@@ -202,6 +249,8 @@ export interface ContactInput {
   message: string
   name: string
   platform: PlatformId | null
+  /** What a data request asks for. Null on every other topic. */
+  request: DataRequest | null
   topic: TopicId
   /** A field people never see. Bots fill it in. */
   website: string
@@ -221,8 +270,10 @@ export function parseContact(data: unknown): ContactInput {
   if (topic.to === 'founder' && !isFounderId(founder)) {
     throw new Error(contactErrors.founder)
   }
+  const request = topic.id === 'privacy' ? parseRequest(input) : null
   const message = text(input.message)
-  if (!message) {
+  // A data request says what it wants in its answers; only a correction needs words.
+  if (!message && (request === null || request.kind === 'correct')) {
     throw new Error(contactErrors.message)
   }
   if (message.length > MAX_MESSAGE) {
@@ -244,8 +295,41 @@ export function parseContact(data: unknown): ContactInput {
     name: topic.name ? oneLine(text(input.name), MAX_NAME) : '',
     company: topic.company ? oneLine(text(input.company), MAX_NAME) : '',
     platform,
+    request,
     website: text(input.website),
   }
+}
+
+function parseRequest(input: Record<string, unknown>): DataRequest {
+  const { kind } = input
+  if (!isRequestKind(kind)) {
+    throw new Error(contactErrors.kind)
+  }
+  const allowed = areasFor(kind).map((area) => area.id as string)
+  const picked = Array.isArray(input.areas) ? input.areas : []
+  if (picked.length === 0 || !picked.every((area) => allowed.includes(area))) {
+    throw new Error(contactErrors.areas)
+  }
+  const areas = dataAreas.map((area) => area.id).filter((id) => picked.includes(id))
+  return {
+    kind,
+    areas,
+    analyticsId: areas.includes('analytics') ? idOf(input.analyticsId) : '',
+    telemetryId: areas.includes('app') ? idOf(input.telemetryId) : '',
+  }
+}
+
+// PostHog's ids and the app's telemetry id are UUIDs; this lets any short run of safe
+// characters through, so nothing that reads as a mail header gets in.
+const ID = /^[\w-]{1,100}$/u
+
+/** An id as given, or empty when left out. */
+function idOf(value: unknown): string {
+  const id = text(value)
+  if (id && !ID.test(id)) {
+    throw new Error(contactErrors.id)
+  }
+  return id
 }
 
 const LINKS = /\b(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+/giu
@@ -299,4 +383,54 @@ export function titleOf(message: string, fallback: string): string {
   const cut = line.slice(0, TITLE)
   const space = cut.lastIndexOf(' ')
   return `${(space > TITLE / 2 ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/** How the email opens, after "… from <name>". */
+function subjectOf(input: ContactInput) {
+  if (input.request) {
+    return `Data request (${input.request.kind})`
+  }
+  if (input.topic === 'sales') {
+    return 'Sales question'
+  }
+  return input.founder ? `Message for ${founderOf(input.founder).name}` : 'Message'
+}
+
+/** What a data request asks, as lines for the person who handles it. */
+function requestFacts(request: DataRequest | null): [string, string][] {
+  if (!request) {
+    return []
+  }
+  return [
+    ['Request', requestKinds.find((kind) => kind.id === request.kind)?.label ?? request.kind],
+    [
+      'Data',
+      request.areas.map((id) => dataAreas.find((area) => area.id === id)?.label ?? id).join(', '),
+    ],
+    ['Analytics id', request.analyticsId],
+    ['Telemetry id', request.telemetryId],
+  ]
+}
+
+/**
+ * The email for a message that goes to one of our inboxes: the message, then the facts a
+ * reader looks for, then how to answer. Plain text: it goes to our own inboxes, and the
+ * visitor's words stay as they wrote them.
+ */
+export function mailOf(input: ContactInput): { subject: string; text: string } {
+  const facts = [
+    ['Topic', topicOf(input.topic).label],
+    ...requestFacts(input.request),
+    ['Name', input.name],
+    ['Email', input.email],
+    ['Company', input.company],
+  ]
+    .filter(([, value]) => value !== '')
+    .map(([label, value]) => `${label}: ${value}`)
+    .join('\n')
+  const message = input.message ? `${scrubKeys(input.message)}\n\n` : ''
+  return {
+    subject: `${subjectOf(input)} from ${input.name || input.email}`,
+    text: `${message}---\n${facts}\n\n${SOURCE} Reply to this email to answer.\n`,
+  }
 }
