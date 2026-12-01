@@ -4,13 +4,13 @@ Issues, specs, and Wayfinder maps live in Linear, in the **Website** team. GitHu
 pull requests, reviews, merges, and CI. GitHub Issues on ArakunHQ/arakun.dev are not the
 tracker: don't file there.
 
-| Setting | Value |
-| --- | --- |
-| Linear workspace | Arakun |
-| Scope | The **Website** team (key `WEBSITE`, under the parent team Arakun). There is no dedicated project: issues in any Website project, or in none, belong to this repo. |
-| Default creation team | Website (`WEBSITE`) |
-| GitHub PR repository | ArakunHQ/arakun.dev |
-| Status choices | Completed: `Done`. Canceled: `Canceled`. Resolve the IDs with `list_issue_statuses(team: "Website")`. |
+| Setting               | Value                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Linear workspace      | Arakun                                                                                                                                                             |
+| Scope                 | The **Website** team (key `WEBSITE`, under the parent team Arakun). There is no dedicated project: issues in any Website project, or in none, belong to this repo. |
+| Default creation team | Website (`WEBSITE`)                                                                                                                                                |
+| GitHub PR repository  | ArakunHQ/arakun.dev                                                                                                                                                |
+| Status choices        | Completed: `Done`. Canceled: `Canceled`. Resolve the IDs with `list_issue_statuses(team: "Website")`.                                                              |
 
 The app has its own repo (ArakunHQ/arakun). Its issues go in the **Arakun** team, not here.
 
