@@ -184,6 +184,21 @@ Everything Arakun starts inherits `ARAKUN_SOCKET` and the `arakun` shim. When an
 
 Through that socket an agent can open pages and files, read a terminal's recent output, run the project's check and notify you. A sandboxed agent reaches a stricter socket, which refuses any command that would run or open something outside the sandbox.
 
+{/* Capture slot: a browser tab that arakun browse opened, beside the session that asked for it.
+   Take it at 2x in both themes, with no real account, token, email or home path in it.
+   Save as public/blog/how-arakun-works/browse-dark.webp and -light.webp, set the real
+   width and height, then remove this comment's first three lines and its end.
+<Figure
+  src="/blog/how-arakun-works/browse-dark.webp"
+  light="/blog/how-arakun-works/browse-light.webp"
+  alt="A session on the left and, beside it, a browser tab showing the page the agent opened with arakun browse"
+  caption="The page an agent opened with arakun browse, beside the chat."
+  width={0}
+  height={0}
+  breakout="wide"
+/>
+*/}
+
 Memory uses the same command and no socket at all. `arakun mem` reads and writes plain JSON files, one per repository and one about you, with a file lock for writers. Arakun puts an index of them in each new session's system prompt, so the next session starts with what the last one learned. Because the files need no running app, headless agents use them too.
 
 ## Browser tabs without a browser shell
@@ -205,5 +220,19 @@ Reading is as careful. A file Arakun cannot parse, for example one written by a 
 Two parts of the desktop app run in processes of their own, on purpose.
 
 The Dynamic Island is one. It has only its own small window, so it paints at the display's rate whatever the main window is doing. On Linux and Windows it stays up when the app is closed. On macOS it stays only while a headless agent is still running. Headless agents are the other. `arakun agent run` starts a session in its own process, which drives the same `Thread` on a GPUI app without a window, so the session goes on after you quit.
+
+{/* Capture slot: the Dynamic Island card when an agent finishes.
+   Take it at 2x in both themes, with no real account, token, email or home path in it.
+   Save as public/blog/how-arakun-works/island-dark.webp and -light.webp, set the real
+   width and height, then remove this comment's first three lines and its end.
+<Figure
+  src="/blog/how-arakun-works/island-dark.webp"
+  light="/blog/how-arakun-works/island-light.webp"
+  alt="The Dynamic Island at the top of the screen, saying Claude Code finished in env/brave-otter"
+  caption="The Dynamic Island has a window of its own."
+  width={0}
+  height={0}
+/>
+*/}
 
 The relay, the phone remote and the server are separate programs. They deserve a post of their own.

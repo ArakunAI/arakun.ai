@@ -72,6 +72,21 @@ For multi-process apps, summing RSS double-counts shared libraries across Electr
 
 Going from an open project (112.9 MiB total, 109.6 MiB app-only excluding the default dock shell) to 10 live terminals adds 23.0 MiB total and only 11.7 MiB of app memory in Arakun (135.9 MiB total, 121.3 MiB app-only). T3 Code sits at 911.6 MiB (899.1 MiB app-only) and Orca reaches 995.8 MiB (982.0 MiB app-only).
 
+{/* Capture slot: the terminal dock with 10 terminals open in one project.
+   Take it at 2x in both themes, with no real account, token, email or home path in it.
+   Save as public/blog/arakun-vs-t3code-vs-orca-benchmark/terminals-dark.webp and -light.webp, set the real
+   width and height, then remove this comment's first three lines and its end.
+<Figure
+  src="/blog/arakun-vs-t3code-vs-orca-benchmark/terminals-dark.webp"
+  light="/blog/arakun-vs-t3code-vs-orca-benchmark/terminals-light.webp"
+  alt="The Arakun window with the terminal dock open and ten terminal tabs in one project"
+  caption="The state we measured: one project and 10 live terminals."
+  width={0}
+  height={0}
+  breakout="wide"
+/>
+*/}
+
 <BarChart
   title="Total PSS memory with project open + 10 terminals (lower is better)"
   subtitle="Native Wayland + RX 9060 XT · MiB across full process tree"
