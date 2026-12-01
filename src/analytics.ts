@@ -160,6 +160,9 @@ export type SiteEvent =
   | 'docs searched'
   | 'docs search empty'
   | 'docs question asked'
+  // The contact form: which topic, never what was written.
+  | 'contact topic chosen'
+  | 'contact sent'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {

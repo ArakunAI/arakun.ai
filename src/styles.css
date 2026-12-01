@@ -6846,3 +6846,365 @@ a.dx-card:hover .dx-card-icon {
     display: none;
   }
 }
+
+/* ---------- Contact (src/components/contact.tsx) ----------
+ * One question at a time in a card, the other ways to reach us beside it. A step enters
+ * like a page header: its question rises word by word, then its answers follow. */
+.ct-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: var(--spacing-16);
+  align-items: start;
+  padding-top: var(--spacing-12);
+  padding-bottom: var(--section);
+}
+@media (max-width: 960px) {
+  .ct-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-12);
+  }
+}
+.ct {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  /* About the height of the tallest step, so the page below moves little between steps. */
+  min-height: 560px;
+  padding: var(--spacing-8) var(--spacing-12) var(--spacing-12);
+  overflow: hidden;
+  /* Below the sticky header when a step scrolls the card back into view. */
+  scroll-margin-top: calc(72px + var(--spacing-4));
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+}
+.ct-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-line);
+}
+.ct-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+.ct-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* As wide as the answers, so the count ends where they do. */
+  max-width: 680px;
+  min-height: 32px;
+}
+.ct-back {
+  display: inline-flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  transition: color 0.2s var(--ease);
+}
+.ct-back::before {
+  color: var(--color-accent-ink);
+  content: '←';
+}
+.ct-back:hover {
+  color: var(--color-text);
+}
+.ct-back:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+.ct-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+.ct-step,
+.ct-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  align-items: flex-start;
+}
+.ct-q {
+  max-width: 18em;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+/* The sent message's heading takes focus for screen readers; it is not a control. */
+.ct-q:focus {
+  outline: none;
+}
+.ct-hint {
+  max-width: 60ch;
+  margin-top: calc(var(--spacing-3) * -1);
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+}
+.ct-choices {
+  display: grid;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 680px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ct-choice {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--spacing-3) var(--spacing-4);
+  text-align: left;
+  background: var(--color-ground);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  transition:
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease);
+}
+.ct-choice:hover {
+  border-color: var(--color-text-faint);
+}
+.ct-choice[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-ground));
+  border-color: var(--color-accent);
+}
+/* The picked answer blinks twice before the next question, so the visitor sees which. */
+.ct-choice[data-flash] {
+  animation: ct-flash 0.26s steps(1) both;
+}
+@keyframes ct-flash {
+  0%,
+  50% {
+    background: color-mix(in srgb, var(--color-accent) 26%, var(--color-ground));
+  }
+  25%,
+  75% {
+    background: var(--color-ground);
+  }
+}
+.ct-key {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  transition:
+    color 0.2s var(--ease),
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.ct-choice[aria-pressed='true'] .ct-key {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.ct-choice-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ct-choice-label {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.ct-choice-hint {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+.ct-choice-note {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+.ct-fields {
+  display: grid;
+  gap: var(--spacing-4);
+  width: 100%;
+  max-width: 640px;
+}
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 100%;
+  max-width: 640px;
+}
+.ct-field label {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.ct-optional {
+  font-weight: 400;
+  color: var(--color-text-faint);
+}
+.ct-input,
+.ct-text {
+  width: 100%;
+  padding: var(--spacing-3) var(--spacing-4);
+  font: inherit;
+  font-size: var(--text-title);
+  color: var(--color-text);
+  background: var(--color-ground);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.ct-input {
+  height: 56px;
+}
+.ct-text {
+  min-height: 180px;
+  line-height: var(--leading-normal);
+  /* biome-ignore lint/suspicious/useBaseline: where it is missing, the box keeps its size and the text scrolls. */
+  resize: vertical;
+}
+.ct-input::placeholder,
+.ct-text::placeholder {
+  color: var(--color-text-faint);
+}
+.ct-input:focus,
+.ct-text:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+.ct-input[aria-invalid='true'],
+.ct-text[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+.ct-length {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  align-items: center;
+}
+.ct-actions .btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.ct-enter {
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+.ct-enter kbd {
+  padding: 2px var(--spacing-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background: var(--color-ground);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}
+.ct-problem {
+  font-size: var(--text-lg);
+  color: var(--color-error);
+}
+.ct-route {
+  max-width: 64ch;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+.ct-route b {
+  font-weight: 500;
+  color: var(--color-text);
+}
+.ct-note {
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+.ct-problem a,
+.ct-route a,
+.ct-note a,
+.ct-other a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+.ct-problem a:hover,
+.ct-route a:hover,
+.ct-note a:hover,
+.ct-other a:hover {
+  text-decoration-color: var(--color-accent);
+}
+.ct-done {
+  gap: var(--spacing-4);
+}
+/* The result stands in the middle of the card, which keeps its height. */
+.ct[data-state='sent'] {
+  justify-content: center;
+}
+.ct-done .ct-hint {
+  margin-top: 0;
+}
+.ct-other {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  padding-top: var(--spacing-4);
+}
+.ct-other h2 {
+  margin-bottom: var(--spacing-3);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.ct-other ul {
+  display: grid;
+  gap: var(--spacing-2);
+  padding: 0;
+  list-style: none;
+}
+.ct-other li,
+.ct-other p {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+/* Keys mean nothing on a touch screen. */
+@media (hover: none) {
+  .ct-key,
+  .ct-enter {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .ct {
+    min-height: 0;
+    padding: var(--spacing-8) var(--spacing-4) var(--spacing-6);
+  }
+  .ct-choice-note {
+    display: none;
+  }
+}

@@ -10,6 +10,7 @@ import {
   postsInCategory,
 } from '#/blog'
 import { authors } from '#/blog-data'
+import { routeLabel, topics } from '#/contact'
 import { docsGroups, docsPages, groupOf } from '#/docs'
 import { docPath } from '#/docs-data'
 import { installCommands, pages, site } from '#/site'
@@ -102,6 +103,11 @@ const scenes: Partial<Record<keyof typeof pages, Scene>> = {
       name: authors[id].name,
       role: authors[id].role,
     })),
+  },
+  contact: {
+    kind: 'list',
+    label: 'Where your message goes',
+    rows: topics.map((topic, i) => ({ text: topic.label, note: routeLabel(topic), on: i === 0 })),
   },
   pro: {
     kind: 'list',

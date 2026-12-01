@@ -46,16 +46,40 @@
     "POSTHOG_HOST": "https://events.arakun.dev",
     // The docs' project on Mintlify (arakun.mintlify.site), for search and the assistant
     // (src/docs-search.ts). Its key is the secret MINTLIFY_ASSISTANT_KEY.
-    "MINTLIFY_DOMAIN": "arakun"
+    "MINTLIFY_DOMAIN": "arakun",
+    // The contact form (src/contact-delivery.ts) opens help tickets in PostHog Support with
+    // this token. It is public like the project token: PostHog's support widget sends it
+    // from every browser, and it can only open tickets.
+    "POSTHOG_SUPPORT_TOKEN": "gLqqXWN1Xsy-2WH195ZoU14jiFqa1-VmhPPE-dTials",
+    // The Arakun team in Linear, where bug reports and ideas from the contact form become
+    // customer requests, as the app's feedback does. The key is the secret LINEAR_API_KEY.
+    "LINEAR_TEAM_ID": "8b4b9034-fa97-447d-b9db-04ee52b0f360"
   },
   // Per visitor, a minute at a time: the assistant spends Mintlify credits on every
-  // question, and anyone can call these routes.
+  // question, and anyone can call these routes. The contact form files a ticket, an issue
+  // or an email for each message, so a visitor gets three a minute.
   "ratelimits": [
     {
       "name": "DOCS_SEARCH_LIMIT",
       "namespace_id": "1001",
       "simple": { "limit": 60, "period": 60 }
     },
-    { "name": "DOCS_ASK_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "DOCS_ASK_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CONTACT_LIMIT", "namespace_id": "1003", "simple": { "limit": 3, "period": 60 } }
+  ],
+  // Email from the contact form, through Cloudflare Email Service (arakun.dev must be
+  // onboarded for sending). It sends from one address, and only to the inboxes the form
+  // names (mailRecipients in src/contact.ts), so no visitor can make it mail anyone else.
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "allowed_sender_addresses": ["contact@arakun.dev"],
+      "allowed_destination_addresses": [
+        "sales@arakun.dev",
+        "privacy@arakun.dev",
+        "karlo@arakun.dev",
+        "rik@arakun.dev"
+      ]
+    }
   ]
 }

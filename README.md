@@ -23,7 +23,8 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
 - `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.dev/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
-- `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, and the `blog.*` pages).
+- `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
+- `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
 - `src/components/ui.tsx`: buttons, the install line, cards and other shared pieces.
@@ -109,6 +110,36 @@ Text in Markdown. `##` headings become the "On this page" list.
 - **New component:** add it to `mdxComponents` in `src/components/blog-mdx.tsx` and give it a plain Markdown form in `asMarkdown` in `vite/blog.ts`. Agents that ask for `/blog/<slug>` as Markdown get that form, and the build fails on a component without one.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
+
+## The contact form
+
+`/contact` asks one question at a time. The first answer, the topic, decides the
+questions after it and where the message goes (`topics` in `src/contact.ts`):
+
+| Topic                                                             | Where it goes                                                                                                                                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Get help with Arakun                                              | A ticket in PostHog Support, through the support widget's endpoint. The Support workflows in PostHog send the confirmation and the replies.                                                                 |
+| Report a bug, Suggest a feature                                   | An issue in the Arakun team in Linear, with the message as a customer request, as the app's feedback does. Linear copies the issue to GitHub, so it holds the message without links, emails, keys or paths. |
+| Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.dev`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                     |
+
+- The server picks the place from the topic; a visitor never names an address. The
+  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.dev` and only
+  to those four inboxes. `src/contact.test.ts` fails when the binding and the topics
+  disagree.
+- Each visitor can send three messages a minute (`CONTACT_LIMIT`). Keys and tokens are
+  taken out of every message before it leaves the Worker.
+- Set it up once:
+  1. Let the Worker send email as arakun.dev: `wrangler email sending enable arakun.dev`,
+     or Email Service in the Cloudflare dashboard. It adds DNS records next to Email
+     Routing. Until then, emails fail and the form shows the address to write to.
+  2. `wrangler secret put LINEAR_API_KEY`: a personal API key of a Linear member who can
+     create issues and customers in the Arakun team, like the app's cloud Worker has.
+  3. `POSTHOG_SUPPORT_TOKEN` in `wrangler.jsonc` is the support widget's public token,
+     from Support's settings in PostHog. It can only open tickets.
+- In `pnpm dev`, nothing reaches an inbox: help and bug topics log the ticket or issue
+  they would open, and Wrangler writes the email to `.wrangler/tmp/email/` instead of
+  sending it.
+- A preview Worker has none of this, so its form shows the address to write to.
 
 ## The changelog syncs from GitHub
 

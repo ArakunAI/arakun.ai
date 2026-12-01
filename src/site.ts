@@ -48,9 +48,12 @@ export const site = {
   releasesUrl: `${repo}/releases`,
   sourceUrl: `${repo}#build-from-source`,
   contributingUrl: `${repo}/blob/main/CONTRIBUTING.md`,
+  /** Where SECURITY.md sends a security problem: a private advisory, never a public issue. */
+  securityUrl: `${repo}/security/advisories/new`,
   privacyEmail: 'privacy@arakun.dev',
+  salesEmail: 'sales@arakun.dev',
   supportEmail: 'support@arakun.dev',
-  /** Each founder's own address, for the team on the about page. */
+  /** Each founder's own address, for the team on the about page and the contact form. */
   teamEmails: { 'karlo-aldrete': 'karlo@arakun.dev', 'rik-visser': 'rik@arakun.dev' },
   /**
    * Who runs the site, for the privacy page. Provisional: CoderLabs runs it until Arakun
@@ -118,7 +121,7 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     label: 'Privacy',
     tab: 'Privacy: what arakun.dev and the app collect · Arakun',
     title: 'Privacy',
@@ -143,6 +146,16 @@ export const pages = {
     lead: 'Cloud machines, teams and Linear delegation, on top of the free app. Waitlist members get early access for free.',
     description:
       'Arakun Pro adds cloud machines for your coding agents, end to end encrypted teams, Linear delegation and higher limits. Join the waitlist.',
+  },
+  contact: {
+    path: '/contact',
+    updated: '2026-12-01',
+    label: 'Contact',
+    tab: 'Contact Arakun: help, bugs, ideas, sales and privacy',
+    title: 'Talk to us',
+    lead: 'Pick what it is about and answer a few short questions. Your message goes straight to whoever can help.',
+    description:
+      'Get help with Arakun, report a bug, suggest a feature, talk to sales, ask about privacy or write to one of the founders.',
   },
 }
 

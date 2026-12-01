@@ -2,6 +2,7 @@ import { markdown as postBodies } from 'virtual:blog/markdown'
 import { markdown as docsMarkdown } from 'virtual:docs/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
+import { routeLabel, topics } from '#/contact'
 import { DOCS_PATH } from '#/docs-data'
 import { featureGroups, featureLink } from '#/features'
 import type { Release } from '#/releases'
@@ -21,6 +22,7 @@ const MARKDOWN_PATHS = new Set([
   '/privacy',
   '/about',
   '/pro',
+  '/contact',
 ])
 
 function parseQuality(params: string[]): number {
@@ -103,6 +105,12 @@ function docsSlug(normalized: string): string | undefined {
 
 /** Every docs page as one Markdown file, for /docs/llms-full.txt. */
 export const docsFullMarkdown = () => Object.values(docsMarkdown).join('\n---\n\n')
+
+// The privacy page's date, as the page writes it.
+const privacyUpdated = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(pages.privacy.updated))
 
 const agentLinks = agents
   .map((agent) => `- [${agent.name}](${site.docsUrl}/${agent.slug}.md)`)
@@ -276,9 +284,19 @@ Every crash report and usage count includes app version, OS, CPU architecture, a
 
 If you join the waitlist at ${pageUrl('/pro')}, we store your email address, the features you ticked and the time you joined in PostHog, only to tell you about Arakun Pro and decide what to build first. It works without the cookie banner and sends nothing about your visit. It stays until you ask us to remove it or we close the waitlist.
 
+## The contact form
+
+The form at ${pageUrl('/contact')} sends your message, and the name, email address and company you give, to the place that answers it. It works without the cookie banner and sends nothing about your visit.
+
+- **Help:** a ticket in our support inbox in PostHog, so we can answer by email.
+- **Bugs and feature ideas:** a customer request in Linear, with your email if you gave it. Its issue holds your message with links, email addresses, keys and file paths removed, and may become a public GitHub issue; it never holds your email.
+- **Sales, privacy and the founders:** an email to that address, sent through Cloudflare, with your address to reply to.
+
+Before a message leaves the site, anything that looks like a key or a token is taken out. To stop floods, the site counts the messages from each IP address over a minute. That count is not stored.
+
 ## Legal basis, storage and retention
 
-Site analytics, app crash reports, usage counts, feedback, surveys, and the waitlist rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States. PostHog data and cookies are kept for one year; GitHub issues stay until deleted on request.
+Site analytics, app crash reports, usage counts, feedback, surveys, the waitlist and the contact form rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
 
 ## Your choices
 
@@ -286,7 +304,25 @@ Site analytics, app crash reports, usage counts, feedback, surveys, and the wait
 - Toggle Crash reports and Usage counts in Settings > Privacy in the app, or set \`DO_NOT_TRACK=1\` or \`ARAKUN_TELEMETRY=0\`.
 - Delete \`telemetry-id\` to reset your id, or email ${site.privacyEmail} to inspect or delete data. EU/UK visitors may also complain to their data protection authority.
 
-Last updated November 30, 2026. Full page: ${pageUrl('/privacy')}
+Last updated ${privacyUpdated}. Full page: ${pageUrl('/privacy')}
+`,
+  '/contact': `# ${pages.contact.title}
+
+> ${pageDescription(pages.contact)}
+
+Use the form at ${pageUrl('/contact')}: pick what your message is about and answer a few short questions. Each topic goes to its own place:
+
+${topics.map((topic) => `- **${topic.label}:** ${routeLabel(topic)}. ${topic.hint}`).join('\n')}
+
+Help questions open a ticket in our support inbox, and we answer by email. Bug reports and feature ideas become customer requests in our issue tracker (Linear).
+
+## Other ways to reach us
+
+- Help: ${site.supportEmail}
+- Sales: ${site.salesEmail}
+- Privacy: ${site.privacyEmail}
+- Bugs and ideas in the open: ${site.issuesUrl}
+- Security problems, privately: ${site.securityUrl}
 `,
 }
 

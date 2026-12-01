@@ -214,6 +214,36 @@ function Privacy() {
             </p>
           </Section>
 
+          <Section title="The contact form">
+            <p>
+              The <Link to="/contact">contact form</Link> sends your message, and the name, email
+              address and company you give, to the place that answers that kind of message. It works
+              without the cookie banner and sends nothing about your visit.
+            </p>
+            <ul>
+              <li>
+                <strong>Help:</strong> a ticket in our support inbox in PostHog, with your name and
+                email address, so we can answer you by email.
+              </li>
+              <li>
+                <strong>Bugs and feature ideas:</strong> a customer request in Linear, with your
+                message and, if you gave it, your email address. The issue it belongs to holds your
+                message with links, email addresses, keys and file paths removed, and may become a
+                public issue in the app's GitHub repository. It never holds your email address.
+              </li>
+              <li>
+                <strong>Sales, privacy and the founders:</strong> an email to {site.salesEmail},{' '}
+                {site.privacyEmail} or the founder you picked, sent through Cloudflare, with your
+                address to reply to.
+              </li>
+            </ul>
+            <p>
+              Before your message leaves the site, it takes out anything that looks like a key or a
+              token. To stop floods, the site counts how many messages each IP address sends in a
+              minute. That count is not stored.
+            </p>
+          </Section>
+
           <Section title="Posts from X on the blog">
             <p>
               Some blog posts show a post from X, such as a video. The page shows its text and a
@@ -226,11 +256,11 @@ function Privacy() {
 
           <Section title="Why we may do this">
             <p>
-              Analytics on the site, the app's crash reports and usage counts, and feedback and
-              survey answers, and the waitlist, run on your consent (GDPR Art. 6(1)(a)). Server
-              error reports run on our legitimate interest in keeping the site working, and download
-              and install counts on our legitimate interest in knowing how many people get the app
-              (Art. 6(1)(f)).
+              Analytics on the site, the app's crash reports and usage counts, feedback and survey
+              answers, the waitlist and the contact form run on your consent (GDPR Art. 6(1)(a)).
+              Server error reports run on our legitimate interest in keeping the site working, and
+              download and install counts on our legitimate interest in knowing how many people get
+              the app (Art. 6(1)(f)).
             </p>
           </Section>
 
@@ -246,19 +276,23 @@ function Privacy() {
               States, and anyone can read them.
             </p>
             <p>
-              Linear Orbit, Inc. stores the feedback we copy into Linear on its servers in the
-              United States, as our processor under a data processing agreement that relies on the
-              EU Standard Contractual Clauses.
+              Linear Orbit, Inc. stores the feedback we copy into Linear, and the bug reports and
+              ideas from the contact form, on its servers in the United States, as our processor
+              under a data processing agreement that relies on the EU Standard Contractual Clauses.
+            </p>
+            <p>
+              Cloudflare, Inc. delivers the emails from the contact form to our inboxes, as our
+              processor under its data processing addendum.
             </p>
           </Section>
 
           <Section title="How long we keep it">
             <p>
               We keep the site's analytics and error reports, and the app's reports, feedback and
-              survey answers, for one year. Then PostHog deletes them. A GitHub issue and feedback
-              in Linear stay until we delete them; ask us and we will. PostHog's cookie expires
-              after a year. We keep your place on the waitlist until you ask us to remove it, or
-              until we close the waitlist.
+              survey answers, for one year. Then PostHog deletes them. A GitHub issue, feedback in
+              Linear and a message from the contact form stay until we delete them; ask us and we
+              will. PostHog's cookie expires after a year. We keep your place on the waitlist until
+              you ask us to remove it, or until we close the waitlist.
             </p>
           </Section>
 

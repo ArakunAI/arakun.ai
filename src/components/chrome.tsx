@@ -241,6 +241,7 @@ export function SiteFooter() {
             <Link to="/blog">Blog</Link>
             <Link to="/changelog">Changelog</Link>
             <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
           </div>
           <div className="col">
             <span>Learn</span>

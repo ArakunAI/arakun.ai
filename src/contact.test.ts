@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import {
+  CONTACT_FROM,
+  contactErrors,
+  destinationOf,
+  fallbackAddress,
+  MAX_MESSAGE,
+  mailRecipients,
+  parseContact,
+  scrub,
+  scrubKeys,
+  titleOf,
+  topics,
+} from './contact.ts'
+import { site } from './site.ts'
+
+const base = { message: 'It crashes when I open a second tab.', email: 'Ann@Example.com' }
+
+test('each topic goes where the form says', () => {
+  assert.deepEqual(destinationOf('help', null), { kind: 'support' })
+  assert.deepEqual(destinationOf('bug', null), { kind: 'linear', label: 'Bug' })
+  assert.deepEqual(destinationOf('feature', null), { kind: 'linear', label: 'Feature' })
+  assert.deepEqual(destinationOf('sales', null), { kind: 'email', to: site.salesEmail })
+  assert.deepEqual(destinationOf('privacy', null), { kind: 'email', to: site.privacyEmail })
+  assert.deepEqual(destinationOf('founder', 'rik-visser'), {
+    kind: 'email',
+    to: site.teamEmails['rik-visser'],
+  })
+  assert.deepEqual(destinationOf('founder', 'karlo-aldrete'), {
+    kind: 'email',
+    to: site.teamEmails['karlo-aldrete'],
+  })
+})
+
+test('a failed message points at the inbox it was meant for', () => {
+  assert.equal(fallbackAddress('help', null), site.supportEmail)
+  assert.equal(fallbackAddress('bug', null), site.supportEmail)
+  assert.equal(fallbackAddress('sales', null), site.salesEmail)
+  assert.equal(fallbackAddress('founder', 'rik-visser'), site.teamEmails['rik-visser'])
+})
+
+test('the visitor never picks an address', () => {
+  const input = parseContact({ ...base, topic: 'sales', to: 'someone@else.com' })
+  assert.deepEqual(destinationOf(input.topic, input.founder), {
+    kind: 'email',
+    to: site.salesEmail,
+  })
+  // A founder only counts on the founder topic.
+  assert.equal(parseContact({ ...base, topic: 'sales', founder: 'rik-visser' }).founder, null)
+})
+
+test('it refuses what it cannot send', () => {
+  assert.throws(() => parseContact({ ...base, topic: 'nope' }), { message: contactErrors.topic })
+  assert.throws(() => parseContact({ ...base, topic: 'founder' }), {
+    message: contactErrors.founder,
+  })
+  assert.throws(() => parseContact({ ...base, topic: 'founder', founder: 'someone' }), {
+    message: contactErrors.founder,
+  })
+  assert.throws(() => parseContact({ ...base, topic: 'help', message: '  ' }), {
+    message: contactErrors.message,
+  })
+  assert.throws(
+    () => parseContact({ ...base, topic: 'help', message: 'x'.repeat(MAX_MESSAGE + 1) }),
+    { message: contactErrors.long }
+  )
+  for (const email of ['', 'ann', 'ann@example', 'ann <ann@example.com>', 'a@b.c\nBcc: x@y.z']) {
+    assert.throws(() => parseContact({ ...base, topic: 'help', email }), {
+      message: contactErrors.email,
+    })
+  }
+})
+
+test('an email is optional only where nobody has to answer', () => {
+  for (const topic of topics) {
+    const parse = () => parseContact({ ...base, topic: topic.id, founder: 'rik-visser', email: '' })
+    if (topic.email === 'required') {
+      assert.throws(parse, { message: contactErrors.email }, topic.id)
+    } else {
+      assert.equal(parse().email, '', topic.id)
+    }
+  }
+  // Optional still means valid when given.
+  assert.throws(() => parseContact({ ...base, topic: 'bug', email: 'nope' }), {
+    message: contactErrors.email,
+  })
+})
+
+test('it keeps only the fields the topic asks for', () => {
+  const sales = parseContact({
+    ...base,
+    topic: 'sales',
+    name: '  Ann\r\nBcc: x@y.z  ',
+    company: 'Acme',
+    platform: 'linux',
+  })
+  assert.equal(sales.email, 'ann@example.com')
+  assert.equal(sales.name, 'Ann Bcc: x@y.z')
+  assert.equal(sales.company, 'Acme')
+  assert.equal(sales.platform, null)
+
+  const bug = parseContact({
+    ...base,
+    topic: 'bug',
+    name: 'Ann',
+    company: 'Acme',
+    platform: 'linux',
+  })
+  assert.equal(bug.name, '')
+  assert.equal(bug.company, '')
+  assert.equal(bug.platform, 'linux')
+  assert.equal(parseContact({ ...base, topic: 'bug', platform: 'amiga' }).platform, null)
+})
+
+const LINKS_GONE = /See \[link\] and \[link\]/u
+const PATHS_GONE = /in \[path\], \[path\] and \[path\]/u
+
+test('the public copy loses links, emails, keys and paths', () => {
+  const text = [
+    'See https://example.com/a?token=1 and www.example.org',
+    'Mail ann@example.com or <bob.smith+x@sub.example.co.uk>',
+    'Key sk-ant-api03-abcdefghijklmnop and ghp_abcdefghijklmnopqrstuvwxyz0123',
+    'Also lin_api_abcdefghijklmnopqrstuvwxyz and a3f9b2c8d1e7f6a5b4c3d2e1f0a9b8c7d6e5',
+    'It is in /home/ann/code/app/src/main.rs, ~/.config/arakun and C:\\Users\\Ann\\app',
+  ].join('\n')
+  const clean = scrub(text)
+  for (const gone of [
+    'example.com',
+    'example.org',
+    'ann@',
+    'bob.smith',
+    'sk-ant',
+    'ghp_',
+    'lin_api',
+    'a3f9b2c8',
+    '/home/ann',
+    '.config',
+    'Users',
+  ]) {
+    assert.ok(!clean.includes(gone), `${gone} is still in: ${clean}`)
+  }
+  assert.match(clean, LINKS_GONE)
+  assert.match(clean, PATHS_GONE)
+})
+
+test('every message loses keys, and keeps links and ids', () => {
+  const text =
+    'Key sk-ant-api03-abcdefghijklmnop at https://example.com, id e3a586ae8edc8b3fc6be11dab7f5d204'
+  assert.equal(
+    scrubKeys(text),
+    'Key [key] at https://example.com, id e3a586ae8edc8b3fc6be11dab7f5d204'
+  )
+})
+
+test('everyday text keeps its words', () => {
+  const text = 'Tabs and/or panes break on 10/12/2026 with Claude Code v0.35.0 (TCP/IP is fine).'
+  assert.equal(scrub(text), text)
+})
+
+test('a title is the first line, short and without secrets', () => {
+  assert.equal(titleOf('\n\n  Pin a session  \nMore text', 'x'), 'Pin a session')
+  assert.equal(titleOf('Write to me at ann@example.com', 'x'), 'Write to me at [email]')
+  assert.equal(titleOf('   ', 'Feature request'), 'Feature request')
+  const long = titleOf(`${'word '.repeat(30)}end`, 'x')
+  assert.ok(long.length <= 81, long)
+  assert.ok(long.endsWith('…'), long)
+  assert.ok(!long.includes('wor…'), 'cut at a word')
+})
+
+// A string, or a comment outside one.
+const JSONC_COMMENTS = /(?<text>"(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//gu
+const TRAILING_COMMAS = /,(?<end>\s*[}\]])/gu
+
+/** wrangler.jsonc as JSON: without its comments and trailing commas, strings left alone. */
+function readJsonc(path: string): unknown {
+  const source = readFileSync(new URL(path, import.meta.url), 'utf8')
+  const stripped = source.replace(JSONC_COMMENTS, (_match, text: string | undefined) => text ?? '')
+  return JSON.parse(stripped.replace(TRAILING_COMMAS, '$<end>'))
+}
+
+test('the email binding allows exactly the inboxes the form sends to', () => {
+  const config = readJsonc('../wrangler.jsonc') as {
+    send_email?: {
+      name: string
+      allowed_destination_addresses?: string[]
+      allowed_sender_addresses?: string[]
+    }[]
+  }
+  const binding = config.send_email?.find((entry) => entry.name === 'CONTACT_EMAIL')
+  assert.ok(binding, 'wrangler.jsonc has no CONTACT_EMAIL binding')
+  assert.deepEqual(
+    [...(binding.allowed_destination_addresses ?? [])].sort(),
+    [...mailRecipients].sort()
+  )
+  assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
+})
