@@ -24,6 +24,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as BetaCodeRouteImport } from './routes/beta.$code'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DlFileRouteImport } from './routes/dl.$file'
@@ -114,6 +115,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BetaCodeRoute = BetaCodeRouteImport.update({
+  id: '/beta/$code',
+  path: '/beta/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/pro': typeof ProRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
   '/docs/$': typeof DocsSplatRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/pro': typeof ProRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
   '/docs/$': typeof DocsSplatRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/pro': typeof ProRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
   '/docs/$': typeof DocsSplatRoute
@@ -297,6 +306,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
     | '/docs/$'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
     | '/docs/$'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
     | '/docs/$'
@@ -391,6 +403,7 @@ export interface RootRouteChildren {
   ProRoute: typeof ProRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BetaCodeRoute: typeof BetaCodeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DlFileRoute: typeof DlFileRoute
   DocsSplatRoute: typeof DocsSplatRoute
@@ -514,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/beta/$code': {
+      id: '/beta/$code'
+      path: '/beta/$code'
+      fullPath: '/beta/$code'
+      preLoaderRoute: typeof BetaCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -631,6 +651,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProRoute: ProRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BetaCodeRoute: BetaCodeRoute,
   BlogSlugRoute: BlogSlugRoute,
   DlFileRoute: DlFileRoute,
   DocsSplatRoute: DocsSplatRoute,

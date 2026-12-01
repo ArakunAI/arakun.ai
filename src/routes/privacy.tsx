@@ -214,6 +214,16 @@ function Privacy() {
             </p>
           </Section>
 
+          <Section title="Beta invites">
+            <p>
+              We share private invite links with some communities, so their members can test betas
+              first. If you sign up through one, we store your email address, the community the link
+              belongs to, the computers and betas you ticked, the time you joined and, if you give
+              them, your GitHub username and your answer to what you build, in PostHog. We use them
+              only to invite you to betas. Like the waitlist, this sends nothing about your visit.
+            </p>
+          </Section>
+
           <Section title="The contact form">
             <p>
               The <Link to="/contact">contact form</Link> sends your message, and the name, email
@@ -257,10 +267,10 @@ function Privacy() {
           <Section title="Why we may do this">
             <p>
               Analytics on the site, the app's crash reports and usage counts, feedback and survey
-              answers, the waitlist and the contact form run on your consent (GDPR Art. 6(1)(a)).
-              Server error reports run on our legitimate interest in keeping the site working, and
-              download and install counts on our legitimate interest in knowing how many people get
-              the app (Art. 6(1)(f)).
+              answers, the waitlist, beta invites and the contact form run on your consent (GDPR
+              Art. 6(1)(a)). Server error reports run on our legitimate interest in keeping the site
+              working, and download and install counts on our legitimate interest in knowing how
+              many people get the app (Art. 6(1)(f)).
             </p>
           </Section>
 
@@ -291,8 +301,8 @@ function Privacy() {
               We keep the site's analytics and error reports, and the app's reports, feedback and
               survey answers, for one year. Then PostHog deletes them. A GitHub issue, feedback in
               Linear and a message from the contact form stay until we delete them; ask us and we
-              will. PostHog's cookie expires after a year. We keep your place on the waitlist until
-              you ask us to remove it, or until we close the waitlist.
+              will. PostHog's cookie expires after a year. We keep your place on the waitlist or the
+              beta list until you ask us to remove it, or until we close that list.
             </p>
           </Section>
 
