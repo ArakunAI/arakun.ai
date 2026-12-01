@@ -111,6 +111,24 @@ install it. In Codex, run `codex plugin marketplace add svyatov/supermatt` and
 `codex plugin add supermatt@supermatt`. Don't install mattpocock/skills next to it;
 the names clash.
 
+### Picking a skill
+
+Route each task that changes code, docs or plans through the SuperMatt map before you
+start: read `skills/ask-supermatt/SKILL.md` in the installed plugin (in Claude Code,
+`~/.claude/plugins/cache/*/supermatt/*/`), pick the flow that fits, and name it in your
+first reply. Then:
+
+- A skill you can load yourself (`tdd`, `qa`, `code-review`, `diagnosing-bugs`,
+  `prototype`, `research`, `pr`): load it and follow it.
+- A skill only the user can start (`grill-with-docs`, `implement`, `to-spec`,
+  `fix-findings`, `ship-pr`, `retro` and the rest): give the exact command
+  (`/supermatt:implement` in Claude Code, `$implement` in Codex) and ask whether to run
+  it before you work without it.
+- A question, or a change of a line or two, needs no flow: carry on.
+
+Check the map again at each phase boundary: after code, `qa` then `code-review`; for the
+pull request body, `pr`; at the end of a session that went badly, `retro`.
+
 The skills look for their settings in `docs/agents/`. In this repo they live in
 `agents/`, because the site publishes `docs/`: read `docs/agents/<file>` as
 `agents/<file>`, and write there too.
