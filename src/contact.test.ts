@@ -4,10 +4,16 @@ import { test } from 'node:test'
 import {
   CONTACT_FROM,
   contactErrors,
+  contactSearchOf,
   destinationOf,
+  detailsOf,
   fallbackAddress,
+  isListedTopicId,
+  listedTopics,
   MAX_MESSAGE,
+  mailOf,
   mailRecipients,
+  messageRequired,
   parseContact,
   scrub,
   scrubKeys,
@@ -16,12 +22,24 @@ import {
 } from './contact.ts'
 import { site } from './site.ts'
 
-const base = { message: 'It crashes when I open a second tab.', email: 'Ann@Example.com' }
+// A data request's answers ride along on every topic; only the privacy topic reads them.
+const base = {
+  message: 'It crashes when I open a second tab.',
+  email: 'Ann@Example.com',
+  kind: 'see',
+  areas: ['messages'],
+}
 
 test('each topic goes where the form says', () => {
   assert.deepEqual(destinationOf('help', null), { kind: 'support' })
-  assert.deepEqual(destinationOf('bug', null), { kind: 'linear', label: 'Bug' })
-  assert.deepEqual(destinationOf('feature', null), { kind: 'linear', label: 'Feature' })
+  assert.deepEqual(destinationOf('bug', null), { kind: 'linear', label: 'Bug', team: 'app' })
+  assert.deepEqual(destinationOf('feature', null), {
+    kind: 'linear',
+    label: 'Feature',
+    team: 'app',
+  })
+  // A problem in the docs is the website's, not the app's.
+  assert.deepEqual(destinationOf('docs', null), { kind: 'linear', label: 'Bug', team: 'website' })
   assert.deepEqual(destinationOf('sales', null), { kind: 'email', to: site.salesEmail })
   assert.deepEqual(destinationOf('privacy', null), { kind: 'email', to: site.privacyEmail })
   assert.deepEqual(destinationOf('founder', 'rik-visser'), {
@@ -195,4 +213,190 @@ test('the email binding allows exactly the inboxes the form sends to', () => {
     [...mailRecipients].sort()
   )
   assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
+})
+
+const PAGE_LINE = /^Page: https:\/\/arakun\.dev\/docs\/crash-reports$/mu
+
+const privacy = { topic: 'privacy', email: 'ann@example.com', message: '' }
+
+test('a data request says what to do and which data it is about', () => {
+  const input = parseContact({ ...privacy, kind: 'delete', areas: ['waitlist', 'messages'] })
+  assert.deepEqual(input.request, {
+    kind: 'delete',
+    areas: ['waitlist', 'messages'],
+    analyticsId: '',
+    telemetryId: '',
+  })
+  assert.throws(() => parseContact({ ...privacy, areas: ['waitlist'] }), {
+    message: contactErrors.kind,
+  })
+  assert.throws(() => parseContact({ ...privacy, kind: 'delete', areas: [] }), {
+    message: contactErrors.areas,
+  })
+  assert.throws(() => parseContact({ ...privacy, kind: 'delete', areas: ['everything'] }), {
+    message: contactErrors.areas,
+  })
+})
+
+test('leaving a list names only the lists', () => {
+  assert.deepEqual(
+    parseContact({ ...privacy, kind: 'leave', areas: ['beta', 'waitlist'] }).request?.areas,
+    ['waitlist', 'beta']
+  )
+  assert.throws(() => parseContact({ ...privacy, kind: 'leave', areas: ['analytics'] }), {
+    message: contactErrors.areas,
+  })
+})
+
+test('only a correction needs a message', () => {
+  assert.equal(parseContact({ ...privacy, kind: 'see', areas: ['beta'] }).message, '')
+  assert.throws(() => parseContact({ ...privacy, kind: 'correct', areas: ['beta'] }), {
+    message: contactErrors.message,
+  })
+})
+
+test('a data request keeps the id that finds each area', () => {
+  const analyticsId = '019a8b7c-1d2e-7f30-8a4b-5c6d7e8f9a0b'
+  const telemetryId = 'e3a586ae-8edc-4b3f-c6be-11dab7f5d204'
+  const both = parseContact({
+    ...privacy,
+    kind: 'delete',
+    areas: ['analytics', 'app'],
+    analyticsId,
+    telemetryId: `  ${telemetryId}\n`,
+  })
+  assert.equal(both.request?.analyticsId, analyticsId)
+  assert.equal(both.request?.telemetryId, telemetryId)
+  // An id for an area the request leaves out is dropped.
+  const none = parseContact({
+    ...privacy,
+    kind: 'delete',
+    areas: ['beta'],
+    analyticsId,
+    telemetryId,
+  })
+  assert.equal(none.request?.analyticsId, '')
+  assert.equal(none.request?.telemetryId, '')
+  assert.throws(
+    () =>
+      parseContact({ ...privacy, kind: 'see', areas: ['app'], telemetryId: 'not an id\nBcc: x' }),
+    { message: contactErrors.id }
+  )
+})
+
+test('a data request reaches the privacy inbox with what it asks, in plain words', () => {
+  const mail = mailOf(
+    parseContact({
+      ...privacy,
+      name: 'Ann',
+      message: 'Thanks.',
+      kind: 'delete',
+      areas: ['analytics', 'app', 'beta'],
+      analyticsId: 'abc-123',
+      telemetryId: 'def-456',
+    })
+  )
+  assert.equal(mail.subject, 'Data request (delete) from Ann')
+  for (const line of [
+    'Thanks.',
+    'Request: Delete it',
+    'Data: Site analytics, App reports, The beta list',
+    'Analytics id (not checked): abc-123',
+    'Telemetry id (not checked): def-456',
+    'Email: ann@example.com',
+  ]) {
+    assert.ok(mail.text.includes(line), `missing "${line}" in:\n${mail.text}`)
+  }
+})
+
+test('other mail keeps its subject and facts', () => {
+  const mail = mailOf(parseContact({ ...base, topic: 'sales', name: 'Ann', company: 'Acme' }))
+  assert.equal(mail.subject, 'Sales question from Ann')
+  assert.ok(mail.text.includes('Company: Acme'), mail.text)
+  assert.ok(!mail.text.includes('Request:'), mail.text)
+})
+
+test('the topic list leaves out the docs topic, which only a docs page opens', () => {
+  const listed = listedTopics.map((topic) => topic.id)
+  assert.ok(!listed.includes('docs'), listed.join())
+  assert.ok(listed.includes('privacy'), listed.join())
+})
+
+test('a docs report carries the page it is about', () => {
+  const docs = { ...base, topic: 'docs', email: '' }
+  assert.equal(parseContact({ ...docs, page: '/docs/crash-reports' }).page, '/docs/crash-reports')
+  assert.match(detailsOf(parseContact({ ...docs, page: '/docs/crash-reports' })), PAGE_LINE)
+  // Only a docs page, and only on the docs topic.
+  for (const page of ['https://evil.example/docs', '/pro', '/docs/a b', '/docs/../x']) {
+    assert.equal(parseContact({ ...docs, page }).page, '', page)
+  }
+  assert.equal(parseContact({ ...base, topic: 'help', page: '/docs/x' }).page, '')
+})
+
+test('a bug report carries the release it is about', () => {
+  const bug = parseContact({ ...base, topic: 'bug', version: '0.35.0', platform: 'linux' })
+  assert.equal(bug.version, '0.35.0')
+  assert.equal(detailsOf(bug), 'Platform: Linux\nVersion: v0.35.0\n')
+  assert.equal(
+    parseContact({ ...base, topic: 'bug', version: '0.36.0-beta.2' }).version,
+    '0.36.0-beta.2'
+  )
+  for (const version of ['latest', '0.35.0\nBcc: x@y.z', 'v0.35.0']) {
+    assert.equal(parseContact({ ...base, topic: 'bug', version }).version, '', version)
+  }
+  assert.equal(parseContact({ ...base, topic: 'help', version: '0.35.0' }).version, '')
+})
+
+test('a data request says when an id it needs is missing', () => {
+  const mail = mailOf(parseContact({ ...privacy, kind: 'see', areas: ['analytics', 'app'] }))
+  assert.ok(
+    mail.text.includes('Analytics id (not checked): none, this browser had not accepted analytics'),
+    mail.text
+  )
+  assert.ok(mail.text.includes('Telemetry id (not checked): not given'), mail.text)
+})
+
+test('a data request names no id it does not need', () => {
+  const mail = mailOf(parseContact({ ...privacy, kind: 'leave', areas: ['waitlist'] }))
+  assert.ok(!mail.text.includes(' id:'), mail.text)
+})
+
+test('a link to the contact page can open only a listed topic', () => {
+  assert.equal(isListedTopicId('privacy'), true)
+  assert.equal(isListedTopicId('docs'), false)
+  assert.equal(isListedTopicId('nope'), false)
+})
+
+test('a data request marks the ids it carries as unchecked', () => {
+  // Anyone can send any id with their own address, so the person who handles it checks it.
+  const mail = mailOf(
+    parseContact({
+      ...privacy,
+      kind: 'see',
+      areas: ['analytics', 'app'],
+      analyticsId: 'a-1',
+      telemetryId: 't-2',
+    })
+  )
+  assert.ok(mail.text.includes('Analytics id (not checked): a-1'), mail.text)
+  assert.ok(mail.text.includes('Telemetry id (not checked): t-2'), mail.text)
+})
+
+test('only a correction needs words, for the form and the server alike', () => {
+  assert.equal(messageRequired('privacy', 'see'), false)
+  assert.equal(messageRequired('privacy', 'correct'), true)
+  assert.equal(messageRequired('help', null), true)
+})
+
+test('a link to the contact page keeps only a listed topic and a real founder', () => {
+  assert.deepEqual(contactSearchOf({ topic: 'sales' }), { topic: 'sales', to: undefined })
+  assert.deepEqual(contactSearchOf({ topic: 'founder', to: 'rik-visser' }), {
+    topic: 'founder',
+    to: 'rik-visser',
+  })
+  // Each key is set, even to undefined, so the raw value from the address can't leak through.
+  assert.deepEqual(contactSearchOf({ topic: 'docs', to: 'someone' }), {
+    topic: undefined,
+    to: undefined,
+  })
 })

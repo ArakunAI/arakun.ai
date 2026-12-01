@@ -3,6 +3,7 @@ import { useServerFn } from '@tanstack/react-start'
 import type { FormEvent } from 'react'
 import { useId, useState } from 'react'
 import { track } from '#/analytics'
+import { InlineContact } from '#/components/contact'
 import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
 import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
 import { innerPageHead } from '#/seo'
@@ -152,6 +153,14 @@ function Pro() {
         </div>
         <Waitlist join={join} />
       </section>
+
+      <div className="wrap">
+        <InlineContact
+          actions={[{ label: 'Talk to sales', topic: 'sales' }]}
+          lead="A team, a commercial license or something else: write to us, and a person answers."
+          title="Rather talk first?"
+        />
+      </div>
     </>
   )
 }

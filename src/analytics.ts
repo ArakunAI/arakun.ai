@@ -1,6 +1,6 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 /**
  * PostHog runs only after the visitor accepts the cookie banner. Until then posthog-js
@@ -163,6 +163,7 @@ export type SiteEvent =
   // The contact form: which topic, never what was written.
   | 'contact topic chosen'
   | 'contact sent'
+  | 'contact inline opened'
 
 /** Sends an event, only after the visitor accepted analytics. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
@@ -276,4 +277,30 @@ export function useAnalytics() {
     consent: current.consent,
     showBanner: current.config !== null && (current.consent === 'unset' || current.reopened),
   }
+}
+
+/**
+ * The analytics id PostHog keeps in this browser's cookie, for a data request about site
+ * analytics. Null until the visitor accepted analytics and PostHog runs: without it, no
+ * site analytics can be tied to them.
+ */
+export function useAnalyticsId(): string | null {
+  const { consent } = useAnalytics()
+  const [id, setId] = useState<string | null>(null)
+  useEffect(() => {
+    if (consent !== 'granted') {
+      setId(null)
+      return
+    }
+    let live = true
+    withPostHog((posthog) => {
+      if (live) {
+        setId(posthog.get_distinct_id() || null)
+      }
+    })
+    return () => {
+      live = false
+    }
+  }, [consent])
+  return id
 }

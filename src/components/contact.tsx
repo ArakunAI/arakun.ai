@@ -4,21 +4,33 @@ import type { Variants } from 'motion/react'
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { track } from '#/analytics'
+import { track, useAnalyticsId } from '#/analytics'
 import { authors } from '#/blog-data'
-import type { Destination, FounderId, PlatformId, TopicId } from '#/contact'
+import type {
+  DataAreaId,
+  Destination,
+  FounderId,
+  PlatformId,
+  RequestKind,
+  TopicId,
+} from '#/contact'
 import {
+  areaIdsFor,
+  areasFor,
   contactErrors,
   destinationOf,
   fallbackAddress,
   founderOf,
   founders,
+  isDataId,
   isEmail,
+  listedTopics,
   MAX_MESSAGE,
+  messageRequired,
   platforms,
+  requestKinds,
   routeLabel,
   topicOf,
-  topics,
 } from '#/contact'
 import { sendContact } from '#/contact-send'
 import { docPath } from '#/docs-data'
@@ -34,17 +46,26 @@ import { StatusPill, step, useVisitorPlatform, Words } from './ui'
  * answer, Enter moves on, and Back keeps what was typed.
  */
 
-type StepId = 'topic' | 'founder' | 'message' | 'platform' | 'contact'
-type ChoiceStep = 'topic' | 'founder' | 'platform'
+type StepId = 'topic' | 'founder' | 'kind' | 'areas' | 'ids' | 'message' | 'platform' | 'contact'
+type ChoiceStep = 'topic' | 'founder' | 'kind' | 'platform'
 
 interface Draft {
+  /** The data areas a data request is about. */
+  areas: DataAreaId[]
   company: string
   email: string
   founder: FounderId | null
+  /** What a data request asks us to do. */
+  kind: RequestKind | null
   message: string
   name: string
+  /** The docs page the form sits on, for a docs report. */
+  page: string
   platform: PlatformId | null
+  telemetryId: string
   topic: TopicId | null
+  /** The release a bug report from the changelog is about. */
+  version: string
 }
 
 type Status =
@@ -54,40 +75,68 @@ type Status =
   | { kind: 'error'; message: string | null }
 
 const EMPTY: Draft = {
+  areas: [],
   company: '',
   email: '',
   founder: null,
+  kind: null,
   message: '',
   name: '',
+  page: '',
   platform: null,
+  telemetryId: '',
   topic: null,
+  version: '',
 }
 
 const KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
 
-/** The questions for a topic, in order. Before a topic is picked, help's stand in. */
-function stepsFor(topic: TopicId | null): StepId[] {
-  const { to, platform } = topicOf(topic ?? 'help')
+/** Site analytics and app reports are found by an id, which a step of its own asks for. */
+const needsIds = (areas: DataAreaId[]) => areas.includes('analytics') || areas.includes('app')
+
+/**
+ * The questions for a draft, in order. Before a topic is picked, help's stand in. A form
+ * set in another page (`embedded`) has its topic already, so it never asks for one.
+ */
+function stepsFor(draft: Draft, embedded: boolean): StepId[] {
+  const { id, to, platform } = topicOf(draft.topic ?? 'help')
+  const request: StepId[] =
+    id === 'privacy' ? ['kind', 'areas', ...(needsIds(draft.areas) ? (['ids'] as const) : [])] : []
   return [
-    'topic',
+    ...(embedded ? [] : (['topic'] as const)),
     ...(to === 'founder' ? (['founder'] as const) : []),
+    ...request,
     'message',
     ...(platform ? (['platform'] as const) : []),
     'contact',
   ]
 }
 
-/** Where a link to the page starts: after the questions its address already answers. */
-function startOf(draft: Draft): number {
+/** Where the form starts: after the questions its address or its page already answers. */
+function startOf(draft: Draft, embedded: boolean): number {
   if (!draft.topic) {
     return 0
   }
-  const steps = stepsFor(draft.topic)
-  return steps.indexOf(steps.includes('founder') && !draft.founder ? 'founder' : 'message')
+  // The first question left: a founder a link to the page named is answered already.
+  const first = stepsFor(draft, embedded).findIndex(
+    (id) => id !== 'topic' && !(id === 'founder' && draft.founder)
+  )
+  return Math.max(0, first)
+}
+
+/** A step whose answers a letter picks: the choices, and the data areas it ticks. */
+const byLetter = (stepId: StepId) => isChoice(stepId) || stepId === 'areas'
+
+/** The answer a letter stands for on a step, if there is one. */
+function letterAnswer(stepId: StepId, draft: Draft, letter: number): string | null {
+  if (stepId === 'areas') {
+    return areasFor(draft.kind)[letter]?.id ?? null
+  }
+  return isChoice(stepId) ? (choiceSteps[stepId].options[letter]?.id ?? null) : null
 }
 
 const isChoice = (stepId: StepId): stepId is ChoiceStep =>
-  stepId === 'topic' || stepId === 'founder' || stepId === 'platform'
+  stepId === 'topic' || stepId === 'founder' || stepId === 'kind' || stepId === 'platform'
 
 const nameOf = (founder: FounderId | null) => (founder ? founderOf(founder).name : 'us')
 
@@ -111,16 +160,28 @@ const asks: Record<
     hint: 'Tell us what it would help you with. A real example helps us most.',
     placeholder: 'Let me pin a session, so it stays at the top…',
   },
+  docs: {
+    question: 'What is wrong on this page?',
+    hint: 'Quote the sentence or the step, and say what happened when you followed it.',
+    placeholder: 'The second step says to open Settings, but…',
+  },
   sales: {
     question: 'What would you like to talk about?',
     hint: 'A team, Pro, a commercial license or working together: tell us what you have in mind.',
     placeholder: 'We are a team of twelve, and…',
   },
   privacy: {
-    question: 'What is your question or request?',
-    hint: 'Asking about the app’s reports? Add the id from your telemetry-id file, so we can find them.',
-    placeholder: 'Please delete what you hold about me…',
+    question: 'Anything else we should know?',
+    hint: 'You can leave it empty.',
+    placeholder: 'I joined the waitlist with another address too…',
   },
+}
+
+/** What the message box asks on a correction, where the message is the request. */
+const correction = {
+  question: 'What should we correct?',
+  hint: 'Say what is wrong and what it should be.',
+  placeholder: 'My GitHub username on the beta list should be…',
 }
 
 function askFor(draft: Draft) {
@@ -132,13 +193,27 @@ function askFor(draft: Draft) {
       placeholder: `Hi ${name},…`,
     }
   }
-  return asks[draft.topic ?? 'help']
+  if (draft.topic === 'privacy' && draft.kind === 'correct') {
+    return correction
+  }
+  const ask = asks[draft.topic ?? 'help']
+  // A bug report from the changelog says which release it is about.
+  return draft.topic === 'bug' && draft.version
+    ? { ...ask, hint: `In v${draft.version}. ${ask.hint}` }
+    : ask
 }
 
 /** What each founder looks after, from their bios on the about page. */
 const founderHints: Record<FounderId, string> = {
   'karlo-aldrete': 'Where Arakun goes next, and the people who use it.',
   'rik-visser': 'The Rust app, the website and the docs.',
+}
+
+const kindHints: Record<RequestKind, string> = {
+  see: 'We send you a copy of what we hold, by email.',
+  delete: 'We delete it and tell you once it is gone.',
+  correct: 'Tell us what is wrong, and we fix it.',
+  leave: 'Off the Pro waitlist or the beta list.',
 }
 
 interface Option {
@@ -152,7 +227,12 @@ interface Option {
 const choiceSteps: Record<ChoiceStep, { question: string; options: Option[] }> = {
   topic: {
     question: 'What is it about?',
-    options: topics.map((t) => ({ id: t.id, label: t.label, hint: t.hint, note: routeLabel(t) })),
+    options: listedTopics.map((t) => ({
+      id: t.id,
+      label: t.label,
+      hint: t.hint,
+      note: routeLabel(t),
+    })),
   },
   founder: {
     question: 'Who would you like to write to?',
@@ -171,6 +251,14 @@ const choiceSteps: Record<ChoiceStep, { question: string; options: Option[] }> =
       }
     }),
   },
+  kind: {
+    question: 'What would you like us to do?',
+    options: requestKinds.map((kind) => ({
+      id: kind.id,
+      label: kind.label,
+      hint: kindHints[kind.id],
+    })),
+  },
   platform: {
     question: 'Which system do you run Arakun on?',
     options: platforms.map((p) => ({ id: p.id, label: p.label })),
@@ -178,17 +266,29 @@ const choiceSteps: Record<ChoiceStep, { question: string; options: Option[] }> =
 }
 
 function answerOf(stepId: ChoiceStep, draft: Draft): string | null {
-  if (stepId === 'topic') {
-    return draft.topic
-  }
-  return stepId === 'founder' ? draft.founder : draft.platform
+  return { topic: draft.topic, founder: draft.founder, kind: draft.kind, platform: draft.platform }[
+    stepId
+  ]
 }
 
-function answer(stepId: ChoiceStep, value: string): Partial<Draft> {
+function answer(stepId: ChoiceStep, value: string, draft: Draft): Partial<Draft> {
   if (stepId === 'topic') {
     return { topic: value as TopicId }
   }
+  if (stepId === 'kind') {
+    // Leaving a list names only the lists: other areas picked before fall away.
+    const allowed = areaIdsFor(value as RequestKind)
+    return { kind: value as RequestKind, areas: draft.areas.filter((id) => allowed.includes(id)) }
+  }
   return stepId === 'founder' ? { founder: value as FounderId } : { platform: value as PlatformId }
+}
+
+function messageProblem(draft: Draft): string | null {
+  const { length } = draft.message.trim()
+  if (length === 0 && messageRequired(draft.topic, draft.kind)) {
+    return contactErrors.message
+  }
+  return length > MAX_MESSAGE ? contactErrors.long : null
 }
 
 /** What is missing before the visitor can move on from a step, if anything. */
@@ -199,12 +299,18 @@ function problemWith(stepId: StepId, draft: Draft): string | null {
     }
     return stepId === 'platform' ? 'Pick one, or “Not installed yet”.' : contactErrors[stepId]
   }
-  if (stepId === 'message') {
-    const { length } = draft.message.trim()
-    if (length === 0) {
-      return contactErrors.message
+  if (stepId === 'areas') {
+    if (draft.areas.length > 0) {
+      return null
     }
-    return length > MAX_MESSAGE ? contactErrors.long : null
+    return draft.kind === 'leave' ? contactErrors.lists : contactErrors.areas
+  }
+  if (stepId === 'ids') {
+    const id = draft.telemetryId.trim()
+    return !id || isDataId(id) ? null : contactErrors.id
+  }
+  if (stepId === 'message') {
+    return messageProblem(draft)
   }
   const email = draft.email.trim().toLowerCase()
   if (!email && topicOf(draft.topic ?? 'help').email === 'optional') {
@@ -219,6 +325,9 @@ const SHOWN = new Set<string>([
   contactErrors.message,
   contactErrors.long,
   contactErrors.email,
+  contactErrors.kind,
+  contactErrors.areas,
+  contactErrors.id,
   contactErrors.busy,
 ])
 
@@ -228,8 +337,16 @@ const shownError = (error: unknown) =>
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Letters pick an answer from anywhere on the page, unless the visitor is typing. */
-function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
+/**
+ * Letters pick an answer from anywhere on the page, unless the visitor is typing. With a
+ * `scope`, as for a form set in another page, only while focus is in it: a reader of that
+ * page presses letters for other things.
+ */
+function useLetterKeys(
+  enabled: boolean,
+  onLetter: (index: number) => void,
+  scope: RefObject<HTMLElement | null> | null = null
+) {
   const latest = useRef(onLetter)
   latest.current = onLetter
   useEffect(() => {
@@ -244,6 +361,9 @@ function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
       if (target?.closest('input, textarea, select, dialog, [contenteditable="true"]')) {
         return
       }
+      if (scope && !scope.current?.contains(document.activeElement)) {
+        return
+      }
       const index = KEYS.indexOf(event.key.toUpperCase())
       if (index !== -1) {
         event.preventDefault()
@@ -252,19 +372,38 @@ function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [enabled])
+  }, [enabled, scope])
 }
 
-export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: FounderId }) {
+export interface ContactFormProps {
+  /** Set in another page, on its topic: the form does not ask for one. */
+  embedded?: boolean
+  founder?: FounderId
+  /** The docs page the form sits on, for a docs report. */
+  page?: string
+  topic?: TopicId
+  /** The release a bug report is about. */
+  version?: string
+}
+
+export function ContactForm({
+  topic,
+  founder,
+  embedded = false,
+  page = '',
+  version = '',
+}: ContactFormProps) {
   const send = useServerFn(sendContact)
-  const [draft, setDraft] = useState<Draft>(() => ({
+  const analyticsId = useAnalyticsId()
+  const [initial] = useState<Draft>(() => ({
     ...EMPTY,
     topic: topic ?? null,
     founder: founder ?? null,
+    page,
+    version,
   }))
-  const [at, setAt] = useState(() =>
-    startOf({ ...EMPTY, topic: topic ?? null, founder: founder ?? null })
-  )
+  const [draft, setDraft] = useState<Draft>(initial)
+  const [at, setAt] = useState(() => startOf(initial, embedded))
   const [status, setStatus] = useState<Status>({ kind: 'editing' })
   const [problem, setProblem] = useState<string | null>(null)
   const [flash, setFlash] = useState<Flash | null>(null)
@@ -277,7 +416,7 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useGlideHeight(cardRef, bodyRef)
 
-  const steps = stepsFor(draft.topic)
+  const steps = stepsFor(draft, embedded)
   const index = Math.min(at, steps.length - 1)
   const stepId = steps[index] ?? 'topic'
   const last = index === steps.length - 1
@@ -308,7 +447,7 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
     if (from === 'topic') {
       track('contact topic chosen', { topic: value })
     }
-    update(answer(from, value))
+    update(answer(from, value, draft))
     setFlash({ id: value, key })
     clearTimeout(timer.current)
     timer.current = setTimeout(
@@ -322,14 +461,21 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  useLetterKeys(isChoice(stepId) && !sent, (letter) => {
-    if (isChoice(stepId)) {
-      const option = choiceSteps[stepId].options[letter]
-      if (option) {
-        pick(stepId, option.id, true)
+  useLetterKeys(
+    byLetter(stepId) && !sent,
+    (letter) => {
+      const id = letterAnswer(stepId, draft, letter)
+      if (id === null) {
+        return
       }
-    }
-  })
+      if (stepId === 'areas') {
+        update({ areas: toggled(draft.areas, id as DataAreaId) })
+      } else if (isChoice(stepId)) {
+        pick(stepId, id, true)
+      }
+    },
+    embedded ? cardRef : null
+  )
 
   /**
    * A new question, or the result, takes focus once it is in, so a keyboard or a screen
@@ -371,7 +517,7 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
     setStatus({ kind: 'sending' })
     try {
-      await send({ data: { ...draft, website } })
+      await send({ data: { ...draft, analyticsId: analyticsId ?? '', website } })
       track('contact sent', { topic: draft.topic })
       aim(1)
       setStatus({ kind: 'sent' })
@@ -380,12 +526,14 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
     }
   }
 
+  // A form set in a page starts again on its own topic; the contact page starts at the top.
   const restart = () => {
-    setDraft(EMPTY)
+    const fresh = embedded ? initial : EMPTY
+    setDraft(fresh)
     setStatus({ kind: 'editing' })
     setProblem(null)
     aim(-1)
-    setAt(0)
+    setAt(startOf(fresh, embedded))
   }
 
   return (
@@ -410,7 +558,7 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
               onEnter={onEnter}
             >
               {sent ? (
-                <Sent draft={draft} onRestart={restart} />
+                <Sent draft={draft} embedded={embedded} onRestart={restart} />
               ) : (
                 <>
                   <div className="ct-meta">
@@ -431,6 +579,7 @@ export function ContactForm({ topic, founder }: { topic?: TopicId; founder?: Fou
                     </span>
                   </div>
                   <Question
+                    analyticsId={analyticsId}
                     draft={draft}
                     flash={flash}
                     last={last}
@@ -619,6 +768,7 @@ function Progress({
 
 /** One question: what it asks, the field or the answers, and the way on. */
 function Question({
+  analyticsId,
   stepId,
   draft,
   flash,
@@ -629,6 +779,7 @@ function Question({
   onPick,
   update,
 }: {
+  analyticsId: string | null
   stepId: StepId
   draft: Draft
   flash: Flash | null
@@ -643,6 +794,7 @@ function Question({
   const ids = { question: `${id}-q`, hint: `${id}-hint`, problem: `${id}-problem` }
   const describedBy = problem ? `${ids.problem} ${ids.hint}` : ids.hint
   const { question, hint, field } = questionParts({
+    analyticsId,
     stepId,
     draft,
     flash,
@@ -682,6 +834,7 @@ function Question({
 }
 
 function questionParts({
+  analyticsId,
   stepId,
   draft,
   flash,
@@ -691,6 +844,7 @@ function questionParts({
   onPick,
   update,
 }: {
+  analyticsId: string | null
   stepId: StepId
   draft: Draft
   flash: Flash | null
@@ -711,6 +865,37 @@ function questionParts({
           onPick={(value) => onPick(stepId, value)}
           options={choiceSteps[stepId].options}
           value={answerOf(stepId, draft)}
+        />
+      ),
+    }
+  }
+  if (stepId === 'areas') {
+    return {
+      question:
+        draft.kind === 'leave' ? 'Which lists should we take you off?' : 'Which data is it about?',
+      hint: 'Pick all that apply.',
+      field: (
+        <AreaChoices
+          kind={draft.kind}
+          labelledBy={labelledBy}
+          onToggle={(id) => update({ areas: toggled(draft.areas, id) })}
+          value={draft.areas}
+        />
+      ),
+    }
+  }
+  if (stepId === 'ids') {
+    return {
+      question: 'Help us find it',
+      hint: 'Site analytics and app reports hold no name or email address. Only these ids find them.',
+      field: (
+        <IdFields
+          analyticsId={analyticsId}
+          areas={draft.areas}
+          describedBy={describedBy}
+          invalid={invalid}
+          onChange={(telemetryId) => update({ telemetryId })}
+          telemetryId={draft.telemetryId}
         />
       ),
     }
@@ -736,9 +921,7 @@ function questionParts({
   const required = topic.email === 'required'
   return {
     question: required ? 'How do we reach you?' : 'Can we follow up?',
-    hint: required
-      ? 'We answer by email, and use your address for nothing else.'
-      : 'Leave your email if we may ask you about it. You can leave it empty.',
+    hint: contactHint(topic.id, required),
     field: (
       <div className="ct-fields">
         {topic.name ? (
@@ -773,6 +956,125 @@ function questionParts({
       </div>
     ),
   }
+}
+
+function contactHint(topic: TopicId, required: boolean) {
+  if (topic === 'privacy') {
+    // Nobody verifies the address, so this is what keeps a stranger from getting your data.
+    return 'We answer only to this address, so nobody else can ask for your data.'
+  }
+  return required
+    ? 'We answer by email, and use your address for nothing else.'
+    : 'Leave your email if we may ask you about it. You can leave it empty.'
+}
+
+/** The list with the item added, or taken out when it was in. */
+const toggled = <T,>(list: T[], item: T) =>
+  list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
+
+/**
+ * The data areas, to tick as many as apply. Leaving a list offers only the lists. The
+ * letter in front is the key that ticks it.
+ */
+function AreaChoices({
+  kind,
+  value,
+  labelledBy,
+  onToggle,
+}: {
+  kind: RequestKind | null
+  value: DataAreaId[]
+  labelledBy: string
+  onToggle: (id: DataAreaId) => void
+}) {
+  return (
+    <fieldset aria-labelledby={labelledBy} className="ct-choices">
+      {areasFor(kind).map((area, i) => (
+        <button
+          aria-pressed={value.includes(area.id)}
+          className="ct-choice rise"
+          data-focus={i === 0 ? '' : undefined}
+          data-many=""
+          key={area.id}
+          onClick={() => onToggle(area.id)}
+          style={step(i, 260)}
+          type="button"
+        >
+          <span aria-hidden="true" className="ct-key">
+            {KEYS[i]}
+          </span>
+          <span className="ct-choice-text">
+            <span className="ct-choice-label">{area.label}</span>
+          </span>
+          <span aria-hidden="true" className="ct-tick" />
+        </button>
+      ))}
+    </fieldset>
+  )
+}
+
+/**
+ * The ids a data request needs: the analytics id this browser holds, which goes along by
+ * itself, and the telemetry id the visitor copies from the app's data folder.
+ */
+function IdFields({
+  areas,
+  analyticsId,
+  telemetryId,
+  invalid,
+  describedBy,
+  onChange,
+}: {
+  areas: DataAreaId[]
+  analyticsId: string | null
+  telemetryId: string
+  invalid: boolean
+  describedBy: string
+  onChange: (value: string) => void
+}) {
+  const id = useId()
+  return (
+    <div className="ct-fields">
+      {areas.includes('analytics') ? (
+        <div className="ct-field rise" style={step(0, 260)}>
+          <span className="ct-label">Site analytics</span>
+          {analyticsId ? (
+            <p className="ct-id">
+              This browser’s analytics id goes with your request: <code>{analyticsId}</code>
+            </p>
+          ) : (
+            <p className="ct-id">
+              This browser has no analytics id, so we hold no site analytics we can tie to you here.
+              Accepted analytics in another browser? Send the request from there.
+            </p>
+          )}
+        </div>
+      ) : null}
+      {areas.includes('app') ? (
+        <div className="ct-field rise" style={step(1, 260)}>
+          <label htmlFor={id}>
+            Telemetry id<span className="ct-optional"> (optional)</span>
+          </label>
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={invalid ? true : undefined}
+            autoComplete="off"
+            className="ct-input"
+            data-focus=""
+            id={id}
+            maxLength={100}
+            onChange={(event) => onChange(event.target.value)}
+            spellCheck={false}
+            value={telemetryId}
+          />
+          <p className="ct-id">
+            It is in the file <code>telemetry-id</code> in the app’s data folder.{' '}
+            <SiteLink href={docPath('crash-reports')}>Where is it?</SiteLink>
+          </p>
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 /**
@@ -965,6 +1267,9 @@ function RouteText({
   if (to.kind === 'support') {
     return <>This opens a ticket in our support inbox. We answer by email.</>
   }
+  if (to.kind === 'linear' && to.team === 'website') {
+    return <>This goes to the issue tracker for the website, where we fix the docs.</>
+  }
   if (to.kind === 'linear') {
     return (
       <>
@@ -1022,7 +1327,7 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
   }
   if (to.kind === 'linear') {
     return {
-      title: topic === 'bug' ? 'Thanks for the report.' : 'Thanks for the idea.',
+      title: to.label === 'Bug' ? 'Thanks for the report.' : 'Thanks for the idea.',
       where: 'Issue tracker',
       reply: email
         ? `It is in our issue tracker. We may write to you at ${email}.`
@@ -1046,25 +1351,43 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       ),
     }
   }
-  return {
-    title: 'Your message is with us.',
-    where: to.to,
-    reply,
-    next:
-      topic === 'sales' ? (
-        <Link className="go" to="/pro">
-          See what Arakun Pro adds
-        </Link>
-      ) : (
+  if (topic === 'privacy') {
+    return {
+      title: 'Your request is with us.',
+      where: to.to,
+      // The GDPR gives us a month to answer a request about your data.
+      reply: `We answer at ${email} within a month.`,
+      next: (
         <Link className="go" to="/privacy">
           Read the privacy page
         </Link>
       ),
+    }
+  }
+  return {
+    title: 'Your message is with us.',
+    where: to.to,
+    reply,
+    next: (
+      <Link className="go" to="/pro">
+        See what Arakun Pro adds
+      </Link>
+    ),
   }
 }
 
-function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
+function Sent({
+  draft,
+  embedded,
+  onRestart,
+}: {
+  draft: Draft
+  embedded: boolean
+  onRestart: () => void
+}) {
   const { title, where, reply, next } = sentCopy(draft)
+  // A form set in a page leaves the reader there, so no link away from it.
+  const away = embedded ? null : next
   return (
     <>
       <RaccoonSpot className="ct-rk" mood="happy" size={64} />
@@ -1079,7 +1402,7 @@ function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
         <button className="btn" data-tone="secondary" onClick={onRestart} type="button">
           Send another message
         </button>
-        {next}
+        {away}
       </div>
     </>
   )
@@ -1111,5 +1434,112 @@ export function ContactOther() {
         </p>
       </div>
     </aside>
+  )
+}
+
+/** A button on an inline form: what it says, and the topic it opens the form on. */
+export interface InlineAction {
+  label: string
+  topic: TopicId
+}
+
+/**
+ * The contact form set in another page, closed until a button opens it on that button's
+ * topic. A page that opens it from elsewhere, such as a release on the changelog, passes
+ * `open` and `onOpen`. A link to `#<id>` opens a form with one button, as the privacy
+ * page's link at the top does.
+ */
+export function InlineContact({
+  id,
+  title,
+  lead,
+  actions,
+  page,
+  version,
+  open,
+  onOpen,
+}: {
+  id?: string
+  title: string
+  lead: string
+  actions: InlineAction[]
+  page?: string
+  version?: string
+  open?: TopicId | null
+  onOpen?: (topic: TopicId | null) => void
+}) {
+  const [own, setOwn] = useState<TopicId | null>(null)
+  const current = open === undefined ? own : open
+  const setOpen = onOpen ?? setOwn
+  const formId = useId()
+  const only = actions.length === 1 ? actions[0].topic : null
+
+  // An address ending in #<id> opens the form on load. A click on a link to it opens it too,
+  // even when the address already ends in it and no hashchange fires, as after a close.
+  useEffect(() => {
+    if (!(id && only)) {
+      return
+    }
+    if (location.hash === `#${id}`) {
+      setOpen(only)
+    }
+    const onClick = (event: MouseEvent) => {
+      // A link that handles itself, such as a release's on the changelog, or a click that
+      // opens a new tab, is not ours to answer.
+      const plain =
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      if (plain && (event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
+        setOpen(only)
+      }
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [id, only, setOpen])
+
+  return (
+    <section className="ct-inline" data-section="contact-inline" id={id}>
+      <div className="ct-inline-head">
+        <div>
+          <h2>{title}</h2>
+          <p>{lead}</p>
+        </div>
+        <div className="ct-inline-actions">
+          {actions.map((action) => {
+            const opened = current === action.topic
+            return (
+              <button
+                aria-controls={opened ? formId : undefined}
+                aria-expanded={opened}
+                className="btn"
+                data-tone={opened ? 'primary' : 'secondary'}
+                key={action.topic}
+                onClick={() => {
+                  if (!opened) {
+                    track('contact inline opened', { topic: action.topic })
+                  }
+                  setOpen(opened ? null : action.topic)
+                }}
+                type="button"
+              >
+                {action.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      {current ? (
+        <div id={formId}>
+          <ContactForm
+            embedded
+            key={`${current}:${version ?? ''}`}
+            page={page}
+            topic={current}
+            version={version}
+          />
+        </div>
+      ) : null}
+    </section>
   )
 }

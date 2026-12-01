@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
+import { InlineContact } from '#/components/contact'
 import { SiteLink } from '#/components/site-link'
 import { PageHeader } from '#/components/ui'
 import { docPath } from '#/docs-data'
@@ -18,6 +19,9 @@ export const Route = createFileRoute('/privacy')({
 const updated = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(
   new Date(page.updated)
 )
+
+// The data request form in "Your choices"; the link at the top opens it.
+const REQUEST_ID = 'data-request'
 
 const mail = <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
 
@@ -45,7 +49,8 @@ function Privacy() {
             <p>
               arakun.dev is run by {site.operator.name}, {site.operator.address}.{' '}
               {site.operator.name} is also responsible for the reports the Arakun app sends.
-              Questions about your data go to {mail}.
+              Questions about your data go to {mail}. To see, delete or correct what we hold about
+              you, <a href={`#${REQUEST_ID}`}>make a data request</a>.
             </p>
           </Section>
 
@@ -242,9 +247,20 @@ function Privacy() {
                 public issue in the app's GitHub repository. It never holds your email address.
               </li>
               <li>
-                <strong>Sales, privacy and the founders:</strong> an email to {site.salesEmail},{' '}
-                {site.privacyEmail} or the founder you picked, sent through Cloudflare, with your
-                address to reply to.
+                <strong>Problems in the docs:</strong> an issue in the website's part of Linear,
+                with your message, the docs page you sent it from and, if you gave it, your email
+                address.
+              </li>
+              <li>
+                <strong>Data requests:</strong> an email to {site.privacyEmail}, sent through
+                Cloudflare, with what you ask, the data you picked, the id from{' '}
+                <code>telemetry-id</code> if you gave it and, if you accepted analytics in this
+                browser, its PostHog id, so we can find your site analytics. We answer only to the
+                email address you give.
+              </li>
+              <li>
+                <strong>Sales and the founders:</strong> an email to {site.salesEmail} or the
+                founder you picked, sent through Cloudflare, with your address to reply to.
               </li>
             </ul>
             <p>
@@ -268,9 +284,10 @@ function Privacy() {
             <p>
               Analytics on the site, the app's crash reports and usage counts, feedback and survey
               answers, the waitlist, beta invites and the contact form run on your consent (GDPR
-              Art. 6(1)(a)). Server error reports run on our legitimate interest in keeping the site
-              working, and download and install counts on our legitimate interest in knowing how
-              many people get the app (Art. 6(1)(f)).
+              Art. 6(1)(a)). Data requests run on our legal duty to answer them (Art. 6(1)(c)).
+              Server error reports run on our legitimate interest in keeping the site working, and
+              download and install counts on our legitimate interest in knowing how many people get
+              the app (Art. 6(1)(f)).
             </p>
           </Section>
 
@@ -286,9 +303,10 @@ function Privacy() {
               States, and anyone can read them.
             </p>
             <p>
-              Linear Orbit, Inc. stores the feedback we copy into Linear, and the bug reports and
-              ideas from the contact form, on its servers in the United States, as our processor
-              under a data processing agreement that relies on the EU Standard Contractual Clauses.
+              Linear Orbit, Inc. stores the feedback we copy into Linear, and the bug reports, ideas
+              and docs reports from the contact form, on its servers in the United States, as our
+              processor under a data processing agreement that relies on the EU Standard Contractual
+              Clauses.
             </p>
             <p>
               Cloudflare, Inc. delivers the emails from the contact form to our inboxes, as our
@@ -325,14 +343,21 @@ function Privacy() {
                 Delete <code>telemetry-id</code> to start again with a new id.
               </li>
               <li>
-                Ask us what we hold about you, or ask us to delete it, at {mail}. For the app's
-                reports, send us the id in <code>telemetry-id</code>, so we can find them.
+                Ask to see what we hold about you, to delete it or correct it, or to leave the
+                waitlist or the beta list, with the form below or at {mail}. For the app's reports,
+                give us the id in <code>telemetry-id</code>, so we can find them.
               </li>
               <li>
                 If you are in the EU or the UK, you can also complain to your data protection
                 authority.
               </li>
             </ul>
+            <InlineContact
+              actions={[{ label: 'Make a data request', topic: 'privacy' }]}
+              id={REQUEST_ID}
+              lead="See, delete or correct what we hold about you, or leave a list. A person answers within a month."
+              title="Your data, your call"
+            />
           </Section>
 
           <p className="updated">Last updated {updated}.</p>

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { InlineContact } from '#/components/contact'
 import { SiteLink } from '#/components/site-link'
 import type { Tone } from '#/components/ui'
 import {
@@ -169,6 +170,14 @@ function Download() {
           />
         </div>
       </section>
+
+      <div className="wrap">
+        <InlineContact
+          actions={[{ label: 'Get install help', topic: 'help' }]}
+          lead="Tell us your system and what happened, and we answer by email."
+          title="Stuck on the install?"
+        />
+      </div>
 
       <section className="wrap section grid-3" data-reveal="" data-section="principles">
         <Principle

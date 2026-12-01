@@ -797,7 +797,7 @@ svg {
   max-width: 720px;
   padding-bottom: var(--section);
 }
-.privacy section h2 {
+.privacy section h2:not(.ct-inline h2) {
   margin-top: var(--spacing-12);
 }
 .privacy button.inline {
@@ -1228,6 +1228,30 @@ svg {
 }
 @media (hover: none) {
   .re-link {
+    opacity: 1;
+  }
+}
+/* Shows with the copy link: on hover, on the latest release and in an open patch. */
+.re-report {
+  margin-left: auto;
+  color: var(--color-text-faint);
+  text-decoration: none;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+.re:hover .re-report,
+.cl-latest .re-report,
+.re-patch[open] .re-report,
+.re-report:focus-visible {
+  opacity: 1;
+}
+.re-report:hover {
+  color: var(--color-text);
+}
+@media (hover: none) {
+  .re-report {
     opacity: 1;
   }
 }
@@ -8119,6 +8143,105 @@ a.dx-card:hover .dx-card-icon {
 .ct-optional {
   font-weight: 400;
   color: var(--color-text-faint);
+}
+/* A box on an answer that takes more than one, ticked when it is picked. */
+.ct-tick {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  transition:
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.ct-tick::after {
+  width: 6px;
+  height: 11px;
+  content: '';
+  border: solid var(--color-on-accent);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  rotate: 45deg;
+  translate: 0 -1px;
+}
+.ct-choice[aria-pressed='true'] .ct-tick {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.ct-choice[aria-pressed='true'] .ct-tick::after {
+  opacity: 1;
+}
+.ct-label {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.ct-id {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.ct-id a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ct-id code {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+/* A form set in another page: a line with buttons, and the form under it once opened. */
+.ct-inline {
+  display: grid;
+  gap: var(--spacing-4);
+  margin-block: var(--spacing-12);
+  /* Below the sticky header when a link to it scrolls it into view. */
+  scroll-margin-top: calc(72px + var(--spacing-4));
+}
+.ct-inline-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3) var(--spacing-6);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-4) var(--spacing-6);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.ct-inline-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--color-text);
+}
+.ct-inline-head p {
+  margin: 2px 0 0;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+.ct-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+/* In a page the card is as tall as its step: the page around it is not the form's. */
+.ct-inline .ct {
+  min-height: 0;
+  padding: var(--spacing-6) var(--spacing-8) var(--spacing-8);
+}
+.ct-inline .ct-q {
+  font-size: var(--text-2xl);
+}
+@media (max-width: 640px) {
+  .ct-inline .ct {
+    padding: var(--spacing-6) var(--spacing-4);
+  }
 }
 .ct-input,
 .ct-text {

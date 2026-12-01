@@ -1,16 +1,16 @@
 import { env } from 'cloudflare:workers'
 import { getRequest } from '@tanstack/react-start/server'
-import type { ContactInput } from '#/contact'
+import type { ContactInput, Destination } from '#/contact'
 import {
   CONTACT_FROM,
   contactErrors,
   destinationOf,
-  founderOf,
-  platformLabel,
+  detailsOf,
+  mailOf,
+  SOURCE,
   scrub,
   scrubKeys,
   titleOf,
-  topicOf,
 } from '#/contact'
 import { isLocalHost } from '#/download-links'
 
@@ -36,7 +36,6 @@ interface ContactEnv {
 const config = env as ContactEnv
 
 const TIMEOUT_MS = 10_000
-const SOURCE = 'Sent with the contact form on arakun.dev.'
 
 export async function deliver(input: ContactInput): Promise<void> {
   const request = getRequest()
@@ -53,7 +52,7 @@ export async function deliver(input: ContactInput): Promise<void> {
     if (to.kind === 'support') {
       await toSupport(input, local)
     } else if (to.kind === 'linear') {
-      await toLinear(input, to.label, local)
+      await toLinear(input, to, local)
     } else {
       await toInbox(input, to.to)
     }
@@ -64,10 +63,6 @@ export async function deliver(input: ContactInput): Promise<void> {
   }
 }
 
-/** The platform line, where the form asked for one. */
-const platformLine = (input: ContactInput) =>
-  input.platform ? `Platform: ${platformLabel(input.platform)}\n` : ''
-
 /**
  * A ticket in our PostHog Support inbox, through the endpoint PostHog's support widget
  * uses. The name and email go in the ticket's contact fields, so a reply reaches the
@@ -75,7 +70,7 @@ const platformLine = (input: ContactInput) =>
  */
 async function toSupport(input: ContactInput, local: boolean) {
   const body = {
-    message: `${scrubKeys(input.message)}\n\n${platformLine(input)}${SOURCE}`,
+    message: `${scrubKeys(input.message)}\n\n${detailsOf(input)}${SOURCE}`,
     traits: { name: input.name || null, email: input.email },
     // A new ticket. The Worker never reads it back, so it needs no session to return to.
     ticket_id: null,
@@ -126,22 +121,33 @@ function linearApi(key: string): Linear {
   }
 }
 
+/** The Linear team that tracks the website, found by its key so no id has to be set. */
+const WEBSITE_TEAM = 'WEBSITE'
+
 /**
  * An issue in the team's default state, where a person triages it, with the message as a
- * customer request on it. Linear copies the team's issues to the app's public GitHub
+ * customer request on it. Linear copies the app team's issues to the app's public GitHub
  * repository, so the issue holds the message with links, emails, keys and paths taken
  * out. The rest of the message stays in the customer request, which stays in Linear, and
- * the email only names the customer.
+ * the email only names the customer. A problem in the docs goes to the website's team.
  */
-async function toLinear(input: ContactInput, label: 'Bug' | 'Feature', local: boolean) {
-  const kind = label === 'Bug' ? 'Bug report' : 'Feature request'
+async function toLinear(
+  input: ContactInput,
+  { label, team }: Extract<Destination, { kind: 'linear' }>,
+  local: boolean
+) {
+  const kind = {
+    app: label === 'Bug' ? 'Bug report' : 'Feature request',
+    website: 'Docs report',
+  }[team]
   const issue = {
     title: titleOf(input.message, `${kind} from arakun.dev`),
-    description: `${scrub(input.message)}\n\n${platformLine(input)}${SOURCE} The full message is in the customer request.`,
+    description: `${scrub(input.message)}\n\n${detailsOf(input)}${SOURCE} The full message is in the customer request.`,
   }
-  const need = `${scrubKeys(input.message)}\n\n${platformLine(input)}${SOURCE}`
+  const need = `${scrubKeys(input.message)}\n\n${detailsOf(input)}${SOURCE}`
   if (local) {
     console.info('contact form: would file a Linear customer request', {
+      team,
       label,
       issue,
       need,
@@ -150,11 +156,12 @@ async function toLinear(input: ContactInput, label: 'Bug' | 'Feature', local: bo
     return
   }
   const key = config.LINEAR_API_KEY
-  const teamId = config.LINEAR_TEAM_ID
-  if (!(key && teamId)) {
+  const appTeamId = config.LINEAR_TEAM_ID
+  if (!(key && appTeamId)) {
     throw new Error('Linear is not set up: LINEAR_API_KEY or LINEAR_TEAM_ID is empty')
   }
   const linear = linearApi(key)
+  const teamId = team === 'app' ? appTeamId : await teamIdOf(linear, WEBSITE_TEAM)
   const [labelIds, customerId] = await Promise.all([
     labelIdsOf(linear, teamId, label),
     input.email ? customerOf(linear, input.email) : null,
@@ -176,6 +183,19 @@ async function toLinear(input: ContactInput, label: 'Bug' | 'Feature', local: bo
   if (!filed.customerNeedCreate.success) {
     throw new Error('Linear did not create the customer request')
   }
+}
+
+/** A team's id from its key, such as WEBSITE. */
+async function teamIdOf(linear: Linear, key: string): Promise<string> {
+  const data = await linear<{ teams: { nodes: { id: string }[] } }>(
+    'query($key: String!) { teams(filter: { key: { eq: $key } }) { nodes { id } } }',
+    { key }
+  )
+  const id = data.teams.nodes[0]?.id
+  if (!id) {
+    throw new Error(`Linear has no team with the key ${key}`)
+  }
+  return id
 }
 
 /** The label's id, from the team or the workspace. A label that is gone is left off. */
@@ -217,31 +237,6 @@ async function toInbox(input: ContactInput, to: string) {
     from: { email: CONTACT_FROM, name: 'arakun.dev contact form' },
     to,
     replyTo: input.name ? { email: input.email, name: input.name } : input.email,
-    subject: `${subjectOf(input)} from ${input.name || input.email}`,
-    text: mailText(input),
+    ...mailOf(input),
   })
-}
-
-function subjectOf(input: ContactInput) {
-  if (input.topic === 'sales') {
-    return 'Sales question'
-  }
-  if (input.topic === 'privacy') {
-    return 'Privacy request'
-  }
-  return input.founder ? `Message for ${founderOf(input.founder).name}` : 'Message'
-}
-
-/** The message, then the facts a reader looks for, then how to answer. */
-function mailText(input: ContactInput) {
-  const facts = [
-    ['Topic', topicOf(input.topic).label],
-    ['Name', input.name],
-    ['Email', input.email],
-    ['Company', input.company],
-  ]
-    .filter(([, value]) => value !== '')
-    .map(([label, value]) => `${label}: ${value}`)
-    .join('\n')
-  return `${scrubKeys(input.message)}\n\n---\n${facts}\n\n${SOURCE} Reply to this email to answer.\n`
 }

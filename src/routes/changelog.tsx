@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { track } from '#/analytics'
 import type { CategoryId } from '#/areas'
 import { categories, categoryOf, isCategory } from '#/areas'
 import type { ReleaseGroup } from '#/changelog'
 import { byWeek, countByCategory, filterReleases, groupReleases, paceOf } from '#/changelog'
 import { useCelebrate } from '#/components/celebrate-context'
+import { InlineContact } from '#/components/contact'
 import { Markdown } from '#/components/Markdown'
 import {
   CountUp,
@@ -17,6 +18,7 @@ import {
   useVisitorPlatform,
   Words,
 } from '#/components/ui'
+import type { TopicId } from '#/contact'
 import type { Release } from '#/releases'
 import { getReleases } from '#/releases'
 import { innerPageHead } from '#/seo'
@@ -169,8 +171,55 @@ function Meta({ release }: { release: Release }) {
       ) : null}
       {release.prerelease ? <StatusPill label="Pre-release" tone="attention" /> : null}
       <CopyLink tag={release.tag} />
+      <ReportLink tag={release.tag} />
     </div>
   )
+}
+
+/** The form at the end of the page opens on a release, through this. */
+const ReportBug = createContext<(tag: string) => void>(() => undefined)
+
+const REPORT_ID = 'report-bug'
+
+/** Opens the bug form at the end of the page, about this release. */
+function ReportLink({ tag }: { tag: string }) {
+  const report = useContext(ReportBug)
+  return (
+    <a
+      className="re-report mono-label"
+      href={`#${REPORT_ID}`}
+      onClick={(event) => {
+        event.preventDefault()
+        report(tag)
+      }}
+    >
+      Report a bug in {tag}
+    </a>
+  )
+}
+
+/**
+ * The bug form at the end of the page. A release's link opens it with that version, and
+ * brings it into view.
+ */
+function useReportForm() {
+  const [open, setOpen] = useState<TopicId | null>(null)
+  const [version, setVersion] = useState<string | undefined>(undefined)
+  const report = useCallback((tag: string) => {
+    setVersion(tag.replace(LEADING_V, ''))
+    setOpen('bug')
+    requestAnimationFrame(() =>
+      document
+        .querySelector(`#${REPORT_ID}`)
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    )
+  }, [])
+  const onOpen = useCallback((topic: TopicId | null) => {
+    // The plain button reports a bug in no release in particular.
+    setVersion(undefined)
+    setOpen(topic)
+  }, [])
+  return { open, version, report, onOpen }
 }
 
 /** A patch release: one line that opens to its changes. */
@@ -206,6 +255,7 @@ function Patch({ release }: { release: Release }) {
         <ReleaseNotes release={release} />
         <div className="foot">
           <CopyLink tag={release.tag} />
+          <ReportLink tag={release.tag} />
           <a className="more mono-label" href={release.url}>
             {release.tag} on GitHub
           </a>
@@ -263,6 +313,7 @@ function Latest({ group }: { group: ReleaseGroup }) {
           ) : null}
           {head.prerelease ? <StatusPill label="Pre-release" tone="attention" /> : null}
           <CopyLink tag={head.tag} />
+          <ReportLink tag={head.tag} />
         </div>
         <h2>{titleOf(head)}</h2>
         <ReleaseNotes release={head} />
@@ -373,8 +424,9 @@ function Changelog() {
   const label = categories.find((category) => category.id === area)?.label
   const pace = paceOf(releases, now)
   const first = releases.at(-1)
+  const form = useReportForm()
   return (
-    <>
+    <ReportBug.Provider value={form.report}>
       <header className="ph wrap cl-head">
         <div className="rise">
           <Eyebrow fact={latest?.head.tag} label={page.label} />
@@ -443,7 +495,23 @@ function Changelog() {
         </section>
       </div>
 
+      <div className="wrap">
+        <InlineContact
+          actions={[{ label: 'Report a bug', topic: 'bug' }]}
+          id={REPORT_ID}
+          lead={
+            form.version
+              ? `About v${form.version}. Tell us what you did and what happened.`
+              : 'Something broke after an update? Tell us what you did and what happened.'
+          }
+          onOpen={form.onOpen}
+          open={form.open}
+          title="Found a bug?"
+          version={form.version}
+        />
+      </div>
+
       <InstallBand />
-    </>
+    </ReportBug.Provider>
   )
 }

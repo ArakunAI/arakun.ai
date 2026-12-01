@@ -58,3 +58,4 @@ wordmark
 [Nn]ightlies
 [Ll]ucide
 [Cc]ubic
+waitlist

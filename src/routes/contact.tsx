@@ -1,27 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ContactForm, ContactOther } from '#/components/contact'
 import { PageHeader } from '#/components/ui'
-import type { FounderId, TopicId } from '#/contact'
-import { isFounderId, isTopicId } from '#/contact'
+import { contactSearchOf } from '#/contact'
 import { innerPageHead } from '#/seo'
 import { pages } from '#/site'
 
 const page = pages.contact
 
-/**
- * A link can open the form on a topic, past the first question: /contact?topic=sales, or
- * /contact?topic=founder&to=rik-visser for one founder. Anything else starts at the top.
- */
-interface ContactSearch {
-  to?: FounderId
-  topic?: TopicId
-}
-
 export const Route = createFileRoute('/contact')({
-  validateSearch: (search: Record<string, unknown>): ContactSearch => ({
-    ...(isTopicId(search.topic) ? { topic: search.topic } : {}),
-    ...(isFounderId(search.to) ? { to: search.to } : {}),
-  }),
+  // A link opens the form past the questions it answers (src/contact.ts).
+  validateSearch: contactSearchOf,
   head: () => innerPageHead(page),
   component: Contact,
 })
