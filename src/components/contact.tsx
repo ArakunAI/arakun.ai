@@ -303,7 +303,7 @@ function problemWith(stepId: StepId, draft: Draft): string | null {
     if (draft.areas.length > 0) {
       return null
     }
-    return draft.kind === 'leave' ? 'Pick the lists to leave.' : contactErrors.areas
+    return draft.kind === 'leave' ? contactErrors.lists : contactErrors.areas
   }
   if (stepId === 'ids') {
     const id = draft.telemetryId.trim()

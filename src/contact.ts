@@ -273,6 +273,7 @@ export const contactErrors = {
   email: 'Enter a valid email address.',
   kind: 'Pick what you want us to do.',
   areas: 'Pick the data it is about.',
+  lists: 'Pick the lists to leave.',
   id: 'That id does not look right. Copy it again from the file.',
   busy: 'Too many messages from your network. Wait a minute, then try again.',
   failed: 'We could not send your message.',
