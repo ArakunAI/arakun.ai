@@ -99,6 +99,17 @@ export DO_NOT_TRACK=1
 
 That's it. Arakun follows the [Console Do Not Track](https://consoledonottrack.com) convention: any value except empty or `0` turns off crash reports and usage counts, blocks all feedback, and Arakun never asks the question. `ARAKUN_TELEMETRY=0` does the same, if you'd rather have a variable with our name on it.
 
+<Terminal
+  title="zsh"
+  lines={[
+    { cmd: "echo 'export DO_NOT_TRACK=1' >> ~/.zshrc" },
+    { cmd: "exec zsh" },
+    { cmd: "arakun quit" },
+    { cmd: "arakun" },
+  ]}
+  caption="Set it once in your shell's startup file, then start Arakun from that shell. An Arakun that is already running keeps the environment it started in, so quit it first."
+/>
+
 What you won't need:
 
 - a second variable for a second pipeline
