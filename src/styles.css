@@ -4898,6 +4898,13 @@ svg {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
+/* In a post, .blog-post p would give the card the page's text color, size and margin. */
+.mock-island p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
 .mock-island b {
   font-weight: 600;
   color: var(--color-brand-paper);
