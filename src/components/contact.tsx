@@ -334,8 +334,16 @@ const shownError = (error: unknown) =>
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Letters pick an answer from anywhere on the page, unless the visitor is typing. */
-function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
+/**
+ * Letters pick an answer from anywhere on the page, unless the visitor is typing. With a
+ * `scope`, as for a form set in another page, only while focus is in it: a reader of that
+ * page presses letters for other things.
+ */
+function useLetterKeys(
+  enabled: boolean,
+  onLetter: (index: number) => void,
+  scope: RefObject<HTMLElement | null> | null = null
+) {
   const latest = useRef(onLetter)
   latest.current = onLetter
   useEffect(() => {
@@ -350,6 +358,9 @@ function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
       if (target?.closest('input, textarea, select, dialog, [contenteditable="true"]')) {
         return
       }
+      if (scope && !scope.current?.contains(document.activeElement)) {
+        return
+      }
       const index = KEYS.indexOf(event.key.toUpperCase())
       if (index !== -1) {
         event.preventDefault()
@@ -358,7 +369,7 @@ function useLetterKeys(enabled: boolean, onLetter: (index: number) => void) {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [enabled])
+  }, [enabled, scope])
 }
 
 export interface ContactFormProps {
@@ -447,17 +458,21 @@ export function ContactForm({
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  useLetterKeys(byLetter(stepId) && !sent, (letter) => {
-    const id = letterAnswer(stepId, draft, letter)
-    if (id === null) {
-      return
-    }
-    if (stepId === 'areas') {
-      update({ areas: toggled(draft.areas, id as DataAreaId) })
-    } else if (isChoice(stepId)) {
-      pick(stepId, id, true)
-    }
-  })
+  useLetterKeys(
+    byLetter(stepId) && !sent,
+    (letter) => {
+      const id = letterAnswer(stepId, draft, letter)
+      if (id === null) {
+        return
+      }
+      if (stepId === 'areas') {
+        update({ areas: toggled(draft.areas, id as DataAreaId) })
+      } else if (isChoice(stepId)) {
+        pick(stepId, id, true)
+      }
+    },
+    embedded ? cardRef : null
+  )
 
   /**
    * A new question, or the result, takes focus once it is in, so a keyboard or a screen
@@ -540,7 +555,7 @@ export function ContactForm({
               onEnter={onEnter}
             >
               {sent ? (
-                <Sent draft={draft} onRestart={restart} />
+                <Sent draft={draft} embedded={embedded} onRestart={restart} />
               ) : (
                 <>
                   <div className="ct-meta">
@@ -1358,8 +1373,18 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
   }
 }
 
-function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
+function Sent({
+  draft,
+  embedded,
+  onRestart,
+}: {
+  draft: Draft
+  embedded: boolean
+  onRestart: () => void
+}) {
   const { title, where, reply, next } = sentCopy(draft)
+  // A form set in a page leaves the reader there, so no link away from it.
+  const away = embedded ? null : next
   return (
     <>
       <RaccoonSpot className="ct-rk" mood="happy" size={64} />
@@ -1374,7 +1399,7 @@ function Sent({ draft, onRestart }: { draft: Draft; onRestart: () => void }) {
         <button className="btn" data-tone="secondary" onClick={onRestart} type="button">
           Send another message
         </button>
-        {next}
+        {away}
       </div>
     </>
   )

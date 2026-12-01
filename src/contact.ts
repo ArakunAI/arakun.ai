@@ -141,7 +141,7 @@ export const topics = [
   {
     id: 'privacy',
     label: 'Privacy and your data',
-    hint: 'Ask what we hold about you, or ask us to delete it.',
+    hint: 'See, delete or correct what we hold about you, or leave a list.',
     to: { kind: 'email', to: site.privacyEmail },
     platform: false,
     name: true,
@@ -176,6 +176,10 @@ export type TopicId = Topic['id']
 
 /** The topics the form lists to pick from. */
 export const listedTopics = topics.filter((topic) => !('listed' in topic))
+
+/** A topic a link to the contact page may open: one the list shows. */
+export const isListedTopicId = (value: unknown): value is TopicId =>
+  listedTopics.some((topic) => topic.id === value)
 
 export const isTopicId = (value: unknown): value is TopicId =>
   topics.some((topic) => topic.id === value)

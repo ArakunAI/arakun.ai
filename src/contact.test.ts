@@ -7,6 +7,7 @@ import {
   destinationOf,
   detailsOf,
   fallbackAddress,
+  isListedTopicId,
   listedTopics,
   MAX_MESSAGE,
   mailOf,
@@ -356,4 +357,10 @@ test('a data request says when an id it needs is missing', () => {
 test('a data request names no id it does not need', () => {
   const mail = mailOf(parseContact({ ...privacy, kind: 'leave', areas: ['waitlist'] }))
   assert.ok(!mail.text.includes(' id:'), mail.text)
+})
+
+test('a link to the contact page can open only a listed topic', () => {
+  assert.equal(isListedTopicId('privacy'), true)
+  assert.equal(isListedTopicId('docs'), false)
+  assert.equal(isListedTopicId('nope'), false)
 })
