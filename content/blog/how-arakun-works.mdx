@@ -119,10 +119,10 @@ The app talks to that process in JSON-RPC 2.0 over its standard input and output
   ask="Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that. Cover it with tests."
   steps={[
     { verb: "Read", what: "src/server.ts" },
-    { verb: "Edit", what: "src/rateLimit.ts", add: 27 },
+    { verb: "Write", what: "src/rateLimit.ts", add: 27 },
     { verb: "Edit", what: "src/server.ts", add: 2, del: 1 },
-    { verb: "Edit", what: "test/rateLimit.test.ts", add: 32 },
-    { verb: "Run", what: "pnpm test", note: "5 passed" },
+    { verb: "Write", what: "test/rateLimit.test.ts", add: 32 },
+    { verb: "Ran", what: "pnpm test", note: "5 passed" },
   ]}
   caption="Each line is a transcript entry that Thread built from what the agent streamed back."
 />
@@ -176,9 +176,9 @@ Everything Arakun starts inherits `ARAKUN_SOCKET` and the `arakun` shim. When an
   steps={[
     { verb: "Start", what: "pnpm dev" },
     { verb: "Browse", what: "http://localhost:3000" },
-    { verb: "Run", what: "pnpm test", note: "5 passed" },
+    { verb: "Ran", what: "pnpm test", note: "5 passed" },
   ]}
-  notify="finished in env/brave-otter"
+  notify="Done. The dev server is up, and the 21st request gets a 429."
   caption="Start and Browse are the agent running the arakun command. The Dynamic Island says when it is done."
 />
 

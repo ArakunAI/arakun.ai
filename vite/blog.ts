@@ -181,7 +181,7 @@ const asMarkdown: MarkdownRenderers = {
         (step) =>
           `- ${step.verb} \`${step.what}\`${step.add ? ` +${step.add}` : ''}${step.del ? ` −${step.del}` : ''}${step.note ? ` (${step.note})` : ''}`
       ),
-      ...(a.notify ? ['', `${a.agent} ${a.notify}`] : []),
+      ...(a.notify ? ['', `${a.agent} finished: ${a.notify}`] : []),
       ...((a.sessions as MockSession[] | undefined)?.length
         ? [
             '',
