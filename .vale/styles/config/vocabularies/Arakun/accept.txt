@@ -1,5 +1,6 @@
 (?i)https?
 (?i)opencode
+actionlint
 ACUs
 ADEMark
 Affero
@@ -34,6 +35,7 @@ openwindow
 procs
 PTY
 px
+Qlty
 Radeon
 ripgrep
 Ryzen
@@ -50,6 +52,7 @@ VPSs
 Vulkan
 wakeups
 wordmark
+zizmor
 [Aa]rakun(HQ|hq)?
 [Cc]laude
 [Dd]eploy
