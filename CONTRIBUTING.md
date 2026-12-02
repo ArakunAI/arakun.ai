@@ -98,6 +98,24 @@ Some notes:
   the job pushes, and a job only the `permissions:` it uses. If a finding is safe
   where it is, add `# zizmor: ignore[<rule>]` to the line it points at and say why.
 
+### Qlty
+
+[Qlty](https://docs.qlty.sh/cli/quickstart) runs the linters above in one command,
+and a few more: actionlint and zizmor on the workflows, Biome, Vale, ShellCheck,
+TruffleHog for secrets and OSV-Scanner for dependencies with known vulnerabilities. It
+installs each tool at the version in [`.qlty/qlty.toml`](.qlty/qlty.toml). CI doesn't
+run it, so it doesn't replace the checks above.
+
+```sh
+curl https://qlty.sh | bash   # once
+vale sync                     # once, downloads the Vale styles
+qlty check                    # the files you changed
+qlty check --all              # every file
+```
+
+Keep Biome and Vale in `.qlty/qlty.toml` at the versions in `package.json` and
+`.github/workflows/prose.yml`.
+
 ### Git hooks
 
 [`lefthook.yml`](lefthook.yml) runs the typecheck and the lint on commit, and checks
