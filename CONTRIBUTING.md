@@ -100,11 +100,12 @@ Some notes:
 
 ### Qlty
 
-[Qlty](https://docs.qlty.sh/cli/quickstart) runs the linters above in one command,
-and a few more: actionlint and zizmor on the workflows, Biome, Vale, ShellCheck,
+[Qlty](https://docs.qlty.sh/cli/quickstart) runs most of the linters above in one
+command, and a few more: actionlint and zizmor on the workflows, Vale, ShellCheck,
 TruffleHog for secrets and OSV-Scanner for dependencies with known vulnerabilities. It
-installs each tool at the version in [`.qlty/qlty.toml`](.qlty/qlty.toml). CI doesn't
-run it, so it doesn't replace the checks above.
+installs each tool at the version in [`.qlty/qlty.toml`](.qlty/qlty.toml). Qlty Cloud
+runs the same check on every pull request and reports it as `qlty check`. Biome isn't
+in it, so run `pnpm check` as well.
 
 ```sh
 curl https://qlty.sh | bash   # once
@@ -112,8 +113,7 @@ qlty check                    # the files you changed
 qlty check --all              # every file
 ```
 
-Keep Biome and Vale in `.qlty/qlty.toml` at the versions in `package.json` and
-`.github/workflows/prose.yml`.
+Keep Vale in `.qlty/qlty.toml` at the version in `.github/workflows/prose.yml`.
 
 ### Git hooks
 

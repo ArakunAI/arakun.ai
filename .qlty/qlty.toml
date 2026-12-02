@@ -65,13 +65,9 @@ default = true
 name = "actionlint"
 version = "1.7.12"
 
-# The version in package.json, installed from it so that Biome can load the
-# Ultracite preset that biome.jsonc extends.
-[[plugin]]
-name = "biome"
-version = "2.6.9"
-package_file = "package.json"
-package_filters = ["biome", "ultracite"]
+# No Biome: it can't load the Ultracite preset that biome.jsonc extends without
+# the repo's node_modules, which Qlty Cloud doesn't install. `pnpm check` runs
+# it in CI and in the Git hooks.
 
 [[plugin]]
 name = "osv-scanner"

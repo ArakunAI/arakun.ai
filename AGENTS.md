@@ -79,10 +79,11 @@ zizmor .github
 vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
 ```
 
-Then run `qlty check` (see "Qlty" in CONTRIBUTING.md): it runs the linters in one
-command, and also scans for secrets, vulnerable dependencies and shell script bugs. If
-`qlty` isn't on your PATH, look in `~/.qlty/bin/`. Fix what it finds. CI doesn't run it.
-If you update Biome or Vale, change the version in `.qlty/qlty.toml` too.
+Then run `qlty check` (see "Qlty" in CONTRIBUTING.md): it runs most of the linters in
+one command, and also scans for secrets, vulnerable dependencies and shell script bugs.
+If `qlty` isn't on your PATH, look in `~/.qlty/bin/`. Fix what it finds; Qlty Cloud runs
+the same check on every pull request. If you update Vale, change its version in
+`.qlty/qlty.toml` too.
 
 A word Vale doesn't know, such as a product name, goes in
 `.vale/styles/config/vocabularies/Arakun/accept.txt`. Don't turn a rule off to pass.
