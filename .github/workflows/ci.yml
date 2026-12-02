@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      id-token: write # Qlty coverage upload (OIDC)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,8 +45,24 @@ jobs:
       - run: pnpm typecheck
       # Ultracite (Biome): lint and format. `pnpm fix` fixes most of what it finds.
       - run: pnpm check
-      # Node's own test runner: src/*.test.ts.
-      - run: pnpm test
+      # Node's own test runner: src/*.test.ts. Same as `pnpm test`, plus an
+      # LCOV coverage report for Qlty next to the usual spec output.
+      - run: >-
+          pnpm exec node --test --experimental-test-coverage
+          --test-coverage-exclude='src/**/*.test.ts'
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=lcov --test-reporter-destination=lcov.info
+          src/*.test.ts
+
+      # Pull requests from forks get no OIDC token, so they skip the upload.
+      - name: Upload coverage to Qlty
+        if: github.event.pull_request.head.repo.fork != true
+        uses: qltysh/qlty-action/coverage@v2
+        with:
+          oidc: true
+          files: lcov.info
+          strip-prefix: ${{ github.workspace }}
+
       - run: pnpm build
 
       # Bundles the Worker and lists its bindings and assets. No account or
