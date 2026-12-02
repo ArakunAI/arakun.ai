@@ -3956,7 +3956,9 @@ html:has(.sm[data-open='true']) {
   padding-inline: var(--gutter);
 }
 
-/* HlsPlayer: a streamed video, in posts and docs. Nothing loads until the reader presses play. */
+/* HlsPlayer: a streamed video, in posts and docs. Nothing loads until the reader presses play.
+   The frame is the Arakun window at night: black, amber where the reader acts, the raccoon
+   watching while it loads. */
 .hls-player {
   display: flex;
   flex-direction: column;
@@ -3964,12 +3966,25 @@ html:has(.sm[data-open='true']) {
   margin: var(--spacing-8) 0;
 }
 .hls-player-frame {
+  /* The mascot sits on the black frame in both themes, so it keeps its dark-theme colors. */
+  --color-mascot-fur: var(--color-brand-paper);
+  --color-mascot-ink: var(--color-brand-ink);
+  --scrim: color-mix(in srgb, var(--color-media) 78%, transparent);
   position: relative;
   overflow: hidden;
+  color: var(--color-on-media);
+  outline: none;
   background: var(--color-media);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-shot);
+}
+.hls-player-frame[data-full='true'] {
+  border: none;
+  border-radius: 0;
+}
+.hls-player-frame[data-chrome='hidden'] {
+  cursor: none;
 }
 .hls-player-video {
   display: block;
@@ -3978,70 +3993,354 @@ html:has(.sm[data-open='true']) {
   object-fit: contain;
   background: var(--color-media);
 }
-/* The whole frame is the button, over the poster, so the video reads as one before it loads. */
+.hls-player-video::cue {
+  font-family: var(--font-sans);
+  color: var(--color-on-media);
+  background: var(--scrim);
+}
+
+/* Before the video plays, the whole frame is the button, over the poster. */
 .hls-player-start {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-4);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 0;
   font: inherit;
-  color: var(--color-on-media);
-  text-align: center;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in srgb, var(--color-media) 45%, transparent),
-    color-mix(in srgb, var(--color-media) 10%, transparent) 70%
-  );
+  background:
+    linear-gradient(to top, var(--scrim) 12%, transparent 55%),
+    radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--color-media) 30%, transparent),
+      transparent 60%
+    );
   border: none;
 }
 .hls-player-start:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -4px;
+  border-radius: var(--radius-lg);
 }
 .hls-player-start[aria-busy='true'] {
   cursor: progress;
 }
 .hls-player-play {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: var(--spacing-2);
+  width: 76px;
+  height: 76px;
   background: var(--color-accent);
   border-radius: var(--radius-full);
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
-.hls-player-play svg {
-  width: 30px;
-  height: 30px;
-  margin-left: 3px;
+.hls-player-play > svg {
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
   fill: var(--color-on-accent);
 }
-.hls-player-label {
-  padding: var(--spacing-1) var(--spacing-3);
-  font-size: var(--text-md);
+.hls-player-start[aria-busy='true'] .hls-player-play {
+  background: none;
+  box-shadow: none;
+}
+.hls-player-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-self: stretch;
+  padding: var(--spacing-4) var(--spacing-6) var(--spacing-6);
+}
+.hls-player-title {
+  font-size: var(--text-xl);
   font-weight: 600;
-  background: color-mix(in srgb, var(--color-media) 70%, transparent);
-  border-radius: var(--radius-full);
+  line-height: var(--leading-snug);
 }
 .hls-player-note {
-  max-width: 36ch;
-  padding: var(--spacing-1) var(--spacing-3);
-  font-size: var(--text-sm);
-  background: color-mix(in srgb, var(--color-media) 80%, transparent);
-  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  color: color-mix(in srgb, var(--color-on-media) 72%, transparent);
 }
+[data-state='failed'] .hls-player-note {
+  color: var(--color-accent);
+}
+
+/* The raccoon in an amber ring: loading before the first frame, and buffering after. */
+.hls-watcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  background: var(--scrim);
+  border-radius: var(--radius-full);
+}
+.hls-watcher::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border: 2px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+  border-top-color: var(--color-accent);
+  border-radius: inherit;
+}
+.hls-watcher .rk {
+  width: 46px;
+}
+.hls-player-frame > .hls-watcher {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+/* The controls, over a scrim at the foot of the video. */
+.hls-controls {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--spacing-12) var(--spacing-4) var(--spacing-2);
+  background: linear-gradient(to top, var(--scrim), transparent);
+}
+[data-chrome='hidden'] .hls-controls {
+  pointer-events: none;
+  opacity: 0;
+}
+.hls-player-frame:has(:focus-visible) .hls-controls {
+  pointer-events: auto;
+  opacity: 1;
+}
+.hls-bar {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+}
+.hls-bar-gap {
+  flex: 1;
+}
+.hls-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--spacing-2);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  opacity: 0.86;
+}
+.hls-button:hover {
+  background: color-mix(in srgb, var(--color-on-media) 12%, transparent);
+  opacity: 1;
+}
+.hls-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+  opacity: 1;
+}
+.hls-button[aria-pressed='true'] {
+  color: var(--color-accent);
+  opacity: 1;
+}
+.hls-button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentcolor;
+}
+.hls-speed {
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+.hls-time {
+  padding: 0 var(--spacing-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hls-time-total {
+  color: color-mix(in srgb, var(--color-on-media) 60%, transparent);
+}
+
+/* Shared by the seek and volume sliders: the native range stays for keys and screen readers,
+   drawn over by the track so it looks the same in every browser. */
+.hls-scrub-range,
+.hls-volume-range {
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: none;
+}
+.hls-scrub-range::-webkit-slider-thumb,
+.hls-volume-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.hls-scrub-range::-moz-range-thumb,
+.hls-volume-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.hls-scrub-range:focus-visible,
+.hls-volume-range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-full);
+}
+
+.hls-scrub {
+  position: relative;
+  height: 20px;
+  margin: 0 var(--spacing-2);
+}
+.hls-scrub-track {
+  position: absolute;
+  inset: 8px 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-on-media) 22%, transparent);
+  border-radius: var(--radius-full);
+}
+.hls-scrub-buffered,
+.hls-scrub-played {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+.hls-scrub-buffered {
+  background: color-mix(in srgb, var(--color-on-media) 30%, transparent);
+  transform: scaleX(var(--buffered));
+}
+.hls-scrub-played {
+  background: var(--color-accent);
+  transform: scaleX(var(--played));
+}
+.hls-scrub-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The thumb shows up only while the reader reaches for the bar. */
+.hls-scrub-range::-webkit-slider-thumb {
+  transform: scale(0);
+}
+.hls-scrub-range::-moz-range-thumb {
+  transform: scale(0);
+}
+.hls-scrub:hover .hls-scrub-range::-webkit-slider-thumb,
+.hls-scrub-range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1);
+}
+.hls-scrub:hover .hls-scrub-range::-moz-range-thumb,
+.hls-scrub-range:focus-visible::-moz-range-thumb {
+  transform: scale(1);
+}
+.hls-scrub:hover .hls-scrub-track {
+  inset: 7px 0;
+}
+.hls-scrub-tip {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--hover) * 100%);
+  padding: 2px var(--spacing-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-accent);
+  pointer-events: none;
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+  translate: -50% -4px;
+}
+
+.hls-volume {
+  display: flex;
+  align-items: center;
+}
+.hls-volume-range {
+  --level: 1;
+  width: 0;
+  height: 20px;
+  opacity: 0;
+}
+.hls-volume-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-on-media) calc(var(--level) * 100%),
+    color-mix(in srgb, var(--color-on-media) 22%, transparent) 0
+  );
+  border-radius: var(--radius-full);
+}
+.hls-volume-range::-webkit-slider-thumb {
+  margin-top: -5px;
+}
+.hls-volume-range::-moz-range-track {
+  height: 4px;
+  background: color-mix(in srgb, var(--color-on-media) 22%, transparent);
+  border-radius: var(--radius-full);
+}
+.hls-volume-range::-moz-range-progress {
+  height: 4px;
+  background: var(--color-on-media);
+  border-radius: var(--radius-full);
+}
+.hls-volume:hover .hls-volume-range,
+.hls-volume:focus-within .hls-volume-range {
+  width: 72px;
+  margin: 0 var(--spacing-2) 0 var(--spacing-1);
+  opacity: 1;
+}
+
 .hls-player figcaption {
   font-size: var(--text-md);
   color: var(--color-text-faint);
   text-align: center;
 }
+
+/* Phones set the volume with their buttons, and a narrow bar needs the room. */
+@media (hover: none) {
+  .hls-volume-range {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .hls-player-meta {
+    padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
+  }
+  .hls-player-title {
+    font-size: var(--text-lg);
+  }
+  .hls-player-play,
+  .hls-watcher {
+    width: 60px;
+    height: 60px;
+  }
+  .hls-controls {
+    padding-inline: var(--spacing-1);
+  }
+  .hls-time-total,
+  .hls-pip {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hls-player-play {
     transition:
@@ -4053,8 +4352,41 @@ html:has(.sm[data-open='true']) {
     box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-accent) 14%, transparent);
     transform: scale(1.08);
   }
-  .hls-player-start[aria-busy='true'] .hls-player-play {
-    animation: play-pulse 1.2s var(--ease) infinite;
+  .hls-controls {
+    transition: opacity 0.3s var(--ease);
+  }
+  .hls-scrub-track {
+    transition: inset 0.15s var(--ease);
+  }
+  .hls-scrub-played {
+    transition: transform 0.25s linear;
+  }
+  .hls-scrub-range::-webkit-slider-thumb {
+    transition: transform 0.15s var(--spring);
+  }
+  .hls-volume-range {
+    transition:
+      width 0.2s var(--ease),
+      opacity 0.2s var(--ease),
+      margin 0.2s var(--ease);
+  }
+  .hls-watcher::before {
+    animation: hls-spin 0.9s linear infinite;
+  }
+  /* Buffering shows only if it lasts, so a quick stall doesn't flash the raccoon. */
+  .hls-player-frame > .hls-watcher {
+    animation: hls-appear 0.2s var(--ease) 0.35s both;
+  }
+}
+@keyframes hls-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes hls-appear {
+  from {
+    opacity: 0;
+    scale: 0.9;
   }
 }
 
