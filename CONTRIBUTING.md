@@ -108,7 +108,6 @@ run it, so it doesn't replace the checks above.
 
 ```sh
 curl https://qlty.sh | bash   # once
-vale sync                     # once, downloads the Vale styles
 qlty check                    # the files you changed
 qlty check --all              # every file
 ```

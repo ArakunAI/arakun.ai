@@ -105,3 +105,18 @@ file_patterns = [".github/workflows/ci.yml"]
 [[exclude]]
 plugins = ["vale"]
 file_patterns = ["agents/**", "live/**", ".github/**"]
+
+# Download the Vale styles first, so a fresh checkout (such as Qlty Cloud's)
+# needs no `vale sync` by hand.
+[plugins.definitions.vale.drivers.lint]
+prepare_script = "vale sync"
+script = "vale --output=line ${target}"
+success_codes = [0, 1]
+output = "stdout"
+output_format = "regex"
+output_regex = "((?P<path>.*):(?P<line>\\d+):(?P<col>\\d+):(?P<code>[^:]+):(?P<message>.+))"
+cache_results = true
+batch = true
+output_category = "style"
+suggested = "config"
+output_missing = "parse"
