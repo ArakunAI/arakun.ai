@@ -65,7 +65,8 @@ function Privacy() {
             </ul>
             <p>
               Cloudflare runs the site. It sees each request, including your IP address, to deliver
-              the page and keep the site safe from abuse.
+              the page and keep the site safe from abuse. Videos on the blog and in the docs come
+              from Cloudflare Stream, so Cloudflare sees those requests too.
             </p>
           </Section>
 

@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { lazy, Suspense, useRef, useState } from 'react'
 import type * as Figures from '#/components/blog-figures'
+import { HlsPlayer } from '#/components/hls-player'
 import type { RevealHooks } from '#/components/use-reveal'
 import { order, useReveal } from '#/components/use-reveal'
 import { site } from '#/site'
@@ -700,6 +701,7 @@ export const mdxComponents: MDXComponents = {
   DataTable,
   Figure,
   Flow,
+  HlsPlayer,
   Layers,
   Release,
   Stat,

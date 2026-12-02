@@ -44,6 +44,9 @@
   --app-white: #ffffff;
   --app-black: #000000;
   --color-draft: #9198a1;
+  /* A video frame keeps its own colors in both themes, so what sits on it does too. */
+  --color-media: #000000;
+  --color-on-media: #ffffff;
 
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -3953,6 +3956,108 @@ html:has(.sm[data-open='true']) {
   padding-inline: var(--gutter);
 }
 
+/* HlsPlayer: a streamed video, in posts and docs. Nothing loads until the reader presses play. */
+.hls-player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin: var(--spacing-8) 0;
+}
+.hls-player-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-media);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.hls-player-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-media);
+}
+/* The whole frame is the button, over the poster, so the video reads as one before it loads. */
+.hls-player-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-4);
+  font: inherit;
+  color: var(--color-on-media);
+  text-align: center;
+  cursor: pointer;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--color-media) 45%, transparent),
+    color-mix(in srgb, var(--color-media) 10%, transparent) 70%
+  );
+  border: none;
+}
+.hls-player-start:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+.hls-player-start[aria-busy='true'] {
+  cursor: progress;
+}
+.hls-player-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--spacing-2);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+.hls-player-play svg {
+  width: 30px;
+  height: 30px;
+  margin-left: 3px;
+  fill: var(--color-on-accent);
+}
+.hls-player-label {
+  padding: var(--spacing-1) var(--spacing-3);
+  font-size: var(--text-md);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-media) 70%, transparent);
+  border-radius: var(--radius-full);
+}
+.hls-player-note {
+  max-width: 36ch;
+  padding: var(--spacing-1) var(--spacing-3);
+  font-size: var(--text-sm);
+  background: color-mix(in srgb, var(--color-media) 80%, transparent);
+  border-radius: var(--radius-md);
+}
+.hls-player figcaption {
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hls-player-play {
+    transition:
+      transform 0.25s var(--spring),
+      box-shadow 0.25s var(--ease);
+  }
+  .hls-player-start:hover .hls-player-play,
+  .hls-player-start:focus-visible .hls-player-play {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-accent) 14%, transparent);
+    transform: scale(1.08);
+  }
+  .hls-player-start[aria-busy='true'] .hls-player-play {
+    animation: play-pulse 1.2s var(--ease) infinite;
+  }
+}
+
 /* XPost: a post on X that loads X's player only when the reader asks */
 .x-post {
   margin: var(--spacing-8) 0;
@@ -4105,10 +4210,10 @@ html:has(.sm[data-open='true']) {
     transform: scale(1.08);
   }
   .x-post-stage[aria-busy='true'] .x-post-play {
-    animation: x-post-pulse 1.2s var(--ease) infinite;
+    animation: play-pulse 1.2s var(--ease) infinite;
   }
 }
-@keyframes x-post-pulse {
+@keyframes play-pulse {
   50% {
     box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-accent) 6%, transparent);
   }

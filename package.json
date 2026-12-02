@@ -24,6 +24,7 @@
     "@rivi-software/posthog-tanstack-start": "^2.0.0",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",
+    "hls.js": "^1.7.4",
     "motion": "^14.14.0",
     "posthog-js": "^1.456.4",
     "posthog-node": "^6.2.3",

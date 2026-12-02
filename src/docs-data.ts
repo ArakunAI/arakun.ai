@@ -36,8 +36,22 @@ export const docsComponents = [
 ] as const
 export type DocsComponent = (typeof docsComponents)[number]
 
-/** The HTML a page may write as JSX, such as the docs home's layout. */
-export const docsElements = ['a', 'br', 'div', 'h1', 'img', 'kbd', 'p', 'span', 'strong'] as const
+/**
+ * The HTML a page may write as JSX, such as the docs home's layout. A `<video>` whose `src`
+ * is an HLS manifest plays in the site's player; Mintlify plays it as a plain video.
+ */
+export const docsElements = [
+  'a',
+  'br',
+  'div',
+  'h1',
+  'img',
+  'kbd',
+  'p',
+  'span',
+  'strong',
+  'video',
+] as const
 
 /**
  * What each `{{variable}}` in docs/docs.json must say. They are the site's own facts,
