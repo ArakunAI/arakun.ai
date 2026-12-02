@@ -225,6 +225,7 @@ const asMarkdown: MarkdownRenderers = {
       '',
       ...(a.rows as LayerRow[]).map((row) => `- ${row.label}: ${row.items.join(', ')}`),
     ].join('\n'),
+  HlsPlayer: (a) => `[Video: ${a.title}](${a.src})${a.caption ? `\n\n*${a.caption}*` : ''}`,
   Release: (a) => `[${site.name} ${a.version}](${site.releasesUrl}/tag/${a.version})`,
   Stat: (a) => `- **${a.value}** ${a.label}${a.note ? ` (${a.note})` : ''}`,
   StatGrid: (_a, children) => children.replaceAll('\n\n', '\n'),

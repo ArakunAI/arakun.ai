@@ -17,6 +17,10 @@ Use only these components:
   ` ```sh macOS and Linux `
 - `<Frame>` around images, `<ParamField path="…" type="…" required>` for a flag or
   option, and `<kbd>` for a key
+- `<video src="https://…/video.m3u8" title="…" />` for a video, such as one on
+  Cloudflare Stream. Give it a `title` that says what it shows. The website plays it in
+  its own player and uses only `src`, `title` and `poster`, so don't rely on `autoPlay`,
+  `loop` or a theme `className` for it.
 
 Don't use any other component, such as `<Info>`, `<CardGroup>`, `<Expandable>`,
 `<ResponseField>`, `<Tooltip>` or `<Update>`. Leave a blank line inside a component

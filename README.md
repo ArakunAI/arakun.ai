@@ -53,7 +53,9 @@ preview on its own domain. So a page must work for both. See
 - **Components:** `<Note>`, `<Tip>`, `<Warning>`, `<Danger>`, `<Check>`, `<Steps>` with
   `<Step title="…">`, `<Tabs>` with `<Tab title="…">`, `<Columns>` with `<Card>`,
   `<AccordionGroup>` with `<Accordion>`, `<CodeGroup>`, `<Frame>`, `<ParamField>` and
-  `<kbd>`. The build fails on any other. To add one, build it in
+  `<kbd>`. The build fails on any other. For a video, write
+  `<video src="https://…/video.m3u8" title="…" />`: Mintlify plays it as a plain video, and
+  this site plays it in `HlsPlayer`, which streams in every browser. To add one, build it in
   `src/components/docs-mdx.tsx`, then list it in `docsComponents` (`src/docs-data.ts`)
   and in `docs/.mintlify/AGENTS.md`, which Mintlify's agent reads. Leave a blank line
   inside a component around Markdown.
@@ -105,7 +107,7 @@ Text in Markdown. `##` headings become the "On this page" list.
 ```
 
 - **Authors and categories** live in `src/blog-data.ts`. Add an author there (name, role, a short bio, links and a square avatar under `public/blog/authors/`) before you name them in a post. The build fails on an author or category id it does not know.
-- **Components** work without an import: `BarChart`, `Callout`, `StatGrid` with `Stat`, `Figure`, `DataTable`, `Release` and `XPost` (a post on X, such as a video, that loads X's player only when the reader presses its button). `src/components/blog-mdx.tsx` documents each one. Put a post's images under `public/blog/<slug>/`.
+- **Components** work without an import: `BarChart`, `Callout`, `StatGrid` with `Stat`, `Figure`, `DataTable`, `Release`, `HlsPlayer` (a video with sound, streamed from an `.m3u8` manifest such as Cloudflare Stream's, that streams nothing until the reader presses play; a Cloudflare Stream video gets its poster from Stream) and `XPost` (a post on X, such as a video, that loads X's player only when the reader presses its button). `src/components/blog-mdx.tsx` documents each one. Put a post's images under `public/blog/<slug>/`.
 - **Showing the app:** `AppMock` plays one session in a small Arakun window, `Terminal` types commands and prints their output, `BeforeAfter` compares two images with a slider, `Tabs` holds one code block per tab, and `Video` plays a short silent clip while it is on screen. A `Figure` opens full size when clicked. Use `AppMock` before `Video`, and show only what the app really does. `src/components/blog-figures.tsx` documents each one.
 - **Cover:** `cover` names an entry in `src/covers.ts`. Each entry is a template (`bars`, `layers`, `consent` or `player`) and the data it draws. The build draws it twice: the dark link preview card (`vite/og-art.ts`) and the cover under the title and in the blog lists (`src/components/blog-covers.tsx`), which follows the theme and animates once. For a new post, add an entry with an existing template and your own data. If none fits, add a template: its type in `src/covers.ts`, then a drawing in both files, with the same sizes. A post without a cover shows the raccoon.
 - **Width:** the text runs in a column about 680px wide. A `Figure` with `breakout="wide"` runs up to about 1080px, and `breakout="full"` reaches the window's edges.

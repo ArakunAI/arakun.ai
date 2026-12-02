@@ -21,6 +21,8 @@ import {
   useState,
 } from 'react'
 import type { DocsComponent } from '#/docs-data'
+import { isHlsManifest } from '#/hls'
+import { HlsPlayer } from './hls-player'
 import { SiteLink } from './site-link'
 
 /**
@@ -370,6 +372,18 @@ function ParamField({
   )
 }
 
+/**
+ * A page writes a stream as `<video src="https://…/video.m3u8" title="…" />`, which Mintlify
+ * understands. Here it gets the site's player, which plays HLS in every browser.
+ */
+function Video({ src = '', title, poster, ...props }: ComponentProps<'video'>) {
+  return isHlsManifest(src) ? (
+    <HlsPlayer poster={poster} src={src} title={title ?? 'Video'} />
+  ) : (
+    <video poster={poster} src={src} title={title} {...props} />
+  )
+}
+
 function Table(props: ComponentProps<'table'>) {
   return (
     <div className="dx-table">
@@ -420,5 +434,7 @@ export const docsMdxComponents: MDXComponents = {
   h3: anchored('h3'),
   pre: Pre,
   table: Table,
+  // vite/docs.ts renames a page's <video> to this.
+  Video,
   ...components,
 }

@@ -137,6 +137,18 @@ function addSrcSet(attributes: JsxAttributes) {
   }
 }
 
+/** Gives a page's HTML what the site adds to it: smaller copies of a screenshot, the video player. */
+function adaptElement(node: { attributes: JsxAttributes; name: string | null }) {
+  if (node.name === 'img') {
+    addSrcSet(node.attributes)
+  }
+  // MDX swaps components only for Markdown, never for HTML written as JSX, so the
+  // site's player has to take over a <video> here.
+  if (node.name === 'video') {
+    node.name = 'Video'
+  }
+}
+
 /** Fails on a component this site doesn't render, and turns a Card's icon name into its SVG. */
 function remarkDocsComponents() {
   return (tree: Root, vfile: { path?: string }) => {
@@ -159,9 +171,7 @@ function remarkDocsComponents() {
           attr.value = icon(attr.value, file)
         }
       }
-      if (node.name === 'img') {
-        addSrcSet(node.attributes)
-      }
+      adaptElement(node)
     })
   }
 }
@@ -205,6 +215,7 @@ const docsMarkdown: MarkdownRenderers = {
   p: inline,
   span: inline,
   strong: (_a, children) => `**${children}**`,
+  video: (a) => `[Video: ${a.title ?? a.src}](${a.src})`,
 }
 
 /** A page as Markdown: its title and description, then its body, with links on arakun.dev. */
