@@ -56,11 +56,12 @@ export const site = {
   /** Each founder's own address, for the team on the about page and the contact form. */
   teamEmails: { 'karlo-aldrete': 'karlo@arakun.dev', 'rik-visser': 'rik@arakun.dev' },
   /**
-   * Who runs the site, for the privacy page. Provisional: CoderLabs runs it until Arakun
-   * has an organization of its own. Then change this, and sign a new PostHog DPA in its name.
+   * Who runs the site, for the privacy page and the footer of every email we send. Arakun
+   * is our trade name. The PostHog email templates repeat this name and address: change
+   * them with it.
    */
   operator: {
-    name: 'CoderLabs, Inc.',
+    name: 'Arakun',
     address: '131 Continental Dr, Suite 305, Newark, DE 19713, USA',
   },
   downloads: {
@@ -121,7 +122,7 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-12-01',
+    updated: '2026-12-02',
     label: 'Privacy',
     tab: 'Privacy: what arakun.dev and the app collect · Arakun',
     title: 'Privacy',
