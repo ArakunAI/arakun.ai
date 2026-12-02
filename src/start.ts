@@ -8,6 +8,7 @@ import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
 import { site } from '#/site'
 
 const DOCS_HOST = 'docs.arakun.dev'
+const WWW_HOST = 'www.arakun.dev'
 const MD_SUFFIX = /\.md$/u
 
 function hasVaryToken(header: string | null, token: string): boolean {
@@ -65,9 +66,21 @@ const docsHostRedirect = createMiddleware().server(({ next, request }) => {
   })
 })
 
+/** One address for every page, so links, caches and search engines don't split in two. */
+const wwwHostRedirect = createMiddleware().server(({ next, request }) => {
+  const url = new URL(request.url)
+  if (url.hostname !== WWW_HOST) {
+    return next()
+  }
+  return new Response(null, {
+    status: 301,
+    headers: { location: `${site.url}${url.pathname}${url.search}` },
+  })
+})
+
 // Server functions and server routes turn a thrown error into a response before the
 // Worker sees it, so these report it to PostHog. No cookie is set on the server.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [docsHostRedirect, posthogRequestErrors, markdownForAgents],
+  requestMiddleware: [wwwHostRedirect, docsHostRedirect, posthogRequestErrors, markdownForAgents],
   functionMiddleware: [posthogFunctionErrors],
 }))
