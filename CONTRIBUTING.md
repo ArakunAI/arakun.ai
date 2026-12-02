@@ -179,7 +179,7 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
 - **Answer every Greptile comment.** Fix it and push, or reply with the reason you won't.
   Greptile reviews each push. Don't resolve its comments yourself: if you do, a workflow
   dismisses its approval and asks a person. To have it review again, comment
-  `@greptileai review`. Its review rules are in [.greptile/](.greptile/config.json);
+  `@greptileai review`. Its review rules are in [`.greptile/`](.greptile/config.json);
   Greptile reads the approval rules there from `main`, so a change to those takes effect
   once merged. If you change a rule in this guide, check the rules there too.
 - **Keep the branch up to date** with `main`, and make sure CI passes before you ask for
