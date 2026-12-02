@@ -53,12 +53,11 @@ Every commit message and pull request title follows
   accounts, tokens, email addresses or home-directory paths in them.
 - Always open a pull request as a draft: `gh pr create --draft --body-file -`. Run the
   checks below, wait for CI to pass, then mark it ready with `gh pr ready`. Marking it
-  ready starts the review by cubic, the review bot; a workflow then asks a maintainer to
-  review unless cubic approved. Merging is a person's job, not yours.
-- Answer every cubic comment: fix it and push, or reply with the reason. Never resolve
-  its threads yourself; that dismisses its approval. cubic may push its own fixes to
-  your branch, so pull before you push. If you change a rule here or in CONTRIBUTING.md,
-  check the rules in `cubic.yaml` too.
+  ready starts the review by Greptile, the review bot; a workflow then asks a maintainer
+  to review unless Greptile approved. Merging is a person's job, not yours.
+- Answer every Greptile comment: fix it and push, or reply with the reason. Never
+  resolve its threads yourself; that dismisses its approval. If you change a rule here
+  or in CONTRIBUTING.md, check the rules in `.greptile/config.json` too.
 
 ## Before you commit
 

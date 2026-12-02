@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "description": "The rules every change follows: commits, pull requests, checks and code conventions."
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "description": "The full contributor guide. It wins when it and AGENTS.md disagree."
+    },
+    {
+      "path": "src/site.ts",
+      "description": "The one source of the version, release date, license and every download and GitHub link.",
+      "scope": ["src/**", "content/**", "docs/**"]
+    },
+    {
+      "path": "src/styles.css",
+      "description": "The CSS variables for colors, fonts, text sizes and radii, and both themes.",
+      "scope": ["src/**/*.css", "src/**/*.tsx", "docs/style.css"]
+    }
+  ]
+}

@@ -58,4 +58,5 @@ wordmark
 [Nn]ightlies
 [Ll]ucide
 [Cc]ubic
+Greptile
 waitlist

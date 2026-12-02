@@ -1,0 +1,109 @@
+{
+  "strictness": 2,
+  "effort": "auto",
+  "autoReview": ["open", "push", "rebase"],
+  "statusCheck": true,
+  "shouldUpdateDescription": false,
+  "fixWithAI": true,
+  "ignorePatterns": "pnpm-lock.yaml\nsrc/routeTree.gen.ts\nworker-configuration.d.ts\n**/*.png\n**/*.jpg\n**/*.jpeg\n**/*.webp\n**/*.gif\n**/*.ico\n**/*.woff2",
+  "summarySection": { "included": true, "collapsible": true, "defaultOpen": false },
+  "issuesTableSection": { "included": true },
+  "confidenceScoreSection": { "included": true },
+  "sequenceDiagramSection": { "included": false },
+  "autoApprove": {
+    "enabled": true,
+    "riskCeiling": "high",
+    "filters": {
+      "includeAuthors": ["KarloAldrete", "rikvisser-dev", "daniektj"],
+      "excludePaths": [
+        ".github/**",
+        ".greptile/**",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "lefthook.yml",
+        "tools/**",
+        "wrangler.jsonc",
+        "src/start.ts",
+        "src/releases.ts",
+        "src/download-counts.ts",
+        "src/download-links.ts",
+        "src/installer.ts",
+        "src/docs-search.ts",
+        "src/contact-delivery.ts",
+        "src/routes/dl.*",
+        "src/routes/install*",
+        "src/routes/vote.admin.tsx"
+      ],
+      "disabledLabels": ["do-not-merge"],
+      "ignoreKeywords": "WIP"
+    }
+  },
+  "instructions": "This is the website at arakun.dev: TanStack Start on Cloudflare Workers, managed with pnpm. There is no database and no user account. It serves pages, the docs (Mintlify MDX from `docs/`), the changelog, downloads and install scripts, and a few forms (contact, beta, waitlist, vote).\nWrite in English, in plain, short sentences. Say what breaks and why, then the fix. No praise, no filler, no emoji.\nComment only when the change is wrong: a bug, a broken page or link, a security or privacy problem, a leaked secret, a broken build, or a broken rule from AGENTS.md or the rules here. Leave out style, naming, wording, comment polish, small refactors, extra tests \"for completeness\", unlikely edge cases and \"consider\" suggestions. If you are not sure something is a real problem, leave it out. Do not repeat a point you made on an earlier commit.\nCI runs the typecheck, Biome (`pnpm check`), the unit tests, the build, `wrangler deploy --dry-run`, Vale, zizmor, CodeQL and the Conventional Commits title check; do not repeat what they catch.\nRisk for auto-approval: changes to text, docs, styles, images and dependency updates that pass CI are low risk. Changes to wrangler.jsonc, src/site.ts, src/releases.ts or the Worker entry are medium risk. Changes that could break every page or every download link, or that change how the Worker handles requests or secrets, are high risk. A change that could expose a secret, or serve a download link outside github.com/ArakunHQ, is critical risk.",
+  "rules": [
+    {
+      "id": "secrets-and-worker",
+      "severity": "high",
+      "scope": ["src/**/*.ts", "src/**/*.tsx", "wrangler.jsonc", "vite.config.ts", "vite/**"],
+      "rule": "The Worker's secrets are GITHUB_TOKEN, MINTLIFY_ASSISTANT_KEY and LINEAR_API_KEY. They are Wrangler secrets (`wrangler secret put`); `.dev.vars` is ignored by git. Flag a secret or a token-like string written into the code, `wrangler.jsonc` or a test, a secret that reaches a response, a page, a log, an error message, a URL or the client bundle, and a server function whose code a browser could load. The `vars` in `wrangler.jsonc` are public on purpose (the PostHog project and support tokens, the Linear team ID); a new var must be public too.\nRoutes anyone can call that spend money or file something (docs search and ask, the contact form) must keep their rate limit (`ratelimits` in `wrangler.jsonc`). Every form (contact, beta, waitlist, vote) validates each field on the server. Flag a change that drops either.\nA change to `wrangler.jsonc` needs `worker-configuration.d.ts` regenerated with `pnpm cf-typegen` in the same pull request."
+    },
+    {
+      "id": "downloads-and-install-scripts",
+      "severity": "high",
+      "scope": [
+        "src/site.ts",
+        "src/download-links.ts",
+        "src/download-counts.ts",
+        "src/releases.ts",
+        "src/installer.ts",
+        "src/routes/dl.*",
+        "src/routes/install*"
+      ],
+      "rule": "Every download, install script and release link must point at github.com/ArakunHQ (release assets) or arakun.dev. Flag any other host, a link built from request input without a check, and a redirect a visitor could aim elsewhere.\nThe install scripts run on visitors' machines, often with sudo. Check quoting, `set -eu` (or `$ErrorActionPreference = 'Stop'` in PowerShell), that the shell and PowerShell scripts do the same thing, and that they only fetch from the hosts above.\nA failed call to GitHub must not break every page: release data needs a fallback or a clear error."
+    },
+    {
+      "id": "facts-from-site-ts",
+      "severity": "medium",
+      "scope": ["src/**/*.tsx", "src/**/*.ts", "content/**", "docs/**"],
+      "rule": "The version, release date, license and every download and GitHub link come from `src/site.ts`. Flag a version number, release date or such a URL written into a page, a component or a blog post.\nIn `docs/`, facts are written as `{{version}}`, `{{installUrl}}` and the like, from `variables` in `docs/docs.json`, and each must match `docsVariables` in `src/docs-data.ts`. Flag a change to one side without the other. Mintlify doesn't fill them in inside a link's URL, so those URLs are written out."
+    },
+    {
+      "id": "styles-and-themes",
+      "severity": "medium",
+      "scope": ["src/**/*.css", "src/**/*.tsx", "docs/style.css"],
+      "rule": "Styles use the CSS variables in `src/styles.css` for colors, fonts, text sizes and radii. Flag a hand-written color, font, text size or radius where a variable exists.\nDark is the default theme; light is `data-theme=\"light\"` on `<html>`. Flag a new color that is set for one theme only, or text that would lose contrast in the other.\nMotion must respect `prefers-reduced-motion`."
+    },
+    {
+      "id": "docs-pages",
+      "severity": "medium",
+      "scope": ["docs/**"],
+      "rule": "Docs are Mintlify-format MDX, rendered by this site at `/docs` and by Mintlify. A page needs a `title` and a `description` and must be listed in `docs/docs.json`. Links to other pages are written as `/<slug>`.\nOnly these components exist: `<Note>`, `<Tip>`, `<Warning>`, `<Danger>`, `<Check>`, `<Steps>` with `<Step title=\"…\">`, `<Tabs>` with `<Tab title=\"…\">`, `<Columns>` with `<Card>`, `<AccordionGroup>` with `<Accordion>`, `<CodeGroup>`, `<Frame>`, `<ParamField>` and `<kbd>`. A new one must be built in `src/components/docs-mdx.tsx` and listed in `docsComponents` (`src/docs-data.ts`) and in `docs/.mintlify/AGENTS.md`.\nThe docs follow the README of ArakunHQ/arakun. Flag a command, flag, shortcut or path in the text that the page itself contradicts. Do not comment on wording or Markdown formatting."
+    },
+    {
+      "id": "workflows",
+      "severity": "high",
+      "scope": [".github/**"],
+      "rule": "Check permissions are as narrow as the job needs, every action is pinned to a full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`), never a tag or branch, and untrusted input (pull request titles, branch names, comments) reaches a shell only through `env:`.\n`reviewers.yml` and `human-approval.yml` run with a write token on pull requests from forks; they must never check out or run the pull request's code. `reviewers.yml` starts on Greptile's \"Greptile Review\" check run (app `greptile-apps`) and reads greptile-apps[bot]'s reviews; a change to that name or login there must match Greptile. The TEAM list must be the same in `reviewers.yml`, `human-approval.yml`, `preview.yml` and `includeAuthors` under `autoApprove` in `.greptile/config.json`.\nThe main ruleset requires the \"Human approval\" status and the CI checks; renaming those jobs or that status blocks every merge."
+    },
+    {
+      "id": "contributor-rules-in-step",
+      "severity": "medium",
+      "scope": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        ".github/pull_request_template.md",
+        ".greptile/**",
+        "lefthook.yml"
+      ],
+      "rule": "AGENTS.md repeats CONTRIBUTING.md's rules for agents, and CONTRIBUTING.md wins when they disagree. Flag a diff that changes a rule, command or check in one of them while the other still says the old thing. `.greptile/config.json` and the pull request template quote these rules too.\nlefthook.yml hooks run the same commands as CONTRIBUTING.md under \"Checks\".\nFlag a change to `.greptile/config.json` that loosens the approval rules: `autoApprove` turned on for more authors, a higher `riskCeiling`, fewer `excludePaths`, or `disabledLabels` or `ignoreKeywords` removed. Flag a change that stops Greptile reviewing a ready pull request (`autoReview` without `open`, or `statusCheck` off): the Reviewers workflow needs its check run on every ready pull request."
+    },
+    {
+      "id": "dependencies",
+      "severity": "medium",
+      "scope": ["package.json", "pnpm-workspace.yaml"],
+      "rule": "Keep dependencies few. Each must run on Cloudflare Workers when it reaches the Worker, and GPL, LGPL and AGPL packages can't be used. A changed `package.json` needs `pnpm-lock.yaml` in the same pull request."
+    }
+  ]
+}

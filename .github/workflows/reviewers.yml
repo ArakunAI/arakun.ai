@@ -1,24 +1,25 @@
 name: Reviewers
 
-# Requests reviewers once cubic, the review bot, has finished reviewing a pull
+# Requests reviewers once Greptile, the review bot, has finished reviewing a pull
 # request and has not approved it. A similar workflow runs in
-# ArakunHQ/arakun; keep the shared parts in step. A cubic approval is enough
+# ArakunHQ/arakun; keep the shared parts in step. A Greptile approval is enough
 # to merge a change from the team, so nobody is asked then, unless a review
 # thread is still open: an open thread is a finding nobody dealt with, so a
-# person resolves it and approves. cubic's approval is dismissed then, and
+# person resolves it and approves. Greptile's approval is dismissed then, and
 # when the author resolved one of its threads, so an author can't clear its
 # findings to get approved. Nothing runs this again when a thread is
 # resolved, which is why an open thread dismisses it too. It replaces
 # CODEOWNERS, which asked everyone on every pull request, drafts included.
 #
-# cubic may not approve a pull request from outside the team: this workflow
-# dismisses such an approval and asks a person. cubic.yaml tells cubic not to
-# approve external contributors too, but that is cubic's idea of who is
-# outside; the rule that counts lives here, with the TEAM list. The dismissal
+# Greptile may not approve a pull request from outside the team: this workflow
+# dismisses such an approval and asks a person. .greptile/config.json lets
+# Greptile approve only the TEAM's pull requests too, but it reads that from
+# the base branch and a mistake there is easy to miss; the rule that counts
+# lives here, with the TEAM list. The dismissal
 # comes after the approval, so it can't stop a merge in between. For an
 # outside pull request the "Human approval" commit status does;
 # human-approval.yml sets it. For a team pull request whose author resolved
-# cubic's threads, nothing covers those minutes.
+# Greptile's threads, nothing covers those minutes.
 #
 # A pull request from the team goes to Karlo, or to Rik if Karlo wrote it. A
 # pull request from outside the team goes to whichever of Karlo and Rik has
@@ -27,22 +28,21 @@ name: Reviewers
 # asked again, so a push doesn't notify everyone again.
 #
 # When it runs:
-# - check_run: cubic's "cubic · AI code reviewer" check run on the head
-#   commit completed, so its review is done. cubic completes it also when it
-#   reviewed nothing: a merge commit, or a review it cancelled.
+# - check_run: Greptile's "Greptile Review" check run on the head commit
+#   completed, so its review is done.
 # - workflow_run: the "Review submitted" workflow ran, so a review was
-#   submitted or dismissed. This catches an approval cubic gives after its
+#   submitted or dismissed. This catches an approval Greptile gives after its
 #   check run, and the approval of an outside pull request. Reviews this
 #   workflow dismisses don't start it again: GitHub starts no workflow for
 #   events of its own token.
-# - pull_request_target ready_for_review: a draft went ready. cubic skips
-#   drafts (check_drafts in cubic.yaml), so it usually starts its review now
+# - pull_request_target ready_for_review: a draft went ready. Greptile skips
+#   drafts by default, so it usually starts its review now
 #   and its check run starts this workflow when it is done. This event covers
 #   a review that finished while the pull request was a draft (one asked for
 #   by hand), which this workflow skipped then.
-# - workflow_dispatch: by hand, for a pull request cubic never reviewed.
-#   It doesn't wait for cubic.
-# Drafts get no reviewers, and cubic does not review them.
+# - workflow_dispatch: by hand, for a pull request Greptile never reviewed.
+#   It doesn't wait for Greptile.
+# Drafts get no reviewers, and Greptile does not review them.
 #
 # These events run this file from the default branch with a write token, even
 # for pull requests from forks. That is safe only because no job checks out or
@@ -70,14 +70,15 @@ permissions: {}
 env:
   # The members of the ArakunHQ/maintainers team. The workflow's token can't
   # read team membership, so keep this in step by hand, here, in
-  # human-approval.yml, in preview.yml and in the workflows of ArakunHQ/arakun.
+  # human-approval.yml, in preview.yml, in includeAuthors under autoApprove in
+  # .greptile/config.json and in the workflows of ArakunHQ/arakun.
   TEAM: KarloAldrete rikvisser-dev daniektj
 
 jobs:
   request:
     name: Request reviewers
     # On the job, not the workflow: a run whose job is skipped (any check run
-    # but cubic's) must not cancel one that is working. Keyed by the pull
+    # but Greptile's) must not cancel one that is working. Keyed by the pull
     # request for every event, so a check_run run and a workflow_run run
     # don't both request the same reviewer at once. A run handles the pull
     # request's current head, so a run that cancels another does its work.
@@ -96,8 +97,8 @@ jobs:
       github.event_name == 'workflow_run' ||
       github.event_name == 'pull_request_target' ||
       (github.event_name == 'check_run' &&
-      github.event.check_run.app.slug == 'cubic-dev-ai' &&
-      github.event.check_run.name == 'cubic · AI code reviewer') }}
+      github.event.check_run.app.slug == 'greptile-apps' &&
+      github.event.check_run.name == 'Greptile Review') }}
     runs-on: ubuntu-24.04
     # It waits at most APPROVAL_WAIT per pull request; a hung API call must
     # not hold the runner for the default six hours.
@@ -116,13 +117,13 @@ jobs:
             ${{ inputs.pr || github.event.check_run.pull_requests[0].number ||
             github.event.workflow_run.pull_requests[0].number ||
             github.event.pull_request.number }}
-          # cubic's bot, and the app and name of its check run. The name is
+          # Greptile's bot, and the app and name of its check run. The name is
           # also in the job's `if`; keep the two in step. GraphQL names the
-          # author of cubic's threads without "[bot]".
-          REVIEW_BOT: cubic-dev-ai[bot]
-          REVIEW_BOT_APP: cubic-dev-ai
-          REVIEW_BOT_CHECK: cubic · AI code reviewer
-          # How long to wait, after cubic's check run completes, for its
+          # author of Greptile's threads without "[bot]".
+          REVIEW_BOT: greptile-apps[bot]
+          REVIEW_BOT_APP: greptile-apps
+          REVIEW_BOT_CHECK: Greptile Review
+          # How long to wait, after Greptile's check run completes, for its
           # approval of a team pull request; it can come a little later. An
           # approval after the wait still starts this workflow (workflow_run).
           APPROVAL_WAIT: 120
@@ -134,7 +135,7 @@ jobs:
 
           in_team() { grep -qxF "$1" <<<"${TEAM// /$'\n'}"; }
 
-          # cubic's verdict on the head commit: APPROVED, CHANGES_REQUESTED
+          # Greptile's verdict on the head commit: APPROVED, CHANGES_REQUESTED
           # or nothing. COMMENTED doesn't change a reviewer's verdict on GitHub.
           bot_verdict() {
             gh api "repos/$GH_REPO/pulls/$1/reviews" --paginate --jq \
@@ -143,8 +144,8 @@ jobs:
           }
 
           # One line per review thread that matters here: "open" for an
-          # unresolved one, "self" for one of cubic's the author resolved.
-          # GraphQL names cubic's login without "[bot]", like its app slug.
+          # unresolved one, "self" for one of Greptile's the author resolved.
+          # GraphQL names Greptile's login without "[bot]", like its app slug.
           thread_states() {
             # The $ names are GraphQL variables, not the shell's.
             # shellcheck disable=SC2016
@@ -162,7 +163,7 @@ jobs:
                 else empty end'
           }
 
-          # Every cubic approval, older commits' too: one of those can
+          # Every Greptile approval, older commits' too: one of those can
           # still count toward the ruleset.
           bot_approvals() {
             gh api "repos/$GH_REPO/pulls/$1/reviews" --paginate \
@@ -184,7 +185,7 @@ jobs:
             for id in "${ids[@]}"; do
               gh api -X PUT "repos/$GH_REPO/pulls/$pr/reviews/$id/dismissals" --silent \
                 -f event=DISMISS -f message="$message"
-              echo "Dismissed cubic's approval $id: $message"
+              echo "Dismissed Greptile's approval $id: $message"
             done
           }
 
@@ -204,16 +205,16 @@ jobs:
             if [ "$EVENT" != workflow_dispatch ]; then
               local check status completed
               # -f with GET goes in the query string, encoded: the name has
-              # spaces and a middle dot.
+              # a space.
               check=$(gh api -X GET "repos/$GH_REPO/commits/$HEAD/check-runs" -f check_name="$REVIEW_BOT_CHECK" \
                 --jq '[.check_runs[] | select(.app.slug == env.REVIEW_BOT_APP)][0] // {} | [.status // "missing", .completed_at // ""] | @tsv')
               read -r status completed <<<"$check"
               if [ "$status" != completed ]; then
-                echo "cubic hasn't finished reviewing $HEAD ($status)."
+                echo "Greptile hasn't finished reviewing $HEAD ($status)."
                 echo "::endgroup::"
                 return
               fi
-              # cubic can approve a little after its check run ends. An
+              # Greptile can approve a little after its check run ends. An
               # outside pull request needn't wait: its approval is dismissed.
               if in_team "$author"; then
                 local deadline
@@ -226,10 +227,10 @@ jobs:
 
             if ! in_team "$author"; then
               dismiss_approvals "$pr" \
-                "A pull request from outside the team needs a person's approval. cubic's comments still apply."
+                "A pull request from outside the team needs a person's approval. Greptile's comments still apply."
             fi
             # Any approval, not only the head's: a newer head may get no
-            # verdict at all (cubic skipped or cancelled it), and an older approval
+            # verdict at all (Greptile skipped or cancelled it), and an older approval
             # can still count. Taken before the threads are read, so only
             # these are dismissed: an approval that comes later starts a run
             # of its own, which judges it.
@@ -246,24 +247,24 @@ jobs:
               self=$(grep -cx self <<<"$threads" || true)
               # Open threads dismiss it too: nothing runs this again when a
               # thread is resolved, so the author could resolve them
-              # afterwards and merge on cubic's approval.
+              # afterwards and merge on Greptile's approval.
               if [ "$self" -gt 0 ]; then
                 dismiss_approvals "$pr" \
-                  "The author resolved cubic's threads, so a person has to approve. cubic's comments still apply." \
+                  "The author resolved Greptile's threads, so a person has to approve. Greptile's comments still apply." \
                   "${approvals[@]}"
               elif [ "$open" -gt 0 ]; then
                 echo "$open review threads are open."
                 dismiss_approvals "$pr" \
-                  "Review threads are still open; a person resolves them and approves. cubic's comments still apply." \
+                  "Review threads are still open; a person resolves them and approves. Greptile's comments still apply." \
                   "${approvals[@]}"
               elif [ "$(bot_verdict "$pr")" = APPROVED ]; then
-                echo "cubic approved $HEAD and every thread is resolved; no reviewer needed."
+                echo "Greptile approved $HEAD and every thread is resolved; no reviewer needed."
                 echo "::endgroup::"
                 return
               else
                 # Only an older commit's approval: it would still count.
                 dismiss_approvals "$pr" \
-                  "cubic has not approved the latest commit, so a person has to approve. cubic's comments still apply." \
+                  "Greptile has not approved the latest commit, so a person has to approve. Greptile's comments still apply." \
                   "${approvals[@]}"
               fi
             fi
