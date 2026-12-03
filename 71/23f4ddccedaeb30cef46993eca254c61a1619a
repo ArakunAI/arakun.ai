@@ -1,0 +1,19 @@
+AGENTS.md
+  s_3fcc24f78dd269::t_81bf397881a16d 112,115,117-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7123f4ddccedaeb30cef46993eca254c61a1619a",
+  "prompts": {},
+  "sessions": {
+    "s_3fcc24f78dd269": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "120d6e1b-8923-4de3-9656-4eda3eafb821",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
