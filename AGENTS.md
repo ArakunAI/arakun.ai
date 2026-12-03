@@ -109,53 +109,10 @@ hooks.
 - Never commit a token. `GITHUB_TOKEN` is a Wrangler secret (`wrangler secret put`),
   and `.dev.vars` is ignored by git.
 
-## Agent skills
-
-The engineering skills come from [SuperMatt](https://github.com/svyatov/supermatt).
-`.claude/settings.json` turns the plugin on for Claude Code: accept the prompt to
-install it. In Codex, run `codex plugin marketplace add svyatov/supermatt` and
-`codex plugin add supermatt@supermatt`. Don't install mattpocock/skills next to it;
-the names clash.
-
-### Picking a skill
-
-Route each task that changes code, docs or plans through the SuperMatt map before you
-start: read `skills/ask-supermatt/SKILL.md` in the installed plugin (in Claude Code,
-`~/.claude/plugins/cache/*/supermatt/*/`), pick the flow that fits, and name it in your
-first reply. Then:
-
-- A skill you can load yourself (`tdd`, `qa`, `code-review`, `diagnosing-bugs`,
-  `prototype`, `research`, `pr`): load it and follow it.
-- A skill only the user can start (`grill-with-docs`, `implement`, `to-spec`,
-  `fix-findings`, `ship-pr`, `retro` and the rest): give the exact command
-  (`/supermatt:implement` in Claude Code, `$implement` in Codex) and ask whether to run
-  it before you work without it.
-- A question, or a change of a line or two, needs no flow: carry on.
-
-Check the map again at each phase boundary: after code, `qa` then `code-review`; for the
-pull request body, `pr`; at the end of a session that went badly, `retro`.
-
-The skills look for their settings in `docs/agents/`. In this repo they live in
-`agents/`, because the site publishes `docs/`: read `docs/agents/<file>` as
-`agents/<file>`, and write there too.
-
-### Issue tracker
+## Issues and decisions
 
 Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. Pull
-requests stay on GitHub. See `agents/issue-tracker.md`.
+requests stay on GitHub. The app's issues go in the Arakun team.
 
-### Triage labels
-
-The default five state labels (`needs-triage`, `needs-info`, `ready-for-agent`,
-`ready-for-human`, `wontfix`), plus `Bug`, `Feature` and `Improvement` as categories. See
-`agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` at the root and ADRs in `agents/adr/`, never in `docs/`. See
-`agents/domain.md`.
-
-### External peers
-
-`auto`: `code-review` and `jury` pick a Claude or Codex peer at high effort with the
-default model. See `agents/cross-model.json`.
+Domain terms are in `GLOSSARY.md` at the root, and decisions are ADRs in `agents/adr/`.
+Neither goes in `docs/`: the site publishes that folder.
