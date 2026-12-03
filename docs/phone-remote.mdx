@@ -26,6 +26,8 @@ The relay lets a device in only when it is signed in to the same account as the 
 <Steps>
 <Step title="Sign in on the computer">
 
+Signing in to your account in the app turns on the Phone tab through the relay, so the phone lists the computer at once. It does not if you turned the Phone tab off before, or the phone already reaches the computer over the local network or Tailscale.
+
 With Relay chosen, the Phone tab says "Sign in to reach this computer from anywhere". Press **Sign in**. It is the same sign-in as the User row of the sidebar.
 
 The dialog offers two ways:
@@ -94,7 +96,9 @@ Press **Join the iOS beta** or **Join the Android beta**. Testers are added by h
 </Step>
 </Steps>
 
-The apps tell you when a turn finishes, when the agent needs a permission or an answer, and when something goes wrong. The notice says what happened: the agent's last message, the command waiting for permission, or the question. Pick which of the three you get: in Settings in the iOS app's inbox menu, under Account in the Android app's inbox menu. The Android app gets notices from every computer it has opened while they are on.
+The apps tell you when a turn finishes, when the agent needs a permission or an answer, and when something goes wrong. The notice says what happened: the agent's last message, the command waiting for permission, or the question. Once you are signed in and have a computer, the inbox offers to turn notifications on. **Turn on** does what the switch in Settings does, and **Not now** hides the offer for good. Pick which of the three you get: in Settings in the iOS app's inbox menu, under Account in the Android app's inbox menu. The Android app gets notices from every computer it has opened while they are on.
+
+When you open a session, the page and the apps show a loader until the computer sends it. If the computer no longer has the session, or sends nothing for 15 seconds, they say "This session is gone" with a way back.
 
 In the iOS and Android apps, the count of changed files on top of a session opens the files it changed, turn by turn. Tap a file for its diff, read-only, as on the page.
 
