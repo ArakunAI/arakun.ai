@@ -274,16 +274,17 @@ function Privacy() {
 
           <Section title="The support chat">
             <p>
-              The chat in the corner of each page sends your messages, and the email address if you
-              give one, to our support inbox in PostHog, with the page you started on. It works
-              without the cookie banner: nothing is sent until you write, and nothing about your
-              visit goes with it.
+              The chat in the corner of each page sends your messages, your name and your email
+              address to our support inbox in PostHog, with the page you started on. It asks for
+              your name and email so we can answer you by email. It works without the cookie banner:
+              nothing is sent until you write, and nothing about your visit goes with it.
             </p>
             <p>
-              So you find the conversation again on the next page, your browser keeps two random ids
-              and the conversation's id in its local storage, under <code>support-chat</code>. They
-              are not your analytics id. While a conversation is open, the chat asks PostHog for new
-              answers every few seconds. Clear your site data to forget the conversation.
+              So you find the conversation again on the next page, your browser keeps two random
+              ids, the conversation's id, and your name and email in its local storage, under{' '}
+              <code>support-chat</code>. The ids are not your analytics id. While a conversation is
+              open, the chat asks PostHog for new answers every few seconds. Clear your site data to
+              forget the conversation.
             </p>
           </Section>
 

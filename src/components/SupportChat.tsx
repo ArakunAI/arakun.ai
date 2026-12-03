@@ -103,6 +103,11 @@ function Chat({ api }: { api: SupportApi }) {
 
 type Conversation = ReturnType<typeof useConversation>
 
+interface Contact {
+  email: string | null
+  name: string | null
+}
+
 /** The conversation: what this browser kept, the messages, and sending a new one. */
 function useConversation(api: SupportApi, open: boolean) {
   const [saved, setSaved] = useState<Saved | null>(null)
@@ -121,15 +126,22 @@ function useConversation(api: SupportApi, open: boolean) {
     setUnread(open ? 0 : page.unread_count)
   })
 
-  /** Sends a message; false when it did not go, so the composer keeps the text. */
-  const send = async (text: string, email: string | null): Promise<boolean> => {
+  /**
+   * Sends a message; false when it did not go, so the composer keeps the text. The first
+   * message of a conversation carries the name and email the visitor typed.
+   */
+  const send = async (text: string, typed: Contact | null): Promise<boolean> => {
     const current: Saved = saved ?? {
       session: crypto.randomUUID(),
       distinctId: crypto.randomUUID(),
       ticket: null,
+      name: null,
       email: null,
     }
-    const contact = current.email ?? email
+    const contact: Contact = {
+      name: current.name ?? typed?.name ?? null,
+      email: current.email ?? typed?.email ?? null,
+    }
     // The message shows at once, faded, until PostHog has it.
     const pending: ChatMessage = {
       id: `pending-${crypto.randomUUID()}`,
@@ -142,8 +154,8 @@ function useConversation(api: SupportApi, open: boolean) {
     setFailed(false)
     setSending(true)
     try {
-      const sent = await api.send({ ...current, message: text, email: contact })
-      const next = { ...current, ticket: sent.ticket_id, email: contact }
+      const sent = await api.send({ ...current, ...contact, message: text })
+      const next = { ...current, ...contact, ticket: sent.ticket_id }
       save(next)
       setSaved(next)
       setStatus(sent.ticket_status)
@@ -178,7 +190,9 @@ function useConversation(api: SupportApi, open: boolean) {
     sending,
     failed,
     hasTicket: Boolean(saved?.ticket),
-    asksEmail: !(saved?.ticket || saved?.email),
+    // A conversation needs a name and an email, so we can answer by mail. One that
+    // started before we asked for them carries on without.
+    asksContact: !(saved?.ticket || (saved?.name && saved.email)),
     send,
     startOver,
   }
@@ -251,7 +265,9 @@ function usePolling(
 
 function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose: () => void }) {
   const [draft, setDraft] = useState('')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const form = useRef<HTMLFormElement>(null)
   const composer = useRef<HTMLTextAreaElement>(null)
   const log = useRef<HTMLOListElement>(null)
 
@@ -272,8 +288,14 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
     if (!text || chat.sending) {
       return
     }
+    // Enter in the composer skips the browser's own check, so run it here: it shows what
+    // is missing from the name and email fields.
+    if (!form.current?.reportValidity()) {
+      return
+    }
     setDraft('')
-    if (!(await chat.send(text, email.trim() || null))) {
+    const contact = chat.asksContact ? { name: name.trim(), email: email.trim() } : null
+    if (!(await chat.send(text, contact))) {
       setDraft(text)
     }
     composer.current?.focus()
@@ -316,8 +338,8 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
       <ol aria-live="polite" className="sc-log" ref={log}>
         <li className="sc-msg" data-from="team">
           <p>
-            Hi! Stuck on something, or curious about Arakun? Ask here. We answer in this chat, and
-            by email if you leave one.
+            Hi! Stuck on something, or curious about Arakun? Ask here. We answer in this chat and by
+            email.
           </p>
         </li>
         {chat.messages.map((message) => (
@@ -328,18 +350,36 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
         ) : null}
       </ol>
 
-      <form className="sc-form" onSubmit={submit}>
-        {chat.asksEmail ? (
-          <label className="sc-email">
-            <span className="sr-only">Your email address</span>
-            <input
-              autoComplete="email"
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Email, if you want the answer by mail"
-              type="email"
-              value={email}
-            />
-          </label>
+      <form className="sc-form" onSubmit={submit} ref={form}>
+        {chat.asksContact ? (
+          <div className="sc-contact">
+            <label className="sc-field">
+              <span className="sr-only">Your name</span>
+              <input
+                autoComplete="name"
+                maxLength={200}
+                onChange={(event) => setName(event.target.value)}
+                // Spaces alone are not a name.
+                pattern=".*\S.*"
+                placeholder="Name"
+                required
+                title="Your name"
+                value={name}
+              />
+            </label>
+            <label className="sc-field">
+              <span className="sr-only">Your email address</span>
+              <input
+                autoComplete="email"
+                maxLength={320}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Email"
+                required
+                type="email"
+                value={email}
+              />
+            </label>
+          </div>
         ) : null}
         <div className="sc-compose">
           <label className="sr-only" htmlFor={`${id}-message`}>
