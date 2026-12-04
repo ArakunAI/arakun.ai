@@ -22,8 +22,8 @@ claim it, branch from `origin/main`, and open a draft at the end.
      feature needs;
    - the built Worker: `pnpm preview`;
    - a pull request: its preview deploy (the `preview` skill).
-   Note where it happens and where it doesn't: a bug only on arakun.dev and not in a
-   preview often comes from a secret, a binding, a custom domain or the cache.
+     Note where it happens and where it doesn't: a bug only on arakun.dev and not in a
+     preview often comes from a secret, a binding, a custom domain or the cache.
 3. **Find which part it is**, using the README's "Where things are": a page in
    `src/routes/`, a shared fact in `src/site.ts`, the docs pipeline (`vite/docs.ts`,
    `src/docs.ts`), the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
