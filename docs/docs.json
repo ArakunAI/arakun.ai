@@ -33,7 +33,7 @@
     "codeblocks": "dark"
   },
   "variables": {
-    "version": "0.38.0",
+    "version": "0.39.0",
     "installUrl": "https://arakun.dev/install",
     "installServerUrl": "https://arakun.dev/install-server",
     "privacyEmail": "privacy@arakun.dev"
