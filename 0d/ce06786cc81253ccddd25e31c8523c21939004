@@ -1,0 +1,20 @@
+README.md
+  s_8d0c40ca91851a::t_dab5cf7155eb5f 106-120
+  s_8d0c40ca91851a::t_b4cfa3a90973b3 210-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0dce06786cc81253ccddd25e31c8523c21939004",
+  "prompts": {},
+  "sessions": {
+    "s_8d0c40ca91851a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec08bd74-03e5-4908-8211-7deb20fb7a0f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
