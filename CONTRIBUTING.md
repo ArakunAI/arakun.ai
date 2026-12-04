@@ -206,7 +206,8 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   request.
 - **Coding agents are welcome.** You are still responsible for the change: read the
   diff, run the checks, and make sure you can explain it. [AGENTS.md](AGENTS.md) gives
-  agents the rules from this guide (`CLAUDE.md` loads it for Claude Code). If you change
+  agents the rules from this guide (`CLAUDE.md` loads it for Claude Code), and its
+  [Work modes](AGENTS.md#work-modes) give them a skill for each kind of task. If you change
   a rule here, change it there too.
 
 ## License
