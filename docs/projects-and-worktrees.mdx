@@ -1,6 +1,6 @@
 ---
 title: Manage projects and worktrees
-description: "Add or clone a project, give each session its own worktree, commit from the Workspace panel, and let Arakun archive and clean up what is done."
+description: "Add or clone a project or a space, give each session its own worktree, commit from the Workspace panel, and let Arakun archive and clean up what is done."
 ---
 
 ## Add or clone a project
@@ -21,9 +21,23 @@ Each project gets an 8×8 pixel-art icon, drawn from its path. Pick Edit icon…
 
 To change the order of your projects, drag one to another place in the sidebar: in the Projects list, by its heading in the session tree, or by its tile when the sidebar is folded. A line shows where it lands. **Move up** and **Move down** in the project's menu do the same from the keyboard. Every list of projects shows this order, and a server's projects keep their place when the server connects again.
 
+## Add a folder as a space
+
+A space is a folder for research, writing, planning and other work that is not code. To add one, press <kbd>Ctrl+O</kbd>, choose a folder that is not a git repository, then pick **Add as a space**.
+
+Arakun never asks git about a space, even one inside a repository. Every session runs in the folder itself, with no worktree, branch, Changes panel or pull request, and no project check is offered. Settings › Project shows only what applies to a space: the sandbox, the variables passed to agents and saved secrets.
+
+A space's sessions start with the Talk focus. See [Pick a focus](/start-a-session#pick-a-focus).
+
+## Start a chat
+
+To ask an agent something without adding a project, press <kbd>Ctrl+Shift+J</kbd> for **New chat**. It is also in the palette, in File › New Chat and on the welcome screen.
+
+The chat starts a session in Chats, a space Arakun keeps in its own data folder: `~/.local/share/arakun/chats/`, or `%LOCALAPPDATA%\arakun\chats\` on Windows. Arakun makes Chats the first time and lists it with your projects after that. Its sessions start with the Talk focus. If you remove Chats from the sidebar, the next New chat brings it back, with its files still there.
+
 ## One session, one worktree
 
-A new session gets its own git worktree on a random branch, made when you send the first prompt. Arakun then renames the branch after the task in that prompt. See [Start a session](/start-a-session).
+In a project that is a git repository, a new session gets its own git worktree on a random branch, made when you send the first prompt. Arakun then renames the branch after the task in that prompt. See [Start a session](/start-a-session).
 
 | To | Do |
 | --- | --- |
