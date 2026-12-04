@@ -31,6 +31,7 @@ this checks filler and leftovers.
 ## What it should look like
 
 **Text on the site, docs and blog** (the brand voice: say what happened, then stop):
+
 - One idea per sentence, in plain words; someone reading their third language follows it.
 - Concrete: the command, the button, the platform, the number.
 - Facts first; no cheering ("powerful", "seamless"), no vague promises.

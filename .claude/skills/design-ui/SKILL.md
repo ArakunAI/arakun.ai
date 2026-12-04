@@ -18,14 +18,14 @@ a mockup the user approved.
    `src/styles.css`. Find the closest section that works this way and reuse its layout.
 3. **Every state and size**, written down:
 
-   | Case | Ask |
-   | --- | --- |
-   | Narrow (390px), tablet, wide | what stacks, what hides, what scrolls |
-   | Dark (default) and light | every color from a variable |
-   | Reduced motion | what shows instead of the animation |
-   | No JavaScript, and the Markdown copy | is the content still there for agents and crawlers |
-   | Loading, error, empty (a form, the changelog, search) | what the visitor sees and can do |
-   | Long content | a long title, a long release list |
+   | Case                                                  | Ask                                                |
+   | ----------------------------------------------------- | -------------------------------------------------- |
+   | Narrow (390px), tablet, wide                          | what stacks, what hides, what scrolls              |
+   | Dark (default) and light                              | every color from a variable                        |
+   | Reduced motion                                        | what shows instead of the animation                |
+   | No JavaScript, and the Markdown copy                  | is the content still there for agents and crawlers |
+   | Loading, error, empty (a form, the changelog, search) | what the visitor sees and can do                   |
+   | Long content                                          | a long title, a long release list                  |
 
 4. **How it behaves:** keyboard reach and focus order; every control with an
    accessible name; motion from the `motion` package, once, respecting reduced motion;
