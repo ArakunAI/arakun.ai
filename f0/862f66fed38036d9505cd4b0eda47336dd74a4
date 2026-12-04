@@ -1,0 +1,75 @@
+src/analytics.ts
+  s_8d0c40ca91851a::t_f367b6abc8bfc2 74-78
+  s_8d0c40ca91851a::t_edad1e3a6dea35 4
+README.md
+  s_8d0c40ca91851a::t_0cfe984ff415ab 30,106-122
+  s_8d0c40ca91851a::t_258cef1c5edf55 123
+src/routes/sitemap[.]xml.ts
+  s_8d0c40ca91851a::t_3d9bbc430f708a 17,62-73,75
+vite.config.ts
+  s_8d0c40ca91851a::t_73c9e0b56e4a3b 3,49-55
+  s_8d0c40ca91851a::t_7c8a5b20de65aa 56
+src/og-cards.ts
+  s_8d0c40ca91851a::t_9cce658ef8e5ac 19
+package.json
+  s_8d0c40ca91851a::t_7fabfa25f99b65 40-41
+  s_8d0c40ca91851a::t_73c9e0b56e4a3b 19
+  s_8d0c40ca91851a::t_a40d104cf5fa4b 16
+src/og-path.ts
+  s_8d0c40ca91851a::t_9cce658ef8e5ac 1-2
+.vale/styles/config/vocabularies/Arakun/accept.txt
+  s_8d0c40ca91851a::t_edbcab79a75d67 35-36
+.gitignore
+  s_8d0c40ca91851a::t_462688914aec4f 25-28
+src/site-language.ts
+  s_8d0c40ca91851a::t_462688914aec4f 25-33,86-89
+  s_8d0c40ca91851a::t_334349ddb6bef1 70-71
+  s_8d0c40ca91851a::t_10d56ba92ce40e 1-19,21-24,34-69,72-85,90-95
+  s_8d0c40ca91851a::t_f6d08ffb10ee84 20
+src/router.tsx
+  s_8d0c40ca91851a::t_b89d9672240baf 12,14,27-42
+src/components/chrome.tsx
+  s_8d0c40ca91851a::t_cc76ffd87cdbd9 6-7,9,367,380-403
+  s_8d0c40ca91851a::t_1be452a063bba1 404-406
+src/site-language.test.ts
+  s_8d0c40ca91851a::t_41be45dd8a5c1b 1-10,12-103,107
+  s_8d0c40ca91851a::t_5a44766599ee21 11
+  s_8d0c40ca91851a::t_5f609bee514b47 104-106
+src/seo.ts
+  s_8d0c40ca91851a::t_a56146d3b11257 3-4,7,30,165-167,190,196,200-206
+  s_8d0c40ca91851a::t_d3e91818c76907 207
+messages/nl.json
+  s_8d0c40ca91851a::t_f6d08ffb10ee84 1
+src/styles.css
+  s_8d0c40ca91851a::t_cc76ffd87cdbd9 941-947
+messages/en.json
+  s_8d0c40ca91851a::t_93c9eef42837fc 1-3
+project.inlang/settings.json
+  s_8d0c40ca91851a::t_1e9909d73e20f3 5
+  s_8d0c40ca91851a::t_93c9eef42837fc 1-4,6-9
+src/routes/__root.tsx
+  s_8d0c40ca91851a::t_85c8f4e4202baa 82-84,86
+  s_8d0c40ca91851a::t_e7d4569cb69ad6 10,58,60
+src/i18n.ts
+  s_8d0c40ca91851a::t_462688914aec4f 1
+  s_8d0c40ca91851a::t_be36bb6a3a0403 33-34
+  s_8d0c40ca91851a::t_188ec51e7f2818 2-32,35
+pnpm-lock.yaml
+  s_8d0c40ca91851a::t_178e65de098248 243-248,466-533,633-638,642-644,975-1000,1023-1025,1037-1043,1072-1198,1639-1641,1790-1792,2038-2040,2067-2070,2156-2159,2163-2166,2306-2310,2401-2403,2642-2645,3164-3167,3608-3611,3654-3656,3665-3668,3674-3681,3990-4044,4122-4132,4138-4142,4335-4374,4401-4406,4469-4475,4505-4568,4867-4868,5094-5098,5264-5265,5287-5288,5369-5373,5376-5377,5514-5515,5631-5632,5901-5902,6902-6924,7522-7528,7547-7548,7557-7558,7566-7569
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0862f66fed38036d9505cd4b0eda47336dd74a4",
+  "prompts": {},
+  "sessions": {
+    "s_8d0c40ca91851a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec08bd74-03e5-4908-8211-7deb20fb7a0f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
