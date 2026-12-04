@@ -78,6 +78,16 @@ To rename the branch yourself before it is pushed, run `arakun rename <branch>` 
 
 On a new install, the sidebar lists every session of every project, under its project. Each row has a mark for its state: a ring while it works, `!` when it needs you, a cross when it failed, a check when its checks passed and a faint dot when idle.
 
+Needs you, at the top of the sidebar, also lists the pull requests whose review is asked of you and the projects whose default branch failed its checks. It shows three review requests, then one row that counts the rest and opens the GitHub tab. A review request opens the session already on its branch, or starts one that reviews it. A failed branch opens its run.
+
+## Start from your issues
+
+Under the composer, a project's start screen lists the issues assigned to you, in Linear and in the project's GitHub repository, the most recently changed first. It also lists your open pull requests there that no environment of the project is on. It shows five of each before **Show all**.
+
+Pick an issue to start a session on its own branch: Linear's name for it, or `issue/<number>`. The session's [Session tab](/review-the-work#follow-the-task-in-the-session-tab) links it to the issue.
+
+Arakun reads GitHub's review requests and assigned issues in the background whenever `gh` is installed and signed in. Linear issues need a Linear sign-in, in Settings › Linear.
+
 The title bar holds the sessions you pin to it. Drag a row up to the bar, or press <kbd>Alt+P</kbd> with the pointer on the row. Settings › Appearance › Tabs and sessions has three presets: **Focused** (this layout), **Classic** (every open tab in one row, projects and worktrees in the sidebar) and **Everything**.
 
 ## While the agent works

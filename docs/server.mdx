@@ -169,7 +169,11 @@ Under the servers, **Cloud** offers cloud environments: servers Arakun runs for 
 
 Asking for access, making a cloud environment and waking one need a GitHub account linked to your Arakun account, since the review reads its age and activity. Without one, the Computers tab says so and offers **Link GitHub**, which opens Settings › Account.
 
-With access, **New cloud environment** makes one. The first start takes a few minutes. The free plan gives 3, named Cloud, Cloud 2 and Cloud 3. The section lists each by name, with whether it is awake and why it stopped, and **Wake**, **Stop** and **Remove**. It also shows the hours left this month: 20 hours a month, which your cloud environments share. The phone's Computers screen has the same.
+With access, **New cloud environment** makes one. The first start takes a few minutes, and its card shows the steps: start the environment, install Arakun and the agents, connect to it, and sign an agent in. The step under way shows how long it has run, and says so when it takes longer than usual. A step that fails says why, with **Try again** or **Connect again**.
+
+The last step offers **Sign in to Claude**, **Sign in to Codex** and **Skip**. A sign-in button opens a terminal in the environment's `/work` with `claude /login` or `codex login`. The sign-in stays on the environment's own disk, and nothing is copied from this computer. If you skip, a session there offers the sign-in when it needs one. The buttons stay on the card until the app restarts, so you can sign the other agent in too.
+
+The free plan gives 3, named Cloud, Cloud 2 and Cloud 3. The section lists each by name, with whether it is awake and why it stopped, and **Wake**, **Stop** and **Remove**. It also shows the hours left this month: 20 hours a month, which your cloud environments share. The phone's Computers screen has the same.
 
 Each time a cloud environment wakes, it updates its server and the agents' CLIs (Claude Code, Codex) to the latest Arakun release. Your files stay, so clones, commits you have not pushed and sign-ins are still there. If the update fails, it starts with the versions it had. Rarely, a change to the environment's system starts it with empty files. You get a notice at least a week before.
 

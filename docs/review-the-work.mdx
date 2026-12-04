@@ -17,13 +17,25 @@ The Workspace panel has four tabs:
 - **Sessions:** the environment's sessions.
 - **Explorer:** the environment's files.
 - **Changes:** the uncommitted changes.
-- **Session:** the session's pull request with its review and checks, and its subagents. It opens when a session first links a pull request. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
+- **Session:** what the session on screen works on: its next step, issue, pull request, artifacts and subagents. It shows while a session is on screen. <kbd>Ctrl+Alt+S</kbd> switches to it and back.
 
 The Changes tab lists what is staged for the next commit apart from what is not yet. A file with both shows in both. Click a section's title to fold it. Its buttons move all of its files to the other section, or discard them all after asking. A file's own buttons, on hover or a right click, do the same to that file. The button beside the line counts shows the files as a tree of folders, or as a list again. A folder's buttons act on every file under it. The list updates as soon as a file changes.
 
 In the Changes tab, <kbd>↓</kbd> and <kbd>↑</kbd> open the diff of the next or previous file, and <kbd>Home</kbd> and <kbd>End</kbd> the first or last. They reuse one preview tab. <kbd>Enter</kbd> keeps the diff open when the next file's opens.
 
 The Branches tab shows the history of the default branch, newest first, with up to three branches as colored lanes beside it. Point at a commit to see its author and agent, what it changed and its pull request.
+
+## Follow the task in the Session tab
+
+The Session tab holds what the session on screen works on, so you can go from issue to pull request without leaving it. Each section folds, and stays folded after a restart.
+
+A line at the top says what comes next and does it on a click: **Open a pull request**, **Fix conflicts**, **Fix with agent** for failed checks, **Address comments**, **Mark ready**, **Connect GitHub**, or **Review with agent** for someone else's pull request. Checks running, Ready for review and Merged are only said. Nothing is offered while the agent is in a turn, and a project not on GitHub has no line.
+
+- **Issue** shows the session's Linear or GitHub issue with its title and state. It is the issue the session was started from, one you pick with **Link issue**, or a Linear key in the branch name (`ara-412-…`) for a team your Linear account has. **Link issue** searches Linear and the project's GitHub issues, assigned ones first. An issue you pick stays after a restart, and **Unlink** keeps the branch key from linking it again.
+- **Pull request** shows the session's pull request with its checks and review. It offers **Re-run failed**, **Fix with agent**, **Fix conflicts**, **Address comments**, and **Mark ready** (`gh pr ready`) for a clean draft. The fixes go to the session itself.
+- **Artifacts** lists the pages in `artifacts/` the session made or changed, newest first. A row opens the page beside the chat, and **All artifacts** opens every page.
+
+A github.com link to a pull request or issue opens its sheet over the window, from a chat, the Session tab, the start screen, the palette or a notice. See [Read a pull request](/github#read-a-pull-request).
 
 ## Let the project check run
 

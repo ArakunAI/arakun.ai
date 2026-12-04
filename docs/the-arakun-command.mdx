@@ -26,7 +26,8 @@ arakun notify "done"        # desktop notification
 arakun notices --unseen     # notifications you haven't read yet
 arakun rename fix/tab-name  # rename this environment's branch
 arakun quit                 # quit Arakun, also when its window is hidden
-arakun restart              # quit and start again; running agent turns go on
+arakun restart              # quit and start again once other sessions' turns finish
+arakun restart --now        # quit and start again at once
 arakun doctor               # what is missing on this computer, and how to fix it
 arakun --version            # print the version
 ```
@@ -34,6 +35,32 @@ arakun --version            # print the version
 `arakun doctor` works without a running Arakun. See [Check your setup](/install#check-your-setup).
 
 `arakun rename` works only before the branch is pushed. The folder keeps its name.
+
+`arakun restart` waits for the other sessions' running turns to finish, for 10 minutes at most, and says which sessions it waits on. The session that ran it and sessions waiting on you don't count. A turn it still cuts off goes on by itself after the restart, told which commands the restart stopped. The Restart buttons in the app restart at once.
+
+## Run window actions
+
+Everything a shortcut, the palette or a button does in the window is an action with a name. `arakun action` lets you or an agent run the same actions:
+
+```sh
+arakun action ls                                    # every action: name, what it does, arguments
+arakun action ls split                              # only the actions about "split"
+arakun action ls --json                             # the same as JSON, for agents
+arakun action run split-right                       # run one in this environment
+arakun action run select-tab --n 3                  # with an argument
+arakun action run split-right --env arakun/keen-coral --json
+```
+
+`arakun action ls` works without a running Arakun. `arakun action run` acts on the environment the command runs in. `--env` names another one, by its folder or its `project/env` label. With `--json` it prints the result as JSON.
+
+| Exit code | When |
+| --- | --- |
+| 0 | The action ran. |
+| 1 | It can't run now, or what it names is not there. |
+| 2 | The action or one of its arguments is unknown. |
+| 3 | It needs a person's approval. |
+
+Guarded and irreversible actions, and every action a sandboxed agent asks for, need a person's approval. For now only the window gives it, so do those in the window.
 
 ## One Arakun at a time
 
