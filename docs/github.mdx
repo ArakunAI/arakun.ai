@@ -119,10 +119,10 @@ A link to a pull request or issue on the host `gh` is signed in to opens in the 
 
 <Accordion title="When the tab reads GitHub, and what it stores">
 
-Arakun reads GitHub in the background only after you open the tab once. It stops while `gh` is missing or signed out.
+Arakun reads GitHub in the background whenever `gh` is installed and signed in, also before you open the tab: Needs you and the start screen use it. It stops while `gh` is missing or signed out.
 
 When `gh` is missing, the GitHub tab, Runs and Branches offer **Get the GitHub CLI**, which opens cli.github.com. When it is signed out, **Sign in to GitHub** runs `gh auth login` in a terminal.
 
-Next to its state it keeps `github.json` (the watch list, the filter, the comment order and whether you opened the tab), drafts in `github/drafts/`, and profile pictures in `github/avatars/`.
+Next to its state it keeps `github.json` (the watch list, the filter and the comment order), drafts in `github/drafts/`, and profile pictures in `github/avatars/`.
 
 </Accordion>
