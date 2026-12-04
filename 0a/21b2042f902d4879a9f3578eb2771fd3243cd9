@@ -1,0 +1,19 @@
+src/download-counts.ts
+  s_8d0c40ca91851a::t_dab5cf7155eb5f 4,65-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0a21b2042f902d4879a9f3578eb2771fd3243cd9",
+  "prompts": {},
+  "sessions": {
+    "s_8d0c40ca91851a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec08bd74-03e5-4908-8211-7deb20fb7a0f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
