@@ -1,10 +1,10 @@
 import type { Author, PostMeta } from '#/blog'
 import { authorPath, postAuthors, postCategories, postPath } from '#/blog'
+import { currentLanguage } from '#/i18n'
+import { ogImagePath } from '#/og-path'
 import type { pages } from '#/site'
 import { site } from '#/site'
-
-/** Where a page's preview card is served: / is /og/home.png, /features is /og/features.png. */
-export const ogImagePath = (path: string) => `/og/${path === '/' ? 'home' : path.slice(1)}.png`
+import { hreflangAlternates, isIndexed, localizePath } from '#/site-language'
 
 /** The one URL a page is known by: https, no www, no trailing slash except on the home page. */
 export const pageUrl = (path: string) => `${site.url}${path}`
@@ -27,7 +27,7 @@ export function pageMeta({
   return [
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
-    { property: 'og:url', content: pageUrl(path) },
+    { property: 'og:url', content: pageUrl(localizePath(path, currentLanguage())) },
     { property: 'og:image', content: image },
     { property: 'og:image:alt', content: `${title}: ${description}` },
     { name: 'twitter:title', content: title },
@@ -162,6 +162,9 @@ function breadcrumbs(trail: { name: string; path: string }[]): JsonLd {
  * Everything a page puts in its head: the tab title, the description search engines
  * show, the preview card, the canonical URL and structured data. Every route with a
  * page calls it, so no page goes out without a canonical or with the home description.
+ *
+ * `path` is the English path. A translated page also gets the canonical of its own
+ * language, hreflang links to the others, and `noindex` until its language is live.
  */
 export function pageHead({
   path,
@@ -184,16 +187,24 @@ export function pageHead({
   jsonLd?: JsonLd[]
 }) {
   const data = trail.length > 0 ? [...jsonLd, breadcrumbs(trail)] : jsonLd
+  const language = currentLanguage()
   return {
     meta: [
       { title: tabTitle },
       { name: 'description', content: description },
       // Every page has a 1200 px preview card, so Google Discover may show it large.
-      { name: 'robots', content: 'max-image-preview:large' },
+      { name: 'robots', content: isIndexed(language) ? 'max-image-preview:large' : 'noindex' },
       ...(ogType ? [{ property: 'og:type', content: ogType }] : []),
       ...pageMeta({ path, title, description }),
     ],
-    links: [{ rel: 'canonical', href: pageUrl(path) }],
+    links: [
+      { rel: 'canonical', href: pageUrl(localizePath(path, language)) },
+      ...hreflangAlternates(path).map((alternate) => ({
+        rel: 'alternate',
+        hrefLang: alternate.hreflang,
+        href: pageUrl(alternate.path),
+      })),
+    ],
     // \u003c keeps a "</script>" in a title from closing the tag early.
     scripts: data.map((item) => ({
       type: 'application/ld+json',
