@@ -28,10 +28,11 @@ Markdown copy and the links to it all come from one entry. Design it first with
 
    with `PageHeader` and the shared pieces from `src/components/ui.tsx`. `pnpm dev`
    regenerates `src/routeTree.gen.ts`; commit it.
-3. **The card:** a `scene` for the page in `scenes` (`src/og-cards.ts`) if a drawing
-   fits; check the result at `/og/<name>.png`.
-4. **The Markdown copy** for agents: an entry in `src/markdown.ts` like `/about`'s, so
-   `/<name>.md` and `Accept: text/markdown` work.
+3. **The card:** every entry in `pages` gets one. For a drawing on it, add the page to
+   `scenes` or `arts` in `src/og-cards.ts`; check the result at `/og/<name>.png`.
+4. **The Markdown copy** for agents: the path in `MARKDOWN_PATHS` and its body in
+   `staticBodies`, both in `src/markdown.ts`, so `/<name>.md` and
+   `Accept: text/markdown` work.
 5. **Links to it:** the header or footer (`src/components/chrome.tsx`) only if it is a
    main page; otherwise from the pages it belongs with.
 6. **Words:** `site-copy` for the title, lead and description; a fact (version, URL)
