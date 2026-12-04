@@ -1,0 +1,30 @@
+README.md
+  s_8d0c40ca91851a::t_83f8f87d061976 123-124,131,134,137-138,212
+src/site-language.test.ts
+  s_8d0c40ca91851a::t_83f8f87d061976 28-34,96,102
+project.inlang/settings.json
+  s_8d0c40ca91851a::t_83f8f87d061976 4
+messages/es.json
+  s_8d0c40ca91851a::t_83f8f87d061976 1
+src/site-language.ts
+  s_8d0c40ca91851a::t_83f8f87d061976 9,23-27
+agents/adr/0002-translate-the-site-through-poeditor.md
+  s_8d0c40ca91851a::t_83f8f87d061976 7
+  s_8d0c40ca91851a::t_22d9c32cee825a 21-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e10cd1ef87f274e06dedd273a85f9e1f91ac976f",
+  "prompts": {},
+  "sessions": {
+    "s_8d0c40ca91851a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec08bd74-03e5-4908-8211-7deb20fb7a0f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
