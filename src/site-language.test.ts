@@ -25,6 +25,13 @@ test('a Dutch page is its English path under /nl', () => {
   assert.deepEqual(parsePath('/nl/beta/abc123'), { language: 'nl', path: '/beta/abc123' })
 })
 
+test('a Spanish page is its English path under /es', () => {
+  assert.deepEqual(parsePath('/es'), { language: 'es', path: '/' })
+  assert.deepEqual(parsePath('/es/download'), { language: 'es', path: '/download' })
+  assert.equal(parsePath('/es/blog'), null)
+  assert.equal(localizePath('/pro', 'es'), '/es/pro')
+})
+
 test('a trailing slash stays for the router to handle', () => {
   assert.deepEqual(parsePath('/nl/features/'), { language: 'nl', path: '/features/' })
 })
@@ -86,11 +93,13 @@ test('hreflang links name every language and English as the default', () => {
   assert.deepEqual(hreflangAlternates('/features'), [
     { hreflang: 'en', path: '/features' },
     { hreflang: 'nl', path: '/nl/features' },
+    { hreflang: 'es', path: '/es/features' },
     { hreflang: 'x-default', path: '/features' },
   ])
   assert.deepEqual(hreflangAlternates('/'), [
     { hreflang: 'en', path: '/' },
     { hreflang: 'nl', path: '/nl' },
+    { hreflang: 'es', path: '/es' },
     { hreflang: 'x-default', path: '/' },
   ])
 })

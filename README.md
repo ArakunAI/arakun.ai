@@ -120,21 +120,22 @@ Text in Markdown. `##` headings become the "On this page" list.
 
 ## Translating the site
 
-The marketing pages are also served in Dutch, at `/nl/...`. English keeps its URLs. The
+The marketing pages are also served in Dutch, at `/nl/...`, and Spanish, at `/es/...`.
+English keeps its URLs. The
 rules are in `src/site-language.ts`, and the reasons in
 `agents/adr/0002-translate-the-site-through-poeditor.md`.
 
 - **A string:** add a key to `messages/en.json` and call it in a component:
   `m.home_hero_title()` from `#/paraglide/messages`. Name the key by page or part and
   purpose, never by its English text. Translations come from POEditor; don't edit
-  `messages/nl.json` by hand. A missing translation shows the English text.
+  `messages/nl.json` or `messages/es.json` by hand. A missing translation shows the English text.
 - **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
   git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
-- **Links:** a router link on a Dutch page stays in Dutch, except to the blog, the docs
+- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the blog, the docs
   and the changelog, which are English only.
 - **A new translated page:** add its path to `translatedPaths` in `src/site-language.ts`.
-- **Going live:** Dutch pages carry `noindex` and stay out of the sitemap and the
-  switcher until `nl` is in `liveLanguages`.
+- **Going live:** a language's pages carry `noindex` and stay out of the sitemap and the
+  switcher until its code is in `liveLanguages`.
 
 ## The contact form
 
@@ -208,7 +209,7 @@ PostHog counts visits and reports errors, through
   footer changes the answer. Without consent nothing is stored or sent.
 - The Worker reports what server functions throw (`src/start.ts`). It sets no cookie.
 - Browser events and the Worker's `download started` carry `site_language`, the
-  language of the page (`en` or `nl`).
+  language of the page (`en`, `nl` or `es`).
 - `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `wrangler.jsonc` configure both
   sides. The token is public, since browsers send it. Empty turns PostHog off and
   hides the banner. To try it locally, put a token in `.dev.vars`.

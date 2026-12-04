@@ -4,7 +4,7 @@ Date: 2026-12-04. Status: accepted.
 
 ## Context
 
-The site is English only. We want Dutch first and more languages later, without
+The site is English only. We want Dutch and Spanish, and more languages later, without
 translating by hand inside components. Translators work in POEditor, so the strings need
 a place POEditor can read and write, and we need to see which strings are missing.
 
@@ -18,9 +18,9 @@ The spec is WEBSITE-98 in Linear.
   sends us and the files machines read (`llms.txt`, `robots.txt`, the feed, the install
   scripts) stay English.
 - **URLs:** English, the source language, keeps the URLs it had. Every other language
-  puts its code in front: `/nl/features`. The route tree knows each page once, by its
-  English path; the router's `rewrite` strips and adds the prefix. `src/site-language.ts`
-  holds these rules and the list of translated pages.
+  puts its code in front: `/nl/features`, `/es/features`. The route tree knows each page
+  once, by its English path; the router's `rewrite` strips and adds the prefix.
+  `src/site-language.ts` holds these rules and the list of translated pages.
 - **No detection:** no redirect on `Accept-Language` and no remembered choice. A link
   opens the page it names. The footer switcher is the only way to change language.
 - **Live languages** are a list in `src/site-language.ts`, changed by hand once a person

@@ -6,7 +6,7 @@
  */
 
 /** Every language the site has a message file for (messages/<language>.json). */
-export const siteLanguages = ['en', 'nl'] as const
+export const siteLanguages = ['en', 'nl', 'es'] as const
 
 export type SiteLanguage = (typeof siteLanguages)[number]
 
@@ -20,7 +20,11 @@ export const sourceLanguage: SiteLanguage = 'en'
 export const liveLanguages: readonly SiteLanguage[] = ['en']
 
 /** Each language by its own name, as the switcher shows it. */
-export const languageNames: Record<SiteLanguage, string> = { en: 'English', nl: 'Nederlands' }
+export const languageNames: Record<SiteLanguage, string> = {
+  en: 'English',
+  nl: 'Nederlands',
+  es: 'Español',
+}
 
 const translatedPaths = new Set([
   '/',
