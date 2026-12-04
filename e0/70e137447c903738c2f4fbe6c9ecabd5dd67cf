@@ -1,0 +1,27 @@
+.claude/skills/debug/SKILL.md
+  s_ea3346c1dc4db7::t_d0409ff17029d4 25-26
+.claude/skills/design-ui/SKILL.md
+  s_ea3346c1dc4db7::t_d0409ff17029d4 21-28
+AGENTS.md
+  s_ea3346c1dc4db7::t_d0409ff17029d4 72-98
+.claude/skills/anti-slop/SKILL.md
+  s_ea3346c1dc4db7::t_d0409ff17029d4 34
+.claude/skills/ci-red/SKILL.md
+  s_ea3346c1dc4db7::t_d0409ff17029d4 19-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e070e137447c903738c2f4fbe6c9ecabd5dd67cf",
+  "prompts": {},
+  "sessions": {
+    "s_ea3346c1dc4db7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1a29b03e-c9a2-4c58-b2ce-98e3edf90f1d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
