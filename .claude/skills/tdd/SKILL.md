@@ -6,7 +6,7 @@ description: Use when building or fixing site logic test-first ("tdd", "test-fir
 # tdd: test first
 
 Red, green, refactor: watch the test fail for the right reason, then write only enough
-code to pass it. A skill pack of your own for TDD discipline still applies; this one
+code to pass it. A skill pack of your own for test-first discipline still applies; this one
 adds where tests live here and how to run them.
 
 Outside `lfg`, AGENTS.md still applies: find or open the issue in Linear's Website team and

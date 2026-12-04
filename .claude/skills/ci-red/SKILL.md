@@ -18,17 +18,17 @@ global `recover-ci` skill does the same job; here, use this one.
 
    | Check | Usually | Do |
    | --- | --- | --- |
-   | **Typecheck and build**, typecheck step | a type error | `pnpm typecheck` locally, fix |
-   | **Typecheck and build**, `pnpm check` | lint or format | `pnpm fix`, then read what is left |
-   | **Typecheck and build**, `pnpm test` | a unit test | `node --test src/<file>.test.ts` (`debug` if unclear) |
-   | **Typecheck and build**, build | a docs or blog content error: unknown component, page missing from `docs.json`, a variable that doesn't match `src/site.ts`, unknown author | the build's first error names it (`docs-page`, `blog-post`) |
-   | **Worker types are up to date** | `wrangler.jsonc` changed | `pnpm cf-typegen`, commit `worker-configuration.d.ts` |
-   | **Vale** | spelling or style in docs, blog or Markdown | fix the word, or add a real name to `.vale/styles/config/vocabularies/Arakun/accept.txt`; don't turn a rule off |
-   | **Pull request title** | the title | `tools/conventional-commits.sh title "<new title>"`, then `gh pr edit --title "<new title>"` |
-   | **qlty check** | a linter, a secret, a vulnerable package | `qlty check` locally |
-   | **zizmor** | a workflow | pin by SHA, narrow `permissions:` |
+   | `Typecheck and build`, typecheck step | a type error | `pnpm typecheck` locally, fix |
+   | `Typecheck and build`, `pnpm check` | lint or format | `pnpm fix`, then read what is left |
+   | `Typecheck and build`, `pnpm test` | a unit test | `node --test src/<file>.test.ts` (`debug` if unclear) |
+   | `Typecheck and build`, build | a docs or blog content error: unknown component, page missing from `docs.json`, a variable that doesn't match `src/site.ts`, unknown author | the build's first error names it (`docs-page`, `blog-post`) |
+   | `Worker types are up to date` | `wrangler.jsonc` changed | `pnpm cf-typegen`, commit `worker-configuration.d.ts` |
+   | `Vale` | spelling or style in docs, blog or Markdown | fix the word, or add a real name to `.vale/styles/config/vocabularies/Arakun/accept.txt`; don't turn a rule off |
+   | `Pull request title` | the title | `tools/conventional-commits.sh title "<new title>"`, then `gh pr edit --title "<new title>"` |
+   | `qlty check` | a linter, a secret, a vulnerable package | `qlty check` locally |
+   | `zizmor` | a workflow | pin by SHA, narrow `permissions:` |
    | a runner, network or registry timeout | not the change | one rerun: `gh run rerun <run id> --failed` |
-   | **Deploy to arakun.dev** on `main` | a Cloudflare token, route or binding | tell the user with the run link; a person with the account fixes it |
+   | `Deploy to arakun.dev` on `main` | a Cloudflare token, route or binding | tell the user with the run link; a person with the account fixes it |
 
 4. **Reproduce locally** before pushing a fix: `sh .claude/skills/lfg/checks.sh --run`.
    CI uses Node 24 and the pnpm in `packageManager`; a different local version can hide
