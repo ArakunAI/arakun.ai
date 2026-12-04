@@ -1,0 +1,32 @@
+# The router's rules: route-mode.sh reads them, and route-mode.test.sh checks them.
+# One route per line, tab-separated: name, what it is for (the session-start table),
+# then the phrases that pick it, separated by |. Each phrase is an extended regular
+# expression matched case-insensitively against the user's message, as a whole word.
+# The first route whose phrase matches wins, so the narrow ones come first. A name is
+# a skill in .claude/skills.
+lfg	Take a task from issue to a ready pull request without stopping	lfg|let'?s go|end[- ]to[- ]end|all the way|ship it|just do it|take it from here|autonomously|fully autonomous
+ci-red	A failed check on a pull request or a failed deploy	ci[a-z ]{0,20}(fail[a-z]*|red|broke[a-z]*)|(red|failed|failing|broken) (check|checks|ci|job|workflow|build|deploy)|checks? (is |are )?(red|failing|failed)|(fix|rerun|re-run) (the )?(ci|check|checks)|deploy (failed|broke)
+pr-feedback	Answer cubic's or a person's review comments	cubic|review comments?|review threads?|pr comments?|reviewer (said|asked|wants|left)|address (the )?(feedback|comments|review)
+handoff	Stop before the work is done and leave it for the next person	stop for (today|now|the day)|hand ?off|hand (this|it) (off|over)|pick (this|it) up (later|tomorrow)|(i|we) need to stop|half[- ]done|wrap up for (today|now)|park (this|it)
+refactor	Change the structure, keep the behavior	refactor(ing)?|restructure|tidy( up)?|deduplicate|de-?dupe|clean up (the |this )?code|extract (a |the )?(function|module|helper|component)|split (up )?(the |this )?(module|file|function|component)
+review	Review a diff or someone's pull request	review (this|my|the|their|pr|#[0-9]+|pull request|diff|changes|branch|code)|code review|look over (my|the|this)|second opinion
+docs-sync	Bring the docs in step with a change in the app	(sync|update|refresh) the docs|docs (are )?(out of date|stale|behind)|docs for (v|the release|the new)|app (changed|readme)|keep the docs in step
+site-release	A new app release: the version, the downloads and the changelog on the site	new (app )?(release|version)|version bump|bump (the )?version|release v?[0-9]+\.[0-9]+|v[0-9]+\.[0-9]+\.[0-9]+|changelog (entry|page|is wrong)|release notes
+docs-page	Write or change one docs page (Mintlify MDX in docs/)	docs? page|mintlify|docs\.json|docs/[a-z0-9./_-]*|the docs|documentation|llms\.txt
+blog-post	Write or change a blog post	blog( post)?|post about|article|content/blog[a-z0-9./_-]*|cover art|author page
+worker	The Worker: server functions, the contact form, bindings, secrets, redirects	worker|wrangler|server function|api route|contact form|binding|secrets?|rate ?limit|support chat|waitlist|beta invites?|redirect(s)?|posthog|analytics|cache|kv|durable object
+preview	Look at a pull request's preview deploy	(the |a )?preview (url|link|deploy(ment)?|build|site|worker)|check the preview|workers\.dev
+new-page	Add a page to the site: route, head, sitemap and link preview card	new page|add a page|(new|add a) route|landing page|og (card|image)|link preview card|sitemap|robots\.txt
+tdd	Build or fix something test-first	tdd|test[- ]first|test[- ]driven|red[- ]green|write (the |a )?(failing )?tests? first|failing test first
+anti-slop	Cut filler from code, comments, docs and pull request text before it ships	slop|de-?slop|ai[- ]?(sounding|generated|slop)|sounds like (an? )?ai|too (verbose|wordy)|tighten (up )?(the )?(wording|prose|text|code|description|comments)|filler
+design-review	Look at a change like a visitor will: both themes, narrow screens, polish	design review|visual (review|qa|check|polish)|polish (the )?(page|section|hero|layout|look)|looks? (off|wrong|weird|ugly|bad|cramped|cluttered|unbalanced)|pixel[- ]perfect|on (mobile|a phone)|light theme|dark theme
+design-system	Add or change a design token or a shared component	design system|design tokens?|(colou?r|theme|size|spacing|radius|font) tokens?|css variables?|styles\.css|ui\.tsx|shared component|new component|brandbook
+design-ui	Design a new page, section or interaction before building it	design (a |the |an )?(new )?(page|section|hero|flow|form|component|interaction|layout|ux|ui)|mock ?-?ups?|wireframes?|ux|redesign|lay ?out (a|the) (new )?(page|section)
+debug	Something is broken: reproduce it, find the cause, then fix it	bug|buggy|broken|crash(es|ed|ing)?|does ?n'?t work|(does|do|is|are) not work(ing)?|not working|stopped working|regression|flaky|hangs?|error|wrong|404|500|blank page
+deps	Add, update or remove a package	dependenc(y|ies)|packages?|pnpm (add|update|up|i|install)|npm (install|i)|dependabot|lockfile|pnpm-lock|licen[cs]e|bump [a-z0-9@/_-]+ to|upgrade [a-z0-9@/_-]+
+web-perf	Make the site faster or smaller: load time, Core Web Vitals, bundle size	perf(ormance)?|lighthouse|core web vitals|lcp|cls|inp|ttfb|bundle size|slow(er)?|faster|page weight|load time
+site-copy	The words on the site: headlines, buttons, page titles, descriptions	copy|wording|headline|tagline|cta|button text|page title|meta description|seo (title|description)|reword|vale
+triage	Sort, label or groom the Website team's issues	triage|groom|backlog|label (the |these )?issues|sort (the )?issues|issue queue|stale issues
+spike	A throwaway experiment to learn something	spike|prototype|poc|proof of concept|try (out|something)|experiment|quick hack|throw ?away
+plan	Design and plan larger or unclear work before code	plan|design|spec|architecture|how should (we|i)|approach(es)?|proposal|rfc|think (it |this )?through|brainstorm|epic
+explore	Answer a question about the site without changing it	how does|how do(es)? [a-z]+ work|where (is|are|do|does)|what (is|are|does)|why (is|are|does|do)|explain|walk me through|which (file|component|route)|find (where|the code)
