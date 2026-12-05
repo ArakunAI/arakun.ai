@@ -5,7 +5,7 @@
     "includes": [
       // The SVGs are artwork, served and used as they are.
       "!**/*.svg",
-      // A copy of the script in ArakunHQ/arakun. Lint and change it there.
+      // A copy of the script in ArakunAI/arakun. Lint and change it there.
       "!.github/scripts/cla.mjs",
       // The Demo Day pages are single files the arakun-live Worker serves as they are.
       // The deck is also an Arakun artifact, and its speaker notes keep their line

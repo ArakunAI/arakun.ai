@@ -1,6 +1,6 @@
 /**
  * The icons of the Arakun app, copied from its assets/icons and assets/providers
- * (ArakunHQ/arakun, v0.36.0), so the app mocks draw the same glyphs as the app.
+ * (ArakunAI/arakun, v0.36.0), so the app mocks draw the same glyphs as the app.
  * Regenerate them rather than editing a path by hand.
  */
 import type { ReactNode } from 'react'

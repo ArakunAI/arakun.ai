@@ -113,7 +113,7 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/ArakunHQ/arakun"
+      "github": "https://github.com/ArakunAI/arakun"
     },
     "links": [
       {
@@ -138,15 +138,15 @@
         "items": [
           {
             "label": "GitHub",
-            "href": "https://github.com/ArakunHQ/arakun"
+            "href": "https://github.com/ArakunAI/arakun"
           },
           {
             "label": "Issues",
-            "href": "https://github.com/ArakunHQ/arakun/issues"
+            "href": "https://github.com/ArakunAI/arakun/issues"
           },
           {
             "label": "Releases",
-            "href": "https://github.com/ArakunHQ/arakun/releases"
+            "href": "https://github.com/ArakunAI/arakun/releases"
           }
         ]
       }

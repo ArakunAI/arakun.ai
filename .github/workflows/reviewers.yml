@@ -2,7 +2,7 @@ name: Reviewers
 
 # Requests reviewers once cubic, the review bot, has finished reviewing a pull
 # request and has not approved it. A similar workflow runs in
-# ArakunHQ/arakun; keep the shared parts in step. A cubic approval is enough
+# ArakunAI/arakun; keep the shared parts in step. A cubic approval is enough
 # to merge a change from the team, so nobody is asked then, unless a review
 # thread is still open: an open thread is a finding nobody dealt with, so a
 # person resolves it and approves. cubic's approval is dismissed then, and
@@ -68,9 +68,9 @@ on:
 permissions: {}
 
 env:
-  # The members of the ArakunHQ/maintainers team. The workflow's token can't
+  # The members of the ArakunAI/maintainers team. The workflow's token can't
   # read team membership, so keep this in step by hand, here, in
-  # human-approval.yml, in preview.yml and in the workflows of ArakunHQ/arakun.
+  # human-approval.yml, in preview.yml and in the workflows of ArakunAI/arakun.
   TEAM: KarloAldrete rikvisser-dev daniektj
 
 jobs:
