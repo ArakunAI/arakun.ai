@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
+import { compile } from '@inlang/paraglide-js'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import type { Plugin } from 'vite'
@@ -14,6 +15,8 @@ import { color, commandLine, el, glowSpot, H, img, W } from './og-kit.ts'
 import { drawScene, sceneImages } from './og-scenes.ts'
 
 type OgCard = Cards.OgCard
+
+const PARAGLIDE_IMPORT = /^#\/paraglide\//u
 
 /**
  * Renders a link preview card for every page in src/og-cards.ts: emitted into
@@ -268,17 +271,28 @@ export function ogCards(): Plugin {
   // A build leaves drafts out of the cards, as it leaves them out of the site.
   let command: 'build' | 'serve' = 'serve'
   const loadCards = async () => {
+    // The app's Paraglide plugin serves message code as virtual modules this Vite can't
+    // see, so the cards read their own plain copy of it.
+    const messages = join(root, 'node_modules/.cache/og-paraglide')
+    await compile({
+      project: join(root, 'project.inlang'),
+      outdir: messages,
+      strategy: ['baseLocale'],
+    })
     const { module } = await runnerImport<typeof Cards>(join(root, 'src/og-cards.ts'), {
       configFile: false,
       root,
       logLevel: 'error',
-      resolve: { tsconfigPaths: true },
+      resolve: {
+        tsconfigPaths: true,
+        alias: [{ find: PARAGLIDE_IMPORT, replacement: `${messages}/` }],
+      },
       // The cards list blog posts and docs pages, which come through these plugins.
       plugins: [blogContent({ drafts: command === 'serve' }), docsContent()],
     })
     return module.ogCards.map((card) => ({
       card,
-      file: module.ogImagePath(card.path),
+      file: module.ogImagePath(card.path, card.language),
     }))
   }
 

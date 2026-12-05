@@ -8,6 +8,8 @@ import { SiteFooter, SiteNav } from '#/components/chrome'
 import { RaccoonSpot } from '#/components/raccoon-art'
 import { SupportChat } from '#/components/SupportChat'
 import { useSiteLanguage } from '#/i18n'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -31,15 +33,15 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: `${site.name} · ${site.line}` },
-      { name: 'description', content: site.description },
+      { title: `${site.name} · ${m.site_line()}` },
+      { name: 'description', content: siteDescription() },
       { property: 'og:site_name', content: site.name },
       { property: 'og:type', content: 'website' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { name: 'twitter:card', content: 'summary_large_image' },
       // The home card. Pages override these with their own (pageMeta); a page that doesn't keeps this one.
-      ...pageMeta({ path: '/', title: site.name, description: site.line }),
+      ...pageMeta({ path: '/', title: site.name, description: m.site_line() }),
       { name: 'theme-color', content: '#0b0b0b' },
     ],
     links: [
@@ -103,8 +105,8 @@ function NotFound() {
     <header className="ph wrap">
       <RaccoonSpot className="nf-rk" mood="asleep" size={96} />
       <span className="mono-label">404</span>
-      <h1>This page is not here.</h1>
-      <p>The link is wrong or the page moved. The home page is a good place to start again.</p>
+      <h1>{m.not_found_title()}</h1>
+      <p>{m.not_found_text()}</p>
     </header>
   )
 }

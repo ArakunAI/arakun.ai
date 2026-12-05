@@ -82,27 +82,27 @@ export function SiteNav() {
             </span>
             <span>{site.name}</span>
           </Link>
-          <nav aria-label="Main">
-            <Link to="/features">Features</Link>
+          <nav aria-label={m.nav_label()}>
+            <Link to="/features">{m.nav_features()}</Link>
             <Link className="pro" to="/pro">
-              Pro
+              {m.nav_pro()}
             </Link>
             <Link className="bl" to="/blog">
-              Blog
+              {m.nav_blog()}
             </Link>
             <Link className="cl" to="/changelog">
-              Changelog
+              {m.nav_changelog()}
             </Link>
             <Link className="ab" to="/about">
-              About
+              {m.nav_about()}
             </Link>
             <Link className="co" to="/contact">
-              Contact
+              {m.nav_contact()}
             </Link>
           </nav>
           {onDocs ? (
             <button
-              aria-label="Search the docs"
+              aria-label={m.nav_search_docs()}
               className="sn-search"
               onClick={() => window.dispatchEvent(new Event(OPEN_DOCS_SEARCH))}
               type="button"
@@ -126,23 +126,23 @@ export function SiteNav() {
           <ThemeToggle />
           <span className="ctas">
             <SiteLink className="btn docs" data-tone="ghost" href={docPath('index')}>
-              Docs
+              {m.nav_docs()}
             </SiteLink>
             {/* One amber button per view: this one turns amber only when the page shows none. */}
             <ButtonLink to="/download" tone={amberInView ? 'ghost' : 'primary'}>
-              Download
+              {m.nav_download()}
             </ButtonLink>
           </span>
           <a className="gh" href={site.githubUrl}>
             <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
-              <title>arakun on GitHub</title>
+              <title>{m.nav_github()}</title>
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
             </svg>
           </a>
           <button
             aria-controls="site-menu"
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? m.nav_menu_close() : m.nav_menu_open()}
             className="mb"
             onClick={() => setMenuOpen((o) => !o)}
             ref={menuButton}
@@ -160,14 +160,15 @@ export function SiteNav() {
   )
 }
 
+// Labels are message functions, called at render, so the menu speaks the page's language.
 const MENU_LINKS = [
-  { to: '/features', label: 'Features' },
-  { to: '/pro', label: 'Pro' },
-  { to: '/download', label: 'Download' },
-  { to: '/blog', label: 'Blog' },
-  { to: '/changelog', label: 'Changelog' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/features', label: m.nav_features },
+  { to: '/pro', label: m.nav_pro },
+  { to: '/download', label: m.nav_download },
+  { to: '/blog', label: m.nav_blog },
+  { to: '/changelog', label: m.nav_changelog },
+  { to: '/about', label: m.nav_about },
+  { to: '/contact', label: m.nav_contact },
 ] as const
 
 const nr = (i: number) => String(i + 1).padStart(2, '0')
@@ -181,21 +182,21 @@ function MobileMenu({ open, close }: { open: boolean; close: () => void }) {
   const docs = MENU_LINKS.length
   return (
     <div className="sm" data-open={open} id="site-menu" inert={!open}>
-      <nav aria-label="Menu">
+      <nav aria-label={m.nav_menu_label()}>
         {MENU_LINKS.map((l, i) => (
           <Link key={l.to} onClick={close} style={{ '--i': i } as CSSProperties} to={l.to}>
             <span className="n">{nr(i)}</span>
-            {l.label}
+            {l.label()}
           </Link>
         ))}
         <SiteLink href={docPath('index')} onClick={close} style={{ '--i': docs } as CSSProperties}>
           <span className="n">{nr(docs)}</span>
-          Docs
+          {m.nav_docs()}
         </SiteLink>
       </nav>
       <div className="foot" style={{ '--i': docs + 1 } as CSSProperties}>
         <ButtonLink onClick={close} to="/download">
-          Download v{latest.version}
+          {m.nav_menu_download({ version: latest.version })}
         </ButtonLink>
         <a className="btn" data-tone="ghost" href={site.githubUrl}>
           GitHub
@@ -288,12 +289,7 @@ function ThemeToggle() {
     }
   }
   return (
-    <button
-      aria-label="Switch between dark and light mode"
-      className="tt"
-      onClick={toggle}
-      type="button"
-    >
+    <button aria-label={m.nav_theme()} className="tt" onClick={toggle} type="button">
       <svg
         aria-hidden="true"
         className="only-dark"
@@ -337,35 +333,35 @@ export function SiteFooter() {
         <div className="top">
           <div className="id">
             <span className="nm">{site.name}</span>
-            <p>{site.line}</p>
+            <p>{m.site_line()}</p>
           </div>
           <div className="col">
-            <span>Product</span>
-            <Link to="/features">Features</Link>
-            <Link to="/download">Download</Link>
-            <Link to="/pro">Arakun Pro</Link>
-            <Link to="/blog">Blog</Link>
-            <Link to="/changelog">Changelog</Link>
-            <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
+            <span>{m.footer_product()}</span>
+            <Link to="/features">{m.nav_features()}</Link>
+            <Link to="/download">{m.nav_download()}</Link>
+            <Link to="/pro">{m.footer_pro()}</Link>
+            <Link to="/blog">{m.nav_blog()}</Link>
+            <Link to="/changelog">{m.nav_changelog()}</Link>
+            <Link to="/about">{m.nav_about()}</Link>
+            <Link to="/contact">{m.nav_contact()}</Link>
           </div>
           <div className="col">
-            <span>Learn</span>
-            <SiteLink href={docPath('the-arakun-command')}>The arakun command</SiteLink>
-            <SiteLink href={docPath('keyboard-shortcuts')}>Keyboard shortcuts</SiteLink>
+            <span>{m.footer_learn()}</span>
+            <SiteLink href={docPath('the-arakun-command')}>{m.footer_arakun_command()}</SiteLink>
+            <SiteLink href={docPath('keyboard-shortcuts')}>{m.footer_shortcuts()}</SiteLink>
           </div>
           <div className="col">
-            <span>Source</span>
+            <span>{m.footer_source()}</span>
             <a href={site.githubUrl}>GitHub</a>
-            <a href={site.issuesUrl}>Issues</a>
-            <a href={site.licenseUrl}>License</a>
+            <a href={site.issuesUrl}>{m.footer_issues()}</a>
+            <a href={site.licenseUrl}>{m.footer_license()}</a>
           </div>
         </div>
         <div className="legal">
           <span>arakun.dev</span>
           <span className="end">
             <LanguageSwitcher />
-            <Link to="/privacy">Privacy</Link>
+            <Link to="/privacy">{m.footer_privacy()}</Link>
             <CookieSettings />
             <span>
               {site.license} · v{latest.version}
@@ -412,7 +408,7 @@ function CookieSettings() {
   }
   return (
     <button onClick={reopenConsent} type="button">
-      Cookies
+      {m.footer_cookies()}
     </button>
   )
 }

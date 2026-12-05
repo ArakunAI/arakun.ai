@@ -129,6 +129,21 @@ rules are in `src/site-language.ts`, and the reasons in
   `m.home_hero_title()` from `#/paraglide/messages`. Name the key by page or part and
   purpose, never by its English text. Translations come from POEditor; don't edit
   `messages/nl.json` or `messages/es.json` by hand. A missing translation shows the English text.
+- **Placeholders and markup:** `{license}` in a message is filled in by the call,
+  `m.install_band_lead({ license: site.license })`. A link or bold text inside a sentence is
+  a tag, `See <link>privacy</link>.`, which `rich()` from `#/rich` turns into the element,
+  so a translator can move it. A translation must keep every placeholder and tag.
+- **Outside a component:** a list or data file at module level holds the message function
+  (`m.nav_features`), not its text, and calls it when the page renders. A call at module
+  level runs once, in English.
+- **Head and cards:** a translated page's tab title, description and header come from
+  `localPage()` in `src/page-text.ts`. Each translated page gets a preview card per
+  language, at `/og/<language>/<page>.png`.
+- **Stays English:** app mockups and the UI names the app shows (Settings › General),
+  install commands, release notes, and the files machines read (`llms.txt`, the Markdown
+  copies).
+- **The check:** `src/messages.test.ts` fails on a key English lacks, a key no code uses,
+  and a translation that drops a placeholder or tag.
 - **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
   git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
 - **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the blog, the docs

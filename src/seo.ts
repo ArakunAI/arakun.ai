@@ -2,8 +2,10 @@ import type { Author, PostMeta } from '#/blog'
 import { authorPath, postAuthors, postCategories, postPath } from '#/blog'
 import { currentLanguage } from '#/i18n'
 import { ogImagePath } from '#/og-path'
-import type { pages } from '#/site'
-import { site } from '#/site'
+import type { PageText } from '#/page-text'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { agents, site } from '#/site'
 import { hreflangAlternates, isIndexed, localizePath } from '#/site-language'
 
 /** The one URL a page is known by: https, no www, no trailing slash except on the home page. */
@@ -23,11 +25,12 @@ export function pageMeta({
   title: string
   description: string
 }) {
-  const image = `${site.url}${ogImagePath(path)}`
+  const language = currentLanguage()
+  const image = `${site.url}${ogImagePath(path, language)}`
   return [
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
-    { property: 'og:url', content: pageUrl(localizePath(path, currentLanguage())) },
+    { property: 'og:url', content: pageUrl(localizePath(path, language)) },
     { property: 'og:image', content: image },
     { property: 'og:image:alt', content: `${title}: ${description}` },
     { name: 'twitter:title', content: title },
@@ -38,34 +41,34 @@ export function pageMeta({
 
 type JsonLd = Record<string, unknown>
 
-/** The app itself, for search results that show software. */
-const app: JsonLd = {
+/** The app itself, for search results that show software, in the page's language. */
+const app = (): JsonLd => ({
   '@type': 'SoftwareApplication',
   name: site.name,
-  description: site.description,
+  description: siteDescription(),
   url: site.url,
   image: `${site.url}/brand/icon-512.png`,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Linux, Windows, macOS',
   license: site.licenseUrl,
-  downloadUrl: pageUrl('/download'),
+  downloadUrl: pageUrl(localizePath('/download', currentLanguage())),
   featureList: [
-    'Parallel coding agents in isolated git worktrees (Claude Code, Codex, Devin, Cursor, Droid, OpenCode, Antigravity, Workers AI)',
-    'Native GPU-rendered Rust UI built with GPUI',
-    'Agent-controllable built-in browser, terminals, project checks and GitHub pull requests',
-    'Dynamic Island status, Inbox notices, phone remote control and headless arakun-server',
-    'Cross-session project and user memory',
+    m.ld_feature_agents({ agents: agents.map((agent) => agent.name).join(', ') }),
+    m.ld_feature_native(),
+    m.ld_feature_tools(),
+    m.ld_feature_notices(),
+    m.ld_feature_memory(),
   ],
   offers: {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'USD',
     availability: 'https://schema.org/InStock',
-    url: pageUrl('/download'),
+    url: pageUrl(localizePath('/download', currentLanguage())),
   },
-}
+})
 
-export const softwareApplication: JsonLd = { '@context': 'https://schema.org', ...app }
+export const softwareApplication = (): JsonLd => ({ '@context': 'https://schema.org', ...app() })
 
 /** The site, so search engines show its name rather than its domain. */
 export const website: JsonLd = {
@@ -146,6 +149,7 @@ export function blogPosting(post: PostMeta): JsonLd {
 
 /** Home, then each step to the page. The last step is the page itself. */
 function breadcrumbs(trail: { name: string; path: string }[]): JsonLd {
+  const language = currentLanguage()
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -153,7 +157,7 @@ function breadcrumbs(trail: { name: string; path: string }[]): JsonLd {
       '@type': 'ListItem',
       position: i + 1,
       name: step.name,
-      item: pageUrl(step.path),
+      item: pageUrl(localizePath(step.path, language)),
     })),
   }
 }
@@ -214,11 +218,11 @@ export function pageHead({
 }
 
 /** What search results say about a page: its own description, or else its lead. */
-export const pageDescription = (page: (typeof pages)[keyof typeof pages]) =>
+export const pageDescription = (page: PageText) =>
   'description' in page ? page.description : page.lead
 
 /** The head of an inner page from src/site.ts: Home, then the page, in its breadcrumbs. */
-export function innerPageHead(page: (typeof pages)[keyof typeof pages], jsonLd: JsonLd[] = []) {
+export function innerPageHead(page: PageText, jsonLd: JsonLd[] = []) {
   return pageHead({
     path: page.path,
     tabTitle: page.tab,

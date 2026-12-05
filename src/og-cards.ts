@@ -13,7 +13,12 @@ import { authors } from '#/blog-data'
 import { routeLabel, topics } from '#/contact'
 import { docsGroups, docsPages, groupOf } from '#/docs'
 import { docPath } from '#/docs-data'
+import { localPages } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { overwriteGetLocale } from '#/paraglide/runtime'
 import { installCommands, pages, site } from '#/site'
+import type { SiteLanguage } from '#/site-language'
+import { isTranslatedPage, siteLanguages, sourceLanguage } from '#/site-language'
 
 // The plugin loads this file through Vite, so it gets the path rule from here rather than importing src itself.
 export { ogImagePath } from '#/og-path'
@@ -50,6 +55,8 @@ export interface OgCard {
   /** The install line, under the line. The home card only. */
   install?: string
   label: string[]
+  /** The card of the page in this language; ogImagePath(path, language) is its file. */
+  language: SiteLanguage
   line: string
   path: string
   scene?: Scene
@@ -80,7 +87,8 @@ function docsRows(pagesInGroup: string[], slug: string, count = 7): SceneRow[] {
   }))
 }
 
-const scenes: Partial<Record<keyof typeof pages, Scene>> = {
+/** Built per language: the pro scene's rows are translated. */
+const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
   // public/img/app-dark-720.webp as PNG, which the renderer can read.
   features: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
   download: {
@@ -111,37 +119,57 @@ const scenes: Partial<Record<keyof typeof pages, Scene>> = {
   },
   pro: {
     kind: 'list',
-    label: 'Pro · Waitlist',
+    label: m.pro_card_label(),
     rows: [
-      { text: 'Cloud machines', note: 'soon', on: true },
-      { text: 'Teams, end to end encrypted', note: 'soon' },
-      { text: 'Linear delegation', note: 'soon' },
-      { text: 'Higher limits', note: 'soon' },
+      { text: m.pro_cloud_name(), note: m.pro_soon(), on: true },
+      { text: m.pro_card_teams(), note: m.pro_soon() },
+      { text: m.pro_linear_name(), note: m.pro_soon() },
+      { text: m.pro_limits_name(), note: m.pro_soon() },
     ],
   },
-}
+})
 
 // The privacy page is about what the app sends, which the telemetry post's cover already draws.
 const arts: Partial<Record<keyof typeof pages, string>> = { privacy: 'telemetry' }
 
+/**
+ * The cards of the home page and the inner pages in one language. Message functions ask
+ * Paraglide's getLocale for the language; outside a request nothing else sets it, so the
+ * cards set it while they are built. Building is synchronous, so nothing else runs between.
+ */
+function pageCards(language: SiteLanguage): OgCard[] {
+  overwriteGetLocale(() => language)
+  try {
+    const scene = scenes()
+    return [
+      {
+        path: '/',
+        language,
+        label: section(),
+        title: site.name,
+        line: m.site_line(),
+        install: installCommands.sh,
+      },
+      ...Object.entries(localPages()).map(([key, page]) => ({
+        path: page.path,
+        language,
+        label: section(page.label),
+        title: page.title,
+        line: page.lead,
+        scene: scene[key as keyof typeof pages],
+        art: arts[key as keyof typeof pages],
+      })),
+    ].filter((card) => language === sourceLanguage || isTranslatedPage(card.path))
+  } finally {
+    overwriteGetLocale(() => sourceLanguage)
+  }
+}
+
 export const ogCards: OgCard[] = [
-  {
-    path: '/',
-    label: section(),
-    title: site.name,
-    line: site.line,
-    install: installCommands.sh,
-  },
-  ...Object.entries(pages).map(([key, page]) => ({
-    path: page.path,
-    label: section(page.label),
-    title: page.title,
-    line: page.lead,
-    scene: scenes[key as keyof typeof pages],
-    art: arts[key as keyof typeof pages],
-  })),
+  ...siteLanguages.flatMap(pageCards),
   ...posts.map((post) => ({
     path: postPath(post.slug),
+    language: sourceLanguage,
     label: section(pages.blog.label, post.published),
     title: post.cardTitle ?? post.title,
     line: post.description,
@@ -149,6 +177,7 @@ export const ogCards: OgCard[] = [
   })),
   ...activeCategories.map((category) => ({
     path: categoryPath(category.id),
+    language: sourceLanguage,
     label: section(pages.blog.label),
     title: category.label,
     line: category.description,
@@ -160,6 +189,7 @@ export const ogCards: OgCard[] = [
   })),
   ...activeAuthors.map((author) => ({
     path: authorPath(author.id),
+    language: sourceLanguage,
     label: section(pages.blog.label, author.role),
     title: author.name,
     line: author.bio,
@@ -174,6 +204,7 @@ export const ogCards: OgCard[] = [
     const group = groupOf(slug)
     return {
       path: docPath(slug),
+      language: sourceLanguage,
       label: section('Docs', ...(slug === 'index' ? [] : [group?.group ?? ''])),
       title: page.title,
       line: page.description,

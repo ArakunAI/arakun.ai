@@ -1,35 +1,35 @@
 import { createServerFn } from '@tanstack/react-start'
+import { m } from '#/paraglide/messages'
 
 /**
  * What Arakun Pro adds, from the paid parts of the app's cloud/ Worker. A visitor can
  * tick the ones they want, so we know what to build first. Prices are not decided, so
  * no page names one.
  */
+// Each feature's text is in messages/ (pro_<id>_*), read when a page asks, in its language.
+const proFeature = <Id extends string>(
+  id: Id,
+  name: () => string,
+  title: () => string,
+  body: () => string
+) => ({
+  id,
+  get name() {
+    return name()
+  },
+  get title() {
+    return title()
+  },
+  get body() {
+    return body()
+  },
+})
+
 export const proFeatures = [
-  {
-    id: 'cloud',
-    name: 'Cloud machines',
-    title: 'Agents that work while your laptop sleeps',
-    body: 'Start a task on a cloud machine and close the lid. It wakes when you send a prompt from your phone, and sleeps again when the agent is done.',
-  },
-  {
-    id: 'teams',
-    name: 'Teams',
-    title: 'Work next to your team',
-    body: 'Shared channels for people and their agents, end to end encrypted. Our server stores and forwards messages; it never holds a key that opens them.',
-  },
-  {
-    id: 'linear',
-    name: 'Linear delegation',
-    title: 'Assign the issue to Arakun',
-    body: 'Hand a Linear issue to Arakun. An agent picks it up on your computer and posts its plan and progress back on the issue.',
-  },
-  {
-    id: 'limits',
-    name: 'Higher limits',
-    title: 'More computers, more phones',
-    body: 'Room on the relay for people who run Arakun on many machines, and more cloud hours each month.',
-  },
+  proFeature('cloud', m.pro_cloud_name, m.pro_cloud_title, m.pro_cloud_body),
+  proFeature('teams', m.pro_teams_name, m.pro_teams_title, m.pro_teams_body),
+  proFeature('linear', m.pro_linear_name, m.pro_linear_title, m.pro_linear_body),
+  proFeature('limits', m.pro_limits_name, m.pro_limits_title, m.pro_limits_body),
 ] as const
 
 export type ProFeatureId = (typeof proFeatures)[number]['id']
