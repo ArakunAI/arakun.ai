@@ -1,0 +1,79 @@
+src/components/blog-figures.tsx
+  s_ed90f1758afd57::t_9dbe30e08b1c9f 303-304
+  s_ed90f1758afd57::t_d1c46726f68f9a 7
+src/site-language.test.ts
+  s_ed90f1758afd57::t_1e87369deb9c32 31,39-49,64,68-77,82-83,91,103-111,134
+messages/en.json
+  s_ed90f1758afd57::t_7e63e9b1e30e71 336-388
+src/i18n.ts
+  s_ed90f1758afd57::t_9a12342e7f4940 30
+vite/blog.ts
+  s_ed90f1758afd57::t_1e87369deb9c32 407-409
+  s_ed90f1758afd57::t_a975d522105d92 17,25-30,40-43,366-367,384-406,410,426,433-475,477-478,481-496,520-521,524-528,530-539,543-544
+src/og-cards.ts
+  s_ed90f1758afd57::t_00524b973d452d 7-9,20,24,71-77,82,114,141-180,182,208
+  s_ed90f1758afd57::t_1e87369deb9c32 21-22
+  s_ed90f1758afd57::t_335e04c4225867 117-119
+src/site-language.ts
+  s_ed90f1758afd57::t_1285fc01162272 4-6,38,40,56,73
+src/components/blog-mdx.tsx
+  s_ed90f1758afd57::t_9dbe30e08b1c9f 78-82,96,219,475,493,562,603
+  s_ed90f1758afd57::t_1e87369deb9c32 555
+  s_ed90f1758afd57::t_d1c46726f68f9a 8
+agents/adr/0002-translate-the-site-through-poeditor.md
+  s_ed90f1758afd57::t_034baceac3d48e 3
+messages/nl.json
+  s_ed90f1758afd57::t_7e63e9b1e30e71 336-388
+GLOSSARY.md
+  s_ed90f1758afd57::t_3fdc6c54953484 32
+README.md
+  s_ed90f1758afd57::t_3fdc6c54953484 120,124-128,151
+src/router.tsx
+  s_ed90f1758afd57::t_335e04c4225867 28
+src/seo.ts
+  s_ed90f1758afd57::t_56730652da1bbf 99,112,120-121,125,132
+src/page-text.ts
+  s_ed90f1758afd57::t_1c865a2ef052ac 26-28,55-61
+  s_ed90f1758afd57::t_fb64e14a95328a 62
+src/components/blog.tsx
+  s_ed90f1758afd57::t_70b709a74080c6 8-9,14-17,41,43-48,51-54,57-61,80,83-85,111,115,118,177,187,394,399,412-413
+src/routes/blog.author.$author.tsx
+  s_ed90f1758afd57::t_1e87369deb9c32 47-50
+  s_ed90f1758afd57::t_e15bd78e826d43 2,5-6,8,22-23,27,43,51
+src/routes/blog.index.tsx
+  s_ed90f1758afd57::t_1c865a2ef052ac 2,5-6,10,15,20,24-25
+src/blog.ts
+  s_ed90f1758afd57::t_1c865a2ef052ac 145-148
+  s_ed90f1758afd57::t_2a5b4044760154 1,4-7,30-31,42-46,48-121,127-128,130,132-135,137,139,142,150-153,159-160,169-173,176-181
+src/blog-virtual.d.ts
+  s_ed90f1758afd57::t_8482a02770480b 4
+  s_ed90f1758afd57::t_555b762f4489cc 1,5-6,10
+.vale.ini
+  s_ed90f1758afd57::t_ede7c54bbfa2e4 29-32
+src/routes/blog.category.$category.tsx
+  s_ed90f1758afd57::t_e15bd78e826d43 2,5-6,8,22-23,26,40-41,46-50
+src/routes/__root.tsx
+  s_ed90f1758afd57::t_335e04c4225867 84
+messages/es.json
+  s_ed90f1758afd57::t_7e63e9b1e30e71 336-388
+src/routes/blog.$slug.tsx
+  s_ed90f1758afd57::t_e15bd78e826d43 7-15,20-22,25-26,35-36,40,42-43,51,56,68,79-81,90,93-96,108,119,126-127
+agents/adr/0003-translate-the-blog.md
+  s_ed90f1758afd57::t_034baceac3d48e 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "13ad67d42505b72d8c194d8cec076f6d4bea8451",
+  "prompts": {},
+  "sessions": {
+    "s_ed90f1758afd57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01f0fbb1-c959-4691-b33f-72cc674052d3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
