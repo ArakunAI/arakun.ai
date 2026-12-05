@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { DOCS_PATH, docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
-import { useSiteLanguage } from '#/i18n'
+import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { site } from '#/site'
 import { isTranslatedPage, languageNames, liveLanguages, localizePath } from '#/site-language'
@@ -375,7 +375,8 @@ export function SiteFooter() {
 
 /**
  * The same page in each live language. Hidden while English is the only one, and on pages
- * that exist in English only. A plain link: the new language loads a new document.
+ * that exist in English only. A plain link: the new language loads a new document. The
+ * choice is remembered, so the Worker opens later visits in it (src/language-choice.ts).
  */
 function LanguageSwitcher() {
   const language = useSiteLanguage()
@@ -392,6 +393,7 @@ function LanguageSwitcher() {
           hrefLang={code}
           key={code}
           lang={code}
+          onClick={() => rememberLanguage(code)}
         >
           {languageNames[code]}
         </a>

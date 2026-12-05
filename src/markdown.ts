@@ -251,7 +251,7 @@ arakun.ai is run by ${site.operator.name}, ${site.operator.address}. ${site.oper
 
 ## Without your consent
 
-Until you accept the cookie banner, the site sets no cookie and loads no analytics. It keeps two things in local storage that never leave your browser: your banner choice and your light or dark theme. Cloudflare runs the site and sees each request, including your IP address, to deliver the page and prevent abuse.
+Until you accept the cookie banner, the site loads no analytics. It keeps two things in local storage that never leave your browser: your banner choice and your light or dark theme. If you pick a language at the bottom of a page, a cookie (\`lang\`) remembers it for a year, so the site opens in that language next time. Cloudflare runs the site and sees each request, including your IP address, to deliver the page and prevent abuse. Cloudflare also tells the site which country a request comes from, so a first visit opens in that country's language; the site does not keep it.
 
 ## If you accept: analytics
 
