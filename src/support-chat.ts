@@ -142,7 +142,7 @@ export function localSupportApi(): SupportApi {
           log.push({
             id: crypto.randomUUID(),
             content:
-              'This is a dev server, so no ticket was opened. On arakun.dev, our answer shows up here.',
+              'This is a dev server, so no ticket was opened. On arakun.ai, our answer shows up here.',
             author_type: 'human',
             author_name: 'Arakun',
             created_at: stamp(),

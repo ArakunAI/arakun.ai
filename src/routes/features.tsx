@@ -5,13 +5,13 @@ import { InstallBand, PageHeader, SessionRow, ShotCrop, useGlideToHash } from '#
 import { docPath } from '#/docs-data'
 import type { FeatureGroup } from '#/features'
 import { featureGroups, featureLink } from '#/features'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
 import { innerPageHead } from '#/seo'
-import { agents, pages, sessions } from '#/site'
-
-const page = pages.features
+import { agents, sessions } from '#/site'
 
 export const Route = createFileRoute('/features')({
-  head: () => innerPageHead(page),
+  head: () => innerPageHead(localPage('features')),
   component: Features,
 })
 
@@ -54,11 +54,11 @@ function Features() {
   const glideToHash = useGlideToHash()
   return (
     <>
-      <PageHeader {...page} fact={`${featureCount} features`} />
+      <PageHeader {...localPage('features')} fact={m.features_count({ count: featureCount })} />
 
       <div className="wrap ref">
-        <nav aria-label="On this page" className="ftoc">
-          <span className="mono-label">On this page</span>
+        <nav aria-label={m.features_toc()} className="ftoc">
+          <span className="mono-label">{m.features_toc()}</span>
           {featureGroups.map((group) => (
             <a href={`#${group.id}`} key={group.id} onClick={glideToHash}>
               {group.title}
@@ -87,7 +87,7 @@ function Group({ group }: { group: FeatureGroup }) {
       </div>
       {visual ? <div className="ref-visual">{visual}</div> : null}
       {group.id === 'run' ? (
-        <ul aria-label="Agents" className="ref-agents">
+        <ul aria-label={m.features_agents()} className="ref-agents">
           {agents.map((agent) => (
             <li key={agent.slug}>
               <SiteLink href={docPath(agent.slug)}>{agent.name}</SiteLink>

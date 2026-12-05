@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import { docPath } from '#/docs-data'
 import { downloadPath } from '#/download-links'
+import { useSiteLanguage } from '#/i18n'
+import { m } from '#/paraglide/messages'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
+import { localizePath } from '#/site-language'
 import { useCelebrate } from './celebrate-context'
 import { RaccoonSpot } from './raccoon-art'
 import { SiteLink } from './site-link'
@@ -203,8 +206,8 @@ export function DownloadButton({
         celebrate(
           e.currentTarget,
           {
-            text: `Arakun ${latest.version} for ${platform} is downloading.`,
-            label: 'Downloading',
+            text: m.download_toast({ version: latest.version, platform }),
+            label: m.download_toast_label(),
             tone: 'attention',
           },
           48
@@ -213,7 +216,7 @@ export function DownloadButton({
       // A crawler that followed it would only count as a download.
       rel="nofollow"
     >
-      Download for {platform}
+      {m.download_for({ platform })}
     </a>
   )
 }
@@ -226,7 +229,8 @@ export function DownloadButton({
  */
 export function GetArakun({ platform }: { platform: Platform }) {
   const celebrate = useCelebrate()
-  const url = `${site.url}/download`
+  // The download page in the page's language, as the bar's link would open it.
+  const url = `${site.url}${localizePath('/download', useSiteLanguage())}`
   return (
     <>
       <span className="get-desk">
@@ -242,7 +246,7 @@ export function GetArakun({ platform }: { platform: Platform }) {
           const section = sectionOf(button)
           if (navigator.share) {
             try {
-              await navigator.share({ title: `Download ${site.name}`, url })
+              await navigator.share({ title: m.get_share_title(), url })
               track('download link saved', { method: 'share', section })
             } catch {
               // The visitor closed the share sheet.
@@ -255,13 +259,13 @@ export function GetArakun({ platform }: { platform: Platform }) {
           track('download link saved', { method: 'copy', section })
           celebrate(
             button,
-            { text: 'Link copied. Open it on your computer.', label: 'Copied', tone: 'success' },
+            { text: m.get_link_copied(), label: m.copied_label(), tone: 'success' },
             24
           )
         }}
         type="button"
       >
-        Send the link to your computer
+        {m.get_send_link()}
       </button>
     </>
   )
@@ -282,7 +286,7 @@ export function InstallLine({ shell = 'sh' }: { shell?: keyof typeof installComm
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   return (
     <button
-      aria-label={copied ? 'Install command copied' : 'Copy the install command'}
+      aria-label={copied ? m.install_copied() : m.install_copy()}
       className="il"
       data-state={copied ? 'copied' : 'idle'}
       onClick={(e) => {
@@ -299,8 +303,8 @@ export function InstallLine({ shell = 'sh' }: { shell?: keyof typeof installComm
         celebrate(
           e.currentTarget,
           {
-            text: 'Install command copied. Paste it in a terminal.',
-            label: 'Copied',
+            text: m.install_copied_toast(),
+            label: m.copied_label(),
             tone: 'success',
           },
           24
@@ -393,27 +397,12 @@ const srcSet = (name: string) =>
 const SHOT_SIZES = '(min-width: 1440px) 1312px, 100vw'
 
 /** Real captures of Arakun v0.23.0 with the demo project of tools/product-shots.sh in the app repo, taken with `arakun dev`. */
+/** Each capture's alt text, as message functions: called at render, in the page's language. */
 const shots = {
-  app: {
-    dark: 'Arakun in the Arakun Black palette: a finished Claude Code session that added rate limiting, with the four files it changed in the Changes panel.',
-    light:
-      'Arakun in light mode: a finished Claude Code session that added rate limiting, with the four files it changed in the Changes panel.',
-  },
-  diff: {
-    dark: 'A file diff in a tab of its own in dark mode, next to the Changes list with the lines added and removed per file and the Commit button.',
-    light:
-      'A file diff in a tab of its own in light mode, next to the Changes list with the lines added and removed per file and the Commit button.',
-  },
-  palette: {
-    dark: 'The palette open over the app in dark mode, listing commands with their shortcuts and filters for sessions, GitHub, files and memory.',
-    light:
-      'The palette open over the app in light mode, listing commands with their shortcuts and filters for sessions, GitHub, files and memory.',
-  },
-  customize: {
-    dark: 'The Customize panel beside a diff in dark mode, with the color schemes, contrast, grays and diff colors.',
-    light:
-      'The Customize panel beside a diff in light mode, with the color schemes, contrast, grays and diff colors.',
-  },
+  app: { dark: m.shot_app_dark, light: m.shot_app_light },
+  diff: { dark: m.shot_diff_dark, light: m.shot_diff_light },
+  palette: { dark: m.shot_palette_dark, light: m.shot_palette_light },
+  customize: { dark: m.shot_customize_dark, light: m.shot_customize_light },
 }
 
 export type ShotName = keyof typeof shots
@@ -421,7 +410,7 @@ export type ShotName = keyof typeof shots
 const capture = (name: ShotName, mode: 'dark' | 'light') => ({
   src: `/img/${name}-${mode}.webp`,
   srcSet: srcSet(`${name}-${mode}`),
-  alt: shots[name][mode],
+  alt: shots[name][mode](),
 })
 
 /**
@@ -592,14 +581,14 @@ export function InstallBand({
       <section className="ib" data-peek={peek ? 'true' : undefined}>
         {peek ? <RaccoonSpot className="ib-peek" size={64} /> : null}
         <div className="t">
-          <h2 className="h2">Install Arakun</h2>
-          <p className="lead">One line in a terminal. Free and open source under {site.license}.</p>
+          <h2 className="h2">{m.install_band_title()}</h2>
+          <p className="lead">{m.install_band_lead({ license: site.license })}</p>
           {note ? <span className="note">{note}</span> : null}
         </div>
         <div className="a">
           <GetArakun platform={platform} />
           <SiteLink className="go" href={docPath('index')}>
-            Read the docs
+            {m.install_band_docs()}
           </SiteLink>
         </div>
       </section>

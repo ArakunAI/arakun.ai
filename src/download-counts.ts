@@ -10,6 +10,7 @@ import {
   refererOf,
   sectionFrom,
 } from '#/download-links'
+import { languageOfPath } from '#/site-language'
 
 /**
  * Downloads and install scripts, counted by the Worker. A count carries no cookie, IP
@@ -61,6 +62,8 @@ export function countDownload(
     ...common,
     section: sectionFrom(url.searchParams.get('from')),
     page,
+    // The page the button was on, as browser events carry it (src/analytics.ts).
+    site_language: page ? languageOfPath(page) : null,
     referrer_host: referrerHost,
     // The site never makes person profiles (person_profiles: 'identified_only' in the browser).
     $process_person_profile: false,

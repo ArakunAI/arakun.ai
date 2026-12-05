@@ -32,6 +32,8 @@ Linear
 Makefile
 Mintlify
 openwindow
+Paraglide
+POEditor
 procs
 PTY
 px
@@ -62,3 +64,7 @@ zizmor
 [Ll]ucide
 [Cc]ubic
 waitlist
+Greptile
+[Mm]ockups?
+lfg
+tdd

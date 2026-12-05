@@ -8,7 +8,8 @@ import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
 import { site } from '#/site'
 
 const DOCS_HOST = 'docs.arakun.dev'
-const WWW_HOST = 'www.arakun.dev'
+/** The site moved from arakun.dev to arakun.ai; old links and install commands still land. */
+const OLD_HOSTS = new Set(['arakun.dev', 'www.arakun.dev', 'www.arakun.ai'])
 const MD_SUFFIX = /\.md$/u
 
 function hasVaryToken(header: string | null, token: string): boolean {
@@ -67,13 +68,16 @@ const docsHostRedirect = createMiddleware().server(({ next, request }) => {
 })
 
 /** One address for every page, so links, caches and search engines don't split in two. */
-const wwwHostRedirect = createMiddleware().server(({ next, request }) => {
+const oldHostRedirect = createMiddleware().server(({ next, request }) => {
   const url = new URL(request.url)
-  if (url.hostname !== WWW_HOST) {
+  if (!OLD_HOSTS.has(url.hostname)) {
     return next()
   }
+  // 308 keeps the method and body, for a form posted from a tab opened before the move.
+  // GET stays 301: Windows PowerShell 5.1's `irm` doesn't follow a 308.
+  const read = request.method === 'GET' || request.method === 'HEAD'
   return new Response(null, {
-    status: 301,
+    status: read ? 301 : 308,
     headers: { location: `${site.url}${url.pathname}${url.search}` },
   })
 })
@@ -81,6 +85,6 @@ const wwwHostRedirect = createMiddleware().server(({ next, request }) => {
 // Server functions and server routes turn a thrown error into a response before the
 // Worker sees it, so these report it to PostHog. No cookie is set on the server.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [wwwHostRedirect, docsHostRedirect, posthogRequestErrors, markdownForAgents],
+  requestMiddleware: [oldHostRedirect, docsHostRedirect, posthogRequestErrors, markdownForAgents],
   functionMiddleware: [posthogFunctionErrors],
 }))

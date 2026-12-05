@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { cloudflare } from '@cloudflare/vite-plugin'
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { deployWatch } from '@rivi-software/deploy-watch/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
@@ -44,6 +45,14 @@ export default defineConfig(({ command }) => ({
   plugins: [
     cloudflare({
       viteEnvironment: { name: 'ssr' },
+    }),
+    // messages/<language>.json to message functions in src/paraglide. src/i18n.ts tells
+    // them the language, so they need no strategy of their own.
+    paraglideVitePlugin({
+      project: './project.inlang',
+      outdir: './src/paraglide',
+      strategy: ['baseLocale'],
+      emitTsDeclarations: true,
     }),
     blog(),
     docs(),

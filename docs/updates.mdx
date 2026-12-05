@@ -26,7 +26,7 @@ arakun update --check   # say whether there is a newer release
 ```
 </CodeGroup>
 
-If Arakun is running, the update is installed when it quits. On Linux and macOS, `arakun restart` does that now. On Windows, quit Arakun and open it again.
+If Arakun is running, the update is installed when it quits. On Linux and macOS, `arakun restart` does that now. It first waits for other sessions' running turns to finish, for 10 minutes at most, and `arakun restart --now` restarts at once. On Windows, quit Arakun and open it again.
 
 ## When Arakun can't update itself
 

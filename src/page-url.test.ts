@@ -10,12 +10,12 @@ const path = (href: string) => {
 test('a page on this site goes through the router', () => {
   assert.equal(path('/docs/install'), '/docs/install')
   assert.equal(path('/docs/install#check-your-setup'), '/docs/install#check-your-setup')
-  assert.equal(path('https://arakun.dev/privacy'), '/privacy')
+  assert.equal(path('https://arakun.ai/privacy'), '/privacy')
 })
 
 test('other sites, mail and jumps on the page stay plain links', () => {
   assert.equal(pageUrl('https://github.com/ArakunHQ/arakun'), undefined)
-  assert.equal(pageUrl('https://arakun.dev.example.com/'), undefined)
+  assert.equal(pageUrl('https://arakun.ai.example.com/'), undefined)
   assert.equal(pageUrl('mailto:hi@example.com'), undefined)
   assert.equal(pageUrl('#features'), undefined)
   assert.equal(pageUrl(''), undefined)
@@ -24,7 +24,7 @@ test('other sites, mail and jumps on the page stay plain links', () => {
 test('files the server makes stay plain links', () => {
   assert.equal(pageUrl('/install.sh'), undefined)
   assert.equal(pageUrl('/docs/llms.txt'), undefined)
-  assert.equal(pageUrl('https://arakun.dev/sitemap.xml'), undefined)
+  assert.equal(pageUrl('https://arakun.ai/sitemap.xml'), undefined)
 })
 
 test('a link with a query string reloads the page', () => {

@@ -1,5 +1,5 @@
 name: Bug report
-description: Something on arakun.dev is broken, wrong or out of date.
+description: Something on arakun.ai is broken, wrong or out of date.
 labels: [bug]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     attributes:
       label: Page
       description: The address of the page, as it was in the address bar.
-      placeholder: https://arakun.dev/download
+      placeholder: https://arakun.ai/download
     validations:
       required: true
   - type: textarea

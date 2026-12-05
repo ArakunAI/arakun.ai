@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { countInstall } from '#/download-counts'
 import { head, INSTALLERS, installer } from '#/installer'
 
-// `irm https://arakun.dev/install.ps1 | iex` (see src/installer.ts).
+// `irm https://arakun.ai/install.ps1 | iex` (see src/installer.ts).
 export const Route = createFileRoute('/install.ps1')({
   server: {
     handlers: {

@@ -2,7 +2,7 @@
 
 Thanks for helping out. Issues, ideas and pull requests are all welcome.
 
-This repository is the website at [arakun.dev](https://arakun.dev). The app itself
+This repository is the website at [arakun.ai](https://arakun.ai). The app itself
 lives in [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun), and has its own
 [contributing guide](https://github.com/ArakunHQ/arakun/blob/main/CONTRIBUTING.md).
 
@@ -91,7 +91,7 @@ Some notes:
   `.vale/styles/config/vocabularies/Arakun/accept.txt`. Only errors fail CI.
 - CI doesn't check links. To check them yourself, run lychee (`brew install lychee`)
   with the settings in `lychee.toml`: `lychee --root-dir docs docs '*.md' '.github/**/*.md'`
-  for the docs and `lychee --base-url https://arakun.dev content` for the blog.
+  for the docs and `lychee --base-url https://arakun.ai content` for the blog.
 - `zizmor .github` checks the workflows for security problems. Pin every action to a
   full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`);
   Dependabot updates both. Give `actions/checkout` `persist-credentials: false` unless
@@ -206,7 +206,8 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   request.
 - **Coding agents are welcome.** You are still responsible for the change: read the
   diff, run the checks, and make sure you can explain it. [AGENTS.md](AGENTS.md) gives
-  agents the rules from this guide (`CLAUDE.md` loads it for Claude Code). If you change
+  agents the rules from this guide (`CLAUDE.md` loads it for Claude Code), and its
+  [Work modes](AGENTS.md#work-modes) give them a skill for each kind of task. If you change
   a rule here, change it there too.
 
 ## License

@@ -6,51 +6,34 @@ import { track } from '#/analytics'
 import { InlineContact } from '#/components/contact'
 import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
 import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { rich } from '#/rich'
 import { innerPageHead } from '#/seo'
-import { pages, site } from '#/site'
+import { site } from '#/site'
 import type { ProFeatureId } from '#/waitlist'
 import { joinWaitlist, proFeatures, saveUseCase } from '#/waitlist'
 
-const page = pages.pro
-
 export const Route = createFileRoute('/pro')({
-  head: () => innerPageHead(page),
+  head: () => innerPageHead(localPage('pro')),
   component: Pro,
 })
 
-// The benefit first: pages.pro.title stays the name in titles and metadata.
-const HEADLINE = 'Your agents keep working after you close the lid.'
-const SUB =
-  'Start a task on a cloud machine, close your laptop and follow along from your phone. Pro adds cloud machines, teams and Linear delegation on top of the free app.'
-const PRICE_NOTE =
-  'No price yet. Waitlist members get early access for free and hear the price first.'
-
 const feature = (id: ProFeatureId) => proFeatures.find((f) => f.id === id) ?? proFeatures[0]
 
+// Message functions, called at render in the page's language.
 const free = [
-  'Every agent side by side, each on its own git worktree',
-  'The arakun command, the Inbox and the Dynamic Island',
-  'The phone remote on your network, over Tailscale or through the relay',
-  `The whole app, open source under ${site.license}`,
+  m.pro_free_agents,
+  m.pro_free_command,
+  m.pro_free_phone,
+  () => m.pro_free_source({ license: site.license }),
 ]
 
 const faq = [
-  {
-    q: 'What will Pro cost?',
-    a: 'We have not set a price yet. Waitlist members get early access for free and hear the price first.',
-  },
-  {
-    q: 'Does the free app lose anything?',
-    a: 'No. Pro pays for what runs on our servers. Everything that runs on your own computer stays free and open source.',
-  },
-  {
-    q: 'Do I need Pro to use my phone?',
-    a: 'No. The phone remote is free, on your network, over Tailscale or through the relay. Pro adds room for more computers and phones.',
-  },
-  {
-    q: 'Can you read my team’s messages?',
-    a: 'No. Team channels are end to end encrypted. Our server stores and forwards them, and never holds a key that opens them.',
-  },
+  { q: m.pro_faq_cost_q, a: m.pro_faq_cost_a },
+  { q: m.pro_faq_free_q, a: m.pro_faq_free_a },
+  { q: m.pro_faq_phone_q, a: m.pro_faq_phone_a },
+  { q: m.pro_faq_read_q, a: m.pro_faq_read_a },
 ]
 
 function Pro() {
@@ -62,12 +45,13 @@ function Pro() {
     <>
       <section className="wrap pro-hero" data-section="pro-hero">
         <div className="pro-copy">
-          <span className="mono-label eyebrow rise">{site.name} Pro · Waitlist</span>
+          <span className="mono-label eyebrow rise">{m.pro_eyebrow()}</span>
           <h1 className="display">
-            <Words text={HEADLINE} />
+            {/* The benefit first: page_pro_title stays the name in titles and metadata. */}
+            <Words text={m.pro_headline()} />
           </h1>
           <p className="sub rise" style={step(0, 480)}>
-            {SUB}
+            {m.pro_sub()}
           </p>
           <div className="rise" style={step(1, 480)}>
             <Waitlist join={join} main />
@@ -98,48 +82,43 @@ function Pro() {
 
       <section className="wrap pro-limits" data-reveal="" data-section="pro-limits">
         <StatusPill label={limits.name} tone="accent" />
-        <p>
-          Pro also raises the limits: {limits.body.charAt(0).toLowerCase()}
-          {limits.body.slice(1)}
-        </p>
+        <p>{m.pro_limits_text()}</p>
       </section>
 
       <section className="wrap section pro-free" data-reveal="" data-section="pro-free">
         <div className="stack">
-          <span className="mono-label eyebrow">Still free</span>
-          <h2 className="h2">The app stays free.</h2>
-          <p className="lead">
-            Pro pays for what runs on our servers. Everything on your own computer stays free and
-            open source. Nothing moves behind a paywall.
-          </p>
+          <span className="mono-label eyebrow">{m.pro_free_eyebrow()}</span>
+          <h2 className="h2">{m.pro_free_title()}</h2>
+          <p className="lead">{m.pro_free_lead()}</p>
           <Link className="go" to="/download">
-            Download the free app
+            {m.pro_free_link()}
           </Link>
         </div>
         <ul className="pro-free-list">
           {free.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line()}>{line()}</li>
           ))}
         </ul>
       </section>
 
       <section className="wrap section split pro-faq" data-reveal="" data-section="pro-faq">
         <div className="stack">
-          <span className="mono-label eyebrow">Questions</span>
-          <h2 className="h2">Before you sign up.</h2>
+          <span className="mono-label eyebrow">{m.pro_faq_eyebrow()}</span>
+          <h2 className="h2">{m.pro_faq_title()}</h2>
         </div>
         <div className="pro-faq-list">
           {faq.map((item) => (
             <details
-              key={item.q}
+              key={item.q()}
               onToggle={(event) => {
                 if (event.currentTarget.open) {
-                  track('faq opened', { question: item.q })
+                  // In English on every page, so one question is one value in PostHog.
+                  track('faq opened', { question: item.q({}, { locale: 'en' }) })
                 }
               }}
             >
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
+              <summary>{item.q()}</summary>
+              <p>{item.a()}</p>
             </details>
           ))}
         </div>
@@ -147,18 +126,18 @@ function Pro() {
 
       <section className="wrap section pro-end" data-reveal="" data-section="pro-join">
         <div className="stack">
-          <span className="mono-label eyebrow">Get in early</span>
-          <h2 className="h2">Be first on a cloud machine.</h2>
-          <p className="lead">{PRICE_NOTE}</p>
+          <span className="mono-label eyebrow">{m.pro_join_eyebrow()}</span>
+          <h2 className="h2">{m.pro_join_title()}</h2>
+          <p className="lead">{m.pro_price_note()}</p>
         </div>
         <Waitlist join={join} />
       </section>
 
       <div className="wrap">
         <InlineContact
-          actions={[{ label: 'Talk to sales', topic: 'sales' }]}
-          lead="A team, a commercial license or something else: write to us, and a person answers."
-          title="Rather talk first?"
+          actions={[{ label: m.pro_talk_action(), topic: 'sales' }]}
+          lead={m.pro_talk_lead()}
+          title={m.pro_talk_title()}
         />
       </div>
     </>
@@ -201,10 +180,14 @@ function useJoin() {
 
 type Join = ReturnType<typeof useJoin>
 
+// The server answers in English (src/waitlist.ts). The errors it explains get the page's language.
+const serverErrors: Record<string, () => string> = {
+  'Enter a valid email address.': m.pro_error_email,
+  'Enter an answer, or skip the question.': m.pro_error_answer,
+}
+
 const errorMessage = (error: unknown) =>
-  error instanceof Error && error.message.startsWith('Enter')
-    ? error.message
-    : 'That did not work. Try again in a minute.'
+  ((error instanceof Error && serverErrors[error.message]) || m.pro_error)()
 
 function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
   const id = useId()
@@ -218,7 +201,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
     <form className="pro-join" id={main ? 'waitlist' : undefined} onSubmit={submit}>
       <div className="row">
         <label className="sr-only" htmlFor={`${id}-email`}>
-          Email address
+          {m.pro_email()}
         </label>
         <input
           autoComplete="email"
@@ -235,7 +218,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
           disabled={state.kind === 'sending'}
           type="submit"
         >
-          {state.kind === 'sending' ? 'Joining…' : 'Join the waitlist'}
+          {state.kind === 'sending' ? m.pro_joining() : m.pro_join()}
         </button>
       </div>
       {/* Hidden from people and screen readers. A bot that fills it in is ignored. */}
@@ -246,9 +229,9 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
         name="website"
         tabIndex={-1}
       />
-      {main ? <p className="pro-perk">{PRICE_NOTE}</p> : null}
+      {main ? <p className="pro-perk">{m.pro_price_note()}</p> : null}
       <fieldset>
-        <legend className="mono-label">What do you want most? (optional)</legend>
+        <legend className="mono-label">{m.pro_interests()}</legend>
         <div className="chips">
           {proFeatures.map((f) => (
             <label className="chip" key={f.id}>
@@ -268,8 +251,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
         </p>
       ) : null}
       <p className="fine">
-        We use your address only to tell you about Arakun Pro, and delete it when you ask. See{' '}
-        <Link to="/privacy">privacy</Link>.
+        {rich(m.pro_fine_print(), { link: (text) => <Link to="/privacy">{text}</Link> })}
       </p>
     </form>
   )
@@ -308,24 +290,22 @@ function Joined({ email, main }: { email: string; main: boolean }) {
 
   return (
     <div aria-live="polite" className="pro-join" data-done="" id={main ? 'waitlist' : undefined}>
-      <StatusPill label="On the list" tone="success" />
-      <h2>Thanks. You are on the list.</h2>
-      <p>We will write when early access opens. Until then, the free app does a lot.</p>
+      <StatusPill label={m.pro_on_list()} tone="success" />
+      <h2>{m.pro_joined_title()}</h2>
+      <p>{m.pro_joined_text()}</p>
       <div className="pro-get">
         <GetArakun platform={platform} />
       </div>
       {/* Only the hero asks, so the question shows once on the page. */}
-      {main && answer.kind === 'sent' ? (
-        <p className="pro-thanks">Thanks, that helps us decide what to build first.</p>
-      ) : null}
+      {main && answer.kind === 'sent' ? <p className="pro-thanks">{m.pro_use_thanks()}</p> : null}
       {main && answer.kind !== 'sent' ? (
         <form className="pro-ask" onSubmit={onSubmit}>
-          <label htmlFor={`${id}-use`}>What would you use Pro for? (optional)</label>
+          <label htmlFor={`${id}-use`}>{m.pro_use_label()}</label>
           <textarea
             id={`${id}-use`}
             maxLength={500}
             name="useCase"
-            placeholder="Long refactors overnight, a team of four on one repo…"
+            placeholder={m.pro_use_placeholder()}
             required
             rows={2}
           />
@@ -342,7 +322,7 @@ function Joined({ email, main }: { email: string; main: boolean }) {
             disabled={answer.kind === 'sending'}
             type="submit"
           >
-            {answer.kind === 'sending' ? 'Sending…' : 'Send'}
+            {answer.kind === 'sending' ? m.pro_sending() : m.pro_send()}
           </button>
           {answer.kind === 'error' ? (
             <p className="err" role="alert">

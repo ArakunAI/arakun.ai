@@ -16,11 +16,16 @@
   },
   "upload_source_maps": true,
   // The site's domains. Deploying without them detaches them from this Worker,
-  // which takes arakun.dev down. times.arakun.dev is the Arakun Times (another
+  // which takes the site down. The site is arakun.ai; the other names redirect to it
+  // (src/start.ts). Email is on arakun.ai too; the old arakun.dev addresses still
+  // arrive (Email Routing). events.arakun.dev and the subdomains below stay on
+  // arakun.dev. times.arakun.dev is the Arakun Times (another
   // Worker), and *.arakun.dev/* is the phone relay. docs.arakun.dev was the Mintlify
   // docs; the Worker sends it on to /docs (src/start.ts). A custom domain can't sit on
   // a DNS record it doesn't own, so the deploy fails while the docs CNAME exists.
   "routes": [
+    { "pattern": "arakun.ai", "custom_domain": true },
+    { "pattern": "www.arakun.ai", "custom_domain": true },
     { "pattern": "arakun.dev", "custom_domain": true },
     { "pattern": "www.arakun.dev", "custom_domain": true },
     { "pattern": "docs.arakun.dev", "custom_domain": true }
@@ -73,18 +78,18 @@
     { "name": "DOCS_ASK_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
     { "name": "CONTACT_LIMIT", "namespace_id": "1003", "simple": { "limit": 3, "period": 60 } }
   ],
-  // Email from the contact form, through Cloudflare Email Service (arakun.dev must be
+  // Email from the contact form, through Cloudflare Email Service (arakun.ai must be
   // onboarded for sending). It sends from one address, and only to the inboxes the form
   // names (mailRecipients in src/contact.ts), so no visitor can make it mail anyone else.
   "send_email": [
     {
       "name": "CONTACT_EMAIL",
-      "allowed_sender_addresses": ["contact@arakun.dev"],
+      "allowed_sender_addresses": ["contact@arakun.ai"],
       "allowed_destination_addresses": [
-        "sales@arakun.dev",
-        "privacy@arakun.dev",
-        "karlo@arakun.dev",
-        "rik@arakun.dev"
+        "sales@arakun.ai",
+        "privacy@arakun.ai",
+        "karlo@arakun.ai",
+        "rik@arakun.ai"
       ]
     }
   ]

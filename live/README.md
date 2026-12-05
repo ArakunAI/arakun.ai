@@ -1,6 +1,6 @@
 # arakun-live
 
-The realtime poll behind [arakun.dev/vote](https://arakun.dev/vote), for live talks.
+The realtime poll behind [arakun.ai/vote](https://arakun.ai/vote), for live talks.
 The audience votes on their phones and sees the bars move. When the speaker closes the
 poll, every open page switches to the demo of the winning answer.
 
@@ -31,7 +31,7 @@ It is a Worker of its own, `arakun-live`, with one Durable Object (`Poll`, named
 | `POST /admin/close`     | Closes it and picks the winner.                              |
 | `POST /admin/reset`     | Clears the votes and goes back to `waiting`.                 |
 
-Each path also works under `/live`, which is how arakun.dev reaches it.
+Each path also works under `/live`, which is how arakun.ai reaches it.
 
 ## Run it locally
 
@@ -51,7 +51,7 @@ Worker; nobody else needs it:
 pnpm exec wrangler secret put ADMIN_TOKEN -c live/wrangler.jsonc
 ```
 
-**Preview** on workers.dev, with no route on arakun.dev:
+**Preview** on workers.dev, with no route on arakun.ai:
 
 ```sh
 pnpm exec wrangler deploy -c live/wrangler.jsonc --env=""
@@ -74,7 +74,7 @@ pages.
 
 ## On the day
 
-1. Open arakun.dev/vote/admin on your phone and type the token once.
+1. Open arakun.ai/vote/admin on your phone and type the token once.
 2. **Reset** before the talk, then **Open** when you show the question.
 3. **Close** when the bars settle. Every page shows the winner's demo.
 

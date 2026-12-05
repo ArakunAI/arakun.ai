@@ -21,12 +21,13 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 ## Where things are
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
-- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.dev/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
+- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.ai/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
+- `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
 - `src/components/ui.tsx`: buttons, the install line, cards and other shared pieces.
 - `src/components/chrome.tsx`: the sticky header, the theme switch and the footer.
 - `src/router.tsx`, `vite.config.ts`: [deploy-watch](https://github.com/rivi-software/tools/tree/main/packages/deploy-watch#readme) moves a tab left open across a deploy onto the new build at its next page change. A build in CI is named after its commit; `pnpm run deploy` by hand names it after `HEAD`.
@@ -117,6 +118,40 @@ Text in Markdown. `##` headings become the "On this page" list.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
 
+## Translating the site
+
+The marketing pages are also served in Dutch, at `/nl/...`, and Spanish, at `/es/...`.
+English keeps its URLs. The
+rules are in `src/site-language.ts`, and the reasons in
+`agents/adr/0002-translate-the-site-through-poeditor.md`.
+
+- **A string:** add a key to `messages/en.json` and call it in a component:
+  `m.home_hero_title()` from `#/paraglide/messages`. Name the key by page or part and
+  purpose, never by its English text. Translations come from POEditor; don't edit
+  `messages/nl.json` or `messages/es.json` by hand. A missing translation shows the English text.
+- **Placeholders and markup:** `{license}` in a message is filled in by the call,
+  `m.install_band_lead({ license: site.license })`. A link or bold text inside a sentence is
+  a tag, `See <link>privacy</link>.`, which `rich()` from `#/rich` turns into the element,
+  so a translator can move it. A translation must keep every placeholder and tag.
+- **Outside a component:** a list or data file at module level holds the message function
+  (`m.nav_features`), not its text, and calls it when the page renders. A call at module
+  level runs once, in English.
+- **Head and cards:** a translated page's tab title, description and header come from
+  `localPage()` in `src/page-text.ts`. Each translated page gets a preview card per
+  language, at `/og/<language>/<page>.png`.
+- **Stays English:** app mockups and the UI names the app shows (Settings › General),
+  install commands, release notes, and the files machines read (`llms.txt`, the Markdown
+  copies).
+- **The check:** `src/messages.test.ts` fails on a key English lacks, a key no code uses,
+  and a translation that drops a placeholder or tag.
+- **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
+  git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
+- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the blog, the docs
+  and the changelog, which are English only.
+- **A new translated page:** add its path to `translatedPaths` in `src/site-language.ts`.
+- **Going live:** a language's pages carry `noindex` and stay out of the sitemap and the
+  switcher until its code is in `liveLanguages`.
+
 ## The contact form
 
 `/contact` asks one question at a time. The first answer, the topic, decides the
@@ -124,25 +159,25 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
 
 | Topic                                                             | Where it goes                                                                                                                                                                                               |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Get help with Arakun                                              | An email ticket in PostHog Support. Support emails the visitor from `support@arakun.dev`, and their reply joins the ticket. The message is a note on the ticket, which only the team sees.                  |
+| Get help with Arakun                                              | An email ticket in PostHog Support. Support emails the visitor from `support@arakun.ai`, and their reply joins the ticket. The message is a note on the ticket, which only the team sees.                   |
 | Report a bug, Suggest a feature                                   | An issue in the Arakun team in Linear, with the message as a customer request, as the app's feedback does. Linear copies the issue to GitHub, so it holds the message without links, emails, keys or paths. |
-| Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.dev`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                     |
+| Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.ai`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                      |
 
 - The server picks the place from the topic; a visitor never names an address. The
-  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.dev` and only
+  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.ai` and only
   to those four inboxes. `src/contact.test.ts` fails when the binding and the topics
   disagree.
 - Each visitor can send three messages a minute (`CONTACT_LIMIT`). Keys and tokens are
   taken out of every message before it leaves the Worker.
 - Set it up once:
-  1. Let the Worker send email as arakun.dev: `wrangler email sending enable arakun.dev`,
+  1. Let the Worker send email as arakun.ai: `wrangler email sending enable arakun.ai`,
      or Email Service in the Cloudflare dashboard. It adds DNS records next to Email
      Routing. Until then, emails fail and the form shows the address to write to.
   2. `wrangler secret put LINEAR_API_KEY`: a personal API key of a Linear member who can
      create issues and customers in the Arakun team, like the app's cloud Worker has.
   3. `wrangler secret put POSTHOG_SUPPORT_KEY`: a PostHog personal API key with the
      `ticket:write` scope, limited to the project in `POSTHOG_PROJECT_ID`. Support needs
-     `support@arakun.dev` as its default email channel, with a verified domain.
+     `support@arakun.ai` as its default email channel, with a verified domain.
 - In `pnpm dev`, nothing reaches an inbox: help and bug topics log the ticket or issue
   they would open, and Wrangler writes the email to `.wrangler/tmp/email/` instead of
   sending it.
@@ -188,6 +223,8 @@ PostHog counts visits and reports errors, through
   (`src/analytics.ts`, `src/components/ConsentBanner.tsx`). "Cookies" in the
   footer changes the answer. Without consent nothing is stored or sent.
 - The Worker reports what server functions throw (`src/start.ts`). It sets no cookie.
+- Browser events and the Worker's `download started` carry `site_language`, the
+  language of the page (`en`, `nl` or `es`).
 - `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `wrangler.jsonc` configure both
   sides. The token is public, since browsers send it. Empty turns PostHog off and
   hides the banner. To try it locally, put a token in `.dev.vars`.
@@ -213,22 +250,27 @@ in the footer, and every download button, follow it. No deploy is needed.
 
 ## Deploys
 
-Every push to `main` deploys to https://arakun.dev, once CI's checks pass (the
-"Deploy to arakun.dev" job in `.github/workflows/ci.yml`). Pull requests never deploy
+Every push to `main` deploys to https://arakun.ai, once CI's checks pass (the
+"Deploy to arakun.ai" job in `.github/workflows/ci.yml`). Pull requests never deploy
 there; they get a preview (see "Previews" below).
 
-- `wrangler.jsonc` attaches arakun.dev and www.arakun.dev to the Worker as custom
-  domains. A deploy without one of them detaches it, so keep both. The `workers.dev`
-  address is off.
+- `wrangler.jsonc` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
+  docs.arakun.dev to the Worker as custom domains. A deploy without one of them detaches
+  it, so keep them all. The `workers.dev` address is off.
+- The site lives on arakun.ai. Every other name gets a 301 to the same path there
+  (a 308 for a POST), so old links and `curl -fsSL https://arakun.dev/install | sh` keep
+  working (`src/start.ts`). Email is on arakun.ai as well, and mail to the old
+  arakun.dev addresses still arrives. `events.arakun.dev` and the app's subdomains stay
+  on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has
   moved on, it skips, and the newer commit's run deploys.
 - The job runs in the `production` environment of the GitHub repository. It needs:
   - `CLOUDFLARE_API_TOKEN`, an environment secret: a Cloudflare API token with
-    "Edit Cloudflare Workers" on the account and zone that hold arakun.dev.
+    "Edit Cloudflare Workers" on the account and the zones that hold arakun.ai and arakun.dev.
   - `CLOUDFLARE_ACCOUNT_ID`, an environment variable: the ID of that account.
 - Limit the environment to `main` (Settings > Environments > production >
   Deployment branches), so no other branch can read the token.
-- To roll back, first cancel any "Deploy to arakun.dev" job that is queued or running
+- To roll back, first cancel any "Deploy to arakun.ai" job that is queued or running
   in the Actions tab, or it deploys `main` again after you. Then run
   `pnpm exec wrangler rollback`, or pick an older version under Workers >
   arakun-website > Deployments in the Cloudflare dashboard. Then revert the commit on
@@ -249,10 +291,10 @@ removes it (`.github/workflows/preview.yml`).
 - CI keeps each build for 30 days. If an approval comes later, the comment links to
   the CI run; re-running it deploys the preview.
 - A preview is a Worker of its own, `arakun-website-pr-<number>`, with no route and no
-  custom domain. It can't change arakun.dev.
+  custom domain. It can't change arakun.ai.
 - Analytics are off in a preview, and it has no `GITHUB_TOKEN`, so it asks GitHub for
   the releases without one. If GitHub refuses, it serves the last answer it has, as
-  arakun.dev does, and before it has one, the releases in `src/release-notes.ts`.
+  arakun.ai does, and before it has one, the releases in `src/release-notes.ts`.
 - CI builds the pull request without a secret and keeps the build. The Preview
   workflow runs from `main` and only uploads that build. It never runs code from the
   pull request, and it writes the Wrangler config itself. Keep it that way: a change

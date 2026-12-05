@@ -85,7 +85,7 @@ reviews:
       - "do-not-merge"
 
   custom_instructions: |
-    This is the website at arakun.dev: TanStack Start on Cloudflare Workers, managed with pnpm. There is no database and no user account. It serves pages, the docs (Mintlify MDX from `docs/`), the changelog, downloads and install scripts, and a few forms (contact, beta, waitlist, vote).
+    This is the website at arakun.ai: TanStack Start on Cloudflare Workers, managed with pnpm. There is no database and no user account. It serves pages, the docs (Mintlify MDX from `docs/`), the changelog, downloads and install scripts, and a few forms (contact, beta, waitlist, vote).
     Write in English, in plain, short sentences. Say what breaks and why, then the fix. No praise, no filler, no emoji.
     Comment only when the change is wrong: a bug, a broken page or link, a security or privacy problem, a leaked secret, a broken build, or a broken rule from AGENTS.md or the custom rules. Leave out style, naming, wording, comment polish, small refactors, extra tests "for completeness", unlikely edge cases and "consider" suggestions. If you are not sure something is a real problem, leave it out. Do not repeat a point you made on an earlier commit.
     CI runs the typecheck, Biome (`pnpm check`), the unit tests, the build, `wrangler deploy --dry-run`, Vale, zizmor, CodeQL and the Conventional Commits title check; do not repeat what they catch.
@@ -128,7 +128,7 @@ reviews:
         - "src/routes/dl.*"
         - "src/routes/install*"
       description: |
-        Every download, install script and release link must point at github.com/ArakunHQ (release assets) or arakun.dev. Flag any other host, a link built from request input without a check, and a redirect a visitor could aim elsewhere.
+        Every download, install script and release link must point at github.com/ArakunHQ (release assets) or arakun.ai. Flag any other host, a link built from request input without a check, and a redirect a visitor could aim elsewhere.
         The install scripts run on visitors' machines, often with sudo. Check quoting, `set -eu` (or `$ErrorActionPreference = 'Stop'` in PowerShell), that the shell and PowerShell scripts do the same thing, and that they only fetch from the hosts above.
         A failed call to GitHub must not break every page: release data needs a fallback or a clear error.
     - name: Facts come from src/site.ts

@@ -5,6 +5,8 @@ description: "Start your first agent session in Arakun: set it up, add a project
 
 A session is one agent working on one task, in a git worktree of its own. This page walks through your first one and what happens while it runs.
 
+To ask an agent something without a project, press <kbd>Ctrl+Shift+J</kbd> for a new chat. See [Start a chat](/projects-and-worktrees#start-a-chat).
+
 ## First launch
 
 Before you have a project, Arakun checks the machine for agents and GitHub. Then it walks you through four short steps, next to a small preview of the window that changes as you pick:
@@ -44,8 +46,14 @@ Press <kbd>Ctrl+T</kbd>, or click **New session** at the top of the sidebar. A c
 The menu next to the composer lists the models of the agent in use, its reasoning levels and, where the agent has one, a fast mode switch. The strip of agent icons at the bottom shows another agent's models. Pick one of them to switch to that agent. The chip beside the menu sets the agent's mode, such as Plan mode.
 
 </Step>
+<Step title="Pick a focus">
+
+The focus chip beside the agent says what the session is for. See [Pick a focus](#pick-a-focus).
+
+</Step>
 <Step title="Write the task">
 
+- The empty composer names the agent you're messaging, such as "Message Claude Code". While a turn runs, it says "Queue a follow-up".
 - <kbd>Enter</kbd> sends. <kbd>Shift+Enter</kbd> adds a line.
 - <kbd>Up</kbd> on an empty composer recalls earlier prompts.
 - Paste or drop files to attach them, or press **+** to pick files in the system's file picker. They wait above the text, images as pictures and other files as chips. A click opens one beside the chat, and the cross takes it out. Images go along as images, other files as `@` mentions.
@@ -55,6 +63,15 @@ The menu next to the composer lists the models of the agent in use, its reasonin
 </Step>
 </Steps>
 
+## Pick a focus
+
+The focus chip beside the agent in the composer says what a new session is for: **Code**, **Talk**, **Research**, **Write** or **Plan**. Pick it before the first prompt. After that the session keeps it, also when you hand it to another agent. The chip shows the focus unless it is Code.
+
+- A repository's sessions start as Code, and a [space](/projects-and-worktrees#add-a-folder-as-a-space)'s as Talk. Your pick stays for the environment's next session.
+- Every agent is told what the focus asks of it: Claude Code in its system prompt, the other agents with the first prompt. Workers AI stops calling itself a coding agent.
+- Code adds nothing, so a coding session gets what it always did.
+- Sessions on a [server](/server) are Code for now.
+
 ## Each session gets its own worktree
 
 When you send the first prompt, Arakun gives the session its own git worktree on a new branch, so agents don't step on each other. A prompt written in the main checkout, such as on a project's start screen, starts in a new worktree too.
@@ -63,6 +80,7 @@ When you send the first prompt, Arakun gives the session its own git worktree on
 - <kbd>Alt</kbd>+click on **New session** asks for the branch first.
 - <kbd>Ctrl+Shift+N</kbd> makes a new worktree at once. <kbd>Ctrl+Alt+N</kbd> asks for the branch and where to start from.
 - Before a repository's first commit there is nothing to branch from, so sessions start in the main checkout.
+- In a [space](/projects-and-worktrees#add-a-folder-as-a-space), sessions run in the folder itself, with no worktree or branch.
 
 Every environment has its own sessions, terminals and draft prompt.
 
@@ -77,6 +95,16 @@ To rename the branch yourself before it is pushed, run `arakun rename <branch>` 
 ## Find your sessions
 
 On a new install, the sidebar lists every session of every project, under its project. Each row has a mark for its state: a ring while it works, `!` when it needs you, a cross when it failed, a check when its checks passed and a faint dot when idle.
+
+Needs you, at the top of the sidebar, also lists the pull requests whose review is asked of you and the projects whose default branch failed its checks. It shows three review requests, then one row that counts the rest and opens the GitHub tab. A review request opens the session already on its branch, or starts one that reviews it. A failed branch opens its run.
+
+## Start from your issues
+
+Under the composer, a project's start screen lists the issues assigned to you, in Linear and in the project's GitHub repository, the most recently changed first. It also lists your open pull requests there that no environment of the project is on. It shows five of each before **Show all**.
+
+Pick an issue to start a session on its own branch: Linear's name for it, or `issue/<number>`. The session's [Session tab](/review-the-work#follow-the-task-in-the-session-tab) links it to the issue.
+
+Arakun reads GitHub's review requests and assigned issues in the background whenever `gh` is installed and signed in. Linear issues need a Linear sign-in, in Settings › Linear.
 
 The title bar holds the sessions you pin to it. Drag a row up to the bar, or press <kbd>Alt+P</kbd> with the pointer on the row. Settings › Appearance › Tabs and sessions has three presets: **Focused** (this layout), **Classic** (every open tab in one row, projects and worktrees in the sidebar) and **Everything**.
 

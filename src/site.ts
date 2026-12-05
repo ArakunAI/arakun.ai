@@ -1,7 +1,7 @@
 /** Facts and links the whole site shares. Checked against github.com/ArakunHQ/arakun. */
 const org = 'https://github.com/ArakunHQ'
 const repo = `${org}/arakun`
-const version = '0.36.0'
+const version = '0.40.0'
 const release = `${repo}/releases/download/v${version}`
 
 /** Supported coding agents and their Mintlify doc slugs under docs.arakun.dev. */
@@ -21,11 +21,12 @@ export const agentList =
 
 export const site = {
   name: 'Arakun',
+  /** Pages say `line` and `description` through messages/ (site_line, site_description). Change both. */
   line: 'One native window for your coding agents.',
   /** The home page's description in search results, and the app's in its structured data. */
   description: `Arakun is a native app where ${agentList} work side by side, each on its own git worktree.`,
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
-  url: 'https://arakun.dev',
+  url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
   updated: '2026-11-30',
   /**
@@ -33,14 +34,14 @@ export const site = {
    * release from GitHub instead (useLatest in src/components/ui.tsx).
    */
   version,
-  released: 'December 1, 2026',
+  released: 'December 4, 2026',
   license: 'AGPL-3.0',
-  installUrl: 'https://arakun.dev/install',
+  installUrl: 'https://arakun.ai/install',
   /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
   /** The docs, rendered here from docs/ (src/docs-data.ts). Agents read `${docsUrl}/<slug>.md`. */
-  docsUrl: 'https://arakun.dev/docs',
+  docsUrl: 'https://arakun.ai/docs',
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
-  installServerUrl: 'https://arakun.dev/install-server',
+  installServerUrl: 'https://arakun.ai/install-server',
   githubUrl: repo,
   githubOrgUrl: org,
   issuesUrl: `${repo}/issues`,
@@ -50,11 +51,11 @@ export const site = {
   contributingUrl: `${repo}/blob/main/CONTRIBUTING.md`,
   /** Where SECURITY.md sends a security problem: a private advisory, never a public issue. */
   securityUrl: `${repo}/security/advisories/new`,
-  privacyEmail: 'privacy@arakun.dev',
-  salesEmail: 'sales@arakun.dev',
-  supportEmail: 'support@arakun.dev',
+  privacyEmail: 'privacy@arakun.ai',
+  salesEmail: 'sales@arakun.ai',
+  supportEmail: 'support@arakun.ai',
   /** Each founder's own address, for the team on the about page and the contact form. */
-  teamEmails: { 'karlo-aldrete': 'karlo@arakun.dev', 'rik-visser': 'rik@arakun.dev' },
+  teamEmails: { 'karlo-aldrete': 'karlo@arakun.ai', 'rik-visser': 'rik@arakun.ai' },
   /**
    * Who runs the site, for the privacy page and the footer of every email we send. Arakun
    * is our trade name. The PostHog email templates repeat this name and address: change
@@ -76,7 +77,8 @@ export type Platform = keyof typeof site.downloads
 
 /**
  * The header of each inner page. The page shows it in its PageHeader and its
- * link preview card (src/og-cards.ts) uses the same title and lead. `tab` is the
+ * link preview card (src/og-cards.ts) uses the same title and lead. A translated page's
+ * text is in messages/ instead, and src/page-text.ts adds it here. `tab` is the
  * <title>: what search results and the browser tab show, so it names the page's topic.
  * `description` is for search results when the lead is too short for one (at least 70
  * characters). `updated` is the day the page last changed in substance, for the sitemap:
@@ -86,19 +88,10 @@ export const pages = {
   features: {
     path: '/features',
     updated: '2026-11-30',
-    label: 'Features',
-    tab: 'Features: many coding agents in one window · Arakun',
-    title: 'Everything Arakun does',
-    lead: 'Grouped like the docs, and each part links to the page that explains it in full.',
   },
   download: {
     path: '/download',
     updated: '2026-11-30',
-    label: 'Download',
-    tab: 'Download Arakun for Linux, Windows and macOS',
-    // Not "Install Arakun": that is the title of the install page in the docs.
-    title: 'Download Arakun',
-    lead: `One line in a terminal, or download the build for your platform. Free and open source under ${site.license}.`,
   },
   changelog: {
     path: '/changelog',
@@ -122,31 +115,21 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-12-03',
+    updated: '2026-12-05',
     label: 'Privacy',
-    tab: 'Privacy: what arakun.dev and the app collect · Arakun',
+    tab: 'Privacy: what arakun.ai and the app collect · Arakun',
     title: 'Privacy',
-    lead: 'What arakun.dev and the Arakun app collect, why, and how to say no.',
+    lead: 'What arakun.ai and the Arakun app collect, why, and how to say no.',
     description:
-      'What arakun.dev and the Arakun app collect, why they collect it, who processes it and how to turn it off.',
+      'What arakun.ai and the Arakun app collect, why they collect it, who processes it and how to turn it off.',
   },
   about: {
     path: '/about',
     updated: '2026-11-30',
-    label: 'About',
-    tab: 'About Arakun: who builds it and why',
-    title: 'Two people, many agents',
-    lead: 'Karlo and Rik build Arakun, one native window for your coding agents. Here is why we started, who we are and how often we ship.',
   },
   pro: {
     path: '/pro',
     updated: '2026-11-30',
-    label: 'Pro',
-    tab: 'Arakun Pro: cloud machines, teams and more · Waitlist',
-    title: 'Arakun Pro is coming',
-    lead: 'Cloud machines, teams and Linear delegation, on top of the free app. Waitlist members get early access for free.',
-    description:
-      'Arakun Pro adds cloud machines for your coding agents, end to end encrypted teams, Linear delegation and higher limits. Join the waitlist.',
   },
   contact: {
     path: '/contact',
@@ -190,6 +173,7 @@ export const pillars = [
  * The headline numbers of the benchmark post, content/blog/arakun-vs-t3code-vs-orca-benchmark.mdx.
  * They hold for the version measured, so the home page says which. Change both together.
  */
+/** Pages say `setup` and `compared` through messages/ (benchmark_setup, benchmark_compared). Change both. */
 export const benchmark = {
   slug: 'arakun-vs-t3code-vs-orca-benchmark',
   version: '0.18.1',

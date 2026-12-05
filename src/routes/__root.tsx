@@ -7,6 +7,9 @@ import { ConsentBanner } from '#/components/ConsentBanner'
 import { SiteFooter, SiteNav } from '#/components/chrome'
 import { RaccoonSpot } from '#/components/raccoon-art'
 import { SupportChat } from '#/components/SupportChat'
+import { useSiteLanguage } from '#/i18n'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -30,15 +33,15 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: `${site.name} · ${site.line}` },
-      { name: 'description', content: site.description },
+      { title: `${site.name} · ${m.site_line()}` },
+      { name: 'description', content: siteDescription() },
       { property: 'og:site_name', content: site.name },
       { property: 'og:type', content: 'website' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { name: 'twitter:card', content: 'summary_large_image' },
       // The home card. Pages override these with their own (pageMeta); a page that doesn't keeps this one.
-      ...pageMeta({ path: '/', title: site.name, description: site.line }),
+      ...pageMeta({ path: '/', title: site.name, description: m.site_line() }),
       { name: 'theme-color', content: '#0b0b0b' },
     ],
     links: [
@@ -54,8 +57,9 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const language = useSiteLanguage()
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={language} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours. It sets the theme before the first paint, so the page never flashes the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -77,8 +81,11 @@ function RootLayout() {
   const pathname = useLocation({ select: (l) => l.pathname })
   // The live poll is a page for a phone in a talk: no header or footer around it.
   const bare = pathname === '/vote' || pathname.startsWith('/vote/')
+  // A link from a Dutch page to the English blog changes the language without a reload.
+  // Links keep the href they were built with, so the page renders afresh in its language.
+  const language = useSiteLanguage()
   return (
-    <CelebrateProvider>
+    <CelebrateProvider key={language}>
       {!bare && <SiteNav />}
       <main>
         <Outlet />
@@ -98,8 +105,8 @@ function NotFound() {
     <header className="ph wrap">
       <RaccoonSpot className="nf-rk" mood="asleep" size={96} />
       <span className="mono-label">404</span>
-      <h1>This page is not here.</h1>
-      <p>The link is wrong or the page moved. The home page is a good place to start again.</p>
+      <h1>{m.not_found_title()}</h1>
+      <p>{m.not_found_text()}</p>
     </header>
   )
 }

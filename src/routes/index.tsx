@@ -15,6 +15,8 @@ import {
 } from '#/components/ui'
 import { WorktreeSection } from '#/components/WorktreeScene'
 import { docPath } from '#/docs-data'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
 import { agents, benchmark, sessions, site } from '#/site'
 
@@ -22,16 +24,14 @@ export const Route = createFileRoute('/')({
   head: () =>
     pageHead({
       path: '/',
-      tabTitle: `${site.name} · ${site.line}`,
+      tabTitle: `${site.name} · ${m.site_line()}`,
       title: site.name,
-      description: site.description,
-      jsonLd: [softwareApplication, website, organization],
+      description: siteDescription(),
+      jsonLd: [softwareApplication(), website, organization],
     }),
   component: Home,
 })
 
-// The benefit first: site.line stays the tagline in titles, metadata and the docs.
-const HEADLINE = 'Run your coding agents side by side.'
 // The crop shows the diff at about twice its size, so it needs the full-size capture.
 const ZOOM_SIZES = '(min-width: 1440px) 2624px, 200vw'
 
@@ -49,18 +49,18 @@ function Home() {
         <div className="lit" />
         <div className="hero-in wrap">
           <div className="copy">
-            <span className="mono-label eyebrow rise">Native app · Linux, Windows, macOS</span>
+            <span className="mono-label eyebrow rise">{m.home_eyebrow()}</span>
             <h1 className="display">
-              <Words text={HEADLINE} />
+              {/* The benefit first: site_line stays the tagline in titles, metadata and the docs. */}
+              <Words text={m.home_headline()} />
             </h1>
             <p className="sub rise" style={step(0, 480)}>
-              Each agent works in its own git worktree, so they never step on each other. Arakun
-              shows what they do and tells you when one is done or needs you.
+              {m.home_sub()}
             </p>
             <div className="cta rise" style={step(1, 480)}>
               <GetArakun platform={platform} />
             </div>
-            <ul aria-label="Works with" className="agents rise" style={step(2, 480)}>
+            <ul aria-label={m.home_works_with()} className="agents rise" style={step(2, 480)}>
               {agents.map((agent) => (
                 <li key={agent.slug}>
                   <SiteLink href={docPath(agent.slug)}>{agent.name}</SiteLink>
@@ -68,7 +68,7 @@ function Home() {
               ))}
             </ul>
             <span className="meta rise" style={step(3, 480)}>
-              v{latest.version} · {site.license} · free and open source
+              {m.home_meta({ version: latest.version, license: site.license })}
             </span>
           </div>
           <HeroDemo />
@@ -79,28 +79,22 @@ function Home() {
 
       <WorktreeSection>
         <div className="stack">
-          <span className="mono-label eyebrow">Worktrees</span>
-          <h2 className="h2">Side by side, never in each other's way.</h2>
-          <p className="lead">
-            Every session gets its own git worktree and branch. Agents edit, build and test at the
-            same time, and none of them touches another's files.
-          </p>
+          <span className="mono-label eyebrow">{m.home_worktrees_eyebrow()}</span>
+          <h2 className="h2">{m.home_worktrees_title()}</h2>
+          <p className="lead">{m.home_worktrees_lead()}</p>
           <SiteLink className="go" href={docPath('projects-and-worktrees')}>
-            How worktrees work
+            {m.home_worktrees_link()}
           </SiteLink>
         </div>
       </WorktreeSection>
 
       <section className="wrap section" data-reveal="" data-section="review">
         <div className="stack" style={{ maxWidth: 720 }}>
-          <span className="mono-label eyebrow">Review</span>
-          <h2 className="h2">Read every change before it lands.</h2>
-          <p className="lead">
-            A session's diff opens in a tab, next to the files it changed. Commit, open a pull
-            request or merge from the same panel.
-          </p>
+          <span className="mono-label eyebrow">{m.home_review_eyebrow()}</span>
+          <h2 className="h2">{m.home_review_title()}</h2>
+          <p className="lead">{m.home_review_lead()}</p>
           <SiteLink className="go" href={docPath('review-the-work')}>
-            Review the work
+            {m.home_review_link()}
           </SiteLink>
         </div>
         <div className="review-shot">
@@ -110,14 +104,11 @@ function Home() {
 
       <section className="wrap section split" data-reveal="" data-section="away">
         <div className="stack">
-          <span className="mono-label eyebrow">While you are away</span>
-          <h2 className="h2">It tells you what happened. Then it stops.</h2>
-          <p className="lead">
-            Every message names the agent, the place and the result. You get it in the Dynamic
-            Island, in the Inbox and on your phone.
-          </p>
+          <span className="mono-label eyebrow">{m.home_away_eyebrow()}</span>
+          <h2 className="h2">{m.home_away_title()}</h2>
+          <p className="lead">{m.home_away_lead()}</p>
           <SiteLink className="go" href={docPath('dynamic-island')}>
-            The Dynamic Island
+            {m.home_away_link()}
           </SiteLink>
         </div>
         <div className="feed">
@@ -131,27 +122,27 @@ function Home() {
 
       <section className="wrap section split" data-reveal="" data-section="speed">
         <div className="stack">
-          <span className="mono-label eyebrow">Native</span>
-          <h2 className="h2">A Rust app, not a web page.</h2>
-          <p className="lead">
-            Arakun draws on the GPU. It opens in a third of a second and stays small with many
-            terminals open.
-          </p>
+          <span className="mono-label eyebrow">{m.home_native_eyebrow()}</span>
+          <h2 className="h2">{m.home_native_title()}</h2>
+          <p className="lead">{m.home_native_lead()}</p>
           <Link className="go" params={{ slug: benchmark.slug }} to="/blog/$slug">
-            Read the benchmark
+            {m.home_native_link()}
           </Link>
         </div>
         <div className="speed">
-          <SpeedBars rows={benchmark.launch} title="Open a project" unit="ms" />
-          <SpeedBars rows={benchmark.terminals} title="Memory with 10 terminals" unit="MiB" />
+          <SpeedBars rows={benchmark.launch} title={m.home_speed_open()} unit="ms" />
+          <SpeedBars rows={benchmark.terminals} title={m.home_speed_memory()} unit="MiB" />
           <p className="speed-note">
-            Arakun v{benchmark.version}, {benchmark.compared}, on {benchmark.setup}. Lower is
-            better.
+            {m.home_speed_note({
+              version: benchmark.version,
+              compared: m.benchmark_compared(),
+              setup: m.benchmark_setup(),
+            })}
           </p>
         </div>
       </section>
 
-      <InstallBand note="Linux supported · Windows in beta · macOS in beta" />
+      <InstallBand note={m.home_install_note()} />
     </>
   )
 }

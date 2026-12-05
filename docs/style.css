@@ -35,7 +35,7 @@ h3 {
   letter-spacing: -0.03em;
 }
 
-/* Group names and the eyebrow are mono labels, as on arakun.dev. */
+/* Group names and the eyebrow are mono labels, as on arakun.ai. */
 .sidebar-group-header,
 .eyebrow {
   font-family: var(--ak-mono);
@@ -84,7 +84,7 @@ kbd {
   transform-origin: 50% 90%;
   animation: ak-peek 0.9s var(--ak-ease) both;
 }
-/* The raccoon pops up and tilts, like the hero on arakun.dev. */
+/* The raccoon pops up and tilts, like the hero on arakun.ai. */
 @keyframes ak-peek {
   0% {
     opacity: 0;
@@ -172,7 +172,7 @@ kbd {
 }
 
 /*
- * Motion. Short and quiet, with the same easing as arakun.dev: things settle into place,
+ * Motion. Short and quiet, with the same easing as arakun.ai: things settle into place,
  * nothing bounces except the raccoon. All of it goes away with reduced motion, below.
  */
 @keyframes ak-rise {

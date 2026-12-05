@@ -84,7 +84,7 @@ Uses the `cf` CLI's sign-in. Its pages show as tabs across the top of the view.
 
 The open [Linear](https://linear.app) issues assigned to you, grouped by state (in progress, todo, backlog) with their identifier, title, team and priority, and a search box over them. The tab opens without a project.
 
-Sign in with a personal API key, from Linear › Settings › Security & access › Personal API keys. Read access is enough. Add one sign-in per workspace; the header switches between them. The keys are kept in the system keyring and go to Linear's API. Who signed in is kept in `~/.local/share/arakun/linear/sessions.json` (`%LOCALAPPDATA%\arakun\linear\sessions.json` on Windows).
+Sign in here or in Settings › Linear, with a personal API key, from Linear › Settings › Security & access › Personal API keys. Read access is enough. Add one sign-in per workspace; the header switches between them. The keys are kept in the system keyring and go to Linear's API. Who signed in is kept in `~/.local/share/arakun/linear/sessions.json` (`%LOCALAPPDATA%\arakun\linear\sessions.json` on Windows).
 
 The tab reads the list again when it is 5 minutes old or you refresh, at most every 30 seconds. When Linear's request limit is hit, it waits as long as Linear asks and says how many minutes are left.
 
@@ -177,7 +177,7 @@ A page can load Arakun's kit. The **Look** menu in the bar offers eight looks, d
 - **Scenes:** animated isometric illustrations in real 3D. Turn them with the mouse, play them or step through them, and save a PNG, an SVG, an animated SVG of the loop or a video from the page's own bar. Where the browser can't draw 3D, a scene still plays as a flat line drawing.
 - **Diagrams** from flowchart text in the `mermaid` syntax. The kit lays out the nodes, edges and group frames itself. Zoom and pan, step through the parts in Guide mode, switch to an isometric drawing, and save an SVG or a PNG.
 - **Charts and dashboards** from numbers. Point at a chart or use the arrow keys for exact values.
-- **Documents and slides** from Markdown. Move through slides with the arrow keys, and print a document or a deck to PDF.
+- **Documents and slides** from Markdown. Move through slides with the arrow keys, and print a document or a deck to PDF. In a deck, <kbd>n</kbd> shows the slide's speaker notes, which are never printed or in a PNG. <kbd>o</kbd> shows every slide in a grid: the arrows pick one, and <kbd>Enter</kbd> opens it. A deck can also split a slide into columns and mark where a part of the talk starts with a section slide.
 
 Scenes, a pipeline, an architecture map, a dashboard, a report and a deck ship as examples. Agents in any project read the guide with `arakun artifact docs`, a shipped page with `arakun artifact example [name]`, and check a page with `arakun artifact check`.
 

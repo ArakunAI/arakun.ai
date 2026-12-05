@@ -3,7 +3,7 @@
 These rules come from [CONTRIBUTING.md](CONTRIBUTING.md). If the two disagree,
 CONTRIBUTING.md is right; update this file to match.
 
-This repository is the website at arakun.dev: TanStack Start on Cloudflare Workers,
+This repository is the website at arakun.ai: TanStack Start on Cloudflare Workers,
 managed with pnpm. The app is a separate repository, ArakunHQ/arakun. The README says
 where each part of the site lives.
 
@@ -59,6 +59,46 @@ Every commit message and pull request title follows
   its threads yourself; that dismisses its approval. cubic may push its own fixes to
   your branch, so pull before you push. If you change a rule here or in CONTRIBUTING.md,
   check the rules in `cubic.yaml` too.
+
+## Work modes
+
+Each kind of task has a skill in `.claude/skills` with the steps for it on this site;
+pick the one that fits before you start, and follow it together with the rules here. In
+Claude Code a hook picks it for you from each message (`.claude/hooks/route-mode.sh`,
+rules in `routes.tsv`); other agents find the same skills in `.agents/skills`. A message
+that starts with `mode: <name>` forces a mode, and `mode: none` turns routing off. After
+changing the rules or adding a skill, run `.claude/hooks/route-mode.test.sh`.
+
+| The task                                                                  | Mode                     |
+| ------------------------------------------------------------------------- | ------------------------ |
+| From issue to ready pull request, without check-ins                       | `lfg`                    |
+| A docs page, or the docs after an app change                              | `docs-page`, `docs-sync` |
+| A blog post                                                               | `blog-post`              |
+| A new page, its head, card and sitemap entry                              | `new-page`               |
+| A new app release on the site                                             | `site-release`           |
+| Server functions, the contact form, bindings, secrets, redirects          | `worker`                 |
+| A pull request's preview deploy                                           | `preview`                |
+| Design a page or section before building it                               | `design-ui`              |
+| A new token or shared component                                           | `design-system`          |
+| Look over a change in both themes and on narrow screens                   | `design-review`          |
+| The words on the site                                                     | `site-copy`              |
+| Cut filler from code and text before it ships (before every pull request) | `anti-slop`              |
+| Speed, Core Web Vitals, bundle size                                       | `web-perf`               |
+| New logic, or a bug fix, test first                                       | `tdd`                    |
+| Something broken: find the cause before the fix                           | `debug`                  |
+| Large or unclear work: design and plan first                              | `plan`                   |
+| A throwaway experiment                                                    | `spike`                  |
+| A question about the site, no change                                      | `explore`                |
+| New structure, same behavior                                              | `refactor`               |
+| Review a diff or a pull request                                           | `review`                 |
+| Review comments to answer                                                 | `pr-feedback`            |
+| A failed check or deploy                                                  | `ci-red`                 |
+| Add or update a package                                                   | `deps`                   |
+| Stop before the work is done                                              | `handoff`                |
+| Sort and label the Website issues                                         | `triage`                 |
+
+`sh .claude/skills/lfg/checks.sh` prints the checks below that apply to what your branch
+changed (`--run` runs them).
 
 ## Before you commit
 
