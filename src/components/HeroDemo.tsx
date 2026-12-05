@@ -1,5 +1,7 @@
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+// `m` is motion's here.
+import { m as copy } from '#/paraglide/messages'
 import type { WindowSession } from './app-window'
 import {
   AppWindow,
@@ -279,11 +281,7 @@ export function HeroDemo() {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <figure
-        aria-label="Arakun with three agents: Claude Code finishes its task, Codex waits for your decision, OpenCode keeps working, and the Dynamic Island says so."
-        className="demo"
-        ref={root}
-      >
+      <figure aria-label={copy.home_demo_label()} className="demo" ref={root}>
         <div aria-hidden="true" className="demo-stage">
           <m.div className="island" data-card={frame.card ?? 'none'} layout transition={spring}>
             <div className="island-bar">

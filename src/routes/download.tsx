@@ -13,44 +13,46 @@ import {
 } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import { downloadPath } from '#/download-links'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { rich } from '#/rich'
 import { innerPageHead, softwareApplication } from '#/seo'
 import type { Platform } from '#/site'
-import { pages, site } from '#/site'
-
-const page = pages.download
+import { site } from '#/site'
 
 export const Route = createFileRoute('/download')({
-  head: () => innerPageHead(page, [softwareApplication]),
+  head: () => innerPageHead(localPage('download'), [softwareApplication()]),
   component: Download,
 })
 
+// Status and note are message functions, called at render in the page's language.
 const platforms: {
   name: string
   downloads: Platform[]
-  status: string
+  status: () => string
   tone: Tone
-  note: string
+  note: () => string
 }[] = [
   {
     name: 'Linux',
     downloads: ['Linux', 'Linux arm64'],
-    status: 'Supported',
+    status: m.download_supported,
     tone: 'success',
-    note: 'The main platform, on Wayland and X11. x86_64 is supported; arm64 is in beta.',
+    note: m.download_linux_note,
   },
   {
     name: 'Windows',
     downloads: ['Windows'],
-    status: 'Beta',
+    status: m.download_beta,
     tone: 'attention',
-    note: 'Windows 10 and 11, x86_64. Browser tabs are barely tested.',
+    note: m.download_windows_note,
   },
   {
     name: 'macOS',
     downloads: ['macOS'],
-    status: 'Beta',
+    status: m.download_beta,
     tone: 'attention',
-    note: 'Apple silicon. Little tested, browser tabs least of all.',
+    note: m.download_macos_note,
   },
 ]
 
@@ -58,15 +60,15 @@ function Download() {
   const latest = useLatest()
   return (
     <>
-      <PageHeader {...page} fact={`v${latest.version}`} />
+      <PageHeader {...localPage('download')} fact={`v${latest.version}`} />
 
       <section className="wrap installs" data-section="install-lines">
         <div>
-          <span className="mono-label">macOS and Linux</span>
+          <span className="mono-label">{m.download_unix()}</span>
           <InstallLine />
         </div>
         <div>
-          <span className="mono-label">Windows · PowerShell</span>
+          <span className="mono-label">{m.download_windows()}</span>
           <InstallLine shell="powershell" />
         </div>
       </section>
@@ -80,9 +82,9 @@ function Download() {
           <article className="pc" key={platform.name}>
             <div className="h">
               <h2>{platform.name}</h2>
-              <StatusPill label={platform.status} tone={platform.tone} />
+              <StatusPill label={platform.status()} tone={platform.tone} />
             </div>
-            <p>{platform.note}</p>
+            <p>{platform.note()}</p>
             <div
               className="a"
               style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}
@@ -103,20 +105,17 @@ function Download() {
       <section className="wrap" data-section="server" style={{ paddingTop: 'var(--spacing-6)' }}>
         <article className="pc">
           <div className="h">
-            <h2>Server</h2>
+            <h2>{m.download_server_title()}</h2>
             <StatusPill label="Linux x86_64 · arm64" tone="draft" />
           </div>
-          <p>
-            Arakun without a window, for a VPS or a build box with no display. Pair your devices and
-            follow its sessions from anywhere.
-          </p>
+          <p>{m.download_server_text()}</p>
           {/* As in the install lines above: as wide as the command, not the card. */}
           <div style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
             <InstallLine shell="server" />
           </div>
           <div className="a" style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
             <SiteLink className="btn" data-tone="secondary" href={docPath('server')}>
-              Set up the server
+              {m.download_server_setup()}
             </SiteLink>
             {latest.server.x86_64 ? (
               <a
@@ -126,7 +125,7 @@ function Download() {
                 onClick={(e) => tagSection(e.currentTarget)}
                 rel="nofollow"
               >
-                Download arakun-server
+                {m.download_server_file()}
               </a>
             ) : null}
             {latest.server.arm64 ? (
@@ -137,7 +136,7 @@ function Download() {
                 onClick={(e) => tagSection(e.currentTarget)}
                 rel="nofollow"
               >
-                Download arakun-server for arm64
+                {m.download_server_file_arm()}
               </a>
             ) : null}
           </div>
@@ -146,54 +145,55 @@ function Download() {
 
       <section className="wrap section" data-reveal="" data-section="after-install">
         <div className="stack" style={{ maxWidth: 720 }}>
-          <h2 className="h2">After the install line</h2>
+          <h2 className="h2">{m.download_after_title()}</h2>
           <p className="lead">
-            Versions, nightlies, uninstalling and the server are in the{' '}
-            <SiteLink href={docPath('install')}>install guide</SiteLink>.
+            {rich(m.download_after_lead(), {
+              link: (text) => <SiteLink href={docPath('install')}>{text}</SiteLink>,
+            })}
           </p>
         </div>
         <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>
           <Principle
-            body="The installer downloads the latest release, checks it against SHA256SUMS and installs it for your user. With minisign or OpenSSL 3 it also checks the release signature."
-            num="Checked"
-            title="Verified before it installs"
+            body={m.download_checked_body()}
+            num={m.download_checked_num()}
+            title={m.download_checked_title()}
           />
           <Principle
-            body="Every 6 hours a release asks GitHub for a newer one and installs it when you quit. Turn it off in Settings › General › Updates."
-            num="Updates"
-            title="Keeps itself up to date"
+            body={m.download_updates_body()}
+            num={m.download_updates_num()}
+            title={m.download_updates_title()}
           />
           <Principle
-            body="glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), a Vulkan driver, and Wayland or X11. Without a GPU, Mesa's software Vulkan driver works, only slower."
-            num="Linux"
-            title="What Linux needs"
+            body={m.download_linux_body()}
+            num={m.download_linux_num()}
+            title={m.download_linux_title()}
           />
         </div>
       </section>
 
       <div className="wrap">
         <InlineContact
-          actions={[{ label: 'Get install help', topic: 'help' }]}
-          lead="Tell us your system and what happened, and we answer by email."
-          title="Stuck on the install?"
+          actions={[{ label: m.download_help_action(), topic: 'help' }]}
+          lead={m.download_help_lead()}
+          title={m.download_help_title()}
         />
       </div>
 
       <section className="wrap section grid-3" data-reveal="" data-section="principles">
         <Principle
-          body="The source is on GitHub. Read it, build it, change it."
-          num="Open"
-          title={`Free under ${site.license}`}
+          body={m.download_open_body()}
+          num={m.download_open_num()}
+          title={m.download_open_title({ license: site.license })}
         />
         <Principle
-          body="Arakun is rendered on the GPU. It opens fast and stays fast with many sessions running."
-          num="Native"
-          title="A Rust app, not a web view"
+          body={m.download_native_body()}
+          num={m.download_native_num()}
+          title={m.download_native_title()}
         />
         <Principle
-          body="Arakun does not bundle Claude Code, Droid, OpenCode or Codex. Install the ones you want to use."
-          num="Agents"
-          title="Bring your own agents"
+          body={m.download_agents_body()}
+          num={m.download_agents_num()}
+          title={m.download_agents_title()}
         />
       </section>
     </>

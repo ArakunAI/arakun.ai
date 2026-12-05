@@ -5,6 +5,7 @@ import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from
 import { routeLabel, topics } from '#/contact'
 import { DOCS_PATH } from '#/docs-data'
 import { featureGroups, featureLink } from '#/features'
+import { localPage } from '#/page-text'
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
 import { pageDescription, pageUrl } from '#/seo'
@@ -149,9 +150,9 @@ ${agentLinks}
 - [Docs](${site.docsUrl}) ([llms.txt](${site.docsUrl}/llms.txt))
 - [GitHub](${site.githubUrl})
 `,
-  '/features': `# ${pages.features.title}
+  '/features': `# ${localPage('features').title}
 
-> ${pageDescription(pages.features)}
+> ${pageDescription(localPage('features'))}
 
 ${featureGroups
   .map(
@@ -181,9 +182,9 @@ ${posts
   )
   .join('\n')}
 `,
-  '/download': `# ${pages.download.title}
+  '/download': `# ${localPage('download').title}
 
-> ${pageDescription(pages.download)}
+> ${pageDescription(localPage('download'))}
 
 ## One-line install
 
@@ -194,9 +195,9 @@ ${posts
 Latest releases and checksums: ${site.releasesUrl}
 Install guide: ${site.docsUrl}/install.md
 `,
-  '/about': `# ${pages.about.title}
+  '/about': `# ${localPage('about').title}
 
-> ${pageDescription(pages.about)}
+> ${pageDescription(localPage('about'))}
 
 ## Why
 
@@ -226,9 +227,9 @@ We met online in October 2026, in the PostHog developer community. We both ran c
 - Source and issues: ${site.githubUrl}
 - Contributing guide: ${site.contributingUrl}
 `,
-  '/pro': `# ${pages.pro.title}
+  '/pro': `# ${localPage('pro').title}
 
-> ${pageDescription(pages.pro)}
+> ${pageDescription(localPage('pro'))}
 
 Arakun Pro has no price yet. Join the waitlist at ${pageUrl('/pro')}: waitlist members get early access for free and hear the price first.
 

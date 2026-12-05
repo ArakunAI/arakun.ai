@@ -97,3 +97,10 @@ export function hreflangAlternates(path: string): { hreflang: string; path: stri
 
 /** Whether search engines may index pages in a language. The rest get `noindex`. */
 export const isIndexed = (language: SiteLanguage) => liveLanguages.includes(language)
+
+/** The locale `Intl` formats dates and numbers with on a page in each language. */
+export const intlLocales: Record<SiteLanguage, string> = {
+  en: 'en-US',
+  nl: 'nl-NL',
+  es: 'es-ES',
+}

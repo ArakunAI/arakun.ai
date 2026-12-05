@@ -1,6 +1,8 @@
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
+// `m` is motion's here.
+import { m as copy } from '#/paraglide/messages'
 
 /**
  * The Pro page's pictures of features that are not out yet, drawn in HTML like the home
@@ -60,7 +62,7 @@ function useLoop(holds: number[], still: number): [number, RefObject<HTMLElement
 }
 
 function Preview() {
-  return <span className="pv-tag">Preview</span>
+  return <span className="pv-tag">{copy.scene_preview()}</span>
 }
 
 /* Cloud machines: close the lid, prompt from the phone, the machine wakes, works, sleeps. */
@@ -105,11 +107,7 @@ export function LidScene() {
   const f = LID[at]
   return (
     <LazyMotion features={domAnimation} strict>
-      <figure
-        aria-label="Preview of cloud machines: you close your laptop and send a prompt from your phone. A cloud machine wakes up, the agent does the work, tells your phone it is done, and the machine goes back to sleep."
-        className="pv lid"
-        ref={root}
-      >
+      <figure aria-label={copy.scene_lid_label()} className="pv lid" ref={root}>
         <Preview />
         <div aria-hidden="true" className="lid-stage">
           <div className="lid-cloud" data-machine={f.machine}>
@@ -155,7 +153,9 @@ export function LidScene() {
               <span />
             </div>
             <div className="lid-base" />
-            <span className="lid-cap">{f.closed ? 'Laptop · closed' : 'Your laptop'}</span>
+            <span className="lid-cap">
+              {f.closed ? copy.scene_laptop_closed() : copy.scene_laptop()}
+            </span>
           </div>
 
           <div className="lid-phone">
@@ -173,7 +173,7 @@ export function LidScene() {
                 ) : null}
               </AnimatePresence>
             </div>
-            <span className="lid-cap">Your phone</span>
+            <span className="lid-cap">{copy.scene_phone()}</span>
           </div>
 
           {/* The prompt travels from the phone up to the machine. */}
@@ -231,16 +231,12 @@ export function TeamScene() {
   const last = shown.at(-1)
   return (
     <LazyMotion features={domAnimation} strict>
-      <figure
-        aria-label="Preview of a team channel: two people and an agent fix a failing test together. Messages are end to end encrypted, so the relay only holds sealed text."
-        className="pv team"
-        ref={root}
-      >
+      <figure aria-label={copy.scene_team_label()} className="pv team" ref={root}>
         <Preview />
         <div aria-hidden="true" className="team-stage">
           <div className="team-head">
             <span># shortlink</span>
-            <span className="team-lock">End to end encrypted</span>
+            <span className="team-lock">{copy.scene_team_lock()}</span>
           </div>
           <ul className="team-log">
             <AnimatePresence initial={false}>
@@ -253,9 +249,9 @@ export function TeamScene() {
             </AnimatePresence>
           </ul>
           <div className="team-relay">
-            <span className="mono-label">The relay holds</span>
+            <span className="mono-label">{copy.scene_relay_holds()}</span>
             <code>{last ? last.sealed : '····'}</code>
-            <span className="team-nokey">no key</span>
+            <span className="team-nokey">{copy.scene_no_key()}</span>
           </div>
         </div>
       </figure>
@@ -286,11 +282,7 @@ export function LinearScene() {
   const done = Math.max(0, Math.min(PLAN.length, at - 2))
   return (
     <LazyMotion features={domAnimation} strict>
-      <figure
-        aria-label="Preview of Linear delegation: an issue is assigned to Arakun. Arakun posts a plan on the issue, ticks off each step while an agent works on your computer, and reports when it is done."
-        className="pv linear"
-        ref={root}
-      >
+      <figure aria-label={copy.scene_linear_label()} className="pv linear" ref={root}>
         <Preview />
         <div aria-hidden="true" className="linear-stage">
           <div className="linear-issue">

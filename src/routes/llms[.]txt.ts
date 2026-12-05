@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { postPath, posts } from '#/blog'
+import { localPages } from '#/page-text'
 import { pageDescription, pageUrl } from '#/seo'
-import { agents, installCommands, pages, site } from '#/site'
+import { agents, installCommands, site } from '#/site'
 
 // An index for AI tools and coding agents that look for /llms.txt (llmstxt.org). Built
 // from src/site.ts, so it names the same pages, links and install lines as the site.
@@ -22,7 +23,7 @@ ${agents.map((agent) => `- [${agent.name}](${site.docsUrl}/${agent.slug}.md)`).j
 ## Pages
 
 - [${site.name}](${pageUrl('/')}): ${site.line}
-${Object.values(pages)
+${Object.values(localPages())
   .map((page) => `- [${page.label}](${pageUrl(page.path)}): ${pageDescription(page)}`)
   .join('\n')}
 

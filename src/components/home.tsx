@@ -1,25 +1,29 @@
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
+import { useSiteLanguage } from '#/i18n'
+import { m } from '#/paraglide/messages'
 import { benchmark, site } from '#/site'
+import { intlLocales } from '#/site-language'
 import { useLatest } from './ui'
-
-// The server and the browser must write the date the same way, or hydration fails.
-const day = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
 
 /** Right under the hero: numbers that back the promise, each one real and sourced. */
 export function ProofBand() {
   const latest = useLatest()
+  const locale = intlLocales[useSiteLanguage()]
+  // UTC, so the server and the browser write the same date and hydration matches.
+  const day = new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' })
+  const number = new Intl.NumberFormat(locale)
   const launch = benchmark.launch[0].value
   const terminals = benchmark.terminals[0].value
   return (
     <section className="proof" data-section="proof">
       <div className="wrap proof-in">
-        <Stat label="to open a project" value={`${launch} ms`} />
-        <Stat label="with 10 live terminals" value={`${terminals} MiB`} />
+        <Stat label={m.proof_open()} value={`${number.format(launch)} ms`} />
+        <Stat label={m.proof_terminals()} value={`${number.format(terminals)} MiB`} />
         {latest.recentReleases ? (
           <Stat
-            label={latest.recentReleases === 1 ? 'release in 30 days' : 'releases in 30 days'}
-            value={String(latest.recentReleases)}
+            label={latest.recentReleases === 1 ? m.proof_releases_one() : m.proof_releases_other()}
+            value={number.format(latest.recentReleases)}
           >
             <Link to="/changelog">
               v{latest.version}
@@ -27,18 +31,18 @@ export function ProofBand() {
             </Link>
           </Stat>
         ) : (
-          <Stat label="the newest release" value={`v${latest.version}`}>
-            <Link to="/changelog">Changelog</Link>
+          <Stat label={m.proof_newest()} value={`v${latest.version}`}>
+            <Link to="/changelog">{m.proof_changelog()}</Link>
           </Stat>
         )}
-        <Stat label={`open source under ${site.license}`} value="Free">
-          <span>No Arakun account</span>
+        <Stat label={m.proof_license({ license: site.license })} value={m.proof_free()}>
+          <span>{m.proof_no_account()}</span>
         </Stat>
       </div>
       <p className="wrap proof-note">
-        Speed and memory measured with v{benchmark.version} on {benchmark.setup}.{' '}
+        {m.proof_note({ version: benchmark.version, setup: m.benchmark_setup() })}{' '}
         <Link params={{ slug: benchmark.slug }} to="/blog/$slug">
-          How we measured
+          {m.proof_how()}
         </Link>
       </p>
     </section>
@@ -74,6 +78,7 @@ export function SpeedBars({
   rows: readonly { name: string; value: number }[]
 }) {
   const max = Math.max(...rows.map((row) => row.value))
+  const number = new Intl.NumberFormat(intlLocales[useSiteLanguage()])
   return (
     <figure className="bars">
       <figcaption>{title}</figcaption>
@@ -87,7 +92,7 @@ export function SpeedBars({
             />
           </span>
           <span className="v">
-            {row.value.toLocaleString('en-US')} {unit}
+            {number.format(row.value)} {unit}
           </span>
         </div>
       ))}
