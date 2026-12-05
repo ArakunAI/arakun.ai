@@ -1,0 +1,33 @@
+src/components/blog-figures.tsx
+  s_14631ef10dd32d::t_b7644c2a568530 353
+src/components/hls-player.tsx
+  s_14631ef10dd32d::t_2a2fdc12df246b 505,508
+  s_14631ef10dd32d::t_cb47d13e5147a0 348-351
+  s_14631ef10dd32d::t_b7644c2a568530 5,245-247,262,319,353,355,378,386,407,416,427,436
+  s_14631ef10dd32d::t_774e4b977ea42b 272
+messages/en.json
+  s_14631ef10dd32d::t_cb47d13e5147a0 491-529
+messages/nl.json
+  s_14631ef10dd32d::t_cb47d13e5147a0 162,491-529
+src/routes/beta.$code.tsx
+  s_14631ef10dd32d::t_b73ff609be4ece 9-10,22,38-45,48-55,106,109,112,119-121,129,138,151,166,175,186,205,213
+  s_14631ef10dd32d::t_cb47d13e5147a0 181
+messages/es.json
+  s_14631ef10dd32d::t_cb47d13e5147a0 31,162,332,491-529
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d9a05f9fd91143d209aecaf2d838194cfe23ea1",
+  "prompts": {},
+  "sessions": {
+    "s_14631ef10dd32d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1aa6d8b4-1b0c-46a9-b4ac-832246f0d919",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
