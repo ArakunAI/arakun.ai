@@ -1,0 +1,23 @@
+src/support-chat.test.ts
+  s_6a1c6ffb9ebbf9::t_ca66cdf01a5944 3-4,44-65
+src/components/SupportChat.tsx
+  s_6a1c6ffb9ebbf9::t_ea1ed073e937df 15-22,24,144
+src/support-chat.ts
+  s_6a1c6ffb9ebbf9::t_ea1ed073e937df 181-192
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f76b6dc53f51e030aba97aea797c364b73ee769",
+  "prompts": {},
+  "sessions": {
+    "s_6a1c6ffb9ebbf9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f3a06bf-754e-468b-96ee-d8d3e1e40995",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
