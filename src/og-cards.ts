@@ -4,8 +4,10 @@ import {
   activeCategories,
   authorPath,
   categoryPath,
+  localAuthor,
+  localCategory,
+  localPosts,
   postPath,
-  posts,
   postsByAuthor,
   postsInCategory,
 } from '#/blog'
@@ -15,10 +17,11 @@ import { docsGroups, docsPages, groupOf } from '#/docs'
 import { docPath } from '#/docs-data'
 import { localPages } from '#/page-text'
 import { m } from '#/paraglide/messages'
-import { overwriteGetLocale } from '#/paraglide/runtime'
-import { installCommands, pages, site } from '#/site'
+import { getLocale, overwriteGetLocale } from '#/paraglide/runtime'
+import type { pages } from '#/site'
+import { installCommands, site } from '#/site'
 import type { SiteLanguage } from '#/site-language'
-import { isTranslatedPage, siteLanguages, sourceLanguage } from '#/site-language'
+import { intlLocales, isTranslatedPage, siteLanguages, sourceLanguage } from '#/site-language'
 
 // The plugin loads this file through Vite, so it gets the path rule from here rather than importing src itself.
 export { ogImagePath } from '#/og-path'
@@ -65,13 +68,18 @@ export interface OgCard {
 
 const section = (...parts: string[]) => [new URL(site.url).host, ...parts]
 
-const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
-const postRows = (list: PostMeta[], count = 4): SceneRow[] =>
-  list.slice(0, count).map((post, i) => ({
+const postRows = (list: PostMeta[], count = 4): SceneRow[] => {
+  const day = new Intl.DateTimeFormat(intlLocales[getLocale()], {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+  return list.slice(0, count).map((post, i) => ({
     text: post.cardTitle ?? post.title,
     note: day.format(new Date(post.published)),
     on: i === 0,
   }))
+}
 
 const versionPrefix = /^arakun-v[^-]+-/u
 /** A file name without the version: arakun-v0.34.0-linux-x86_64.tar.gz is linux-x86_64.tar.gz. */
@@ -103,14 +111,12 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
     kind: 'releases',
     areas: ['Agents', 'Sessions & tabs', 'GitHub', 'Fixes'],
   },
-  blog: { kind: 'list', label: 'Latest posts', rows: postRows(posts) },
+  blog: { kind: 'list', label: m.blog_card_latest(), rows: postRows(localPosts()) },
   about: {
     kind: 'team',
-    people: (['karlo-aldrete', 'rik-visser'] as const).map((id) => ({
-      avatar: authors[id].avatar,
-      name: authors[id].name,
-      role: authors[id].role,
-    })),
+    people: (['karlo-aldrete', 'rik-visser'] as const)
+      .map((id) => localAuthor(authors[id]))
+      .map((author) => ({ avatar: author.avatar ?? '', name: author.name, role: author.role })),
   },
   contact: {
     kind: 'list',
@@ -132,8 +138,48 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
 // The privacy page is about what the app sends, which the telemetry post's cover already draws.
 const arts: Partial<Record<keyof typeof pages, string>> = { privacy: 'telemetry' }
 
+/** The cards of the posts, the categories and the authors, in the language getLocale gives. */
+function blogCards(language: SiteLanguage): OgCard[] {
+  const blog = localPages().blog.label
+  return [
+    ...localPosts().map((post) => ({
+      path: postPath(post.slug),
+      language,
+      label: section(blog, post.published),
+      title: post.cardTitle ?? post.title,
+      line: post.description,
+      art: post.cover,
+    })),
+    ...activeCategories.map(localCategory).map((category) => ({
+      path: categoryPath(category.id),
+      language,
+      label: section(blog),
+      title: category.label,
+      line: category.description,
+      scene: {
+        kind: 'list',
+        label: m.blog_card_in({ category: category.label }),
+        rows: postRows(postsInCategory(category.id)),
+      } satisfies Scene,
+    })),
+    ...activeAuthors.map(localAuthor).map((author) => ({
+      path: authorPath(author.id),
+      language,
+      label: section(blog, author.role),
+      title: author.name,
+      line: author.bio,
+      scene: {
+        kind: 'list',
+        label: m.blog_card_by({ name: author.name }),
+        rows: postRows(postsByAuthor(author.id)),
+        peek: author.avatar,
+      } satisfies Scene,
+    })),
+  ]
+}
+
 /**
- * The cards of the home page and the inner pages in one language. Message functions ask
+ * The cards of the home page, the inner pages and the blog in one language. Message functions ask
  * Paraglide's getLocale for the language; outside a request nothing else sets it, so the
  * cards set it while they are built. Building is synchronous, so nothing else runs between.
  */
@@ -159,6 +205,7 @@ function pageCards(language: SiteLanguage): OgCard[] {
         scene: scene[key as keyof typeof pages],
         art: arts[key as keyof typeof pages],
       })),
+      ...blogCards(language),
     ].filter((card) => language === sourceLanguage || isTranslatedPage(card.path))
   } finally {
     overwriteGetLocale(() => sourceLanguage)
@@ -167,39 +214,6 @@ function pageCards(language: SiteLanguage): OgCard[] {
 
 export const ogCards: OgCard[] = [
   ...siteLanguages.flatMap(pageCards),
-  ...posts.map((post) => ({
-    path: postPath(post.slug),
-    language: sourceLanguage,
-    label: section(pages.blog.label, post.published),
-    title: post.cardTitle ?? post.title,
-    line: post.description,
-    art: post.cover,
-  })),
-  ...activeCategories.map((category) => ({
-    path: categoryPath(category.id),
-    language: sourceLanguage,
-    label: section(pages.blog.label),
-    title: category.label,
-    line: category.description,
-    scene: {
-      kind: 'list',
-      label: `In ${category.label}`,
-      rows: postRows(postsInCategory(category.id)),
-    } satisfies Scene,
-  })),
-  ...activeAuthors.map((author) => ({
-    path: authorPath(author.id),
-    language: sourceLanguage,
-    label: section(pages.blog.label, author.role),
-    title: author.name,
-    line: author.bio,
-    scene: {
-      kind: 'list',
-      label: `By ${author.name}`,
-      rows: postRows(postsByAuthor(author.id)),
-      peek: author.avatar,
-    } satisfies Scene,
-  })),
   ...Object.entries(docsPages).map(([slug, page]) => {
     const group = groupOf(slug)
     return {

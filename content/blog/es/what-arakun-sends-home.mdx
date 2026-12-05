@@ -1,0 +1,126 @@
+---
+title: "Lo que Arakun envía a casa: los once eventos y el interruptor que los detiene"
+seoTitle: "Qué envía Arakun: todos los eventos de telemetría"
+cardTitle: "Lo que Arakun envía a casa"
+description: "Un mapache revisa sus propios botes de basura. Cada evento que Arakun puede enviar, qué lleva y cómo apagarlo todo."
+---
+
+## Un mapache revisa sus propios botes
+
+Esta semana [un hilo largo en X](https://x.com/realchendahuang/status/2125153472450527440) revisó la telemetría de otra app de agentes de código, enlace por enlace. Le dieron like diecisiete mil personas. No podemos responder por cada cosa que dice, y este post no trata de esa app.
+
+Pero el hilo nos hizo hacer lo más de mapache posible. Revisamos los botes de basura de noche, solo que eran los nuestros. Abrimos `src/telemetry.rs` y anotamos todo lo que encontramos. Arakun es de código abierto bajo AGPL-3.0, así que puedes meterte detrás de nosotros y comprobarlo.
+
+Buena noticia: los botes están bastante vacíos.
+
+<StatGrid>
+  <Stat value="0" label="Eventos enviados antes de que digas que sí" note="esperan en memoria" />
+  <Stat value="11" label="Nombres de eventos en toda la app" note="los contamos dos veces" />
+  <Stat value="1" label="Variable para apagarlo todo" note="DO_NOT_TRACK=1" />
+</StatGrid>
+
+## Paso uno: preguntamos, como un invitado educado
+
+La primera vez que se abre, Arakun hace una pregunta: "Send crash reports and usage counts?" Hay un interruptor para cada cosa, y los dos empiezan apagados.
+
+Cerrar el diálogo no es un sí. Es un "quizás después", y Arakun vuelve a preguntar la próxima vez que se abre. Hasta que respondas, los eventos de ese arranque esperan en memoria, como un perro con una pelota. Di que sí y salen. Di que no, o cierra la app, y se descartan sin enviarse.
+
+Puedes cambiar de opinión cuando quieras en **Settings › Privacy**. Hay un interruptor para los informes de fallos y otro para los conteos de uso. Pusimos los interruptores ahí antes de que saliera el primer evento. Nadie tuvo que abrir cuatro pull requests para pedirlos.
+
+## La lista completa de invitados
+
+Los nombres de los eventos viven en un solo módulo, `telemetry::events`, así que uno nuevo no se puede colar sin que alguien lo note en la revisión. Estos son todos los invitados a la fiesta:
+
+<DataTable>
+
+| Evento | Lo que trae consigo |
+| --- | --- |
+| `app launched` | nada, es tímido |
+| `app quit` | cuántos minutos estuvo abierta la app |
+| `onboarding finished` | si agregaste un proyecto o lo saltaste, y el paso en el que estabas |
+| `session started` | qué agente, como `claude` o `codex` |
+| `agent turn finished` | qué agente, cómo terminó el turno, cuántos segundos tardó |
+| `project added` | nada, ni siquiera el nombre del proyecto |
+| `environment created` | nada |
+| `view opened` | el nombre de la vista integrada |
+| `browser tab opened` | nada, ni siquiera la URL |
+| `update asked` | si te pedimos o te exigimos actualizar |
+| `survey sent` | que respondiste o cerraste una encuesta |
+
+</DataTable>
+
+Cada evento también lleva la versión de Arakun, tu sistema operativo, la arquitectura de la CPU y si es una build de release. Y esa es toda la fiesta.
+
+No están invitados: tus prompts, las respuestas de los agentes, el contenido de los archivos, los nombres de los proyectos, las URLs, los nombres de los modelos, los conteos de tokens, cuántos proyectos tienes ni la marca de tu laptop. Queríamos saber si Arakun funciona, y nada de eso ayuda a saberlo.
+
+## El id es una moneda lanzada 128 veces
+
+Cada evento lleva un `distinct_id`. En Arakun son 16 bytes aleatorios, escritos en hexadecimal en un archivo llamado `telemetry-id` en la carpeta de datos de Arakun. No es un hash de nada. No viene de tu cuenta, de tu máquina ni de la configuración de otra herramienta. No sabe nada de ti, y está bastante tranquilo con eso.
+
+Dos flags van con cada evento:
+
+- `$process_person_profile: false`. PostHog cuenta la instalación, pero no crea un perfil de persona.
+- `$geoip_disable: true`. PostHog no averigua dónde estás a partir de tu dirección IP. Podrías estar en una playa. Nunca lo sabremos.
+
+Borra `telemetry-id` y Arakun crea uno nuevo. Para que borremos los informes de un id, envía el id por correo a privacy@arakun.ai.
+
+<Callout tone="note" title="Para ser honestos: sí abrimos ~/.claude.json">
+
+Arakun lee `~/.claude.json`. Copia tus servidores MCP a las sesiones que inicia, para que Claude Code se comporte igual en Arakun que en tu terminal. Nada de ese archivo va a la telemetría.
+
+El código de telemetría lee exactamente dos archivos: `telemetry.json` (tu respuesta) y `telemetry-id`. Los dos están en la carpeta de datos de Arakun. Tampoco revisa los botes de los vecinos.
+
+</Callout>
+
+## A dónde va
+
+Los eventos van directo a la nube de PostHog en EE. UU., `us.i.posthog.com`, en lotes cada cinco segundos, desde un solo hilo en segundo plano. No hay un servidor nuestro en medio guardando una copia para después.
+
+Si no se puede llegar a PostHog, el lote se descarta. No reintentamos para siempre, y no guardamos una reserva en disco. Los mapaches son famosos por esconder cosas. Este no.
+
+Las builds de depuración, los tests y `arakun dev` no envían nada. Si no, el usuario más activo del dashboard seríamos nosotros, abriendo la app cuatrocientas veces al día.
+
+## Informes de fallos
+
+Un informe de fallo es el mensaje del panic y su stack trace. Antes de que salga de tu computadora, tu carpeta de usuario se convierte en `~`, y se borran las rutas, los enlaces, las direcciones de correo y todo lo que parezca una clave o un token. El mensaje se corta a los 300 caracteres, que alcanzan de sobra para decir "algo se rompió".
+
+Cuando un agente se detiene con un error, no enviamos su texto. Enviamos una categoría fija, como "rate limited" o "not signed in", más el paso que falló y el código de salida. El texto de un error puede contener cualquier cosa, así que se queda en tu máquina.
+
+## El interruptor es un interruptor
+
+```sh
+export DO_NOT_TRACK=1
+```
+
+Eso es todo. Arakun sigue la convención [Console Do Not Track](https://consoledonottrack.com): cualquier valor que no sea vacío ni `0` apaga los informes de fallos y los conteos de uso, bloquea todo el feedback, y Arakun nunca hace la pregunta. `ARAKUN_TELEMETRY=0` hace lo mismo, si prefieres una variable con nuestro nombre.
+
+<Terminal
+  title="zsh"
+  lines={[
+    { cmd: "echo 'export DO_NOT_TRACK=1' >> ~/.zshrc" },
+    { cmd: "exec zsh" },
+    { cmd: "arakun quit" },
+    { cmd: "arakun" },
+  ]}
+  caption="Configúralo una vez en el archivo de inicio de tu shell y abre Arakun desde esa shell. Un Arakun que ya está abierto conserva el entorno con el que arrancó, así que ciérralo antes."
+/>
+
+Lo que no vas a necesitar:
+
+- una segunda variable para un segundo pipeline
+- una línea en tu archivo hosts
+- un pull request, aprobado o no
+
+## La única llamada que hacemos de todos modos
+
+Una vez por hora, Arakun revisa un feature flag que puede pedirte que actualices, o exigirlo, cuando una versión tiene un bug grave. Lo hace sin importar lo que respondiste. Una build rota a la que no se le puede avisar que está rota es peor que una pequeña petición.
+
+Esa petición lleva la versión, el canal de actualizaciones, el sistema operativo y el tipo de CPU. Si aceptaste los conteos de uso, lleva tu id. Si no, usa un id aleatorio nuevo cada vez que Arakun arranca, para que la revisión de un día no se pueda vincular con la del siguiente.
+
+## Por qué nos tomamos la molestia
+
+Sí queremos saber cuántas personas usan Arakun, qué agentes ejecutan y dónde falla. Por eso preguntamos. Pero estás ejecutando agentes de código con acceso a tu código fuente, tu shell y tus claves. La herramienta que los rodea tiene que ganarse esa confianza, y tomar datos a escondidas es una mala forma de empezar.
+
+Así que el trato es simple: preguntamos, respondes, y el código muestra qué hacemos con tu respuesta. Si encuentras un evento que este post no menciona, es un bug, y el mapache va a estar muy avergonzado. Por favor, [avísanos](https://github.com/ArakunAI/arakun/issues).
+
+La [página de privacidad](/privacy) tiene la parte legal, y [la documentación](https://docs.arakun.dev/crash-reports) muestra dónde están los archivos en cada plataforma.

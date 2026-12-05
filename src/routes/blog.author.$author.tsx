@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
-import { authorPath, getAuthor, postsByAuthor } from '#/blog'
+import { authorPath, getAuthor, postCount, postsByAuthor } from '#/blog'
 import { AuthorCard, PostList } from '#/components/blog'
 import { InstallBand } from '#/components/ui'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
 import { blogAuthor, pageHead } from '#/seo'
-import { pages, site } from '#/site'
+import { site } from '#/site'
 
 export const Route = createFileRoute('/blog/author/$author')({
   loader: ({ params }) => {
@@ -17,12 +19,12 @@ export const Route = createFileRoute('/blog/author/$author')({
     author
       ? pageHead({
           path: authorPath(author.id),
-          tabTitle: `Posts by ${author.name} on the ${site.name} blog`,
-          title: `Posts by ${author.name}`,
+          tabTitle: m.blog_author_tab({ name: author.name, site: site.name }),
+          title: m.blog_author_title({ name: author.name }),
           description: author.bio,
           ogType: 'profile',
           trail: [
-            { name: pages.blog.label, path: pages.blog.path },
+            { name: localPage('blog').label, path: localPage('blog').path },
             { name: author.name, path: authorPath(author.id) },
           ],
           jsonLd: [blogAuthor(author)],
@@ -38,14 +40,15 @@ function AuthorPage() {
     <>
       <header className="ph wrap blog-head">
         <Link className="blog-back mono-label" to="/blog">
-          ← Blog
+          {m.blog_back()}
         </Link>
         <AuthorCard author={author} heading="h1" />
       </header>
-      <section aria-label={`Posts by ${author.name}`} className="wrap blog-section">
-        <h2 className="mono-label blog-section-title">
-          {list.length} {list.length === 1 ? 'post' : 'posts'}
-        </h2>
+      <section
+        aria-label={m.blog_author_title({ name: author.name })}
+        className="wrap blog-section"
+      >
+        <h2 className="mono-label blog-section-title">{postCount(list.length)}</h2>
         <PostList posts={list} />
       </section>
       <div className="blog-end" />

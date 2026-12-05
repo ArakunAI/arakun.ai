@@ -4,6 +4,7 @@ import type { AgentId, SessionStatus, WindowSession } from '#/components/app-win
 import { AppWindow, Beacon, Prompt, ToolRow, WorkedFor, WorkGroup } from '#/components/app-window'
 import { RaccoonSvg } from '#/components/raccoon-art'
 import { order, useReveal } from '#/components/use-reveal'
+import { m } from '#/paraglide/messages'
 
 // Figures a post can use to show the app at work. Each has a plain Markdown form in
 // vite/blog.ts, and each reads right without JavaScript and with reduced motion: the
@@ -299,8 +300,8 @@ export function Terminal({
 export function BeforeAfter({
   before,
   after,
-  beforeLabel = 'Before',
-  afterLabel = 'After',
+  beforeLabel = m.blog_before(),
+  afterLabel = m.blog_after(),
   alt,
   width,
   height,

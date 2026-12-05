@@ -1,0 +1,161 @@
+---
+title: "Arakun v0.18.1 vs T3 Code vs Orca: arranque, 10 terminales, inundación y pestañas del navegador en Linux"
+seoTitle: "Arakun vs T3 Code vs Orca: benchmark en Linux"
+cardTitle: "Arakun vs T3 Code vs Orca"
+description: "Benchmark en Wayland nativo con GPU por hardware de Arakun v0.18.1, T3 Code v0.1.11 y Orca v1.4.269: arranque, 10 terminales, inundación de 14.8 MB en el PTY y 3 pestañas del navegador."
+---
+
+## La respuesta corta
+
+Los espacios de trabajo para agentes de código quedan abiertos todo el día mientras varios agentes compilan, ejecutan tests y envían megabytes de salida en paralelo. Cuando la app que rodea a esos agentes ya consume casi un gigabyte de RAM antes de que inicies un solo agente, cada worktree extra se nota.
+
+Medimos las versiones oficiales para Linux x86_64 de Arakun v0.18.1 (Rust + GPUI), T3 Code v0.1.11 (Electron) y Orca v1.4.269 (Electron) en Wayland nativo con renderizado por GPU de hardware (Hyprland en una AMD Radeon RX 9060 XT, espacio de trabajo visible de 1920×1080). Las tres apps tenían de antemano el mismo repositorio git abierto, así que ninguna se midió en una pantalla de bienvenida.
+
+<StatGrid>
+  <Stat value="309 ms" label="Arranque en un proyecto abierto" note="2.5× más rápido que T3 Code" />
+  <Stat value="136 MiB" label="Proyecto + 10 terminales activas" note="6.7× menos que T3 Code" />
+  <Stat value="489 ms" label="Vaciar una inundación de 14.8 MB en la terminal" note="3.6× más rápido que Orca" />
+</StatGrid>
+
+<DataTable highlight={2}>
+
+| Métrica (Wayland nativo + GPU) | Arakun v0.18.1 | T3 Code v0.1.11 | Orca v1.4.269 |
+| --- | --- | --- | --- |
+| Stack | Rust + GPUI | Electron + Web | Electron + Web |
+| Arranque en un proyecto abierto (5 ejecuciones) | 309.0 ms (307.1–315.8) | 778.5 ms (754.9–788.4) | 1,451.2 ms (1,420.9–1,546.7) |
+| Proyecto abierto, PSS en reposo (5 ejecuciones) | 112.9 MiB (4 procesos) | 854.4 MiB (12 procesos) | 934.8 MiB (13 procesos) |
+| Proyecto abierto, RSS en reposo (5 ejecuciones) | 247.1 MiB | 1,438.2 MiB | 1,765.0 MiB |
+| CPU en reposo, vista de inicio (10 s) | 0.62% (0.51–0.72%) | 1.90% | 0.50% (ejecución 1: 57.69%) |
+| Proyecto + 10 terminales activas (PSS) | 135.9 MiB (121.3 solo la app) | 911.6 MiB (899.1 solo la app) | 995.8 MiB (982.0 solo la app) |
+| Inundación de 14.8 MB en el PTY (mediana de 3) | 489 ms (489–497 ms) | no probado (sin CLI) | 1,764 ms (1,666–1,887 ms) |
+| CPU durante la inundación / PSS después | 138.1% / 185.9 MiB | — | 235.9% / 1,258.2 MiB |
+| + 1 pestaña del navegador integrado (PSS) | 523.9 MiB (CEF cargado) | sin navegador integrado | 1,210.3 MiB |
+| + 3 pestañas del navegador integrado (PSS) | 556.7 MiB | sin navegador integrado | 962.9 MiB (1,210.3 con 1) |
+| CPU en reposo con 3 pestañas del navegador (10 s) | 0.90% | — | 7.85% |
+| Descarga / extraído en disco | 165.6 / 377 MiB | 242.5 / 656 MiB | 267.0 / 833 MiB |
+
+</DataTable>
+
+## Arranque en un proyecto abierto
+
+Cada app hizo un arranque de calentamiento en el que cerramos el onboarding y agregamos el mismo repositorio git de prueba, y luego se cerró de forma limpia. Después medimos cinco arranques, desde que se crea el proceso hasta que Hyprland emite su evento openwindow en el espacio de trabajo visible. Extrajimos antes las AppImages con `--appimage-extract`, para que el costo de montar FUSE nunca se le cobrara a T3 Code ni a Orca.
+
+<BarChart
+  title="Tiempo hasta la primera ventana Wayland mapeada (menos es mejor)"
+  subtitle="Mediana de 5 ejecuciones en el mismo repositorio abierto · milisegundos"
+  max={1550}
+  rows={[
+    {label: "Arakun v0.18.1",value: 309,valueLabel: "309 ms",highlight: true},
+    {label: "T3 Code v0.1.11",value: 778.5,valueLabel: "779 ms (2.5×)"},
+    {label: "Orca v1.4.269",value: 1451.2,valueLabel: "1,451 ms (4.7×)"},
+  ]}
+/>
+
+<Figure
+  src="/img/app-dark.webp"
+  light="/img/app-light.webp"
+  alt="La ventana de Arakun con un proyecto abierto: sus sesiones a la izquierda, una sesión de agente terminada en el centro y los archivos cambiados a la derecha"
+  caption="Cada arranque abrió en un proyecto como este, no en una pantalla de bienvenida. La captura es de una versión posterior."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
+## Memoria con un proyecto y 10 terminales activas
+
+En las apps con varios procesos, sumar el RSS cuenta dos veces las bibliotecas compartidas entre los procesos auxiliares de Electron. Leímos el Proportional Set Size (PSS) de `/proc/<pid>/smaps_rollup` en cada proceso del árbol de cada app, tanto en reposo con el proyecto abierto como después de abrir 1, 5 y 10 shells interactivos.
+
+Pasar de un proyecto abierto (112.9 MiB en total, 109.6 MiB solo la app, sin contar el shell del dock por defecto) a 10 terminales activas agrega 23.0 MiB en total y solo 11.7 MiB de memoria de la app en Arakun (135.9 MiB en total, 121.3 MiB solo la app). T3 Code queda en 911.6 MiB (899.1 MiB solo la app) y Orca llega a 995.8 MiB (982.0 MiB solo la app).
+
+<BarChart
+  title="PSS total con el proyecto abierto + 10 terminales (menos es mejor)"
+  subtitle="Wayland nativo + RX 9060 XT · MiB en todo el árbol de procesos"
+  max={1050}
+  rows={[
+    {label: "Arakun v0.18.1",value: 135.9,valueLabel: "136 MiB",note: "121 MiB solo la app",highlight: true},
+    {label: "T3 Code v0.1.11",value: 911.6,valueLabel: "912 MiB (6.7×)",note: "899 MiB solo la app"},
+    {label: "Orca v1.4.269",value: 995.8,valueLabel: "996 MiB (7.3×)",note: "982 MiB solo la app"},
+  ]}
+/>
+
+## Rendimiento ante una inundación de la terminal (14.8 MB de salida)
+
+Los agentes de código envían logs de tests enormes, errores del compilador y diffs. Para medir la contrapresión real del PTY, ejecutamos `seq 1 2000000` (~14.8 MB de texto) tres veces en una terminal visible dentro del repositorio abierto, y medimos cuánto tardó el comando en terminar.
+
+<Terminal
+  title="Arakun terminal"
+  lines={[
+    { cmd: "seq 1 2000000" },
+    { out: "1\n2\n3\n⋮\n1999998\n1999999\n2000000" },
+  ]}
+  caption="Una inundación, repetida. seq solo termina cuando la terminal ha vaciado los ~14.8 MB: 489 ms en Arakun, 1,764 ms en Orca."
+/>
+
+Como los buffers del PTY en el kernel son pequeños, seq no puede terminar hasta que el emulador de terminal vacía su salida. Arakun vació 14.8 MB en una mediana de 489 ms (~30.3 MB/s) al 138% de CPU y terminó las tres inundaciones con 185.9 MiB de PSS (abrimos una terminal nueva en el dock para cada inundación, así que las tres quedaron en el scrollback). Orca tardó una mediana de 1,764 ms (~8.4 MB/s, 3.6× más lento) al 236% de CPU y terminó con 1,258.2 MiB de PSS. T3 Code no tiene una CLI para enviar comandos a su panel de terminal, así que lo dejamos fuera de la comparación en lugar de probar un camino distinto.
+
+<BarChart
+  title="Tiempo para vaciar seq 1 2000000 (~14.8 MB) en una terminal (menos es mejor)"
+  subtitle="Mediana de 3 ejecuciones en Wayland nativo · milisegundos"
+  max={1950}
+  rows={[
+    {label: "Arakun v0.18.1",value: 489,valueLabel: "489 ms (~30.3 MB/s)",highlight: true},
+    {label: "Orca v1.4.269",value: 1764,valueLabel: "1,764 ms (~8.4 MB/s · 3.6× más lento)"},
+  ]}
+/>
+
+## Qué pasa cuando Arakun carga su navegador integrado (CEF)
+
+La objeción justa a cualquier gráfica de nativo contra Electron es: ¿qué pasa cuando Arakun abre una página web? Arakun incluye CEF (308 MiB en disco) y lo carga con dlopen de forma diferida en la primera pestaña del navegador, así que no pagas nada de memoria de Chromium hasta que abres una.
+
+Después de las 10 terminales y las tres inundaciones de 14.8 MB, abrimos 1, 2 y 3 páginas HTML locales y deterministas (cada una con un diseño con estilos y 250 filas de tabla) en Arakun y en Orca, y medimos el PSS y la CPU en reposo durante 10 segundos con las 3 pestañas visibles.
+
+<BarChart
+  title="PSS total con 10 terminales + 3 inundaciones + 3 pestañas del navegador (menos es mejor)"
+  subtitle="Las mismas 3 páginas HTML locales · MiB en todo el árbol de procesos (CEF cargado en Arakun)"
+  max={1260}
+  rows={[
+    {label: "Arakun v0.18.1 (con CEF)",value: 556.7,valueLabel: "557 MiB",note: "0.90% de CPU en reposo",highlight: true},
+    {label: "Orca v1.4.269",value: 962.9,valueLabel: "963 MiB (1.7×)",note: "1,210 MiB con 1 pestaña · 7.85% de CPU en reposo"},
+  ]}
+/>
+
+## Lo que encontró el benchmark (y otros matices)
+
+Hacer este benchmark en público dio resultado de inmediato:
+
+- Bug de CPU en reposo encontrado y arreglado en v0.18.1: nuestra primera pasada con Arakun v0.17.0 gastaba 12.98% de CPU en reposo en la vista de inicio del proyecto (y 3.09% con 3 pestañas del navegador), porque la cara ASCII de la pantalla de inicio y las mascotas en reposo y dormidas pedían frames sin parar. Arreglar esos temporizadores de animación en v0.18.1 bajó la CPU en reposo 21× hasta 0.62% en la vista de inicio (casi empatado con Orca, con 0.50%, y 3× por debajo de T3 Code, con 1.90%) y a 0.90% con 3 pestañas del navegador (8.7× por debajo de Orca, con 7.85%).
+- Proceso codex de T3 Code en segundo plano: al arrancar, T3 Code inició por su cuenta 1 proceso codex (78.4 MiB) junto a 7 procesos Electron de t3code (761.9 MiB) y 1 proceso node (10.2 MiB). Sin contar codex, T3 Code sigue usando ~776 MiB en reposo (6.9× Arakun).
+- Pico de Orca en la ejecución 1 y bajada por GC: Orca llegó a 1,084.2 MiB de PSS y 57.69% de CPU en la ejecución 1 mientras buscaba CLIs, antes de estabilizarse en 932–940 MiB y 0.40–0.50% de CPU en las ejecuciones 2 a 5. Durante la prueba del navegador, Orca llegó a 1,210.3 MiB con la pestaña 1 antes de que el GC de Chromium lo bajara a 932.9–962.9 MiB con las pestañas 2 y 3.
+- CLIs de agentes activas: estos números miden las apps de espacio de trabajo en sí. Cada sesión de Claude Code, Codex o Devin suma su proceso de CLI encima de la app que la aloja.
+
+<BarChart
+  title="CPU en reposo en la vista de inicio del proyecto (menos es mejor)"
+  subtitle="Muestra de 10 segundos · porcentaje de CPU"
+  max={14}
+  rows={[
+    {label: "Arakun v0.17.0",value: 12.98,valueLabel: "12.98%",note: "antes del arreglo"},
+    {label: "Arakun v0.18.1",value: 0.62,valueLabel: "0.62% (21× menos)",highlight: true},
+    {label: "T3 Code v0.1.11",value: 1.9,valueLabel: "1.90%"},
+    {label: "Orca v1.4.269",value: 0.5,valueLabel: "0.50%"},
+  ]}
+/>
+
+## Lo que llegó después a `main` (en cola para v0.18.2)
+
+Al perfilar la ventana en reposo y las cargas con varios agentes después de v0.18.1 aparecieron cinco mejoras más, que ya están en `main`:
+
+- **Despertares en reposo y energía (#716):** Reemplazar los sondeos fijos de 500 ms y 1 s en segundo plano en el temporizador de frames, la Dynamic Island, el escáner headless y el sondeo de git status bajó los despertares en reposo de la build de release, medidos de forma intercalada (14 s de espera + 10 s de muestra en Wayland nativo), de **101.7–322.7/s a 22.6–32.3/s** (hilo principal de la Dynamic Island **8.0/s → 0.3/s**) y dejó la CPU en reposo en **0.10%**. También agregó en macOS un sondeo del puntero que se espacia cuando el puntero no se mueve.
+- **Arranque en macOS (#719):** Al abrir desde Finder, el Dock u `open -a`, `main()` ya no se bloquea en un login shell interactivo síncrono (`zsh -l -i -c`) antes de abrir la ventana. Ahora Arakun aplica el `PATH` de login guardado en caché en menos de un milisegundo y lo actualiza en segundo plano.
+- **Respuesta al escribir con varios agentes (#718):** Las pestañas `ThreadView` en segundo plano ahora agrupan las actualizaciones en streaming y detienen su contador de tiempo de 250 ms mientras no están en pantalla, y las pestañas activas agrupan los fragmentos rápidos en una actualización por frame.
+- **Virtualización de turnos largos (#720):** Los turnos en vivo y desplegados con más de 16 fases ahora se dividen en filas `gpui::list` por fase, en lugar de poner todas las fases en un solo elemento de la lista, así que abrir y desplazar ejecuciones de 2,000 elementos cuesta O(visible).
+- **Menos texto de prompt por sesión (#717):** Compactar la pista de la CLI que se inyecta y el protocolo de memoria cuando no hay nada guardado reduce el texto de prompt de una sesión nueva de ~4,200 caracteres a ~960 caracteres (~800 tokens menos por hilo nuevo).
+
+Para tener números independientes de macOS en hardware de terceros, también abrimos una [solicitud en ADEMark](https://github.com/zqkra/ademark/issues/72) para que Arakun se mida con el mismo sistema en una Mac mini M4 que T3 Code, Orca y `super.engineering`.
+
+## Hardware, entorno y versiones probadas
+
+Todas las mediciones se hicieron el 22 de noviembre de 2026 con las versiones oficiales sin modificar para Linux x86_64, en un AMD Ryzen 9 5900X (12 núcleos / 24 hilos), 46 GiB de RAM, AMD Radeon RX 9060 XT, Linux 7.3.4-zen2-2-zen, Hyprland Wayland (DP-2, espacio de trabajo visible de 1920×1080, cursor fijo en 500,500). Las apps de Electron corrieron con `--no-sandbox --ozone-platform=wayland` desde AppImages extraídas. No incluimos Conductor porque solo funciona en macOS.
+
+- Arakun: <Release version="v0.18.1" />
+- T3 Code: [v0.1.11](https://github.com/pingdotgg/t3code/releases/tag/v0.1.11)
+- Orca: [v1.4.269](https://github.com/StablyAI/orca/releases/tag/v1.4.269)
