@@ -1,16 +1,30 @@
 /**
- * The chat in the corner of the site talks to our PostHog Support inbox through the
- * endpoints PostHog's own support widget uses. We draw the chat ourselves (see
- * components/SupportChat.tsx), so posthog-js is not needed: the chat works without the
- * cookie banner, and sends nothing until the visitor writes.
+ * The chat in the corner of the site talks to one of two inboxes. Our own support system
+ * (Supsys, at SUPSYS_URL) when the Worker names it: a live chat with a person while one is
+ * online, and a ticket answered by email when nobody is. Otherwise our PostHog Support
+ * inbox, through the endpoints PostHog's own support widget uses. We draw the chat
+ * ourselves (see components/SupportChat.tsx), so posthog-js is not needed: the chat works
+ * without the cookie banner, and sends nothing until the visitor writes.
  */
 
-export interface SupportConfig {
+export interface PostHogSupportConfig {
   /** PostHog's API host, our proxy on events.arakun.dev. */
   host: string
+  kind: 'posthog'
   /** The public support token, as PostHog's widget sends it from every browser. */
   token: string
 }
+
+export interface SupsysSupportConfig {
+  kind: 'supsys'
+  /** Our support system's origin, whose /api/chat endpoints take this site's posts. */
+  url: string
+}
+
+export type SupportConfig = PostHogSupportConfig | SupsysSupportConfig
+
+/** The event that opens the chat from anywhere on the page, as the help center's button does. */
+export const OPEN_SUPPORT_CHAT = 'arakun:support-chat'
 
 let current: SupportConfig | null = null
 
@@ -38,6 +52,8 @@ export interface ChatMessage {
 export type TicketStatus = 'new' | 'open' | 'pending' | 'on_hold' | 'resolved'
 
 export interface SentMessage {
+  /** Nobody was online: the message is a ticket now, and the answer comes by email. */
+  by_email?: boolean
   created_at: string
   message_id: string
   ticket_id: string
@@ -45,6 +61,8 @@ export interface SentMessage {
 }
 
 export interface MessagePage {
+  /** The conversation is a ticket left while nobody was online. */
+  by_email?: boolean
   has_more: boolean
   messages: ChatMessage[]
   ticket_id: string
@@ -56,8 +74,12 @@ export interface MessagePage {
 export class RateLimited extends Error {}
 
 export interface SupportApi {
+  /** Which inbox it is, for the line under the composer. */
+  inbox: 'posthog' | 'own'
   markRead: (session: string, ticket: string) => Promise<void>
   messages: (session: string, ticket: string, after?: string) => Promise<MessagePage>
+  /** Whether a person is online to chat with now. Only our own inbox knows. */
+  online?: () => Promise<boolean>
   send: (input: {
     session: string
     distinctId: string
@@ -70,7 +92,7 @@ export interface SupportApi {
 
 const TIMEOUT_MS = 10_000
 
-export function supportApi({ host, token }: SupportConfig): SupportApi {
+export function supportApi({ host, token }: PostHogSupportConfig): SupportApi {
   const base = `${host}/api/conversations/v1/widget`
   async function call<T>(path: string, init?: RequestInit): Promise<T> {
     const res = await fetch(`${base}${path}`, {
@@ -87,6 +109,7 @@ export function supportApi({ host, token }: SupportConfig): SupportApi {
     return (await res.json()) as T
   }
   return {
+    inbox: 'posthog',
     send: ({ session, distinctId, ticket, message, name, email }) =>
       call<SentMessage>('/message', {
         method: 'POST',
@@ -118,6 +141,145 @@ export function supportApi({ host, token }: SupportConfig): SupportApi {
   }
 }
 
+/** A message of the live chat, as Supsys answers it (app/lib/live-chat.server.ts there). */
+interface LiveMessage {
+  at: string
+  from: 'visitor' | 'team'
+  id: string
+  name: string | null
+  text: string
+}
+
+interface LivePage {
+  agent: string | null
+  messages: LiveMessage[]
+  open: boolean
+}
+
+type LiveStart = { ok: true; token: string; page: LivePage } | { ok: false; code: string }
+
+/**
+ * The ticket id the browser keeps for a message left while nobody was online. No chat
+ * stands behind it: the answer comes by email.
+ */
+export const LEFT_TICKET = 'left'
+
+/** What the chat needs from the browser's storage; a test passes its own. */
+export type ReadMark = Pick<Storage, 'getItem' | 'setItem'>
+
+const READ_KEY = 'support-chat-read'
+const TRAILING_SLASHES = /\/+$/u
+
+const chatMessage = (message: LiveMessage): ChatMessage => ({
+  id: message.id,
+  content: message.text,
+  created_at: message.at,
+  author_type: message.from === 'visitor' ? 'customer' : 'human',
+  ...(message.name ? { author_name: message.name } : {}),
+})
+
+/**
+ * Our own support system. The first message opens a live chat with whoever is online;
+ * when nobody is, it becomes a ticket and the answer comes by email. The ticket id the
+ * browser keeps is the chat's token: only this browser can read the chat.
+ *
+ * Supsys counts nothing as read, so the chat does: an answer newer than the last time
+ * the visitor had the chat open is unread.
+ */
+export function supsysApi(url: string, marks?: ReadMark): SupportApi {
+  const base = `${url.replace(TRAILING_SLASHES, '')}/api/chat`
+  async function call<T>(action: string, body: object): Promise<T> {
+    const res = await fetch(`${base}/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    if (res.status === 429) {
+      throw new RateLimited('Our support system asked us to slow down')
+    }
+    // Nobody online answers 200 with a code; a blocked sender answers 403 the same way.
+    if (!res.ok) {
+      throw new Error(`Our support system answered ${res.status}`)
+    }
+    return (await res.json()) as T
+  }
+  const readAt = () => {
+    try {
+      return (marks ?? localStorage).getItem(READ_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  }
+  const markReadAt = (at: string) => {
+    try {
+      ;(marks ?? localStorage).setItem(READ_KEY, at)
+    } catch {
+      // Storage blocked: answers count as unread until the page is left.
+    }
+  }
+  const page = (ticket: string, live: LivePage): MessagePage => ({
+    ticket_id: ticket,
+    ticket_status: live.open ? 'open' : 'resolved',
+    messages: live.messages.map(chatMessage),
+    has_more: false,
+    unread_count: live.messages.filter((m) => m.from === 'team' && m.at > readAt()).length,
+  })
+  return {
+    inbox: 'own',
+    online: async () => (await call<{ online: boolean }>('status', {})).online,
+    send: async ({ ticket, message, name, email }) => {
+      if (ticket && ticket !== LEFT_TICKET) {
+        const live = await call<LivePage>('send', { token: ticket, message })
+        const sent = live.messages.filter((m) => m.from === 'visitor').at(-1)
+        return {
+          ticket_id: ticket,
+          message_id: sent?.id ?? crypto.randomUUID(),
+          ticket_status: 'open',
+          created_at: sent?.at ?? new Date().toISOString(),
+        }
+      }
+      const started = await call<LiveStart>('start', { email, name, message })
+      if (started.ok) {
+        const [first] = started.page.messages
+        // What came before this chat is not unread.
+        markReadAt(new Date().toISOString())
+        return {
+          ticket_id: started.token,
+          message_id: first?.id ?? crypto.randomUUID(),
+          ticket_status: 'new',
+          created_at: first?.at ?? new Date().toISOString(),
+        }
+      }
+      if (started.code !== 'offline') {
+        throw new Error(`Our support system refused the chat: ${started.code}`)
+      }
+      await call<{ ok: boolean }>('ticket', { email, name, message })
+      return {
+        ticket_id: LEFT_TICKET,
+        message_id: crypto.randomUUID(),
+        ticket_status: 'new',
+        created_at: new Date().toISOString(),
+        by_email: true,
+      }
+    },
+    messages: async (_session, ticket) => {
+      if (ticket === LEFT_TICKET) {
+        return {
+          ticket_id: ticket,
+          ticket_status: 'new',
+          messages: [],
+          has_more: false,
+          unread_count: 0,
+          by_email: true,
+        }
+      }
+      return page(ticket, await call<LivePage>('messages', { token: ticket }))
+    },
+    markRead: async () => markReadAt(new Date().toISOString()),
+  }
+}
+
 /**
  * On a dev server the chat opens no ticket. It answers once, after a moment, so the whole
  * conversation can be tried out.
@@ -127,6 +289,8 @@ export function localSupportApi(): SupportApi {
   let replied = false
   const stamp = () => new Date().toISOString()
   return {
+    inbox: 'own',
+    online: async () => true,
     send: async ({ ticket, message }) => {
       await new Promise((done) => setTimeout(done, 400))
       const sent: ChatMessage = {

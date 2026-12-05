@@ -30,10 +30,12 @@ import {
   loadSaved,
   localSupportApi,
   merge,
+  OPEN_SUPPORT_CHAT,
   RateLimited,
   save,
   supportApi,
   supportConfig,
+  supsysApi,
 } from '#/support-chat'
 
 // PostHog's widget asks this often: quickly while the chat is open, so answers feel live,
@@ -51,8 +53,16 @@ function useSupportApi(): SupportApi | null {
     if (!config) {
       return null
     }
-    return isLocalHost(location.hostname) ? localSupportApi() : supportApi(config)
+    if (isLocalHost(location.hostname)) {
+      return localSupportApi()
+    }
+    return config.kind === 'supsys' ? supsysApi(config.url) : supportApi(config)
   }, [config])
+}
+
+/** Whether this page has the chat: false before hydration and where the Worker has no inbox. */
+export function useHasSupportChat(): boolean {
+  return useSupportApi() !== null
 }
 
 export function SupportChat() {
@@ -73,6 +83,13 @@ function Chat({ api }: { api: SupportApi }) {
   const close = useCallback(() => {
     setOpen(false)
     launcher.current?.focus()
+  }, [])
+
+  // A button elsewhere on the page opens it (the help center's "Open the chat").
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener(OPEN_SUPPORT_CHAT, onOpen)
+    return () => window.removeEventListener(OPEN_SUPPORT_CHAT, onOpen)
   }, [])
 
   // Escape closes the chat from anywhere in it, as it would a menu.
@@ -127,6 +144,8 @@ function useConversation(api: SupportApi, open: boolean) {
   const [unread, setUnread] = useState(0)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [byEmail, setByEmail] = useState(false)
+  const online = useOnline(api, open)
 
   // A conversation from an earlier page or visit carries on.
   useEffect(() => setSaved(loadSaved()), [])
@@ -135,6 +154,7 @@ function useConversation(api: SupportApi, open: boolean) {
     setMessages((list) => merge(list, page.messages))
     setStatus(page.ticket_status)
     setUnread(open ? 0 : page.unread_count)
+    setByEmail(Boolean(page.by_email))
   })
 
   /**
@@ -167,6 +187,7 @@ function useConversation(api: SupportApi, open: boolean) {
       save(next)
       setSaved(next)
       setStatus(sent.ticket_status)
+      setByEmail(Boolean(sent.by_email))
       setMessages((list) =>
         merge(without(list), [{ ...pending, id: sent.message_id, created_at: sent.created_at }])
       )
@@ -189,6 +210,7 @@ function useConversation(api: SupportApi, open: boolean) {
     setMessages([])
     setStatus(null)
     setUnread(0)
+    setByEmail(false)
   }
 
   return {
@@ -197,6 +219,9 @@ function useConversation(api: SupportApi, open: boolean) {
     unread,
     sending,
     failed,
+    byEmail,
+    online,
+    inbox: api.inbox,
     hasTicket: Boolean(saved?.ticket),
     // A conversation needs a name and an email, so we can answer by mail. One that
     // started before we asked for them carries on without.
@@ -207,7 +232,37 @@ function useConversation(api: SupportApi, open: boolean) {
 }
 
 /**
- * Asks PostHog for new answers while a conversation is open. It waits while the tab is
+ * Whether a person is online to chat with, asked each time the chat opens. Null while it
+ * is not known: before the answer, when the inbox cannot tell, and when the ask failed.
+ */
+function useOnline(api: SupportApi, open: boolean): boolean | null {
+  const [online, setOnline] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!(open && api.online)) {
+      return
+    }
+    let live = true
+    api.online().then(
+      (answer) => live && setOnline(answer),
+      () => live && setOnline(null)
+    )
+    return () => {
+      live = false
+    }
+  }, [api, open])
+  return online
+}
+
+/** The line under the chat's title: who is there to answer. */
+function subtitleOf(online: boolean | null): string {
+  if (online === null) {
+    return m.chat_subtitle()
+  }
+  return online ? m.chat_subtitle_online() : m.chat_subtitle_offline()
+}
+
+/**
+ * Asks the inbox for new answers while a conversation is open. It waits while the tab is
  * hidden, and longer each time PostHog says to slow down. When the chat is open, it marks
  * what came as read.
  */
@@ -288,7 +343,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
     if (list) {
       list.scrollTop = list.scrollHeight
     }
-  }, [chat.messages, chat.status])
+  }, [chat.messages, chat.status, chat.byEmail])
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
@@ -329,7 +384,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
         <RaccoonSpot className="sc-rk" mood={chat.sending ? 'happy' : 'awake'} size={36} />
         <div className="sc-title">
           <strong>{m.chat_title()}</strong>
-          <span>{m.chat_subtitle()}</span>
+          <span>{subtitleOf(chat.online)}</span>
         </div>
         {chat.hasTicket ? (
           <button className="sc-icon" onClick={startOver} title={m.chat_new()} type="button">
@@ -350,6 +405,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
         {chat.messages.map((message) => (
           <Bubble key={message.id} message={message} />
         ))}
+        {chat.byEmail ? <li className="sc-note">{m.chat_by_email()}</li> : null}
         {chat.status === 'resolved' ? <li className="sc-note">{m.chat_resolved()}</li> : null}
       </ol>
 
@@ -411,7 +467,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
           </p>
         ) : (
           <p className="sc-foot">
-            {rich(m.chat_footer(), {
+            {rich(chat.inbox === 'own' ? m.chat_footer_own() : m.chat_footer(), {
               privacy: (text) => <Link to="/privacy">{text}</Link>,
             })}
           </p>

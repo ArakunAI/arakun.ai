@@ -68,6 +68,14 @@ export function localPages() {
       lead: m.page_pro_lead(),
       description: m.page_pro_description(),
     },
+    help: {
+      ...pages.help,
+      label: m.page_help_label(),
+      tab: m.page_help_tab(),
+      title: m.page_help_title(),
+      lead: m.page_help_lead(),
+      description: m.page_help_description(),
+    },
     contact: {
       ...pages.contact,
       label: m.page_contact_label(),

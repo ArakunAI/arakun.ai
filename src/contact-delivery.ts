@@ -31,6 +31,8 @@ interface ContactEnv {
   LINEAR_TEAM_ID?: string
   POSTHOG_PROJECT_ID?: string
   POSTHOG_SUPPORT_KEY?: string
+  SUPSYS_FORMS_TOKEN?: string
+  SUPSYS_URL?: string
 }
 // Each may be missing: a preview Worker has none of them. The form then offers the
 // address to write to instead.
@@ -51,7 +53,7 @@ export async function deliver(input: ContactInput): Promise<void> {
   const to = destinationOf(input.topic, input.founder)
   try {
     if (to.kind === 'support') {
-      await toSupport(input, local)
+      await toSupport(input, local, request.headers.get('cf-connecting-ip'))
     } else if (to.kind === 'linear') {
       await toLinear(input, to, local)
     } else {
@@ -77,7 +79,11 @@ const POSTHOG_API = 'https://us.posthog.com'
  * and notes return the first result when a request repeats, so a retry after a failed
  * note sends no second email.
  */
-async function toSupport(input: ContactInput, local: boolean) {
+async function toSupport(input: ContactInput, local: boolean, visitor: string | null) {
+  if (!local && config.SUPSYS_URL && config.SUPSYS_FORMS_TOKEN) {
+    await toSupsys(input, config.SUPSYS_URL, config.SUPSYS_FORMS_TOKEN, visitor)
+    return
+  }
   const ticket = supportTicketOf(input)
   if (local) {
     console.info('contact form: would open a PostHog Support ticket', {
@@ -117,6 +123,35 @@ async function toSupport(input: ContactInput, local: boolean) {
     throw new Error('PostHog Support did not return the new ticket')
   }
   await post(`${tickets}/${created.id}/notes/`, { message: ticket.note })
+}
+
+const TRAILING_SLASHES = /\/+$/u
+
+/**
+ * A ticket in our own support system (Supsys), where the Worker names it and holds the
+ * token of its form API (the secret SUPSYS_FORMS_TOKEN). Supsys opens the ticket, emails
+ * the visitor from our support address when we answer, and shows it on /help/tickets.
+ * The visitor's IP goes along for its block list only: Supsys keeps a code of it, never
+ * the address.
+ */
+async function toSupsys(input: ContactInput, url: string, token: string, visitor: string | null) {
+  const res = await fetch(`${url.replace(TRAILING_SLASHES, '')}/api/forms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      email: input.email,
+      name: input.name || null,
+      subject: titleOf(input.message, 'A question about Arakun'),
+      message: `${scrubKeys(input.message)}\n\n${detailsOf(input)}${SOURCE}`,
+      form: 'website',
+      ...(visitor ? { ip: visitor } : {}),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  })
+  if (!res.ok) {
+    const why = (await res.text().catch(() => '')).slice(0, 200)
+    throw new Error(`Our support system answered ${res.status}: ${why}`)
+  }
 }
 
 type Linear = <T>(query: string, variables: Record<string, unknown>) => Promise<T>
