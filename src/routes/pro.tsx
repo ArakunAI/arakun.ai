@@ -180,9 +180,14 @@ function useJoin() {
 
 type Join = ReturnType<typeof useJoin>
 
-// The server answers in English; the only error it explains is a wrong address.
+// The server answers in English (src/waitlist.ts). The errors it explains get the page's language.
+const serverErrors: Record<string, () => string> = {
+  'Enter a valid email address.': m.pro_error_email,
+  'Enter an answer, or skip the question.': m.pro_error_answer,
+}
+
 const errorMessage = (error: unknown) =>
-  error instanceof Error && error.message.startsWith('Enter') ? m.pro_error_email() : m.pro_error()
+  ((error instanceof Error && serverErrors[error.message]) || m.pro_error)()
 
 function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
   const id = useId()

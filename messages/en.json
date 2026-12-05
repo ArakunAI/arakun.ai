@@ -264,6 +264,7 @@
   "pro_fine_print": "We use your address only to tell you about Arakun Pro, and delete it when you ask. See <link>privacy</link>.",
   "pro_error": "That did not work. Try again in a minute.",
   "pro_error_email": "Enter a valid email address.",
+  "pro_error_answer": "Enter an answer, or skip the question.",
   "pro_on_list": "On the list",
   "pro_joined_title": "Thanks. You are on the list.",
   "pro_joined_text": "We will write when early access opens. Until then, the free app does a lot.",

@@ -17,6 +17,9 @@ const translations = siteLanguages
 
 /** The placeholders and markup tags of a message, which a translation must keep. */
 const CODE_FILE = /\.tsx?$/u
+// As src/rich.tsx reads them: a pair of tags, not nested.
+const PAIR = /<(?<name>\w+)>[^<]*<\/\k<name>>/gu
+const TAG_LEFT = /<\/?\w+>/u
 const tokens = (text: string) => (text.match(/\{\w+\}|<\/?\w+>/gu) ?? []).sort()
 
 function sourceFiles(dir: string): string[] {
@@ -45,6 +48,17 @@ test('a translation keeps every placeholder and tag', () => {
       if (source !== undefined) {
         assert.deepEqual(tokens(text), tokens(source), `${key} in messages/${language}.json`)
       }
+    }
+  }
+})
+
+test('every message closes each tag before the next one opens', () => {
+  for (const { language, messages } of [
+    { language: sourceLanguage, messages: english },
+    ...translations,
+  ]) {
+    for (const [key, text] of Object.entries(messages)) {
+      assert.doesNotMatch(text.replace(PAIR, ''), TAG_LEFT, `${key} in messages/${language}.json`)
     }
   }
 })
