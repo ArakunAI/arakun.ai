@@ -40,7 +40,7 @@ test('our own page is kept as a path, another site only as its host', () => {
     page: '/download',
     referrerHost: null,
   })
-  assert.deepEqual(refererOf('https://github.com/ArakunHQ/arakun?tab=readme', origin), {
+  assert.deepEqual(refererOf('https://github.com/ArakunAI/arakun?tab=readme', origin), {
     page: null,
     referrerHost: 'github.com',
   })

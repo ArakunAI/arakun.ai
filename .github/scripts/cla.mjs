@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs";
 
 export const SENTENCE = "I have read the CLA Document and I hereby sign the CLA";
 // The main ruleset requires a status with this name. It is the same name as in
-// ArakunHQ/arakun, whose copy of this script this is.
+// ArakunAI/arakun, whose copy of this script this is.
 const CONTEXT = "cla-assistant";
 const BRANCH = "cla-signatures";
 const FILE = "signatures/cla.json";

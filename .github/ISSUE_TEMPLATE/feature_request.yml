@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This form is for the website. Ideas for the Arakun app go to [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun/issues/new/choose).
+        This form is for the website. Ideas for the Arakun app go to [ArakunAI/arakun](https://github.com/ArakunAI/arakun/issues/new/choose).
   - type: textarea
     id: problem
     attributes:

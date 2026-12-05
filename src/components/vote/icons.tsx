@@ -1,4 +1,4 @@
-// Icons copied from the app (assets/icons and assets/providers in ArakunHQ/arakun),
+// Icons copied from the app (assets/icons and assets/providers in ArakunAI/arakun),
 // so the demos draw what the app draws. 24-unit viewBox, 1.75 stroke, round caps.
 
 import type { ReactNode } from 'react'

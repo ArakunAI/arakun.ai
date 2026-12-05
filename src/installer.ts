@@ -8,7 +8,7 @@
 
 import { site } from './site.ts'
 
-const RELEASES = 'https://github.com/arakunhq/arakun/releases'
+const RELEASES = 'https://github.com/arakunai/arakun/releases'
 
 /**
  * The line of each script that downloads the release archive from GitHub, and the same
@@ -90,7 +90,7 @@ export async function installer(
   let body: string = spec.fail
   try {
     const res = await fetcher(
-      `https://raw.githubusercontent.com/arakunhq/arakun/main/${spec.file}`,
+      `https://raw.githubusercontent.com/arakunai/arakun/main/${spec.file}`,
       {
         cf: { cacheTtl: 300, cacheEverything: true },
       } as RequestInit

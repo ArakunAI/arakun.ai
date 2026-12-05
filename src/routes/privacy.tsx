@@ -84,6 +84,7 @@ function Privacy() {
               <li>{m.privacy_without_banner()}</li>
               <li>{m.privacy_without_theme()}</li>
             </ul>
+            <p>{t(m.privacy_without_language())}</p>
             <p>{m.privacy_without_cloudflare()}</p>
           </Section>
 

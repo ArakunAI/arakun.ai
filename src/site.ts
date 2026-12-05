@@ -1,5 +1,5 @@
-/** Facts and links the whole site shares. Checked against github.com/ArakunHQ/arakun. */
-const org = 'https://github.com/ArakunHQ'
+/** Facts and links the whole site shares. Checked against github.com/ArakunAI/arakun. */
+const org = 'https://github.com/ArakunAI'
 const repo = `${org}/arakun`
 const version = '0.40.0'
 const release = `${repo}/releases/download/v${version}`

@@ -3,7 +3,7 @@ import type { ReleaseNote } from '#/release-notes'
 /**
  * Reads the changelog entry at the top of a release's notes on GitHub.
  *
- * The version bump pull request in ArakunHQ/arakun adds `release-notes/<version>.md`,
+ * The version bump pull request in ArakunAI/arakun adds `release-notes/<version>.md`,
  * and the release workflow puts it above GitHub's generated list of pull requests:
  *
  * ```md

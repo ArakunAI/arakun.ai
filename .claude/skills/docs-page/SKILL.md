@@ -11,9 +11,9 @@ the README's "Writing docs" and in `docs/.mintlify/AGENTS.md`; read both first.
 
 ## Steps
 
-1. **Check the app.** The docs follow the README of ArakunHQ/arakun and its `docs/`
+1. **Check the app.** The docs follow the README of ArakunAI/arakun and its `docs/`
    (`features.md`, `cli.md` and the rest), at the version in `docs/docs.json`:
-   `gh api 'repos/ArakunHQ/arakun/contents/<path>?ref=v<version>' --jq .content | base64 -d`.
+   `gh api 'repos/ArakunAI/arakun/contents/<path>?ref=v<version>' --jq .content | base64 -d`.
    Never document behavior from memory; if the app doesn't do or document it yet, stop
    and ask.
 2. **New page or a section?** Search `docs/` first. A topic with a page gets a section

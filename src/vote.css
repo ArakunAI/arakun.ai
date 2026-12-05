@@ -5,7 +5,7 @@
  * the talk's slides. color-scheme makes every light-dark() token pick its dark side.
  *
  * The demos copy the app, so they use the app's own colors, not the site's: the
- * --app-* values below are the default "Arakun Black" palette from ArakunHQ/arakun
+ * --app-* values below are the default "Arakun Black" palette from ArakunAI/arakun
  * (core/src/theme.rs, phone/src/styles/tokens.css). Keep them in step with it.
  */
 :root:has(.vote),
