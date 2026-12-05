@@ -61,7 +61,7 @@ Signed in, the Phone tab lists:
 - **Signed-in devices:** every device signed in to the account, with its kind and when it was last used. **Sign out** signs one out.
 - **Your computers:** the account's computers that run the app, online or when last seen. **Remove** takes one off the account, after a question that names it. A computer still signed in comes back the next time it connects.
 
-On the phone, each computer in the list has **Remove**, and the page's Settings tab lists the account's signed-in devices with **Sign out**. With several computers, push notifications on the page come only from the computer you opened last.
+On the phone, each computer in the list has **Remove**, and the page's Settings lists the account's signed-in devices with **Sign out**. The account button at the top right opens Settings. With several computers, push notifications on the page come only from the computer you opened last.
 
 <Warning>
 Anyone who signs in to your account, or holds one of its sessions, can reach every computer of the account. Sign out the devices you do not know.
@@ -96,7 +96,7 @@ Press **Join the iOS beta** or **Join the Android beta**. Testers are added by h
 </Step>
 </Steps>
 
-The apps tell you when a turn finishes, when the agent needs a permission or an answer, and when something goes wrong. The notice says what happened: the agent's last message, the command waiting for permission, or the question. Once you are signed in and have a computer, the inbox offers to turn notifications on. **Turn on** does what the switch in Settings does, and **Not now** hides the offer for good. Pick which of the three you get: in Settings in the iOS app's inbox menu, under Account in the Android app's inbox menu. The Android app gets notices from every computer it has opened while they are on.
+The apps tell you when a turn finishes, when the agent needs a permission or an answer, and when something goes wrong. The notice says what happened: the agent's last message, the command waiting for permission, or the question. Once you are signed in and have a computer, the list offers to turn notifications on. **Turn on** does what the switch in Settings does, and **Not now** hides the offer for good. Pick which of the three you get in Settings, from the account button at the top right. The Android app gets notices from every computer it has opened while they are on.
 
 When you open a session, the page and the apps show a loader until the computer sends it. If the computer no longer has the session, or sends nothing for 15 seconds, they say "This session is gone" with a way back.
 
@@ -108,19 +108,15 @@ The iOS and Android apps show the same [private card](/start-a-session#when-the-
 
 - **New session:** pick the agent, model and reasoning. The apps offer what the computer says that agent has there.
 - **Running session:** change its model and reasoning with the slider button over it in the iOS app, or the settings button in its top bar on Android. The pick applies from the next message on. The session also shows how full its context is and its tokens.
-- **Plan limits**, in the inbox's menu: how much of each plan window is used and when it resets, as the computer reads it. The screen reads them again every minute while it is open.
+- **Plan limits**, from the account button: how much of each plan window is used and when it resets, as the computer reads it. The screen reads them again every minute while it is open.
 
-On the page, the Usage screen has a card for each provider the computer has: Claude, Droid, the accounts behind CLIProxyAPI, OpenCode Go and Devin.
+On the page, the Plan limits screen has a card for each provider the computer has: Claude, Droid, the accounts behind CLIProxyAPI, OpenCode Go and Devin.
 
 ## When notices come
 
 A computer, or a server, sends a phone a notice only when you are away from it: by default, after 2 minutes without using it. A permission request or a question waits until you leave, and goes only if the agent still waits. A turn shorter than 30 seconds sends no notice.
 
-Change both under **Only when I'm away for** and **Turns shorter than this stay quiet**:
-
-- on the page, in its Settings tab,
-- in the iOS app, in Settings in the inbox menu,
-- in the Android app, in Account in the inbox menu.
+Change both under **Only when I'm away for** and **Turns shorter than this stay quiet** in Settings, which the account button at the top right of the list opens on the page and in the iOS and Android apps.
 
 The bell in a session mutes that session's notices on the phone.
 
@@ -135,6 +131,15 @@ A notice for a permission request or a short question can be answered where it s
 The notice then says the answer went, or that the request was already answered. When the computer can't be reached, the notice says so: open the session, or on iOS press the button again. A secret file read, a password and several questions at once still open the app. On the page, so do a plan, a permission that can only be allowed always, and a question where you pick several choices or type an answer.
 
 ## Work from the phone
+
+The page and the iOS and Android apps open on one list of the computer's sessions: what needs you first, then the rest by project, with search above it.
+
+- The computer's name is the title. With more than one computer on the account, tap it to switch.
+- The account button at the top right opens a sheet with the account, the computers, Plan limits, Settings and Reconnect.
+- The **+** at the bottom right starts a session. It is off while no computer is connected.
+- A session opens over the list, and Back returns to the list where you left it.
+
+The page follows the device's high contrast setting and text size. To allow a permission from a keyboard, hold <kbd>Enter</kbd> or <kbd>Space</kbd>, or press it twice within 3 seconds. The menu key or <kbd>Shift+F10</kbd> opens the **+** menu, or on a message you sent, the menu that keeps it as a shortcut.
 
 ### On a tablet or a computer
 
