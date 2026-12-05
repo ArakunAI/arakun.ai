@@ -1,0 +1,126 @@
+---
+title: "Wat Arakun naar huis stuurt: alle elf events, en de schakelaar die ze stopt"
+seoTitle: "Wat Arakun naar huis stuurt: elk telemetrie-event"
+cardTitle: "Wat Arakun naar huis stuurt"
+description: "Een wasbeer doorzoekt zijn eigen vuilnisbakken. Elk event dat Arakun kan sturen, wat erin zit en hoe je het allemaal uitzet."
+---
+
+## Een wasbeer doorzoekt zijn eigen vuilnisbakken
+
+Deze week ging [een lange thread op X](https://x.com/realchendahuang/status/2125153472450527440) link voor link door de telemetrie van een andere app voor coding agents. Zeventienduizend mensen likten hem. We kunnen niet voor elke bewering erin instaan, en deze post gaat niet over die app.
+
+Maar de thread zette ons aan tot het meest wasbeerachtige wat er is. We doorzochten 's nachts de vuilnisbakken, alleen waren het onze eigen. We openden `src/telemetry.rs` en schreven alles op wat we vonden. Arakun is open source onder AGPL-3.0, dus je kunt ons achterna klimmen en het zelf nakijken.
+
+Goed nieuws: de bakken zijn vrij leeg.
+
+<StatGrid>
+  <Stat value="0" label="Events verstuurd voordat je ja zegt" note="ze wachten in het geheugen" />
+  <Stat value="11" label="Eventnamen in de hele app" note="we hebben twee keer geteld" />
+  <Stat value="1" label="Variabele om alles uit te zetten" note="DO_NOT_TRACK=1" />
+</StatGrid>
+
+## Stap één: we vragen het, als een beleefde gast
+
+Bij de eerste start stelt Arakun één vraag: "Send crash reports and usage counts?" Er is voor allebei een schakelaar, en ze staan allebei uit.
+
+Het venster sluiten is geen ja. Het is een "misschien later", en Arakun vraagt het opnieuw bij de volgende start. Tot je antwoordt, wachten de events van die start in het geheugen, als een hond met een bal. Zeg ja en ze gaan de deur uit. Zeg nee, of sluit de app, en ze worden weggegooid zonder dat ze verstuurd zijn.
+
+Je kunt je bedenken wanneer je maar wilt, in **Settings › Privacy**. Daar staat een schakelaar voor crashrapporten en een voor gebruikstellingen. We zetten die schakelaars erin voordat het eerste event live ging. Niemand hoefde er vier pull requests voor te openen.
+
+## De volledige gastenlijst
+
+De eventnamen staan in één module, `telemetry::events`, dus een nieuwe kan niet binnensluipen zonder dat iemand het in de review ziet. Dit is iedereen die op het feest is uitgenodigd:
+
+<DataTable>
+
+| Event | Wat het meeneemt |
+| --- | --- |
+| `app launched` | niets, het is verlegen |
+| `app quit` | hoeveel minuten de app open was |
+| `onboarding finished` | of je een project toevoegde of oversloeg, en bij welke stap je was |
+| `session started` | welke agent, zoals `claude` of `codex` |
+| `agent turn finished` | welke agent, hoe de beurt stopte, hoeveel seconden het duurde |
+| `project added` | niets, zelfs niet de naam van het project |
+| `environment created` | niets |
+| `view opened` | de naam van de ingebouwde weergave |
+| `browser tab opened` | niets, zelfs niet de URL |
+| `update asked` | of we je vroegen te updaten of het verplichtten |
+| `survey sent` | dat je een enquête invulde of sloot |
+
+</DataTable>
+
+Elk event bevat ook de versie van Arakun, je besturingssysteem, de CPU-architectuur en of het een release-build is. En dat is het hele feest.
+
+Niet uitgenodigd: je prompts, de antwoorden van de agents, de inhoud van bestanden, projectnamen, URL's, modelnamen, aantallen tokens, hoeveel projecten je hebt of het merk van je laptop. We wilden weten of Arakun werkt, en daar helpt geen van die dingen bij.
+
+## Het id is 128 keer kop of munt
+
+Elk event bevat een `distinct_id`. In Arakun zijn dat 16 willekeurige bytes, als hex weggeschreven naar een bestand `telemetry-id` in de datamap van Arakun. Het is geen hash van iets. Het komt niet uit je account, je computer of de config van een andere tool. Het weet niets over jou, en daar zit het vrij ontspannen over in.
+
+Bij elk event gaan twee vlaggen mee:
+
+- `$process_person_profile: false`. PostHog telt de installatie, maar maakt geen persoonsprofiel.
+- `$geoip_disable: true`. PostHog bepaalt niet uit je IP-adres waar je bent. Je kunt op een strand zitten. We zullen het nooit weten.
+
+Verwijder `telemetry-id` en Arakun maakt een nieuwe. Wil je de rapporten van een id laten verwijderen, mail het id dan naar privacy@arakun.ai.
+
+<Callout tone="note" title="Eerlijk is eerlijk: we openen ~/.claude.json wel">
+
+Arakun leest `~/.claude.json`. Het kopieert je MCP-servers naar de sessies die het start, zodat Claude Code zich in Arakun net zo gedraagt als in je terminal. Niets uit dat bestand gaat naar de telemetrie.
+
+De telemetriecode leest precies twee bestanden: `telemetry.json` (je antwoord) en `telemetry-id`. Allebei staan ze in de eigen datamap van Arakun. Door de vuilnisbakken van de buren gaat het ook niet.
+
+</Callout>
+
+## Waar het heen gaat
+
+Events gaan rechtstreeks naar de Amerikaanse cloud van PostHog, `us.i.posthog.com`, in batches om de vijf seconden, vanuit één achtergrondthread. Er zit geen server van ons tussen die een kopie bewaart voor later.
+
+Is PostHog niet bereikbaar, dan wordt de batch weggegooid. We proberen het niet eindeloos opnieuw, en we houden geen voorraadje op schijf. Wasberen staan erom bekend dat ze dingen verstoppen. Deze niet.
+
+Debug-builds, tests en `arakun dev` sturen helemaal niets. Anders waren wij de drukste gebruiker in het dashboard, met vierhonderd keer per dag de app opstarten.
+
+## Crashrapporten
+
+Een crashrapport is de panic-melding en de stack trace. Voordat het je computer verlaat, wordt je thuismap `~`, en paden, links, e-mailadressen en alles wat op een sleutel of token lijkt, worden eruit gehaald. De melding wordt afgekapt op 300 tekens, ruim genoeg om "something broke" te zeggen.
+
+Stopt een agent met een fout, dan sturen we de tekst daarvan niet. We sturen een vaste categorie, zoals "rate limited" of "not signed in", plus de stap die misging en de exitcode. In een fouttekst kan van alles staan, dus die blijft op je computer.
+
+## De uitknop is gewoon een knop
+
+```sh
+export DO_NOT_TRACK=1
+```
+
+Meer is het niet. Arakun volgt de [Console Do Not Track](https://consoledonottrack.com)-afspraak: elke waarde behalve leeg of `0` zet crashrapporten en gebruikstellingen uit, blokkeert alle feedback, en Arakun stelt de vraag nooit. `ARAKUN_TELEMETRY=0` doet hetzelfde, als je liever een variabele met onze naam erop hebt.
+
+<Terminal
+  title="zsh"
+  lines={[
+    { cmd: "echo 'export DO_NOT_TRACK=1' >> ~/.zshrc" },
+    { cmd: "exec zsh" },
+    { cmd: "arakun quit" },
+    { cmd: "arakun" },
+  ]}
+  caption="Zet het één keer in het opstartbestand van je shell en start Arakun daarna vanuit die shell. Een Arakun die al draait houdt de omgeving waarin hij startte, dus sluit hem eerst af."
+/>
+
+Wat je niet nodig hebt:
+
+- een tweede variabele voor een tweede pipeline
+- een regel in je hosts-bestand
+- een pull request, goedgekeurd of niet
+
+## Het ene verzoek dat we hoe dan ook doen
+
+Eén keer per uur checkt Arakun een feature flag die je kan vragen te updaten, of het kan verplichten, als een versie een ernstige bug heeft. Dat doet het wat je ook antwoordde. Een kapotte build die niet te horen kan krijgen dat hij kapot is, is erger dan één klein verzoek.
+
+Dat verzoek bevat de versie, het updatekanaal, het besturingssysteem en het type CPU. Heb je ingestemd met gebruikstellingen, dan bevat het je id. Zo niet, dan gebruikt het bij elke start van Arakun een nieuw willekeurig id, zodat de check van de ene dag niet aan die van de volgende te koppelen is.
+
+## Waarom we de moeite nemen
+
+We willen echt weten hoeveel mensen Arakun gebruiken, welke agents ze draaien en waar het crasht. Daarom vragen we het. Maar je draait coding agents met toegang tot je broncode, je shell en je sleutels. De tool eromheen moet dat vertrouwen verdienen, en stilletjes data meenemen is een slecht begin.
+
+De afspraak is dus simpel: wij vragen, jij antwoordt, en de code laat zien wat we met dat antwoord doen. Vind je een event dat niet in deze post staat, dan is dat een bug, en dan schaamt de wasbeer zich diep. [Laat het ons weten](https://github.com/ArakunHQ/arakun/issues).
+
+De [privacypagina](/privacy) heeft de juridische kant, en [de docs](https://docs.arakun.dev/crash-reports) laten zien waar de bestanden op elk platform staan.
