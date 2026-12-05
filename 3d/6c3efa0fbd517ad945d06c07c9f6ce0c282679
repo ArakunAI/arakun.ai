@@ -1,0 +1,34 @@
+src/contact.ts
+  s_945c399f0d4354::t_03ec6864cb931d 246
+docs/crash-reports.mdx
+  s_945c399f0d4354::t_03ec6864cb931d 102
+wrangler.jsonc
+  s_945c399f0d4354::t_03ec6864cb931d 81,87,89-92
+  s_945c399f0d4354::t_a360f67a244dc4 20-21
+README.md
+  s_945c399f0d4354::t_16d2beb7ff1b84 147,149
+  s_945c399f0d4354::t_a360f67a244dc4 247-248
+  s_945c399f0d4354::t_03ec6864cb931d 152,158,165
+docs/docs.json
+  s_945c399f0d4354::t_03ec6864cb931d 39
+content/blog/what-arakun-sends-home.mdx
+  s_945c399f0d4354::t_03ec6864cb931d 70
+src/site.ts
+  s_945c399f0d4354::t_03ec6864cb931d 53-55,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3d6c3efa0fbd517ad945d06c07c9f6ce0c282679",
+  "prompts": {},
+  "sessions": {
+    "s_945c399f0d4354": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f3b2f3e0-b475-40b4-b9fa-a82223a2bdc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
