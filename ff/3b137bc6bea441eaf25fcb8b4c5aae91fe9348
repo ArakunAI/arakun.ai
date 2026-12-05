@@ -1,0 +1,27 @@
+messages/nl.json
+  s_652870183fb126::t_0cc171823c210a 4-8,56,332
+  s_652870183fb126::t_11e5fa76565ad2 278,285
+  s_652870183fb126::t_d526934610bdae 1-3,9-55,57-276,279-284,286-331,333-336
+  s_652870183fb126::t_b371e8ddfb4ba6 277
+messages/es.json
+  s_652870183fb126::t_e84c036acfc309 4-8
+  s_652870183fb126::t_11e5fa76565ad2 307-308
+  s_652870183fb126::t_56923aaff5d9e5 1-3,9-276,278-306,309-336
+  s_652870183fb126::t_541bc61e4cf221 277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff3b137bc6bea441eaf25fcb8b4c5aae91fe9348",
+  "prompts": {},
+  "sessions": {
+    "s_652870183fb126": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52ff253f-a92d-4e14-ac89-44c0067ed5ce",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
