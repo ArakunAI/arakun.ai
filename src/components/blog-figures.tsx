@@ -350,7 +350,7 @@ export function BeforeAfter({
         </span>
         <span aria-hidden="true" className="ba-handle" />
         <input
-          aria-label={`Show more of ${beforeLabel} or ${afterLabel}`}
+          aria-label={m.blog_before_after_range({ before: beforeLabel, after: afterLabel })}
           className="ba-range"
           defaultValue={50}
           max={100}

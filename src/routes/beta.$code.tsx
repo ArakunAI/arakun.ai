@@ -6,7 +6,8 @@ import { joinBeta } from '#/beta'
 import type { BetaPlatform, BetaTrackId } from '#/beta-invites'
 import { betaPlatforms, betaTracks, findInvite } from '#/beta-invites'
 import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
-import { site } from '#/site'
+import { m } from '#/paraglide/messages'
+import { rich } from '#/rich'
 
 export const Route = createFileRoute('/beta/$code')({
   loader: async ({ params }) => {
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/beta/$code')({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${site.name} betas · ${loaderData?.community.name ?? ''} community` },
+      { title: m.beta_tab({ community: loaderData?.community.name ?? '' }) },
       // A link for one community only: kept out of search results and the sitemap, and
       // no Referer header carries the code to the sites it links to.
       { name: 'robots', content: 'noindex, nofollow' },
@@ -34,13 +35,24 @@ type State =
   | { kind: 'done'; email: string }
   | { kind: 'error'; message: string }
 
-// Messages the server writes for people; anything else is a failure they can't fix.
-const SHOWN = /^(?:Enter|This invite)/u
+// The server answers in English (src/beta-invites.ts, src/beta.ts). The errors a visitor
+// can fix get the page's language; anything else is a failure they can't fix.
+const serverErrors: Record<string, () => string> = {
+  'Enter a valid email address.': m.pro_error_email,
+  'Enter your GitHub username, or leave it empty.': m.beta_error_github,
+  'Enter at least one computer you would test on.': m.beta_error_platform,
+  'This invite link does not work anymore.': m.beta_error_invite,
+}
 
 const errorMessage = (error: unknown) =>
-  error instanceof Error && SHOWN.test(error.message)
-    ? error.message
-    : 'That did not work. Try again in a minute.'
+  ((error instanceof Error && serverErrors[error.message]) || m.pro_error)()
+
+const trackNames: Record<BetaTrackId, () => string> = {
+  app: m.beta_track_app,
+  cloud: m.pro_cloud_name,
+  teams: m.beta_track_teams,
+  linear: m.pro_linear_name,
+}
 
 function Beta() {
   const { community } = Route.useLoaderData()
@@ -91,27 +103,22 @@ function Beta() {
     <section className="wrap pro-hero beta" data-section="beta">
       <div className="pro-copy">
         <span className="mono-label eyebrow rise">
-          {community.name} community · {site.name} betas
+          {m.beta_eyebrow({ community: community.name })}
         </span>
         <h1 className="display">
-          <Words text={`Welcome, ${community.name} community.`} />
+          <Words text={m.beta_title({ community: community.name })} />
         </h1>
         <p className="sub rise" style={step(0, 480)}>
-          You are first in line for {site.name} betas: early app builds, and Pro features such as
-          cloud machines and teams before anyone else. Tell us where you would test, and we will
-          write when a beta is ready for you.
+          {m.beta_lead()}
         </p>
       </div>
 
       <div className="rise" style={step(1, 480)}>
         {state.kind === 'done' ? (
           <div aria-live="polite" className="pro-join" data-done="">
-            <StatusPill label="On the beta list" tone="success" />
-            <h2>Thanks. You are in.</h2>
-            <p>
-              We will write to {state.email} when a beta opens. Until then, the free app is ready
-              today.
-            </p>
+            <StatusPill label={m.beta_done_pill()} tone="success" />
+            <h2>{m.beta_done_title()}</h2>
+            <p>{m.beta_done_body({ email: state.email })}</p>
             <div className="pro-get">
               <GetArakun platform={visitor} />
             </div>
@@ -119,7 +126,7 @@ function Beta() {
         ) : (
           <form className="pro-join" onSubmit={submit}>
             <div className="beta-fields">
-              <label htmlFor={`${id}-email`}>Email address</label>
+              <label htmlFor={`${id}-email`}>{m.beta_email()}</label>
               <input
                 autoComplete="email"
                 id={`${id}-email`}
@@ -128,7 +135,7 @@ function Beta() {
                 required
                 type="email"
               />
-              <label htmlFor={`${id}-github`}>GitHub username (optional)</label>
+              <label htmlFor={`${id}-github`}>{m.beta_github()}</label>
               <input
                 autoCapitalize="off"
                 autoComplete="username"
@@ -141,7 +148,7 @@ function Beta() {
               />
             </div>
             <fieldset>
-              <legend className="mono-label">Where would you test?</legend>
+              <legend className="mono-label">{m.beta_platforms()}</legend>
               <div className="chips">
                 {betaPlatforms.map((platform) => (
                   <label className="chip" key={platform}>
@@ -156,7 +163,7 @@ function Beta() {
               </div>
             </fieldset>
             <fieldset>
-              <legend className="mono-label">What do you want to try first?</legend>
+              <legend className="mono-label">{m.beta_tracks()}</legend>
               <div className="chips">
                 {betaTracks.map((option) => (
                   <label className="chip" key={option.id}>
@@ -165,20 +172,18 @@ function Beta() {
                       onChange={() => toggle(setTracks)(option.id)}
                       type="checkbox"
                     />
-                    <span>{option.name}</span>
+                    <span>{trackNames[option.id]()}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
             <div className="beta-fields">
-              <label htmlFor={`${id}-note`}>
-                What do you build, and with which agents? (optional)
-              </label>
+              <label htmlFor={`${id}-note`}>{m.beta_note()}</label>
               <textarea
                 id={`${id}-note`}
                 maxLength={500}
                 name="note"
-                placeholder="A Next.js app with Claude Code and Codex, three agents at a time…"
+                placeholder={m.beta_note_placeholder()}
                 rows={3}
               />
             </div>
@@ -197,7 +202,7 @@ function Beta() {
               disabled={state.kind === 'sending'}
               type="submit"
             >
-              {state.kind === 'sending' ? 'Joining…' : 'Join the beta list'}
+              {state.kind === 'sending' ? m.beta_joining() : m.beta_join()}
             </button>
             {state.kind === 'error' ? (
               <p className="err" role="alert">
@@ -205,8 +210,7 @@ function Beta() {
               </p>
             ) : null}
             <p className="fine">
-              We use your details only to invite you to {site.name} betas, and delete them when you
-              ask. See <Link to="/privacy">privacy</Link>.
+              {rich(m.beta_fine(), { link: (text) => <Link to="/privacy">{text}</Link> })}
             </p>
           </form>
         )}
