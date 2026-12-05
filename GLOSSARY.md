@@ -29,7 +29,7 @@ English: the language the site is written in. Its pages keep their URLs with no 
 _Avoid_: default language, base locale
 
 **Translated page**:
-A page offered in every **Site language**: home, features, download, pro, about, contact, privacy and the beta invite page. The blog, the docs and the changelog are not.
+A page offered in every **Site language**: home, features, download, pro, about, contact, privacy, the beta invite page and the blog. The docs and the changelog are not.
 _Avoid_: localized page
 
 **Live language**:

@@ -25,7 +25,7 @@ export function getRouter() {
     defaultViewTransition: pageTransition(),
     defaultErrorComponent: RouteError,
     // /nl/features is the features page in Dutch: the route tree knows each page once, by
-    // its English path (src/site-language.ts). /nl/blog is left as it is, so it is a 404.
+    // its English path (src/site-language.ts). /nl/changelog is left as it is, so it is a 404.
     rewrite: {
       input: ({ url }) => {
         const page = parsePath(url.pathname)

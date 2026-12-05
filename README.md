@@ -117,13 +117,15 @@ Text in Markdown. `##` headings become the "On this page" list.
 - **New component:** add it to `mdxComponents` in `src/components/blog-mdx.tsx` and give it a plain Markdown form in `asMarkdown` in `vite/blog.ts`. Agents that ask for `/blog/<slug>` as Markdown get that form, and the build fails on a component without one.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
+- **Translations:** a post in Dutch or Spanish is `content/blog/nl/<slug>.mdx` or `content/blog/es/<slug>.mdx`, with the English post's slug, served at `/nl/blog/<slug>`. Its frontmatter holds only `title`, `description`, `seoTitle` and `cardTitle`; the dates, authors, categories and cover come from the English post. Keep the same sections and components, and translate the text in their props, but leave `AppMock` and `Terminal` in English, as the app shows them. A post with no translation shows in English on a Dutch page. A change to the English post needs the same change in each translation. See `agents/adr/0003-translate-the-blog.md`.
 
 ## Translating the site
 
-The marketing pages are also served in Dutch, at `/nl/...`, and Spanish, at `/es/...`.
-English keeps its URLs. The
-rules are in `src/site-language.ts`, and the reasons in
-`agents/adr/0002-translate-the-site-through-poeditor.md`.
+The marketing pages and the blog are also served in Dutch, at `/nl/...`, and Spanish, at
+`/es/...`. English keeps its URLs. The rules are in `src/site-language.ts`, and the
+reasons in `agents/adr/0002-translate-the-site-through-poeditor.md` and
+`agents/adr/0003-translate-the-blog.md`. Blog posts are translated as MDX files, not
+messages: see "Writing a blog post" above.
 
 - **A string:** add a key to `messages/en.json` and call it in a component:
   `m.home_hero_title()` from `#/paraglide/messages`. Name the key by page or part and
@@ -146,7 +148,7 @@ rules are in `src/site-language.ts`, and the reasons in
   and a translation that drops a placeholder or tag.
 - **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
   git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
-- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the blog, the docs
+- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the docs
   and the changelog, which are English only.
 - **A new translated page:** add its path to `translatedPaths` in `src/site-language.ts`.
 - **Going live:** a language's pages carry `noindex` and stay out of the sitemap and the

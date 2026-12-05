@@ -27,7 +27,7 @@ overwriteGetLocale(currentLanguage)
 
 /**
  * The page's language, for a component. It renders again when the page changes, as it
- * does after a link from a Dutch page to the English blog.
+ * does after a link from a Dutch page to the English changelog.
  */
 export function useSiteLanguage(): SiteLanguage {
   useLocation({ select: (location) => location.pathname })

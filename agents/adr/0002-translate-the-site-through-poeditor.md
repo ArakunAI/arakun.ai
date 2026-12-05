@@ -1,6 +1,6 @@
 # 2. Translate the site through POEditor, with Paraglide
 
-Date: 2026-12-04. Status: accepted.
+Date: 2026-12-04. Status: accepted. ADR 0003 translates the blog too.
 
 ## Context
 

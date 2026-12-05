@@ -96,7 +96,7 @@ function authorEntity(author: Author): JsonLd {
   return {
     '@type': author.type,
     name: author.name,
-    url: pageUrl(authorPath(author.id)),
+    url: pageUrl(localizePath(authorPath(author.id), currentLanguage())),
     description: author.bio,
     ...(author.type === 'Person' ? { jobTitle: author.role } : {}),
     ...(author.avatar ? { image: `${site.url}${author.avatar}` } : {}),
@@ -109,7 +109,7 @@ export function blogAuthor(author: Author): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    url: pageUrl(authorPath(author.id)),
+    url: pageUrl(localizePath(authorPath(author.id), currentLanguage())),
     mainEntity: authorEntity(author),
   }
 }
@@ -117,17 +117,19 @@ export function blogAuthor(author: Author): JsonLd {
 /** Structured data for a blog article (BlogPosting). */
 export function blogPosting(post: PostMeta): JsonLd {
   const path = postPath(post.slug)
-  const url = pageUrl(path)
+  const language = currentLanguage()
+  const url = pageUrl(localizePath(path, language))
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    inLanguage: post.language,
     headline: post.title,
     description: post.description,
     datePublished: post.published,
     dateModified: post.updated,
     url,
     mainEntityOfPage: url,
-    image: `${site.url}${ogImagePath(path)}`,
+    image: `${site.url}${ogImagePath(path, language)}`,
     author: postAuthors(post).map(authorEntity),
     articleSection: postCategories(post).map((category) => category.label),
     timeRequired: `PT${post.readingMinutes}M`,
