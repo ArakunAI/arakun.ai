@@ -9,7 +9,7 @@ reads from GitHub. We take reports about any of these seriously.
 Please **do not open a public issue** for security problems.
 
 Report it privately through GitHub Security Advisories:
-<https://github.com/arakunhq/arakun/security/advisories/new>
+<https://github.com/arakunai/arakun/security/advisories/new>
 (the app repository's **Security** tab, then **Report a vulnerability**). The same
 maintainers look after the site, so use that form for the site too, and say that the
 report is about arakun.ai.
@@ -34,7 +34,7 @@ Only the site that is live at arakun.ai, built from `main`, is supported.
 Of particular interest:
 
 - **Downloads and install commands.** A way to make the site point a visitor at a file,
-  a script or an install command that does not come from ArakunHQ/arakun.
+  a script or an install command that does not come from ArakunAI/arakun.
 - **Release notes.** The Changelog renders Markdown from GitHub releases
   (`src/components/Markdown.tsx`). Script injection, unsafe links, or a way to make the
   page show content that is not on the release.

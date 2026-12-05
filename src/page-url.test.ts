@@ -14,7 +14,7 @@ test('a page on this site goes through the router', () => {
 })
 
 test('other sites, mail and jumps on the page stay plain links', () => {
-  assert.equal(pageUrl('https://github.com/ArakunHQ/arakun'), undefined)
+  assert.equal(pageUrl('https://github.com/ArakunAI/arakun'), undefined)
   assert.equal(pageUrl('https://arakun.ai.example.com/'), undefined)
   assert.equal(pageUrl('mailto:hi@example.com'), undefined)
   assert.equal(pageUrl('#features'), undefined)

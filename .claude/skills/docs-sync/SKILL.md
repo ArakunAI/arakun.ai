@@ -5,7 +5,7 @@ description: Use when the app changed and the site's docs must follow - after an
 
 # docs-sync: keep the docs in step with the app
 
-The docs follow the README and `docs/` of ArakunHQ/arakun. When the app changes, the
+The docs follow the README and `docs/` of ArakunAI/arakun. When the app changes, the
 pages here go stale silently. This finds what changed and updates every page it touches.
 
 ## Steps
@@ -14,9 +14,9 @@ pages here go stale silently. This finds what changed and updates every page it 
    `docs/docs.json`) and the target (a tag, or `main`):
 
    ```sh
-   gh api repos/ArakunHQ/arakun/compare/v<old>...v<new> --jq '.files[].filename' |
+   gh api repos/ArakunAI/arakun/compare/v<old>...v<new> --jq '.files[].filename' |
      grep -E '^(README\.md|docs/|release-notes/|src/(keymap|control)\.rs)'
-   gh release view v<new> --repo ArakunHQ/arakun        # the entry for people
+   gh release view v<new> --repo ArakunAI/arakun        # the entry for people
    ```
 
    Read the changed README sections and app docs pages, and the release entry.
