@@ -43,11 +43,11 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 The support chat, /help/tickets and the contact form's help topic can run on one of two
 inboxes. Which one is a Worker setting, so the switch needs no code change.
 
-- **PostHog Support** is the default: the chat talks to it from the browser with
+- **PostHog Support** is the fallback, when `SUPSYS_URL` is removed: the chat talks to it from the browser with
   `POSTHOG_SUPPORT_TOKEN`, and the contact form opens an email ticket there. /help/tickets
   then says that answers come by email.
-- **Our own support system (Supsys)** takes over once `SUPSYS_URL` in `wrangler.jsonc`
-  holds its origin (`https://support.arakun.ai`). The chat is then a live chat: a person
+- **Our own support system (Supsys)** takes over while `SUPSYS_URL` in `wrangler.jsonc`
+  holds its origin (`https://support.arakun.ai`), as it does now. The chat is then a live chat: a person
   answers while one of the team is online, and when nobody is, the message becomes a
   ticket and the answer comes by email. The chat's header says which it is.
   /help/tickets lists the tickets this browser's session reaches and shows one with its
