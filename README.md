@@ -27,6 +27,7 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
+- `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
 - `src/components/ui.tsx`: buttons, the install line, cards and other shared pieces.
 - `src/components/chrome.tsx`: the sticky header, the theme switch and the footer.
 - `src/router.tsx`, `vite.config.ts`: [deploy-watch](https://github.com/rivi-software/tools/tree/main/packages/deploy-watch#readme) moves a tab left open across a deploy onto the new build at its next page change. A build in CI is named after its commit; `pnpm run deploy` by hand names it after `HEAD`.
@@ -117,6 +118,25 @@ Text in Markdown. `##` headings become the "On this page" list.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
 
+## Translating the site
+
+The marketing pages are also served in Dutch, at `/nl/...`, and Spanish, at `/es/...`.
+English keeps its URLs. The
+rules are in `src/site-language.ts`, and the reasons in
+`agents/adr/0002-translate-the-site-through-poeditor.md`.
+
+- **A string:** add a key to `messages/en.json` and call it in a component:
+  `m.home_hero_title()` from `#/paraglide/messages`. Name the key by page or part and
+  purpose, never by its English text. Translations come from POEditor; don't edit
+  `messages/nl.json` or `messages/es.json` by hand. A missing translation shows the English text.
+- **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
+  git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
+- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the blog, the docs
+  and the changelog, which are English only.
+- **A new translated page:** add its path to `translatedPaths` in `src/site-language.ts`.
+- **Going live:** a language's pages carry `noindex` and stay out of the sitemap and the
+  switcher until its code is in `liveLanguages`.
+
 ## The contact form
 
 `/contact` asks one question at a time. The first answer, the topic, decides the
@@ -188,6 +208,8 @@ PostHog counts visits and reports errors, through
   (`src/analytics.ts`, `src/components/ConsentBanner.tsx`). "Cookies" in the
   footer changes the answer. Without consent nothing is stored or sent.
 - The Worker reports what server functions throw (`src/start.ts`). It sets no cookie.
+- Browser events and the Worker's `download started` carry `site_language`, the
+  language of the page (`en`, `nl` or `es`).
 - `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `wrangler.jsonc` configure both
   sides. The token is public, since browsers send it. Empty turns PostHog off and
   hides the banner. To try it locally, put a token in `.dev.vars`.

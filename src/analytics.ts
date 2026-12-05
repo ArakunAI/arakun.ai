@@ -1,6 +1,7 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { currentLanguage } from '#/i18n'
 
 /**
  * PostHog runs only after the visitor accepts the cookie banner. Until then posthog-js
@@ -70,7 +71,11 @@ function start() {
     advanced_disable_flags: true,
     // Consent can be withdrawn in another tab while posthog-js is still loading here.
     // Every event checks the answer as it leaves, so none slips out in between.
-    before_send: (event) => (state.consent === 'granted' ? event : null),
+    // site_language tells Dutch visits from English ones, on every event.
+    before_send: (event) =>
+      state.consent === 'granted' && event
+        ? { ...event, properties: { ...event.properties, site_language: currentLanguage() } }
+        : null,
   })
   withPostHog((posthog) => {
     // Withdrawn while the SDK loaded: stop now, before the opt-in below can send anything.

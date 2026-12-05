@@ -20,7 +20,28 @@ _Avoid_: distinct id, cookie id
 The random id in the app's `telemetry-id` file. It is the only way to find a person's app reports.
 _Avoid_: device id, user id
 
+**Site language**:
+A language the site has a message file for (`messages/<language>.json`). English is the **Source language**; the others put their code in front of the path, as in `/nl/features`.
+_Avoid_: locale (except in Paraglide's own settings), translation
+
+**Source language**:
+English: the language the site is written in. Its pages keep their URLs with no prefix.
+_Avoid_: default language, base locale
+
+**Translated page**:
+A page offered in every **Site language**: home, features, download, pro, about, contact, privacy and the beta invite page. The blog, the docs and the changelog are not.
+_Avoid_: localized page
+
+**Live language**:
+A **Site language** a person has read in full and listed in `liveLanguages`. Only live languages are in the switcher and the sitemap and open to search engines.
+_Avoid_: enabled language, published language
+
+**Fallback text**:
+The English text a **Translated page** shows where its language has no translation yet.
+_Avoid_: default text, missing string
+
 ## Relationships
 
 - A **Data request** names one kind (see, delete, correct, leave a list) and one or more **Data areas**
 - A **Data request** about site analytics carries the **Analytics id**; one about app reports carries the **Telemetry id**
+- A **Translated page** has one URL per **Site language**; only **Live languages** are indexed

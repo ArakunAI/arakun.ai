@@ -938,6 +938,13 @@ html:has(.sm[data-open='true']) {
   gap: var(--spacing-4);
   align-items: center;
 }
+.sf .legal .langs {
+  display: flex;
+  gap: var(--spacing-3);
+}
+.sf .legal .langs [aria-current] {
+  color: var(--color-text);
+}
 .sf .legal button {
   font-size: inherit;
   color: inherit;

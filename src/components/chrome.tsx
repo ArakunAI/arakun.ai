@@ -3,7 +3,10 @@ import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { DOCS_PATH, docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
+import { useSiteLanguage } from '#/i18n'
+import { m } from '#/paraglide/messages'
 import { site } from '#/site'
+import { isTranslatedPage, languageNames, liveLanguages, localizePath } from '#/site-language'
 import { SiteLink } from './site-link'
 import { ButtonLink, useLatest } from './ui'
 
@@ -361,6 +364,7 @@ export function SiteFooter() {
         <div className="legal">
           <span>arakun.dev</span>
           <span className="end">
+            <LanguageSwitcher />
             <Link to="/privacy">Privacy</Link>
             <CookieSettings />
             <span>
@@ -370,6 +374,33 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+  )
+}
+
+/**
+ * The same page in each live language. Hidden while English is the only one, and on pages
+ * that exist in English only. A plain link: the new language loads a new document.
+ */
+function LanguageSwitcher() {
+  const language = useSiteLanguage()
+  const { pathname, searchStr } = useLocation()
+  if (liveLanguages.length < 2 || !isTranslatedPage(pathname)) {
+    return null
+  }
+  return (
+    <nav aria-label={m.footer_language()} className="langs">
+      {liveLanguages.map((code) => (
+        <a
+          aria-current={code === language ? 'page' : undefined}
+          href={localizePath(pathname, code) + searchStr}
+          hrefLang={code}
+          key={code}
+          lang={code}
+        >
+          {languageNames[code]}
+        </a>
+      ))}
+    </nav>
   )
 }
 

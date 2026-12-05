@@ -9,7 +9,9 @@ import { getPostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/s
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { createRouter as createTanStackRouter, ErrorComponent } from '@tanstack/react-router'
 import { setupAnalytics } from './analytics'
+import { currentLanguage } from './i18n'
 import { routeTree } from './routeTree.gen'
+import { localizePath, parsePath } from './site-language'
 import { setSupportConfig } from './support-chat'
 import { getSupportConfig } from './support-config'
 import { pageTransition } from './view-transition'
@@ -22,6 +24,22 @@ export function getRouter() {
     // Each page change moves by where it goes. The motion is in styles.css.
     defaultViewTransition: pageTransition(),
     defaultErrorComponent: RouteError,
+    // /nl/features is the features page in Dutch: the route tree knows each page once, by
+    // its English path (src/site-language.ts). /nl/blog is left as it is, so it is a 404.
+    rewrite: {
+      input: ({ url }) => {
+        const page = parsePath(url.pathname)
+        if (page) {
+          url.pathname = page.path
+        }
+        return url
+      },
+      // A link from a Dutch page stays in Dutch, unless the page it opens is English only.
+      output: ({ url }) => {
+        url.pathname = localizePath(url.pathname, currentLanguage())
+        return url
+      },
+    },
     // PostHog's and the support chat's settings are Worker vars: read during SSR, handed to
     // the browser here.
     dehydrate: () => ({ posthog: getPostHogBrowserConfig(), support: getSupportConfig() }),

@@ -7,6 +7,7 @@ import { ConsentBanner } from '#/components/ConsentBanner'
 import { SiteFooter, SiteNav } from '#/components/chrome'
 import { RaccoonSpot } from '#/components/raccoon-art'
 import { SupportChat } from '#/components/SupportChat'
+import { useSiteLanguage } from '#/i18n'
 import { getLatest } from '#/releases'
 import { pageMeta } from '#/seo'
 import { site } from '#/site'
@@ -54,8 +55,9 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const language = useSiteLanguage()
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={language} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string of ours. It sets the theme before the first paint, so the page never flashes the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
@@ -77,8 +79,11 @@ function RootLayout() {
   const pathname = useLocation({ select: (l) => l.pathname })
   // The live poll is a page for a phone in a talk: no header or footer around it.
   const bare = pathname === '/vote' || pathname.startsWith('/vote/')
+  // A link from a Dutch page to the English blog changes the language without a reload.
+  // Links keep the href they were built with, so the page renders afresh in its language.
+  const language = useSiteLanguage()
   return (
-    <CelebrateProvider>
+    <CelebrateProvider key={language}>
       {!bare && <SiteNav />}
       <main>
         <Outlet />
