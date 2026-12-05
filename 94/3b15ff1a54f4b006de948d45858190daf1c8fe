@@ -1,0 +1,75 @@
+.vale/styles/config/vocabularies/Arakun/accept.txt
+  s_b5d3abdaa5db58::t_980e08d0965446 71
+README.md
+  s_b5d3abdaa5db58::t_b8ad1bd5f17a68 28-29,41-66
+messages/en.json
+  s_b5d3abdaa5db58::t_f3cf6244c859a5 410-413,672-721
+messages/es.json
+  s_b5d3abdaa5db58::t_09a8862838c638 410-413,672-721
+messages/nl.json
+  s_b5d3abdaa5db58::t_10cc7f6cbc8ed9 410-413,672-721
+src/components/SupportChat.tsx
+  s_e5ac858a7b3a16::t_c710035265b9a2 33,38,56-59,63-67,88-94,147-148,157,190,213,222-224,235-265,346,387,408,470
+src/components/chrome.tsx
+  s_e5ac858a7b3a16::t_f796353892284b 347
+src/components/help-tickets.tsx
+  s_b5d3abdaa5db58::t_2105e77f2d06b7 1-327
+src/components/help.tsx
+  s_b5d3abdaa5db58::t_30b254de7910d6 1-98
+src/contact-delivery.ts
+  s_e5ac858a7b3a16::t_6c98f3a1062ef4 34-35,56,82-86,128-156
+src/markdown.ts
+  s_b5d3abdaa5db58::t_f64bb86aa5721a 6-7,28,315-331
+src/og-cards.ts
+  s_e5ac858a7b3a16::t_80941ad7e87d03 122-130
+src/page-text.ts
+  s_e5ac858a7b3a16::t_33f08d13658df5 71-78
+src/routeTree.gen.ts
+  s_b5d3abdaa5db58::t_4d49bf6b0dba53 35-37,161-175,234-235,239,269-270,274,305-306,310,342-343,347,377-378,382,412-413,417,448-449,453,625-645,720-721,725
+src/routes/help.$slug.tsx
+  s_b5d3abdaa5db58::t_07b0d2cd5b9689 1-15
+src/routes/help.index.tsx
+  s_b5d3abdaa5db58::t_3828f0a0be2a0e 1-24
+src/routes/help.tickets.tsx
+  s_b5d3abdaa5db58::t_b6be97385c3acb 1-34
+src/site.ts
+  s_e5ac858a7b3a16::t_b0f56ec50396a4 134-143
+src/styles.css
+  s_b5d3abdaa5db58::t_92d97879a893f3 9817-10098
+src/support-chat.test.ts
+  s_b5d3abdaa5db58::t_efeea0f7304817 2,4-12,74-205
+src/support-chat.ts
+  s_e5ac858a7b3a16::t_cfdf9eb17ddb26 2-7,10,13,18-28,55-56,64-65,77-78,81-82,95,112,144-282,292-293
+src/support-config.ts
+  s_b5d3abdaa5db58::t_6969349db13f7f 5-7,10-11,14-16,19
+src/support-portal.test.ts
+  s_b5d3abdaa5db58::t_69713166662931 1-90
+src/support-portal.ts
+  s_b5d3abdaa5db58::t_5e09ecfdf04fad 1-102
+wrangler.jsonc
+  s_b5d3abdaa5db58::t_eaef8bda3c7974 61-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "943b15ff1a54f4b006de948d45858190daf1c8fe",
+  "prompts": {},
+  "sessions": {
+    "s_b5d3abdaa5db58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71cfce8a-0a44-4b68-ba92-8b962dd1a620",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    },
+    "s_e5ac858a7b3a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3794d7d2-27be-4662-ba56-e057ade29a5e",
+        "model": "unknown"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
