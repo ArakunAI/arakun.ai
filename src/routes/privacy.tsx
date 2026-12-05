@@ -47,7 +47,7 @@ function Privacy() {
         <article className="prose privacy">
           <Section title="Who runs this site">
             <p>
-              arakun.dev is run by {site.operator.name}, {site.operator.address}.{' '}
+              arakun.ai is run by {site.operator.name}, {site.operator.address}.{' '}
               {site.operator.name} is also responsible for the reports the Arakun app sends.
               Questions about your data go to {mail}. To see, delete or correct what we hold about
               you, <a href={`#${REQUEST_ID}`}>make a data request</a>.

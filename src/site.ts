@@ -25,7 +25,7 @@ export const site = {
   /** The home page's description in search results, and the app's in its structured data. */
   description: `Arakun is a native app where ${agentList} work side by side, each on its own git worktree.`,
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
-  url: 'https://arakun.dev',
+  url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
   updated: '2026-11-30',
   /**
@@ -35,12 +35,12 @@ export const site = {
   version,
   released: 'December 4, 2026',
   license: 'AGPL-3.0',
-  installUrl: 'https://arakun.dev/install',
+  installUrl: 'https://arakun.ai/install',
   /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
   /** The docs, rendered here from docs/ (src/docs-data.ts). Agents read `${docsUrl}/<slug>.md`. */
-  docsUrl: 'https://arakun.dev/docs',
+  docsUrl: 'https://arakun.ai/docs',
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
-  installServerUrl: 'https://arakun.dev/install-server',
+  installServerUrl: 'https://arakun.ai/install-server',
   githubUrl: repo,
   githubOrgUrl: org,
   issuesUrl: `${repo}/issues`,
@@ -122,13 +122,13 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-12-02',
+    updated: '2026-12-05',
     label: 'Privacy',
-    tab: 'Privacy: what arakun.dev and the app collect · Arakun',
+    tab: 'Privacy: what arakun.ai and the app collect · Arakun',
     title: 'Privacy',
-    lead: 'What arakun.dev and the Arakun app collect, why, and how to say no.',
+    lead: 'What arakun.ai and the Arakun app collect, why, and how to say no.',
     description:
-      'What arakun.dev and the Arakun app collect, why they collect it, who processes it and how to turn it off.',
+      'What arakun.ai and the Arakun app collect, why they collect it, who processes it and how to turn it off.',
   },
   about: {
     path: '/about',

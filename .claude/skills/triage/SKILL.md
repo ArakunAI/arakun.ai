@@ -11,7 +11,7 @@ the Arakun team: move one that is about the app, with a comment.
 For each issue:
 
 1. **Read it** with every comment (`get_issue`, `list_comments`) and its screenshots
-   (`extract_images`). Open the page it names on arakun.dev.
+   (`extract_images`). Open the page it names on arakun.ai.
 2. **Duplicate?** `list_issues` with `team: "Website"`, a `query`, closed ones too. A
    duplicate goes to Duplicate with `duplicateOf` and a comment.
 3. **Fields:** one type label (Bug, Feature or Improvement), `documentation` for the docs,

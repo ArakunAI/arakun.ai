@@ -1,6 +1,6 @@
 ---
 name: web-perf
-description: Use when making arakun.dev faster or lighter - slow pages, Lighthouse or Core Web Vitals (LCP, CLS, INP), bundle size, images, fonts or Worker response time - and to measure a change against main.
+description: Use when making arakun.ai faster or lighter - slow pages, Lighthouse or Core Web Vitals (LCP, CLS, INP), bundle size, images, fonts or Worker response time - and to measure a change against main.
 ---
 
 # web-perf: measure, change, measure
@@ -12,17 +12,17 @@ No change without a number before and after, taken the same way.
 - **Lab:** Lighthouse on the built site, mobile, several runs (take the median):
 
   ```sh
-  pnpm build && pnpm preview          # or the pull request's preview, or arakun.dev
+  pnpm build && pnpm preview          # or the pull request's preview, or arakun.ai
   npx lighthouse http://localhost:4173/<path> --preset=perf --form-factor=mobile --quiet --output=json --output-path=./lh.json
   ```
 
   Keep the reports outside the repository. Compare `largest-contentful-paint`,
   `cumulative-layout-shift`, `total-blocking-time` and the transfer size.
-- **Field:** PostHog's web vitals for arakun.dev, if you can read the project (the
+- **Field:** PostHog's web vitals for arakun.ai, if you can read the project (the
   `posthog` skills); they show what visitors get.
 - **The bundle:** the sizes `pnpm build` prints for `dist/client` and `dist/server`.
   `workers-bundle-check` runs after the build.
-- **The Worker:** `curl -s -o /dev/null -w '%{time_starttransfer}\n' https://arakun.dev/<path>`
+- **The Worker:** `curl -s -o /dev/null -w '%{time_starttransfer}\n' https://arakun.ai/<path>`
   a few times; GitHub lookups are cached for ten minutes.
 
 ## Usual fixes here

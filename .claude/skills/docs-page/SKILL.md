@@ -1,6 +1,6 @@
 ---
 name: docs-page
-description: Use when writing or changing a page in docs/ (Mintlify MDX served at arakun.dev/docs), its navigation in docs/docs.json, or a docs component.
+description: Use when writing or changing a page in docs/ (Mintlify MDX served at arakun.ai/docs), its navigation in docs/docs.json, or a docs component.
 ---
 
 # docs-page: one page, two renderers

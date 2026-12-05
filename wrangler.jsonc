@@ -16,11 +16,15 @@
   },
   "upload_source_maps": true,
   // The site's domains. Deploying without them detaches them from this Worker,
-  // which takes arakun.dev down. times.arakun.dev is the Arakun Times (another
+  // which takes the site down. The site is arakun.ai; the other names redirect to it
+  // (src/start.ts). Email, events.arakun.dev and the subdomains below stay on
+  // arakun.dev. times.arakun.dev is the Arakun Times (another
   // Worker), and *.arakun.dev/* is the phone relay. docs.arakun.dev was the Mintlify
   // docs; the Worker sends it on to /docs (src/start.ts). A custom domain can't sit on
   // a DNS record it doesn't own, so the deploy fails while the docs CNAME exists.
   "routes": [
+    { "pattern": "arakun.ai", "custom_domain": true },
+    { "pattern": "www.arakun.ai", "custom_domain": true },
     { "pattern": "arakun.dev", "custom_domain": true },
     { "pattern": "www.arakun.dev", "custom_domain": true },
     { "pattern": "docs.arakun.dev", "custom_domain": true }

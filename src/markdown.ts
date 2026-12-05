@@ -246,7 +246,7 @@ Pro pays for what runs on our servers. Everything on your own computer stays fre
 
 ## Who runs this site
 
-arakun.dev is run by ${site.operator.name}, ${site.operator.address}. ${site.operator.name} is also responsible for the reports the Arakun app sends. Questions about your data go to ${site.privacyEmail}.
+arakun.ai is run by ${site.operator.name}, ${site.operator.address}. ${site.operator.name} is also responsible for the reports the Arakun app sends. Questions about your data go to ${site.privacyEmail}.
 
 ## Without your consent
 

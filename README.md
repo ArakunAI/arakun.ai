@@ -21,7 +21,7 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 ## Where things are
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
-- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.dev/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
+- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.ai/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
@@ -235,22 +235,26 @@ in the footer, and every download button, follow it. No deploy is needed.
 
 ## Deploys
 
-Every push to `main` deploys to https://arakun.dev, once CI's checks pass (the
-"Deploy to arakun.dev" job in `.github/workflows/ci.yml`). Pull requests never deploy
+Every push to `main` deploys to https://arakun.ai, once CI's checks pass (the
+"Deploy to arakun.ai" job in `.github/workflows/ci.yml`). Pull requests never deploy
 there; they get a preview (see "Previews" below).
 
-- `wrangler.jsonc` attaches arakun.dev and www.arakun.dev to the Worker as custom
-  domains. A deploy without one of them detaches it, so keep both. The `workers.dev`
-  address is off.
+- `wrangler.jsonc` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
+  docs.arakun.dev to the Worker as custom domains. A deploy without one of them detaches
+  it, so keep them all. The `workers.dev` address is off.
+- The site lives on arakun.ai. Every other name gets a 301 to the same path there
+  (a 308 for a POST), so old links and `curl -fsSL https://arakun.dev/install | sh` keep
+  working (`src/start.ts`). Email, `events.arakun.dev` and the app's subdomains stay
+  on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has
   moved on, it skips, and the newer commit's run deploys.
 - The job runs in the `production` environment of the GitHub repository. It needs:
   - `CLOUDFLARE_API_TOKEN`, an environment secret: a Cloudflare API token with
-    "Edit Cloudflare Workers" on the account and zone that hold arakun.dev.
+    "Edit Cloudflare Workers" on the account and the zones that hold arakun.ai and arakun.dev.
   - `CLOUDFLARE_ACCOUNT_ID`, an environment variable: the ID of that account.
 - Limit the environment to `main` (Settings > Environments > production >
   Deployment branches), so no other branch can read the token.
-- To roll back, first cancel any "Deploy to arakun.dev" job that is queued or running
+- To roll back, first cancel any "Deploy to arakun.ai" job that is queued or running
   in the Actions tab, or it deploys `main` again after you. Then run
   `pnpm exec wrangler rollback`, or pick an older version under Workers >
   arakun-website > Deployments in the Cloudflare dashboard. Then revert the commit on
@@ -271,10 +275,10 @@ removes it (`.github/workflows/preview.yml`).
 - CI keeps each build for 30 days. If an approval comes later, the comment links to
   the CI run; re-running it deploys the preview.
 - A preview is a Worker of its own, `arakun-website-pr-<number>`, with no route and no
-  custom domain. It can't change arakun.dev.
+  custom domain. It can't change arakun.ai.
 - Analytics are off in a preview, and it has no `GITHUB_TOKEN`, so it asks GitHub for
   the releases without one. If GitHub refuses, it serves the last answer it has, as
-  arakun.dev does, and before it has one, the releases in `src/release-notes.ts`.
+  arakun.ai does, and before it has one, the releases in `src/release-notes.ts`.
 - CI builds the pull request without a secret and keeps the build. The Preview
   workflow runs from `main` and only uploads that build. It never runs code from the
   pull request, and it writes the Wrangler config itself. Keep it that way: a change

@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Use when something on arakun.dev is broken - a page error, a 404 or 500, wrong content, a broken link, a failing form, a build that fails - before proposing any fix.
+description: Use when something on arakun.ai is broken - a page error, a 404 or 500, wrong content, a broken link, a failing form, a build that fails - before proposing any fix.
 ---
 
 # debug: cause first, then fix
@@ -16,13 +16,13 @@ claim it, branch from `origin/main`, and open a draft at the end.
 1. **Read the report**: the page URL, the browser, the theme, screenshots. Search for
    an earlier fix: `git log --oneline -S '<symbol>'`.
 2. **Reproduce.** The cheapest that shows it:
-   - live: `curl -sI https://arakun.dev/<path>`, or the page as Markdown
+   - live: `curl -sI https://arakun.ai/<path>`, or the page as Markdown
      (`/docs/<slug>.md`, `Accept: text/markdown`);
    - locally: `pnpm dev` (http://localhost:3000), with `.dev.vars` for the secrets a
      feature needs;
    - the built Worker: `pnpm preview`;
    - a pull request: its preview deploy (the `preview` skill).
-     Note where it happens and where it doesn't: a bug only on arakun.dev and not in a
+     Note where it happens and where it doesn't: a bug only on arakun.ai and not in a
      preview often comes from a secret, a binding, a custom domain or the cache.
 3. **Find which part it is**, using the README's "Where things are": a page in
    `src/routes/`, a shared fact in `src/site.ts`, the docs pipeline (`vite/docs.ts`,
@@ -43,7 +43,7 @@ claim it, branch from `origin/main`, and open a draft at the end.
 
 - **Caches.** The changelog and downloads are cached for ten minutes; the shared cache
   works only on a custom domain. Wait or bypass before you call a fix broken.
-- **Two renderers.** A docs page that works on arakun.dev may break in Mintlify's
+- **Two renderers.** A docs page that works on arakun.ai may break in Mintlify's
   preview, and the other way round (`docs-page`).
 - **Three failed fixes** mean the model of the code is wrong: stop and tell the user
   what you ruled out.

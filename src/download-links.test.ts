@@ -35,8 +35,8 @@ test('only a data-section name passes as the section', () => {
 })
 
 test('our own page is kept as a path, another site only as its host', () => {
-  const origin = 'https://arakun.dev'
-  assert.deepEqual(refererOf('https://arakun.dev/download?x=1', origin), {
+  const origin = 'https://arakun.ai'
+  assert.deepEqual(refererOf('https://arakun.ai/download?x=1', origin), {
     page: '/download',
     referrerHost: null,
   })
@@ -87,7 +87,7 @@ test('local hosts are told apart from the site', () => {
   assert.equal(isLocalHost('localhost'), true)
   assert.equal(isLocalHost('127.0.0.1'), true)
   assert.equal(isLocalHost('mild-swan.localhost'), true)
-  assert.equal(isLocalHost('arakun.dev'), false)
+  assert.equal(isLocalHost('arakun.ai'), false)
   assert.equal(isLocalHost('demo.arakun.dev'), false)
 })
 

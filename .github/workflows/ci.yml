@@ -2,7 +2,7 @@ name: CI
 
 # Typechecks, lints and builds the site, and checks that the Worker bundles
 # the way `wrangler deploy` would, without uploading anything. A push to main
-# that passes those checks then deploys to arakun.dev (see "Deploys" in README.md).
+# that passes those checks then deploys to arakun.ai (see "Deploys" in README.md).
 # A pull request's build is kept, and the Preview workflow deploys it as a preview.
 
 on:
@@ -81,7 +81,7 @@ jobs:
           retention-days: 30
 
   deploy:
-    name: Deploy to arakun.dev
+    name: Deploy to arakun.ai
     needs: build
     # Only commits on main go live. Pull requests never get this token; their
     # previews are another Worker (preview.yml).
@@ -94,7 +94,7 @@ jobs:
     # environment can read it, and the environment can be limited to main.
     environment:
       name: production
-      url: https://arakun.dev
+      url: https://arakun.ai
     # One deploy at a time, never cancelled halfway. By default a job waiting
     # here is dropped when another arrives, and the arrival may be an older
     # commit that the check below then skips, so nothing deploys. `queue: max`

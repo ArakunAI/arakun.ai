@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a page, a section or an improvement to arakun.dev.
+description: Suggest a page, a section or an improvement to arakun.ai.
 labels: [enhancement]
 body:
   - type: markdown

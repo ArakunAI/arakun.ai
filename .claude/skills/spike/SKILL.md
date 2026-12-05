@@ -11,7 +11,7 @@ description: Use when the user wants a quick throwaway experiment on the site - 
   draft only if the user wants a preview link, and close it after.
 - **Time-box it.** Shortcuts are fine; the rules that protect others are not: no
   secrets in commits, no package with a GPL, LGPL or AGPL license, nothing deployed
-  to arakun.dev.
+  to arakun.ai.
 - **End** with the question, the answer, the evidence (a screenshot, numbers from
   `web-perf`), and what a real version needs. Building it for real is new work from
   `origin/main` (`plan` or `lfg`). Delete the branch when the user is done.

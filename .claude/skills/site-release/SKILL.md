@@ -28,7 +28,7 @@ from GitHub"). What needs a pull request:
    release) or add an entry to `notes` in `src/release-notes.ts`, which wins:
    `'v<version>': { title, publishedAt, changes: [[area, change], ...] }`.
 5. **Check:** `pnpm build`, then `/changelog`, `/download` and the footer on
-   `pnpm dev`. On arakun.dev, allow ten minutes for the cache.
+   `pnpm dev`. On arakun.ai, allow ten minutes for the cache.
 
 The commit: `docs: update the docs for v<version>` when it carries the docs, or
 `fix: set the site's release to v<version>` for the version alone.

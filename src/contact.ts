@@ -240,7 +240,7 @@ export const mailRecipients = [
 ]
 
 /** The line every message ends on, so whoever reads it knows where it came from. */
-export const SOURCE = 'Sent with the contact form on arakun.dev.'
+export const SOURCE = 'Sent with the contact form on arakun.ai.'
 
 /** The address messages come from. wrangler.jsonc allows only this one as the sender. */
 export const CONTACT_FROM = 'contact@arakun.dev'

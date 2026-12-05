@@ -608,7 +608,7 @@ function anchored(Tag: 'h2' | 'h3') {
 }
 
 const siteOrigin = new URL(site.url).origin
-/** Whether a link leaves the site. Compares origins, so arakun.dev.example.com counts as another site. */
+/** Whether a link leaves the site. Compares origins, so arakun.ai.example.com counts as another site. */
 function isExternal(href: string) {
   if (!SCHEME.test(href)) {
     return false

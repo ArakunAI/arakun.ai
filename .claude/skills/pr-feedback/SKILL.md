@@ -20,7 +20,7 @@ lately. Both get the same treatment.
 
    ```sh
    gh api graphql -F n=<number> -f query='
-     query($n: Int!) { repository(owner: "ArakunHQ", name: "arakun.dev") {
+     query($n: Int!) { repository(owner: "ArakunHQ", name: "arakun.ai") {
        pullRequest(number: $n) { reviewThreads(first: 100) { nodes {
          id isResolved path line
          comments(first: 20) { nodes { author { login } body url } } } } } } }' \

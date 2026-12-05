@@ -30,9 +30,9 @@ test('internal notes never show', () => {
 })
 
 test('web links in an answer become links, without the full stop after them', () => {
-  assert.deepEqual(linkParts('See https://arakun.dev/docs/install. Then restart.'), [
+  assert.deepEqual(linkParts('See https://arakun.ai/docs/install. Then restart.'), [
     { text: 'See ' },
-    { text: 'https://arakun.dev/docs/install', href: 'https://arakun.dev/docs/install' },
+    { text: 'https://arakun.ai/docs/install', href: 'https://arakun.ai/docs/install' },
     { text: '. Then restart.' },
   ])
 })

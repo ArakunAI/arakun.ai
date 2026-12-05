@@ -20,7 +20,7 @@ No comment yet: CI hasn't passed, or the pull request is from outside the team a
 waits for a maintainer's approval, or a push removed it until the next approval. The
 comment links the CI run; re-running it deploys the preview again.
 
-## What differs from arakun.dev
+## What differs from arakun.ai
 
 - No secrets: no `GITHUB_TOKEN` (GitHub may refuse, then the releases come from
   `src/release-notes.ts`), no contact sending (the form shows the address), no
@@ -28,7 +28,7 @@ comment links the CI run; re-running it deploys the preview again.
 - Analytics off.
 - No custom domain: docs.arakun.dev redirects and the shared cache don't apply.
 
-So judge layout, content and behavior there, and those features only on arakun.dev.
+So judge layout, content and behavior there, and those features only on arakun.ai.
 
 ## Look
 

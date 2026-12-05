@@ -1,6 +1,6 @@
 # Instructions for Mintlify's agent
 
-These docs are rendered by arakun.dev at `/docs`, not by Mintlify. Its build fails on
+These docs are rendered by arakun.ai at `/docs`, not by Mintlify. Its build fails on
 anything it can't render, so follow these rules in every page.
 
 ## Components

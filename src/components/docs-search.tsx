@@ -12,7 +12,7 @@ const DEBOUNCE_MS = 200
 const START_HERE = ['install', 'start-a-session', 'the-arakun-command', 'keyboard-shortcuts']
 const SSE_DATA = /^data: ?/u
 const EDGE_SLASHES = /^\/+|\/+$/gu
-const SITE = 'https://arakun.dev'
+const SITE = 'https://arakun.ai'
 
 type Mode = 'search' | 'ask'
 interface Source {

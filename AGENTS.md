@@ -3,7 +3,7 @@
 These rules come from [CONTRIBUTING.md](CONTRIBUTING.md). If the two disagree,
 CONTRIBUTING.md is right; update this file to match.
 
-This repository is the website at arakun.dev: TanStack Start on Cloudflare Workers,
+This repository is the website at arakun.ai: TanStack Start on Cloudflare Workers,
 managed with pnpm. The app is a separate repository, ArakunHQ/arakun. The README says
 where each part of the site lives.
 

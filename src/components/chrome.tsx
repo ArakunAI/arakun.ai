@@ -362,7 +362,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="legal">
-          <span>arakun.dev</span>
+          <span>arakun.ai</span>
           <span className="end">
             <LanguageSwitcher />
             <Link to="/privacy">Privacy</Link>
