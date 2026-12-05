@@ -3,7 +3,8 @@ import { markdown as docsMarkdown } from 'virtual:docs/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
 import { routeLabel, topics } from '#/contact'
-import { DOCS_PATH } from '#/docs-data'
+import { docsGroups, docsPages } from '#/docs'
+import { DOCS_PATH, docPath } from '#/docs-data'
 import { featureGroups, featureLink } from '#/features'
 import { localPage } from '#/page-text'
 import type { Release } from '#/releases'
@@ -24,6 +25,7 @@ const MARKDOWN_PATHS = new Set([
   '/about',
   '/pro',
   '/contact',
+  '/help',
 ])
 
 function parseQuality(params: string[]): number {
@@ -310,6 +312,23 @@ Site analytics, app crash reports, usage counts, feedback, surveys, the waitlist
 - Delete \`telemetry-id\` to reset your id, or email ${site.privacyEmail} to inspect or delete data. EU/UK visitors may also complain to their data protection authority.
 
 Last updated ${privacyUpdated}. Full page: ${pageUrl('/privacy')}
+`,
+  '/help': `# ${pages.help.title}
+
+> ${pageDescription(pages.help)}
+
+## Start in the docs
+
+${docsGroups.map((group) => `- **${group.group}:** ${group.pages.map((slug) => `[${docsPages[slug]?.title ?? slug}](${pageUrl(docPath(slug))})`).join(', ')}`).join('\n')}
+
+All docs: ${pageUrl(DOCS_PATH)}
+
+## Talk to a person
+
+- Chat with the team on any page of ${site.url}. A person answers while one of us is online. When nobody is, your message becomes a ticket and we answer by email.
+- Send a message with the form at ${pageUrl('/contact')}.
+- Read your tickets and answer them at ${pageUrl('/help/tickets')}. The link in any of our emails about a ticket opens it.
+- Or write to ${site.supportEmail}.
 `,
   '/contact': `# ${pages.contact.title}
 

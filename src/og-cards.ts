@@ -119,6 +119,15 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
       .map((id) => localAuthor(authors[id]))
       .map((author) => ({ avatar: author.avatar ?? '', name: author.name, role: author.role })),
   },
+  help: {
+    kind: 'list',
+    label: m.help_card_label(),
+    rows: docsGroups.slice(0, 4).map((group, i) => ({
+      text: group.group,
+      note: String(group.pages.length),
+      on: i === 0,
+    })),
+  },
   contact: {
     kind: 'list',
     label: m.contact_card_label(),

@@ -344,6 +344,7 @@ export function SiteFooter() {
             <Link to="/changelog">{m.nav_changelog()}</Link>
             <Link to="/about">{m.nav_about()}</Link>
             <Link to="/contact">{m.nav_contact()}</Link>
+            <Link to="/help">{m.nav_help()}</Link>
           </div>
           <div className="col">
             <span>{m.footer_learn()}</span>

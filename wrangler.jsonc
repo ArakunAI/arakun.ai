@@ -58,6 +58,13 @@
     // The PostHog project where the contact form (src/contact-delivery.ts) opens help
     // tickets. The key is the secret POSTHOG_SUPPORT_KEY.
     "POSTHOG_PROJECT_ID": "736741",
+    // Our own support system (Supsys). Once it runs, set "SUPSYS_URL" to its origin here
+    // (https://support.arakun.ai): the support chat then talks to it instead of PostHog
+    // Support, as a live chat with a person while one is online and a ticket answered by
+    // email when nobody is (src/support-chat.ts), /help/tickets shows a visitor's tickets,
+    // and with the secret SUPSYS_FORMS_TOKEN (Supsys's FORMS_API_TOKEN) the contact form's
+    // help topic opens its ticket there (src/contact-delivery.ts). Unset, the chat and the
+    // form stay on PostHog Support.
     // The support chat (src/support-config.ts) talks to PostHog Support from the browser
     // with this token. It is public like the project token: PostHog's support widget
     // sends it from every browser, and it can only open and read the visitor's tickets.

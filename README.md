@@ -25,6 +25,8 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
+- `src/routes/help.index.tsx`, `src/routes/help.tickets.tsx`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`: the help center at /help (the docs by group, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center and the support chat" below.
+- `src/support-chat.ts`, `src/support-config.ts`, `src/components/SupportChat.tsx`: the support chat in the corner of every page.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
 - `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
@@ -35,6 +37,32 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 - `src/components/Celebrate.tsx`: the toast and ASCII burst after a download or copy.
 - `public/img/`: real captures of the app, one per theme.
 - `src/routes/vote.index.tsx`, `src/routes/vote.admin.tsx`, `src/components/vote/`, `src/vote.css`, `src/live.ts`: the live poll at /vote for talks, with a demo per answer, and its admin page. The poll itself is the `arakun-live` Worker in `live/` (see `live/README.md`).
+
+## The help center and the support chat
+
+The support chat, /help/tickets and the contact form's help topic can run on one of two
+inboxes. Which one is a Worker setting, so the switch needs no code change.
+
+- **PostHog Support** is the default: the chat talks to it from the browser with
+  `POSTHOG_SUPPORT_TOKEN`, and the contact form opens an email ticket there. /help/tickets
+  then says that answers come by email.
+- **Our own support system (Supsys)** takes over once `SUPSYS_URL` in `wrangler.jsonc`
+  holds its origin (`https://support.arakun.ai`). The chat is then a live chat: a person
+  answers while one of the team is online, and when nobody is, the message becomes a
+  ticket and the answer comes by email. The chat's header says which it is.
+  /help/tickets lists the tickets this browser's session reaches and shows one with its
+  thread, a reply box and, once it is solved, a rating. The link in each email Supsys
+  sends about a ticket opens that session. With the secret `SUPSYS_FORMS_TOKEN`
+  (`wrangler secret put SUPSYS_FORMS_TOKEN`, Supsys's `FORMS_API_TOKEN`) the contact
+  form's help topic opens its ticket there too.
+
+Supsys must name this site: its `WEBSITE_URL` is `https://arakun.ai` and its
+`HELP_CENTER_URL` is `https://arakun.ai/help`, so it answers this origin's requests and
+its emails link to /help/tickets. Its session cookie lives on support.arakun.ai, the same
+site as arakun.ai, so the browser sends it with each call.
+
+On a dev server the chat answers by itself and opens nothing, and /help/tickets has no
+tickets to show.
 
 ## Writing docs
 

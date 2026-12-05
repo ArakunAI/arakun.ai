@@ -131,6 +131,16 @@ export const pages = {
     path: '/pro',
     updated: '2026-11-30',
   },
+  help: {
+    path: '/help',
+    updated: '2026-12-05',
+    label: 'Help',
+    tab: 'Arakun help center: docs, chat and your tickets',
+    title: 'How can we help?',
+    lead: 'Find it in the docs, chat with the team while someone is online, or open a ticket and read our answer here.',
+    description:
+      'The Arakun help center: the docs by topic, a live chat with the team, the contact form and the tickets you opened.',
+  },
   contact: {
     path: '/contact',
     updated: '2026-12-01',
