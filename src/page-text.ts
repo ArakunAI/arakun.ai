@@ -25,7 +25,7 @@ const domain = { domain: new URL(site.url).host }
 
 /**
  * The inner pages with their header and head in the page's language. The changelog is
- * English only, and the contact page is not translated yet, so it keeps site.ts's text.
+ * English only, so it keeps site.ts's text.
  */
 export function localPages() {
   return {
@@ -67,6 +67,14 @@ export function localPages() {
       title: m.page_pro_title(),
       lead: m.page_pro_lead(),
       description: m.page_pro_description(),
+    },
+    contact: {
+      ...pages.contact,
+      label: m.page_contact_label(),
+      tab: m.page_contact_tab(),
+      title: m.page_contact_title(),
+      lead: m.page_contact_lead(),
+      description: m.page_contact_description(),
     },
     privacy: {
       ...pages.privacy,

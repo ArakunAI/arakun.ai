@@ -17,7 +17,6 @@ import type {
 import {
   areaIdsFor,
   areasFor,
-  contactErrors,
   destinationOf,
   fallbackAddress,
   founderOf,
@@ -29,11 +28,25 @@ import {
   messageRequired,
   platforms,
   requestKinds,
-  routeLabel,
   topicOf,
 } from '#/contact'
 import { sendContact } from '#/contact-send'
+import {
+  areaLabel,
+  contactError,
+  errorKeyOf,
+  founderHint,
+  founderRole,
+  localPlatformLabel,
+  localRouteLabel,
+  requestKindHint,
+  requestKindLabel,
+  topicHint,
+  topicLabel,
+} from '#/contact-text'
 import { docPath } from '#/docs-data'
+import { m as t } from '#/paraglide/messages'
+import { rich } from '#/rich'
 import { site } from '#/site'
 import { burst } from './Celebrate'
 import { RaccoonSpot } from './raccoon-art'
@@ -132,88 +145,73 @@ function letterAnswer(stepId: StepId, draft: Draft, letter: number): string | nu
   if (stepId === 'areas') {
     return areasFor(draft.kind)[letter]?.id ?? null
   }
-  return isChoice(stepId) ? (choiceSteps[stepId].options[letter]?.id ?? null) : null
+  return isChoice(stepId) ? (choiceStep(stepId).options[letter]?.id ?? null) : null
 }
 
 const isChoice = (stepId: StepId): stepId is ChoiceStep =>
   stepId === 'topic' || stepId === 'founder' || stepId === 'kind' || stepId === 'platform'
 
-const nameOf = (founder: FounderId | null) => (founder ? founderOf(founder).name : 'us')
+const nameOf = (founder: FounderId | null) => (founder ? founderOf(founder).name : t.contact_us())
 
 /** What the message box asks, per topic. */
 const asks: Record<
   Exclude<TopicId, 'founder'>,
-  { question: string; hint: string; placeholder: string }
+  () => { question: string; hint: string; placeholder: string }
 > = {
-  help: {
-    question: 'What do you need help with?',
-    hint: 'Say what you tried and what happened. An error message helps most.',
-    placeholder: 'When I start a Codex session, the pane stays empty…',
-  },
-  bug: {
-    question: 'What went wrong?',
-    hint: 'What did you do, what happened, and what did you expect? Leave out keys and passwords.',
-    placeholder: 'I opened a second worktree, and the diff showed the first one…',
-  },
-  feature: {
-    question: 'What should Arakun do?',
-    hint: 'Tell us what it would help you with. A real example helps us most.',
-    placeholder: 'Let me pin a session, so it stays at the top…',
-  },
-  docs: {
-    question: 'What is wrong on this page?',
-    hint: 'Quote the sentence or the step, and say what happened when you followed it.',
-    placeholder: 'The second step says to open Settings, but…',
-  },
-  sales: {
-    question: 'What would you like to talk about?',
-    hint: 'A team, Pro, a commercial license or working together: tell us what you have in mind.',
-    placeholder: 'We are a team of twelve, and…',
-  },
-  privacy: {
-    question: 'Anything else we should know?',
-    hint: 'You can leave it empty.',
-    placeholder: 'I joined the waitlist with another address too…',
-  },
-}
-
-/** What the message box asks on a correction, where the message is the request. */
-const correction = {
-  question: 'What should we correct?',
-  hint: 'Say what is wrong and what it should be.',
-  placeholder: 'My GitHub username on the beta list should be…',
+  help: () => ({
+    question: t.contact_ask_help_question(),
+    hint: t.contact_ask_help_hint(),
+    placeholder: t.contact_ask_help_placeholder(),
+  }),
+  bug: () => ({
+    question: t.contact_ask_bug_question(),
+    hint: t.contact_ask_bug_hint(),
+    placeholder: t.contact_ask_bug_placeholder(),
+  }),
+  feature: () => ({
+    question: t.contact_ask_feature_question(),
+    hint: t.contact_ask_feature_hint(),
+    placeholder: t.contact_ask_feature_placeholder(),
+  }),
+  docs: () => ({
+    question: t.contact_ask_docs_question(),
+    hint: t.contact_ask_docs_hint(),
+    placeholder: t.contact_ask_docs_placeholder(),
+  }),
+  sales: () => ({
+    question: t.contact_ask_sales_question(),
+    hint: t.contact_ask_sales_hint(),
+    placeholder: t.contact_ask_sales_placeholder(),
+  }),
+  privacy: () => ({
+    question: t.contact_ask_privacy_question(),
+    hint: t.contact_ask_privacy_hint(),
+    placeholder: t.contact_ask_privacy_placeholder(),
+  }),
 }
 
 function askFor(draft: Draft) {
   if (draft.topic === 'founder') {
     const name = nameOf(draft.founder)
     return {
-      question: `What would you like to tell ${name}?`,
-      hint: `It goes straight to ${name}’s inbox.`,
-      placeholder: `Hi ${name},…`,
+      question: t.contact_ask_founder_question({ name }),
+      hint: t.contact_ask_founder_hint({ name }),
+      placeholder: t.contact_ask_founder_placeholder({ name }),
     }
   }
+  // On a correction, the message is the request.
   if (draft.topic === 'privacy' && draft.kind === 'correct') {
-    return correction
+    return {
+      question: t.contact_ask_correct_question(),
+      hint: t.contact_ask_correct_hint(),
+      placeholder: t.contact_ask_correct_placeholder(),
+    }
   }
-  const ask = asks[draft.topic ?? 'help']
+  const ask = asks[draft.topic ?? 'help']()
   // A bug report from the changelog says which release it is about.
   return draft.topic === 'bug' && draft.version
-    ? { ...ask, hint: `In v${draft.version}. ${ask.hint}` }
+    ? { ...ask, hint: `${t.contact_ask_bug_version({ version: draft.version })} ${ask.hint}` }
     : ask
-}
-
-/** What each founder looks after, from their bios on the about page. */
-const founderHints: Record<FounderId, string> = {
-  'karlo-aldrete': 'Where Arakun goes next, and the people who use it.',
-  'rik-visser': 'The Rust app, the website and the docs.',
-}
-
-const kindHints: Record<RequestKind, string> = {
-  see: 'We send you a copy of what we hold, by email.',
-  delete: 'We delete it and tell you once it is gone.',
-  correct: 'Tell us what is wrong, and we fix it.',
-  leave: 'Off the Pro waitlist or the beta list.',
 }
 
 interface Option {
@@ -224,45 +222,52 @@ interface Option {
   note?: string
 }
 
-const choiceSteps: Record<ChoiceStep, { question: string; options: Option[] }> = {
-  topic: {
-    question: 'What is it about?',
-    options: listedTopics.map((t) => ({
-      id: t.id,
-      label: t.label,
-      hint: t.hint,
-      note: routeLabel(t),
-    })),
-  },
-  founder: {
-    question: 'Who would you like to write to?',
-    options: founders.map((founder) => {
-      const author = authors[founder.id]
-      return {
-        id: founder.id,
-        label: author.name,
-        hint: founderHints[founder.id],
-        note: author.role,
-        media: (
-          <span aria-hidden="true" className="avatar">
-            <img alt="" height={96} src={author.avatar} width={96} />
-          </span>
-        ),
-      }
-    }),
-  },
-  kind: {
-    question: 'What would you like us to do?',
-    options: requestKinds.map((kind) => ({
-      id: kind.id,
-      label: kind.label,
-      hint: kindHints[kind.id],
-    })),
-  },
-  platform: {
-    question: 'Which system do you run Arakun on?',
-    options: platforms.map((p) => ({ id: p.id, label: p.label })),
-  },
+/** The questions with answers to pick, in the page's language. */
+function choiceStep(stepId: ChoiceStep): { question: string; options: Option[] } {
+  if (stepId === 'topic') {
+    return {
+      question: t.contact_q_topic(),
+      options: listedTopics.map((topic) => ({
+        id: topic.id,
+        label: topicLabel(topic.id),
+        hint: topicHint(topic.id),
+        note: localRouteLabel(topic),
+      })),
+    }
+  }
+  if (stepId === 'founder') {
+    return {
+      question: t.contact_q_founder(),
+      options: founders.map((founder) => {
+        const author = authors[founder.id]
+        return {
+          id: founder.id,
+          label: author.name,
+          hint: founderHint(founder.id),
+          note: founderRole(founder.id),
+          media: (
+            <span aria-hidden="true" className="avatar">
+              <img alt="" height={96} src={author.avatar} width={96} />
+            </span>
+          ),
+        }
+      }),
+    }
+  }
+  if (stepId === 'kind') {
+    return {
+      question: t.contact_q_kind(),
+      options: requestKinds.map((kind) => ({
+        id: kind.id,
+        label: requestKindLabel(kind.id),
+        hint: requestKindHint(kind.id),
+      })),
+    }
+  }
+  return {
+    question: t.contact_q_platform(),
+    options: platforms.map((p) => ({ id: p.id, label: localPlatformLabel(p.id, p.label) })),
+  }
 }
 
 function answerOf(stepId: ChoiceStep, draft: Draft): string | null {
@@ -286,9 +291,9 @@ function answer(stepId: ChoiceStep, value: string, draft: Draft): Partial<Draft>
 function messageProblem(draft: Draft): string | null {
   const { length } = draft.message.trim()
   if (length === 0 && messageRequired(draft.topic, draft.kind)) {
-    return contactErrors.message
+    return contactError('message')
   }
-  return length > MAX_MESSAGE ? contactErrors.long : null
+  return length > MAX_MESSAGE ? contactError('long') : null
 }
 
 /** What is missing before the visitor can move on from a step, if anything. */
@@ -297,17 +302,17 @@ function problemWith(stepId: StepId, draft: Draft): string | null {
     if (answerOf(stepId, draft)) {
       return null
     }
-    return stepId === 'platform' ? 'Pick one, or “Not installed yet”.' : contactErrors[stepId]
+    return contactError(stepId)
   }
   if (stepId === 'areas') {
     if (draft.areas.length > 0) {
       return null
     }
-    return draft.kind === 'leave' ? contactErrors.lists : contactErrors.areas
+    return contactError(draft.kind === 'leave' ? 'lists' : 'areas')
   }
   if (stepId === 'ids') {
     const id = draft.telemetryId.trim()
-    return !id || isDataId(id) ? null : contactErrors.id
+    return !id || isDataId(id) ? null : contactError('id')
   }
   if (stepId === 'message') {
     return messageProblem(draft)
@@ -316,24 +321,27 @@ function problemWith(stepId: StepId, draft: Draft): string | null {
   if (!email && topicOf(draft.topic ?? 'help').email === 'optional') {
     return null
   }
-  return isEmail(email) ? null : contactErrors.email
+  return isEmail(email) ? null : contactError('email')
 }
 
-const SHOWN = new Set<string>([
-  contactErrors.topic,
-  contactErrors.founder,
-  contactErrors.message,
-  contactErrors.long,
-  contactErrors.email,
-  contactErrors.kind,
-  contactErrors.areas,
-  contactErrors.id,
-  contactErrors.busy,
+// The refusals a visitor can act on. A failure to deliver shows where to write instead.
+const SHOWN = new Set([
+  'topic',
+  'founder',
+  'message',
+  'long',
+  'email',
+  'kind',
+  'areas',
+  'id',
+  'busy',
 ])
 
-/** A refusal the visitor can act on, as the server wrote it; null for a failure. */
-const shownError = (error: unknown) =>
-  error instanceof Error && SHOWN.has(error.message) ? error.message : null
+/** A refusal the visitor can act on, in the page's language; null for a failure. */
+function shownError(error: unknown) {
+  const key = error instanceof Error ? errorKeyOf(error.message) : null
+  return key && SHOWN.has(key) ? contactError(key) : null
+}
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -569,13 +577,13 @@ export function ContactForm({
                         onClick={() => go(-1)}
                         type="button"
                       >
-                        Back
+                        {t.contact_back()}
                       </button>
                     ) : (
                       <span />
                     )}
                     <span className="ct-count">
-                      {index + 1} of {steps.length}
+                      {t.contact_count({ at: index + 1, total: steps.length })}
                     </span>
                   </div>
                   <Question
@@ -605,10 +613,7 @@ export function ContactForm({
           tabIndex={-1}
         />
         <noscript>
-          <p className="ct-route">
-            This form needs JavaScript. Write to {site.supportEmail} instead, or to one of the
-            addresses beside it.
-          </p>
+          <p className="ct-route">{t.contact_noscript({ email: site.supportEmail })}</p>
         </noscript>
       </form>
     </LazyMotion>
@@ -752,11 +757,11 @@ function Progress({
   return (
     <div
       aria-hidden={done ? true : undefined}
-      aria-label="Progress"
+      aria-label={t.contact_progress()}
       aria-valuemax={total}
       aria-valuemin={1}
       aria-valuenow={index + 1}
-      aria-valuetext={`Question ${index + 1} of ${total}`}
+      aria-valuetext={t.contact_progress_value({ at: index + 1, total })}
       className="ct-bar"
       data-state={state}
       role="progressbar"
@@ -825,8 +830,9 @@ function Question({
       {last ? <RouteLine draft={draft} /> : null}
       {stepId === 'topic' ? (
         <p className="ct-note">
-          Found a security problem? Don’t use this form:{' '}
-          <a href={site.securityUrl}>report it privately on GitHub</a>.
+          {rich(t.contact_security(), {
+            link: (text) => <a href={site.securityUrl}>{text}</a>,
+          })}
         </p>
       ) : null}
     </>
@@ -855,15 +861,16 @@ function questionParts({
   update: (change: Partial<Draft>) => void
 }): { question: string; hint: string; field: ReactNode } {
   if (isChoice(stepId)) {
+    const { question, options } = choiceStep(stepId)
     return {
-      question: choiceSteps[stepId].question,
+      question,
       hint: '',
       field: (
         <Choices
           flash={flash}
           labelledBy={labelledBy}
           onPick={(value) => onPick(stepId, value)}
-          options={choiceSteps[stepId].options}
+          options={options}
           value={answerOf(stepId, draft)}
         />
       ),
@@ -871,9 +878,8 @@ function questionParts({
   }
   if (stepId === 'areas') {
     return {
-      question:
-        draft.kind === 'leave' ? 'Which lists should we take you off?' : 'Which data is it about?',
-      hint: 'Pick all that apply.',
+      question: draft.kind === 'leave' ? t.contact_q_lists() : t.contact_q_areas(),
+      hint: t.contact_q_areas_hint(),
       field: (
         <AreaChoices
           kind={draft.kind}
@@ -886,8 +892,8 @@ function questionParts({
   }
   if (stepId === 'ids') {
     return {
-      question: 'Help us find it',
-      hint: 'Site analytics and app reports hold no name or email address. Only these ids find them.',
+      question: t.contact_q_ids(),
+      hint: t.contact_q_ids_hint(),
       field: (
         <IdFields
           analyticsId={analyticsId}
@@ -920,14 +926,14 @@ function questionParts({
   const topic = topicOf(draft.topic ?? 'help')
   const required = topic.email === 'required'
   return {
-    question: required ? 'How do we reach you?' : 'Can we follow up?',
+    question: required ? t.contact_q_reach() : t.contact_q_follow_up(),
     hint: contactHint(topic.id, required),
     field: (
       <div className="ct-fields">
         {topic.name ? (
           <Field
             autoComplete="name"
-            label="Your name"
+            label={t.contact_field_name()}
             onChange={(name) => update({ name })}
             optional
             value={draft.name}
@@ -936,7 +942,7 @@ function questionParts({
         {topic.company ? (
           <Field
             autoComplete="organization"
-            label="Company"
+            label={t.contact_field_company()}
             onChange={(company) => update({ company })}
             optional
             value={draft.company}
@@ -947,7 +953,7 @@ function questionParts({
           describedBy={describedBy}
           focus
           invalid={invalid}
-          label="Email"
+          label={t.contact_field_email()}
           onChange={(email) => update({ email })}
           optional={!required}
           type="email"
@@ -961,11 +967,9 @@ function questionParts({
 function contactHint(topic: TopicId, required: boolean) {
   if (topic === 'privacy') {
     // Nobody verifies the address, so this is what keeps a stranger from getting your data.
-    return 'We answer only to this address, so nobody else can ask for your data.'
+    return t.contact_hint_privacy()
   }
-  return required
-    ? 'We answer by email, and use your address for nothing else.'
-    : 'Leave your email if we may ask you about it. You can leave it empty.'
+  return required ? t.contact_hint_required() : t.contact_hint_optional()
 }
 
 /** The list with the item added, or taken out when it was in. */
@@ -1004,7 +1008,7 @@ function AreaChoices({
             {KEYS[i]}
           </span>
           <span className="ct-choice-text">
-            <span className="ct-choice-label">{area.label}</span>
+            <span className="ct-choice-label">{areaLabel(area.id)}</span>
           </span>
           <span aria-hidden="true" className="ct-tick" />
         </button>
@@ -1037,23 +1041,21 @@ function IdFields({
     <div className="ct-fields">
       {areas.includes('analytics') ? (
         <div className="ct-field rise" style={step(0, 260)}>
-          <span className="ct-label">Site analytics</span>
+          <span className="ct-label">{areaLabel('analytics')}</span>
           {analyticsId ? (
             <p className="ct-id">
-              This browser’s analytics id goes with your request: <code>{analyticsId}</code>
+              {t.contact_ids_analytics()} <code>{analyticsId}</code>
             </p>
           ) : (
-            <p className="ct-id">
-              This browser has no analytics id, so we hold no site analytics we can tie to you here.
-              Accepted analytics in another browser? Send the request from there.
-            </p>
+            <p className="ct-id">{t.contact_ids_no_analytics()}</p>
           )}
         </div>
       ) : null}
       {areas.includes('app') ? (
         <div className="ct-field rise" style={step(1, 260)}>
           <label htmlFor={id}>
-            Telemetry id<span className="ct-optional"> (optional)</span>
+            {t.contact_ids_telemetry()}
+            <span className="ct-optional"> {t.contact_optional()}</span>
           </label>
           <input
             aria-describedby={describedBy}
@@ -1068,8 +1070,8 @@ function IdFields({
             value={telemetryId}
           />
           <p className="ct-id">
-            It is in the file <code>telemetry-id</code> in the app’s data folder.{' '}
-            <SiteLink href={docPath('crash-reports')}>Where is it?</SiteLink>
+            {rich(t.contact_ids_telemetry_where(), { code: (text) => <code>{text}</code> })}{' '}
+            <SiteLink href={docPath('crash-reports')}>{t.contact_ids_telemetry_link()}</SiteLink>
           </p>
         </div>
       ) : null}
@@ -1200,7 +1202,7 @@ function Field({
     <div className="ct-field rise" style={step(0, 260)}>
       <label htmlFor={id}>
         {label}
-        {optional ? <span className="ct-optional"> (optional)</span> : null}
+        {optional ? <span className="ct-optional"> {t.contact_optional()}</span> : null}
       </label>
       <input
         aria-describedby={describedBy}
@@ -1221,9 +1223,9 @@ function Field({
 
 function sendLabel(last: boolean, sending: boolean) {
   if (!last) {
-    return 'Continue'
+    return t.contact_continue()
   }
-  return sending ? 'Sending…' : 'Send message'
+  return sending ? t.contact_sending() : t.contact_send()
 }
 
 function Actions({ stepId, last, sending }: { stepId: StepId; last: boolean; sending: boolean }) {
@@ -1236,7 +1238,7 @@ function Actions({ stepId, last, sending }: { stepId: StepId; last: boolean; sen
       </button>
       {sending ? null : (
         <span className="ct-enter">
-          or press <kbd>{keys}</kbd>
+          {rich(t.contact_press(), { kbd: () => <kbd>{keys}</kbd> })}
         </span>
       )}
     </div>
@@ -1250,7 +1252,7 @@ function RouteLine({ draft }: { draft: Draft }) {
   return (
     <p className="ct-route">
       <RouteText founder={draft.founder} to={to} topic={topic} />{' '}
-      <Link to="/privacy">How we handle it</Link>
+      <Link to="/privacy">{t.contact_route_privacy()}</Link>
     </p>
   )
 }
@@ -1264,32 +1266,20 @@ function RouteText({
   topic: TopicId
   founder: FounderId | null
 }) {
+  const bold = { b: (text: string) => <b>{text}</b> }
   if (to.kind === 'support') {
-    return <>This opens a ticket in our support inbox. We answer by email.</>
+    return <>{t.contact_route_line_support()}</>
   }
   if (to.kind === 'linear' && to.team === 'website') {
-    return <>This goes to the issue tracker for the website, where we fix the docs.</>
+    return <>{t.contact_route_line_docs()}</>
   }
   if (to.kind === 'linear') {
-    return (
-      <>
-        This goes to our issue tracker as a customer request. A copy without links, email addresses
-        or keys may become a public GitHub issue.
-      </>
-    )
+    return <>{t.contact_route_line_tracker()}</>
   }
   if (topic === 'founder') {
-    return (
-      <>
-        This goes straight to {nameOf(founder)}, at <b>{to.to}</b>.
-      </>
-    )
+    return <>{rich(t.contact_route_line_founder({ name: nameOf(founder), email: to.to }), bold)}</>
   }
-  return (
-    <>
-      This goes to <b>{to.to}</b>.
-    </>
-  )
+  return <>{rich(t.contact_route_line_email({ email: to.to }), bold)}</>
 }
 
 /** Why the message did not go out, and where to write instead. */
@@ -1297,12 +1287,10 @@ function Failure({ draft, message }: { draft: Draft; message: string | null }) {
   const address = fallbackAddress(draft.topic ?? 'help', draft.founder)
   return (
     <p className="ct-problem" role="alert">
-      {message ?? (
-        <>
-          {contactErrors.failed} Email <a href={`mailto:${address}`}>{address}</a> instead, and we
-          will see it there.
-        </>
-      )}
+      {message ??
+        rich(t.contact_failed({ email: address }), {
+          link: (text) => <a href={`mailto:${address}`}>{text}</a>,
+        })}
     </p>
   )
 }
@@ -1312,65 +1300,63 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
   const topic = draft.topic ?? 'help'
   const to = destinationOf(topic, draft.founder)
   const email = draft.email.trim().toLowerCase()
-  const reply = `Watch for a reply at ${email}.`
+  const reply = t.contact_sent_reply({ email })
   if (to.kind === 'support') {
     return {
-      title: 'Your question is in our support inbox.',
-      where: 'Support inbox',
+      title: t.contact_sent_support_title(),
+      where: t.contact_route_support(),
       reply,
       next: (
         <SiteLink className="go" href={docPath('index')}>
-          Read the docs while you wait
+          {t.contact_sent_support_next()}
         </SiteLink>
       ),
     }
   }
   if (to.kind === 'linear') {
     return {
-      title: to.label === 'Bug' ? 'Thanks for the report.' : 'Thanks for the idea.',
-      where: 'Issue tracker',
-      reply: email
-        ? `It is in our issue tracker. We may write to you at ${email}.`
-        : 'It is in our issue tracker, where we read every one.',
+      title: to.label === 'Bug' ? t.contact_sent_bug_title() : t.contact_sent_idea_title(),
+      where: t.contact_route_tracker(),
+      reply: email ? t.contact_sent_tracker_reply({ email }) : t.contact_sent_tracker_reply_none(),
       next: (
         <Link className="go" to="/changelog">
-          See what changed lately
+          {t.contact_sent_tracker_next()}
         </Link>
       ),
     }
   }
   if (topic === 'founder') {
     return {
-      title: `Your message is with ${nameOf(draft.founder)}.`,
+      title: t.contact_sent_founder_title({ name: nameOf(draft.founder) }),
       where: to.to,
       reply,
       next: (
         <Link className="go" to="/about">
-          Meet the team
+          {t.contact_sent_founder_next()}
         </Link>
       ),
     }
   }
   if (topic === 'privacy') {
     return {
-      title: 'Your request is with us.',
+      title: t.contact_sent_privacy_title(),
       where: to.to,
       // The GDPR gives us a month to answer a request about your data.
-      reply: `We answer at ${email} within a month.`,
+      reply: t.contact_sent_privacy_reply({ email }),
       next: (
         <Link className="go" to="/privacy">
-          Read the privacy page
+          {t.contact_sent_privacy_next()}
         </Link>
       ),
     }
   }
   return {
-    title: 'Your message is with us.',
+    title: t.contact_sent_title(),
     where: to.to,
     reply,
     next: (
       <Link className="go" to="/pro">
-        See what Arakun Pro adds
+        {t.contact_sent_next()}
       </Link>
     ),
   }
@@ -1391,7 +1377,7 @@ function Sent({
   return (
     <>
       <RaccoonSpot className="ct-rk" mood="happy" size={64} />
-      <StatusPill label={`Delivered · ${where}`} tone="success" />
+      <StatusPill label={t.contact_sent_pill({ where })} tone="success" />
       <h2 className="ct-q" data-focus="" tabIndex={-1}>
         <Words text={title} />
       </h2>
@@ -1400,7 +1386,7 @@ function Sent({
       </p>
       <div className="ct-actions rise" style={step(1, 260)}>
         <button className="btn" data-tone="secondary" onClick={onRestart} type="button">
-          Send another message
+          {t.contact_sent_again()}
         </button>
         {away}
       </div>
@@ -1413,24 +1399,24 @@ export function ContactOther() {
   return (
     <aside className="ct-other" data-section="contact-other">
       <div>
-        <h2>Rather write an email?</h2>
+        <h2>{t.contact_other_title()}</h2>
         <ul>
           <li>
-            Help: <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+            {t.contact_other_help()} <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
           </li>
           <li>
-            Sales: <a href={`mailto:${site.salesEmail}`}>{site.salesEmail}</a>
+            {t.contact_other_sales()} <a href={`mailto:${site.salesEmail}`}>{site.salesEmail}</a>
           </li>
           <li>
-            Privacy: <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
+            {t.contact_other_privacy()}{' '}
+            <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>
           </li>
         </ul>
       </div>
       <div>
-        <h2>Out in the open</h2>
+        <h2>{t.contact_open_title()}</h2>
         <p>
-          Bugs and ideas are welcome on <a href={site.issuesUrl}>GitHub</a> too, where anyone can
-          follow them.
+          {rich(t.contact_open_body(), { link: (text) => <a href={site.issuesUrl}>{text}</a> })}
         </p>
       </div>
     </aside>
