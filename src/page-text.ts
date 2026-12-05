@@ -21,11 +21,11 @@ export const siteDescription = () =>
   m.site_description({ agents: listIn(agents.map((agent) => agent.name)) })
 
 const license = { license: site.license }
+const domain = { domain: new URL(site.url).host }
 
 /**
  * The inner pages with their header and head in the page's language. The changelog is
- * English only, and the contact and privacy pages are not translated yet, so they keep
- * site.ts's text.
+ * English only, and the contact page is not translated yet, so it keeps site.ts's text.
  */
 export function localPages() {
   return {
@@ -67,6 +67,14 @@ export function localPages() {
       title: m.page_pro_title(),
       lead: m.page_pro_lead(),
       description: m.page_pro_description(),
+    },
+    privacy: {
+      ...pages.privacy,
+      label: m.page_privacy_label(),
+      tab: m.page_privacy_tab(domain),
+      title: m.page_privacy_title(),
+      lead: m.page_privacy_lead(domain),
+      description: m.page_privacy_description(domain),
     },
   }
 }

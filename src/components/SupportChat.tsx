@@ -11,7 +11,11 @@ import {
 } from 'react'
 import { RaccoonSpot } from '#/components/raccoon-art'
 import { isLocalHost } from '#/download-links'
+import { useSiteLanguage } from '#/i18n'
+import { m } from '#/paraglide/messages'
+import { rich } from '#/rich'
 import { site } from '#/site'
+import { intlLocales } from '#/site-language'
 import type {
   ChatMessage,
   Contact,
@@ -97,11 +101,15 @@ function Chat({ api }: { api: SupportApi }) {
         type="button"
       >
         {open ? <CloseIcon /> : <RaccoonSpot className="sc-launch-rk" size={26} />}
-        <span className="sc-launch-label">{open ? 'Close' : 'Ask us'}</span>
+        <span className="sc-launch-label">{open ? m.chat_close() : m.chat_open()}</span>
         {!open && chat.unread > 0 ? (
           <span className="sc-badge">
-            {chat.unread}
-            <span className="sr-only"> new {chat.unread === 1 ? 'answer' : 'answers'}</span>
+            <span aria-hidden="true">{chat.unread}</span>
+            <span className="sr-only">
+              {chat.unread === 1
+                ? m.chat_unread_one({ count: chat.unread })
+                : m.chat_unread_other({ count: chat.unread })}
+            </span>
           </span>
         ) : null}
       </button>
@@ -316,64 +324,59 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
   }
 
   return (
-    <section aria-label="Chat with the Arakun team" className="sc-panel" id={id}>
+    <section aria-label={m.chat_panel_label()} className="sc-panel" id={id}>
       <header className="sc-head">
         <RaccoonSpot className="sc-rk" mood={chat.sending ? 'happy' : 'awake'} size={36} />
         <div className="sc-title">
-          <strong>Ask the Arakun team</strong>
-          <span>A person reads every message.</span>
+          <strong>{m.chat_title()}</strong>
+          <span>{m.chat_subtitle()}</span>
         </div>
         {chat.hasTicket ? (
-          <button className="sc-icon" onClick={startOver} title="New conversation" type="button">
+          <button className="sc-icon" onClick={startOver} title={m.chat_new()} type="button">
             <PlusIcon />
-            <span className="sr-only">New conversation</span>
+            <span className="sr-only">{m.chat_new()}</span>
           </button>
         ) : null}
-        <button className="sc-icon" onClick={onClose} title="Close" type="button">
+        <button className="sc-icon" onClick={onClose} title={m.chat_close()} type="button">
           <CloseIcon />
-          <span className="sr-only">Close the chat</span>
+          <span className="sr-only">{m.chat_close_label()}</span>
         </button>
       </header>
 
       <ol aria-live="polite" className="sc-log" ref={log}>
         <li className="sc-msg" data-from="team">
-          <p>
-            Hi! Stuck on something, or curious about Arakun? Ask here. We answer in this chat and by
-            email.
-          </p>
+          <p>{m.chat_greeting()}</p>
         </li>
         {chat.messages.map((message) => (
           <Bubble key={message.id} message={message} />
         ))}
-        {chat.status === 'resolved' ? (
-          <li className="sc-note">Marked as solved. Write again if you need more help.</li>
-        ) : null}
+        {chat.status === 'resolved' ? <li className="sc-note">{m.chat_resolved()}</li> : null}
       </ol>
 
       <form className="sc-form" onSubmit={submit} ref={form}>
         {chat.asksContact ? (
           <div className="sc-contact">
             <label className="sc-field">
-              <span className="sr-only">Your name</span>
+              <span className="sr-only">{m.chat_name_label()}</span>
               <input
                 autoComplete="name"
                 maxLength={200}
                 onChange={(event) => setName(event.target.value)}
                 // Spaces alone are not a name.
                 pattern=".*\S.*"
-                placeholder="Name"
+                placeholder={m.chat_name_placeholder()}
                 required
-                title="Your name"
+                title={m.chat_name_label()}
                 value={name}
               />
             </label>
             <label className="sc-field">
-              <span className="sr-only">Your email address</span>
+              <span className="sr-only">{m.chat_email_label()}</span>
               <input
                 autoComplete="email"
                 maxLength={320}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Email"
+                placeholder={m.chat_email_placeholder()}
                 required
                 type="email"
                 value={email}
@@ -383,31 +386,34 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
         ) : null}
         <div className="sc-compose">
           <label className="sr-only" htmlFor={`${id}-message`}>
-            Your message
+            {m.chat_message_label()}
           </label>
           <textarea
             id={`${id}-message`}
             maxLength={5000}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onComposerKey}
-            placeholder="Write a message"
+            placeholder={m.chat_message_placeholder()}
             ref={composer}
             rows={1}
             value={draft}
           />
           <button className="sc-send" disabled={!draft.trim() || chat.sending} type="submit">
             <SendIcon />
-            <span className="sr-only">Send</span>
+            <span className="sr-only">{m.chat_send()}</span>
           </button>
         </div>
         {chat.failed ? (
           <p className="sc-foot" data-tone="error" role="alert">
-            It did not send. Try again, or write to{' '}
-            <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
+            {rich(m.chat_failed({ email: site.supportEmail }), {
+              mail: (text) => <a href={`mailto:${site.supportEmail}`}>{text}</a>,
+            })}
           </p>
         ) : (
           <p className="sc-foot">
-            Goes to our support inbox in PostHog. <Link to="/privacy">Privacy</Link>
+            {rich(m.chat_footer(), {
+              privacy: (text) => <Link to="/privacy">{text}</Link>,
+            })}
           </p>
         )}
       </form>
@@ -418,6 +424,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
 function Bubble({ message }: { message: ChatMessage }) {
   const mine = message.author_type === 'customer'
   const pending = message.id.startsWith('pending-')
+  const locale = intlLocales[useSiteLanguage()]
   return (
     <li className="sc-msg" data-from={mine ? 'me' : 'team'} data-pending={pending || undefined}>
       {!mine && message.author_name && <span className="sc-who">{message.author_name}</span>}
@@ -433,15 +440,17 @@ function Bubble({ message }: { message: ChatMessage }) {
           )
         )}
       </p>
-      <time dateTime={message.created_at}>{pending ? 'Sending' : timeOf(message.created_at)}</time>
+      <time dateTime={message.created_at}>
+        {pending ? m.chat_sending() : timeOf(message.created_at, locale)}
+      </time>
     </li>
   )
 }
 
-function timeOf(iso: string): string {
+function timeOf(iso: string, locale: string): string {
   const date = new Date(iso)
   const today = new Date().toDateString() === date.toDateString()
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(locale, {
     hour: 'numeric',
     minute: '2-digit',
     ...(today ? {} : { month: 'short', day: 'numeric' }),
