@@ -50,11 +50,11 @@ export const site = {
   contributingUrl: `${repo}/blob/main/CONTRIBUTING.md`,
   /** Where SECURITY.md sends a security problem: a private advisory, never a public issue. */
   securityUrl: `${repo}/security/advisories/new`,
-  privacyEmail: 'privacy@arakun.dev',
-  salesEmail: 'sales@arakun.dev',
-  supportEmail: 'support@arakun.dev',
+  privacyEmail: 'privacy@arakun.ai',
+  salesEmail: 'sales@arakun.ai',
+  supportEmail: 'support@arakun.ai',
   /** Each founder's own address, for the team on the about page and the contact form. */
-  teamEmails: { 'karlo-aldrete': 'karlo@arakun.dev', 'rik-visser': 'rik@arakun.dev' },
+  teamEmails: { 'karlo-aldrete': 'karlo@arakun.ai', 'rik-visser': 'rik@arakun.ai' },
   /**
    * Who runs the site, for the privacy page and the footer of every email we send. Arakun
    * is our trade name. The PostHog email templates repeat this name and address: change

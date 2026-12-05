@@ -144,25 +144,25 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
 
 | Topic                                                             | Where it goes                                                                                                                                                                                               |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Get help with Arakun                                              | An email ticket in PostHog Support. Support emails the visitor from `support@arakun.dev`, and their reply joins the ticket. The message is a note on the ticket, which only the team sees.                  |
+| Get help with Arakun                                              | An email ticket in PostHog Support. Support emails the visitor from `support@arakun.ai`, and their reply joins the ticket. The message is a note on the ticket, which only the team sees.                   |
 | Report a bug, Suggest a feature                                   | An issue in the Arakun team in Linear, with the message as a customer request, as the app's feedback does. Linear copies the issue to GitHub, so it holds the message without links, emails, keys or paths. |
-| Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.dev`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                     |
+| Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.ai`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                      |
 
 - The server picks the place from the topic; a visitor never names an address. The
-  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.dev` and only
+  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.ai` and only
   to those four inboxes. `src/contact.test.ts` fails when the binding and the topics
   disagree.
 - Each visitor can send three messages a minute (`CONTACT_LIMIT`). Keys and tokens are
   taken out of every message before it leaves the Worker.
 - Set it up once:
-  1. Let the Worker send email as arakun.dev: `wrangler email sending enable arakun.dev`,
+  1. Let the Worker send email as arakun.ai: `wrangler email sending enable arakun.ai`,
      or Email Service in the Cloudflare dashboard. It adds DNS records next to Email
      Routing. Until then, emails fail and the form shows the address to write to.
   2. `wrangler secret put LINEAR_API_KEY`: a personal API key of a Linear member who can
      create issues and customers in the Arakun team, like the app's cloud Worker has.
   3. `wrangler secret put POSTHOG_SUPPORT_KEY`: a PostHog personal API key with the
      `ticket:write` scope, limited to the project in `POSTHOG_PROJECT_ID`. Support needs
-     `support@arakun.dev` as its default email channel, with a verified domain.
+     `support@arakun.ai` as its default email channel, with a verified domain.
 - In `pnpm dev`, nothing reaches an inbox: help and bug topics log the ticket or issue
   they would open, and Wrangler writes the email to `.wrangler/tmp/email/` instead of
   sending it.
@@ -244,7 +244,8 @@ there; they get a preview (see "Previews" below).
   it, so keep them all. The `workers.dev` address is off.
 - The site lives on arakun.ai. Every other name gets a 301 to the same path there
   (a 308 for a POST), so old links and `curl -fsSL https://arakun.dev/install | sh` keep
-  working (`src/start.ts`). Email, `events.arakun.dev` and the app's subdomains stay
+  working (`src/start.ts`). Email is on arakun.ai as well, and mail to the old
+  arakun.dev addresses still arrives. `events.arakun.dev` and the app's subdomains stay
   on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has
   moved on, it skips, and the newer commit's run deploys.
