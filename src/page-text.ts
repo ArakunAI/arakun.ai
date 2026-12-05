@@ -24,9 +24,8 @@ const license = { license: site.license }
 const domain = { domain: new URL(site.url).host }
 
 /**
- * The inner pages with their header and head in the page's language. The blog and the
- * changelog are English only, and the contact page is not translated yet, so it keeps
- * site.ts's text.
+ * The inner pages with their header and head in the page's language. The changelog is
+ * English only, and the contact page is not translated yet, so it keeps site.ts's text.
  */
 export function localPages() {
   return {
@@ -52,6 +51,14 @@ export function localPages() {
       tab: m.page_about_tab(),
       title: m.page_about_title(),
       lead: m.page_about_lead(),
+    },
+    blog: {
+      ...pages.blog,
+      label: m.page_blog_label(),
+      tab: m.page_blog_tab(),
+      title: m.page_blog_title(),
+      lead: m.page_blog_lead(),
+      description: m.page_blog_description(),
     },
     pro: {
       ...pages.pro,

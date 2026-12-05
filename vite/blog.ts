@@ -14,6 +14,7 @@ import { parse as parseYaml } from 'yaml'
 import { authors, categories, figureNames, postTabTitle, slugify } from '../src/blog-data.ts'
 import { coverNames, coverOf } from '../src/covers.ts'
 import { site } from '../src/site.ts'
+import { siteLanguages, sourceLanguage } from '../src/site-language.ts'
 
 /**
  * The blog's build step. Posts are MDX files in content/blog/<slug>.mdx:
@@ -21,7 +22,12 @@ import { site } from '../src/site.ts'
  * - @mdx-js/rollup compiles each one into a React component (the article body).
  * - virtual:blog/posts is the list of posts: frontmatter, reading time and the
  *   table of contents. It holds no body text, so the overview stays small.
- * - virtual:blog/markdown is each post as plain Markdown, served to agents.
+ *   `translations` holds the same for each post's translations.
+ * - virtual:blog/markdown is each post as plain Markdown, served to agents. English only.
+ *
+ * A translation is content/blog/<language>/<slug>.mdx, with the English post's slug. Its
+ * frontmatter holds only the text (TRANSLATED_KEYS); dates, authors, categories and the
+ * cover come from the English post, so they can't drift apart.
  *
  * Both virtual modules are built here, in Node, so the Worker never parses MDX.
  */
@@ -31,8 +37,10 @@ const POSTS_ID = 'virtual:blog/posts'
 const MARKDOWN_ID = 'virtual:blog/markdown'
 const BODIES_ID = 'virtual:blog/bodies'
 const VIRTUAL_IDS = [POSTS_ID, MARKDOWN_ID, BODIES_ID]
-// Only posts: the docs (vite/docs.ts) compile with their own plugins.
-const POST_FILE = /\/content\/blog\/[^/]+\.mdx$/u
+// Only posts and their translations: the docs (vite/docs.ts) compile with their own plugins.
+const POST_FILE = /\/content\/blog\/(?:[a-z]{2}\/)?[^/]+\.mdx$/u
+const translationLanguages = siteLanguages.filter((language) => language !== sourceLanguage)
+const TRANSLATED_KEYS = new Set(['title', 'description', 'seoTitle', 'cardTitle'])
 const resolved = (id: string) => `\0${id}`
 
 const WORDS_PER_MINUTE = 220
@@ -355,20 +363,8 @@ function check(fm: Partial<Frontmatter>, file: string): Frontmatter {
   return fm as Frontmatter
 }
 
-async function readPost(root: string, name: string) {
-  const slug = name.slice(0, -'.mdx'.length)
-  const file = `${CONTENT_DIR}/${name}`
-  if (!SLUG.test(slug)) {
-    throw new Error(`${file}: the file name is the URL, so use lower case words joined by "-"`)
-  }
-  const source = await readFile(join(root, file), 'utf8')
-  const tree = parser.parse(source)
-  remarkHeadingIds()(tree)
-
-  const yaml = tree.children.find((node) => node.type === 'yaml')
-  // The core schema keeps dates as text, the way the site compares and prints them.
-  const fm = check((yaml ? parseYaml(yaml.value, { schema: 'core' }) : {}) ?? {}, file)
-
+/** What the build works out from a post's text: its contents, reading time and Markdown. */
+function readBody(tree: Root, file: string) {
   const toc = tree.children
     .filter((node): node is Heading => node.type === 'heading' && node.depth === 2)
     .map((node) => ({ id: String(node.data?.hProperties?.id), text: textOf(node) }))
@@ -386,6 +382,33 @@ async function readPost(root: string, name: string) {
   const body = md(flatten(tree.children, file))
   const words = body.match(WORD)?.length ?? 0
   return {
+    body,
+    figures,
+    readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    toc,
+  }
+}
+
+async function parseFile(root: string, file: string) {
+  const tree = parser.parse(await readFile(join(root, file), 'utf8'))
+  remarkHeadingIds()(tree)
+  const yaml = tree.children.find((node) => node.type === 'yaml')
+  // The core schema keeps dates as text, the way the site compares and prints them.
+  const fm: Partial<Frontmatter> = (yaml ? parseYaml(yaml.value, { schema: 'core' }) : {}) ?? {}
+  return { tree, fm }
+}
+
+async function readPost(root: string, name: string) {
+  const slug = name.slice(0, -'.mdx'.length)
+  const file = `${CONTENT_DIR}/${name}`
+  if (!SLUG.test(slug)) {
+    throw new Error(`${file}: the file name is the URL, so use lower case words joined by "-"`)
+  }
+  const parsed = await parseFile(root, file)
+  const { tree } = parsed
+  const fm = check(parsed.fm, file)
+  const { body, figures, readingMinutes, toc } = readBody(tree, file)
+  return {
     meta: {
       slug,
       title: fm.title,
@@ -400,19 +423,77 @@ async function readPost(root: string, name: string) {
       featured: fm.featured === true,
       figures,
       draft: fm.draft === true,
-      readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+      readingMinutes,
       toc,
     },
     body,
   }
 }
 
+/** A translation's text, checked against the English post it translates. */
+async function readTranslation(root: string, language: string, name: string, slugs: Set<string>) {
+  const slug = name.slice(0, -'.mdx'.length)
+  const file = `${CONTENT_DIR}/${language}/${name}`
+  if (!slugs.has(slug)) {
+    throw new Error(`${file}: there is no ${CONTENT_DIR}/${name} for it to translate`)
+  }
+  const { tree, fm } = await parseFile(root, file)
+  for (const key of Object.keys(fm)) {
+    if (!TRANSLATED_KEYS.has(key)) {
+      throw new Error(
+        `${file}: "${key}" comes from the English post. A translation sets only ${[...TRANSLATED_KEYS].join(', ')}`
+      )
+    }
+  }
+  for (const key of ['title', 'description'] as const) {
+    if (typeof fm[key] !== 'string' || !fm[key]) {
+      throw new Error(`${file}: frontmatter needs "${key}"`)
+    }
+  }
+  checkTabTitle(fm, file)
+  const { figures, readingMinutes, toc } = readBody(tree, file)
+  return {
+    slug,
+    title: fm.title as string,
+    description: fm.description as string,
+    seoTitle: fm.seoTitle,
+    cardTitle: fm.cardTitle,
+    figures,
+    readingMinutes,
+    toc,
+  }
+}
+
+const mdxFiles = async (dir: string) => {
+  try {
+    return (await readdir(dir)).filter((name) => name.endsWith('.mdx'))
+  } catch {
+    // A language with no translated post has no folder.
+    return []
+  }
+}
+
 async function readPosts(root: string, includeDrafts: boolean) {
-  const names = (await readdir(join(root, CONTENT_DIR))).filter((name) => name.endsWith('.mdx'))
-  const posts = await Promise.all(names.map((name) => readPost(root, name)))
-  return posts
+  const names = await mdxFiles(join(root, CONTENT_DIR))
+  const posts = (await Promise.all(names.map((name) => readPost(root, name))))
     .filter((post) => includeDrafts || !post.meta.draft)
     .sort((a, b) => b.meta.published.localeCompare(a.meta.published))
+  const all = new Set(names.map((name) => name.slice(0, -'.mdx'.length)))
+  const published = new Set(posts.map((post) => post.meta.slug))
+  const translations = Object.fromEntries(
+    await Promise.all(
+      translationLanguages.map(async (language) => {
+        const files = await mdxFiles(join(root, CONTENT_DIR, language))
+        const read = await Promise.all(
+          files.map((name) => readTranslation(root, language, name, all))
+        )
+        // A draft's translation stays out of a build with it.
+        const kept = read.filter((translation) => published.has(translation.slug))
+        return [language, Object.fromEntries(kept.map((t) => [t.slug, t]))] as const
+      })
+    )
+  )
+  return { posts, translations }
 }
 
 /**
@@ -436,20 +517,31 @@ export function blogContent({ drafts }: { drafts?: boolean } = {}): Plugin {
       if (!VIRTUAL_IDS.some((name) => id === resolved(name))) {
         return
       }
-      const posts = await readPosts(root, includeDrafts)
-      for (const name of await readdir(join(root, CONTENT_DIR))) {
+      const { posts, translations } = await readPosts(root, includeDrafts)
+      for (const name of await mdxFiles(join(root, CONTENT_DIR))) {
         this.addWatchFile(join(root, CONTENT_DIR, name))
       }
+      for (const language of translationLanguages) {
+        for (const name of await mdxFiles(join(root, CONTENT_DIR, language))) {
+          this.addWatchFile(join(root, CONTENT_DIR, language, name))
+        }
+      }
       if (id === resolved(BODIES_ID)) {
-        // One chunk per post, and none for a draft in a build, so its text never ships.
-        const entries = posts.map(
-          ({ meta }) =>
-            `${JSON.stringify(meta.slug)}: () => import(${JSON.stringify(`/${CONTENT_DIR}/${meta.slug}.mdx`)})`
-        )
+        // One chunk per post and translation, and none for a draft in a build, so its text
+        // never ships. A translation's key is <language>/<slug>.
+        const body = (key: string) =>
+          `${JSON.stringify(key)}: () => import(${JSON.stringify(`/${CONTENT_DIR}/${key}.mdx`)})`
+        const entries = [
+          ...posts.map(({ meta }) => body(meta.slug)),
+          ...Object.entries(translations).flatMap(([language, bySlug]) =>
+            Object.keys(bySlug).map((slug) => body(`${language}/${slug}`))
+          ),
+        ]
         return `export const bodies = {${entries.join(',\n')}}`
       }
       if (id === resolved(POSTS_ID)) {
-        return `export const posts = ${JSON.stringify(posts.map((post) => post.meta))}`
+        return `export const posts = ${JSON.stringify(posts.map((post) => post.meta))}
+export const translations = ${JSON.stringify(translations)}`
       }
       return `export const markdown = ${JSON.stringify(Object.fromEntries(posts.map((post) => [post.meta.slug, post.body])))}`
     },

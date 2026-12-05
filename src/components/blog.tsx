@@ -5,11 +5,16 @@ import {
   activeCategories,
   formatDay,
   formatMonth,
+  localCategory,
+  localPosts,
   postAuthors,
   postCategories,
-  posts,
   postsInCategory,
 } from '#/blog'
+import { m } from '#/paraglide/messages'
+import { getLocale } from '#/paraglide/runtime'
+import { rich } from '#/rich'
+import { intlLocales } from '#/site-language'
 import { PostCoverArt } from './blog-covers'
 import { useGlideToHash } from './ui'
 
@@ -33,25 +38,27 @@ export function Avatar({ author, size = 'md' }: { author: Author; size?: 'sm' | 
   )
 }
 
-/** "A", "A and B", "A, B and C". */
-function separator(i: number, count: number) {
-  if (i === 0) {
-    return null
-  }
-  return i === count - 1 ? ' and ' : ', '
-}
-
+/** "A", "A and B", "A, B and C", with the page's word for "and". */
 function AuthorNames({ authors }: { authors: Author[] }) {
+  const language = getLocale()
+  const locale = language === 'en' ? 'en-GB' : intlLocales[language]
+  // Each name is replaced by its index, so the parts say where each link goes.
+  const parts = new Intl.ListFormat(locale, { type: 'conjunction' }).formatToParts(
+    authors.map((_, i) => String(i))
+  )
   return (
     <span className="byline-names">
-      {authors.map((author, i) => (
-        <span key={author.id}>
-          {separator(i, authors.length)}
-          <Link params={{ author: author.id }} to="/blog/author/$author">
+      {parts.map((part, i) => {
+        const author = part.type === 'element' ? authors[Number(part.value)] : undefined
+        return author ? (
+          <Link key={author.id} params={{ author: author.id }} to="/blog/author/$author">
             {author.name}
           </Link>
-        </span>
-      ))}
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the parts never reorder.
+          <span key={i}>{part.value}</span>
+        )
+      })}
     </span>
   )
 }
@@ -70,10 +77,12 @@ export function Byline({ post, showUpdated }: { post: PostMeta; showUpdated?: bo
         <AuthorNames authors={authors} />
         <span className="byline-meta mono-label">
           <time dateTime={post.published}>{formatDay(post.published)}</time>
-          <span>{post.readingMinutes} min read</span>
+          <span>{m.blog_reading_time({ minutes: post.readingMinutes })}</span>
           {showUpdated && post.updated !== post.published ? (
             <span>
-              Updated <time dateTime={post.updated}>{formatDay(post.updated)}</time>
+              {rich(m.blog_updated({ day: formatDay(post.updated) }), {
+                date: (day) => <time dateTime={post.updated}>{day}</time>,
+              })}
             </span>
           ) : null}
         </span>
@@ -99,14 +108,14 @@ export function CategoryChips({ categories }: { categories: Category[] }) {
 /** All posts, then one link per category that has posts, with how many. */
 export function CategoryNav({ current }: { current?: string }) {
   return (
-    <nav aria-label="Blog categories" className="blog-filter wrap">
+    <nav aria-label={m.blog_categories()} className="blog-filter wrap">
       <ul className="chips">
         <li>
           <Link className="chip" data-active={current ? undefined : 'true'} to="/blog">
-            All <span className="chip-count">{posts.length}</span>
+            {m.blog_all()} <span className="chip-count">{localPosts().length}</span>
           </Link>
         </li>
-        {activeCategories.map((category) => (
+        {activeCategories.map(localCategory).map((category) => (
           <li key={category.id}>
             <Link
               className="chip"
@@ -165,7 +174,7 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
     <article className="post-featured wrap">
       <Cover post={post} />
       <div className="post-featured-body">
-        <span className="mono-label post-featured-label">Latest</span>
+        <span className="mono-label post-featured-label">{m.blog_latest()}</span>
         <CategoryChips categories={postCategories(post)} />
         <h2>
           <Link params={{ slug: post.slug }} to="/blog/$slug">
@@ -175,7 +184,7 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
         <p className="lead">{post.description}</p>
         <Byline post={post} />
         <Link className="more mono-label" params={{ slug: post.slug }} to="/blog/$slug">
-          Read article →
+          {m.blog_read_article()}
         </Link>
       </div>
     </article>
@@ -382,12 +391,12 @@ export function Toc({ entries }: { entries: TocEntry[] }) {
   }
   return (
     <nav
-      aria-label="On this page"
+      aria-label={m.blog_on_this_page()}
       className="toc"
       data-covered={covered ? 'true' : undefined}
       ref={ref}
     >
-      <p className="mono-label toc-title">On this page</p>
+      <p className="mono-label toc-title">{m.blog_on_this_page()}</p>
       <TocList active={active} entries={entries} />
     </nav>
   )
@@ -400,8 +409,8 @@ export function TocDisclosure({ entries }: { entries: TocEntry[] }) {
   }
   return (
     <details className="toc-fold">
-      <summary className="mono-label">On this page</summary>
-      <nav aria-label="On this page">
+      <summary className="mono-label">{m.blog_on_this_page()}</summary>
+      <nav aria-label={m.blog_on_this_page()}>
         <TocList entries={entries} />
       </nav>
     </details>

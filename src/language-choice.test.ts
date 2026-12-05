@@ -63,7 +63,7 @@ test('a link to a translated page opens the page it names', () => {
 })
 
 test('English-only pages stay where they are', () => {
-  for (const path of ['/blog', '/docs/install', '/changelog', '/install.sh']) {
+  for (const path of ['/docs/install', '/changelog', '/install.sh']) {
     assert.equal(languageRedirect({ ...visit, path, country: 'NL' }), null, path)
   }
 })

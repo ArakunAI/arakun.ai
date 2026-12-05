@@ -81,7 +81,7 @@ function RootLayout() {
   const pathname = useLocation({ select: (l) => l.pathname })
   // The live poll is a page for a phone in a talk: no header or footer around it.
   const bare = pathname === '/vote' || pathname.startsWith('/vote/')
-  // A link from a Dutch page to the English blog changes the language without a reload.
+  // A link from a Dutch page to the English changelog changes the language without a reload.
   // Links keep the href they were built with, so the page renders afresh in its language.
   const language = useSiteLanguage()
   return (

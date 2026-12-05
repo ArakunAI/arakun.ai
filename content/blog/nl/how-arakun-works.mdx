@@ -1,0 +1,205 @@
+---
+title: "Hoe Arakun werkt: één taak, van opstarten tot een agent die klaar is"
+seoTitle: "Hoe Arakun werkt: één taak van start tot finish"
+cardTitle: "Hoe Arakun werkt"
+description: "Een rondleiding door de desktop-app van Arakun: één Rust-binary op GPUI, een worktree per taak en agents die terugpraten."
+---
+
+## Het korte antwoord
+
+Arakun is één Rust-programma. Het tekent zijn eigen venster op de GPU met GPUI, het UI-framework van de editor Zed, en er zit geen web view om de interface. De coding agents zijn aparte programma's. Arakun start ze, praat met ze via hun standaard input en output, en laat zien wat ze doen.
+
+Deze post volgt één taak door de app: je start hem, opent een project, start een agent, en de agent voert commando's uit en meldt zich terug. Elke sectie behandelt het deel van de code waar die taak doorheen gaat. Alles hier beschrijft <Release version="v0.18.1" />.
+
+<Layers
+  title="De desktop-app in één oogopslag"
+  caption="Het venster en de core zijn één proces. Alles in de onderste rij is een child process."
+  rows={[
+    { label: "Venster", items: ["projectbalk", "tabs", "sessies", "terminaldock", "palet"] },
+    { label: "arakun-core", items: ["agent", "terminal", "git", "browser", "thema en ui"], highlight: true },
+    { label: "Child processes", items: ["agents", "shells", "git", "Chromium", "Dynamic Island"] },
+  ]}
+/>
+
+<Figure
+  src="/img/app-dark.webp"
+  light="/img/app-light.webp"
+  alt="Het Arakun-venster: een zijbalk met de omgeving brave-otter en haar sessies, een afgeronde Claude Code-sessie in het midden en de gewijzigde bestanden van de worktree rechts"
+  caption="Eén taak in het venster: de omgeving en haar sessies, de sessie van de agent en de bestanden die hij wijzigde."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
+## Eén binary met meerdere taken
+
+De eerste regels van `main` bepalen waar deze run van de binary voor is, nog voordat er een venster bestaat.
+
+Heeft Chromium hem gestart als een van zijn helperprocessen, dan wordt hij die helper. Typte je `arakun open file.rs` in een terminal, dan stuurt hij het verzoek naar de app die al draait en stopt. Pas als geen van beide geldt, laadt hij fonts, koppelt hij toetsen en opent hij het venster.
+
+<Terminal
+  title="zsh"
+  lines={[
+    { cmd: "arakun open src/server.ts" },
+    { out: "opened /tmp/brave-otter/src/server.ts" },
+  ]}
+  caption="Hetzelfde programma als het venster. Het geeft het bestand aan de draaiende app, toont het antwoord en stopt."
+/>
+
+Dezelfde binary gebruiken voor de command line heeft een praktisch voordeel. De app zet een kleine `arakun`-shim vooraan in `PATH` voor alles wat hij start, en die shim wijst terug naar de binary die draait. Het commando past dus altijd bij de app, en het werkt ook als Arakun nooit systeembreed is geïnstalleerd.
+
+## Een dunne binary boven een core-crate
+
+De meeste code die het werk doet, staat in een crate die `arakun-core` heet: agents, terminals, git, browsertabs, het thema en de UI-kit. De desktop-app is één programma dat erop gebouwd is. `arakun-server`, dat sessies draait op een machine waar niemand achter zit, is een tweede. De voorbeelden in de repository zijn een derde.
+
+Die drie hebben op een paar vragen een ander antwoord nodig. Waar wordt het geheugen bewaard? Is er een control socket? Core vraagt het via één kleine struct met function pointers, `Host`, die `main` als eerste invult. De server en de voorbeelden houden de standaardwaarden. Geen bestand wordt via een pad gedeeld tussen packages, dus de server bouwt zonder display-libraries.
+
+## Projecten, omgevingen en sessies
+
+Het model heeft drie niveaus. Een project is een git-repository. Een omgeving is een van de worktrees van die repository. Elke omgeving heeft haar eigen sessies en terminals.
+
+Doordat elke taak een eigen worktree krijgt, kunnen meerdere agents tegelijk aan één repository werken. Elk heeft eigen bestanden en een eigen branch, dus de halve wijziging van de ene agent breekt nooit de build van een andere.
+
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that."
+  steps={[
+    { verb: "Read", what: "src/server.ts" },
+    { verb: "Read", what: "test/server.test.ts" },
+  ]}
+  sessions={[
+    { title: "Fix the flaky upload test", agent: "Codex", state: "work" },
+    { title: "Update the README badges", agent: "OpenCode", state: "need" },
+  ]}
+  caption="Drie agents op één repository. Elke sessie in de zijbalk werkt in een eigen worktree."
+/>
+
+Arakun linkt geen git-library. Het draait de `git`-command line, altijd op achtergrondthreads, en drie regels houden dat veilig:
+
+- **Elke aanroep heeft een tijdslimiet.** De achtergrondpool heeft maar een paar threads, en een aanroep die blijft hangen, houdt er voorgoed een bezet.
+- **Pollen pakt nooit de index-lock.** De app zet `GIT_OPTIONAL_LOCKS=0`, zodat zijn `git status` nooit een agent blokkeert die in dezelfde worktree commit.
+- **Het eerste frame wacht niet op git.** De lijst met worktrees wordt bewaard met de rest van de state, dus het venster toont meteen de echte lijst en corrigeert die zodra git antwoordt.
+
+<Figure
+  src="/blog/how-arakun-works/changes-dark.webp"
+  light="/blog/how-arakun-works/changes-light.webp"
+  alt="Een diff van src/server.ts naast het paneel Changes, met vier gewijzigde bestanden op de branch main"
+  caption="Het paneel Changes en zijn diffs komen van de git-command line, gedraaid op een achtergrondthread."
+  width={2444}
+  height={724}
+  breakout="wide"
+/>
+
+## Een agent aansturen
+
+Arakun bevat geen Claude Code, Codex of welke andere agent ook. Elk ervan is een programma op je computer, en een sessie start er één proces van.
+
+De app praat met dat proces in JSON-RPC 2.0 via zijn standaard input en output. De meeste agents gebruiken ACP, het Agent Client Protocol. Claude Code en Codex komen daar via adapters, terwijl OpenCode, Devin, Cursor en Antigravity een eigen ACP-server hebben. Droid gebruikt het eigen protocol van Factory, dat meer meegeeft van wat Droid weet, zoals credits en statistieken over het context window.
+
+<Flow
+  title="Eén beurt van een agent-sessie"
+  steps={[
+    { label: "Je prompt", note: "getypt in de composer" },
+    { label: "Thread", note: "heeft één proces en één sessie", highlight: true },
+    { label: "Agent-proces", note: "JSON-RPC via stdio" },
+    { label: "Transcript", note: "opgebouwd uit wat terugstroomt" },
+  ]}
+/>
+
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Add rate limiting to POST /shorten: 20 requests a minute per client, 429 with Retry-After past that. Cover it with tests."
+  steps={[
+    { verb: "Read", what: "src/server.ts" },
+    { verb: "Write", what: "src/rateLimit.ts", add: 27 },
+    { verb: "Edit", what: "src/server.ts", add: 2, del: 1 },
+    { verb: "Write", what: "test/rateLimit.test.ts", add: 32 },
+    { verb: "Ran", what: "pnpm test", note: "5 passed" },
+  ]}
+  caption="Elke regel is een item in het transcript dat Thread bouwde uit wat de agent terugstuurde."
+/>
+
+Het stuk in het midden heet `Thread`. Het beheert één agent-proces en één sessie, en het maakt van alles wat de agent stuurt dezelfde transcriptregels. De weergave die het gesprek tekent, komt nooit te weten welk protocol er draaide. Workers AI is de enige agent die Arakun zelf draait. De tool-loop zit in de app, en ook die praat ACP met zijn `Thread`, alleen via kanalen in het geheugen.
+
+Een project kan vragen om zijn agents in een sandbox te draaien, met Seatbelt op macOS en bubblewrap op Linux. De agent kan dan schrijven in de workspace, zijn caches en tijdelijke mappen. Inloggegevens van andere tools blijven voor hem verborgen, en geheime bestanden in de workspace ook, zoals `.env`-bestanden en private keys.
+
+## Terminals die niets kosten als je ze niet ziet
+
+Agents maken veel terminaloutput, en meerdere tegelijk. Een terminal in Arakun is de emulator van Alacritty op een PTY, getekend door GPUI.
+
+<Flow
+  title="Van een shell naar pixels"
+  caption="Hoeveel de shell ook print, het venster hoort het één keer per frame."
+  steps={[
+    { label: "Shell", note: "schrijft naar de PTY" },
+    { label: "Reader-thread", note: "parset naar het grid" },
+    { label: "Dirty flag", note: "één wake-up per frame", highlight: true },
+    { label: "Tekenen", note: "alleen zichtbare regels" },
+  ]}
+/>
+
+Een reader-thread parset de output van de PTY direct naar het grid. Aan de UI meldt hij alleen dat er iets veranderd is, via één vlag. De eerste wijziging na een frame stuurt één bericht. Elke latere wijziging wordt genegeerd tot de weergave opnieuw getekend is en de vlag weer leeg is.
+
+Een commando dat de terminal overspoelt, kost de UI dus hooguit één melding per frame. Een terminal die niet in beeld is, wordt nooit getekend en kost de UI niets. Als er een frame getekend wordt, lockt de painter het grid één keer, kopieert de zichtbare regels en geeft de lock vrij voordat hij tekst gaat shapen. GPUI cachet geshapete tekst tussen frames, dus een regel die niet veranderde, is één hash-lookup.
+
+De [Linux-benchmark](/blog/arakun-vs-t3code-vs-orca-benchmark) meet het resultaat, met een flood van 14.8 MB.
+
+## De agent praat terug
+
+Tot nu toe stuurt de app de agent aan. De andere richting is net zo belangrijk: een agent kan de app gebruiken.
+
+Alles wat Arakun start, erft `ARAKUN_SOCKET` en de `arakun`-shim. Draait een agent `arakun browse http://localhost:3000`, dan maakt het commando verbinding met een Unix-socket, stuurt één regel JSON en leest één regel terug. Windows 10 en later hebben hetzelfde soort socket, dus daar is het protocol hetzelfde.
+
+<Flow
+  title="Een agent opent een pagina naast de chat"
+  steps={[
+    { label: "Agent", note: "draait arakun browse" },
+    { label: "Shim op PATH", note: "dezelfde binary" },
+    { label: "Control socket", note: "één regel JSON heen en terug", highlight: true },
+    { label: "Venster", note: "opent de tab" },
+  ]}
+/>
+
+<AppMock
+  title="Rate limit POST /shorten"
+  agent="Claude Code"
+  worktree="env/brave-otter"
+  ask="Start the dev server and check that the 21st request gets a 429."
+  steps={[
+    { verb: "Start", what: "pnpm dev" },
+    { verb: "Browse", what: "http://localhost:3000" },
+    { verb: "Ran", what: "pnpm test", note: "5 passed" },
+  ]}
+  notify="Done. The dev server is up, and the 21st request gets a 429."
+  caption="Start en Browse zijn de agent die het arakun-commando uitvoert. Het Dynamic Island laat weten wanneer hij klaar is."
+/>
+
+Via die socket kan een agent pagina's en bestanden openen, de recente output van een terminal lezen, de check van het project draaien en je een melding sturen. Een agent in een sandbox krijgt een strengere socket, die elk commando weigert dat iets buiten de sandbox zou draaien of openen.
+
+Geheugen gebruikt hetzelfde commando en helemaal geen socket. `arakun mem` leest en schrijft gewone JSON-bestanden, één per repository en één over jou, met een file lock voor wie schrijft. Arakun zet een index ervan in de systeemprompt van elke nieuwe sessie, zodat de volgende sessie begint met wat de vorige leerde. Omdat de bestanden geen draaiende app nodig hebben, gebruiken headless agents ze ook.
+
+## Browsertabs zonder browserschil
+
+Een browsertab is Chromium, via CEF, off-screen gerenderd in een GPUI-weergave. Arakun tekent de pixels zelf, naast de terminals en de chat.
+
+Chromium is het zwaarste deel van de app, dus het wordt laat geladen. Er staat niets van in het geheugen tot je de eerste browsertab opent, en elke tab daarna deelt één context. Zonder open tabs wordt er niets van wakker.
+
+## Wat een herstart overleeft
+
+Projecten, omgevingen, tabs en de positie van het venster staan in één `state.json`. Het transcript van elke sessie is een eigen bestand.
+
+Elke keer opslaan gaat via dezelfde routine. De bytes gaan naar een tijdelijk bestand naast het doel, het bestand wordt naar schijf geflusht, het krijgt via een rename de plek van het oude, en de map wordt ook geflusht. Een crash of stroomstoring laat dus het oude bestand of het nieuwe achter.
+
+Lezen gaat net zo zorgvuldig. Een bestand dat Arakun niet kan parsen, bijvoorbeeld een dat door een nieuwere versie is geschreven, wordt opzij gezet voordat iets eroverheen kan opslaan, en het venster meldt dat één keer. Bij SIGTERM, SIGINT en SIGHUP sluit de app af zoals wanneer je het venster sluit, dus alles wordt eerst opgeslagen.
+
+## Wat buiten het venster leeft
+
+Twee delen van de desktop-app draaien bewust in een eigen proces.
+
+Het Dynamic Island is er een. Het heeft alleen zijn eigen kleine venster, dus het tekent op de snelheid van het scherm, wat het hoofdvenster ook doet. Op Linux en Windows blijft het staan als de app dicht is. Op macOS blijft het alleen zolang er nog een headless agent draait. Headless agents zijn het andere deel. `arakun agent run` start een sessie in een eigen proces, dat dezelfde `Thread` aanstuurt op een GPUI-app zonder venster, dus de sessie loopt door nadat je de app afsluit.
+
+De relay, de afstandsbediening op je telefoon en de server zijn aparte programma's. Die verdienen een eigen post.

@@ -5,6 +5,7 @@ import type * as Figures from '#/components/blog-figures'
 import { HlsPlayer } from '#/components/hls-player'
 import type { RevealHooks } from '#/components/use-reveal'
 import { order, useReveal } from '#/components/use-reveal'
+import { m } from '#/paraglide/messages'
 import { site } from '#/site'
 import { SiteLink } from './site-link'
 
@@ -74,7 +75,11 @@ export function BarChart({
 }
 
 type CalloutTone = 'note' | 'tip' | 'warning'
-const calloutTitle: Record<CalloutTone, string> = { note: 'Note', tip: 'Tip', warning: 'Warning' }
+const calloutTitle: Record<CalloutTone, () => string> = {
+  note: m.blog_callout_note,
+  tip: m.blog_callout_tip,
+  warning: m.blog_callout_warning,
+}
 
 /** A boxed aside: `<Callout tone="tip" title="Try it">…</Callout>`. */
 export function Callout({
@@ -88,7 +93,7 @@ export function Callout({
 }) {
   return (
     <aside className="callout" data-tone={tone}>
-      <p className="callout-title mono-label">{title ?? calloutTitle[tone]}</p>
+      <p className="callout-title mono-label">{title ?? calloutTitle[tone]()}</p>
       <div className="callout-body">{children}</div>
     </aside>
   )
@@ -211,7 +216,7 @@ function Zoomable({
   return (
     <>
       <button
-        aria-label={`Zoom in: ${alt}`}
+        aria-label={m.blog_zoom_in({ alt })}
         className="zoom"
         onClick={() => dialog.current?.showModal()}
         type="button"
@@ -467,7 +472,7 @@ export function XPost({
   handle,
   date,
   avatar,
-  action = 'Show the post from X',
+  action = m.blog_x_show(),
   children,
 }: {
   /** The button's label, such as "Play the video from X". */
@@ -485,7 +490,7 @@ export function XPost({
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle')
   const slot = useRef<HTMLDivElement | null>(null)
   const id = STATUS_ID.exec(url)?.groups?.id
-  const label = state === 'loading' ? 'Loading the player…' : action
+  const label = state === 'loading' ? m.blog_x_loading() : action
 
   const show = async () => {
     const target = slot.current
@@ -547,16 +552,14 @@ export function XPost({
               </span>
               <span className="x-post-action">{label}</span>
               <span className="x-post-note">
-                {state === 'failed'
-                  ? 'It did not load. Try again, or open it on X.'
-                  : 'This loads X’s player, which X may use to track you.'}
+                {state === 'failed' ? m.blog_x_failed() : m.blog_x_tracking()}
               </span>
             </button>
           ) : null}
           <footer className="x-post-foot">
             <time className="mono-label">{date}</time>
             <a href={url} rel="noopener" target="_blank">
-              Open on X <span aria-hidden="true">↗</span>
+              {m.blog_x_open()} <span aria-hidden="true">↗</span>
             </a>
           </footer>
         </div>
@@ -597,7 +600,7 @@ function anchored(Tag: 'h2' | 'h3') {
     return (
       <Tag className="anchored" id={id} {...props}>
         {id ? (
-          <a aria-label="Link to this section" className="heading-anchor" href={`#${id}`}>
+          <a aria-label={m.blog_heading_link()} className="heading-anchor" href={`#${id}`}>
             #
           </a>
         ) : null}
