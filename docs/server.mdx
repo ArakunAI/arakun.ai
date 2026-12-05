@@ -119,7 +119,8 @@ Once you have connected a server, the app connects to it each time it starts. Ea
 
 Its sessions open in the same tabs, with the same composer, as sessions here. Send, stop, approve and answer go to the server. In a server's environment:
 
-- The model menu lists the models and reasoning levels that server offers.
+- The model menu lists the models and reasoning levels that server offers, and only the agents it can start.
+- Before a session starts, `/` in the composer lists the skills of the folder's repository on the server too, ahead of personal and plugin skills.
 - A terminal is a shell in that folder on the server. The project commands from Settings run there too.
 - The Changes panel shows that folder's changes. Stage, discard, commit, pull, push and the pull request button run there, with the server's `git` and `gh` logins.
 - The Explorer lists its files, and they open in file tabs (text only). `@` in the composer completes its paths.
@@ -131,13 +132,21 @@ Its sessions open in the same tabs, with the same composer, as sessions here. Se
 
 ### New environments on a server
 
-"New environment" makes a worktree on a server too: <kbd>Alt</kbd>+click the **+** and pick the machine, or right-click a server's environment. It goes in `~/arakun-workspaces/<project>/<branch>` there.
+"New environment" makes a worktree on a server too: <kbd>Alt</kbd>+click the **+** and pick the machine, or right-click a server's environment. It goes in `~/arakun-workspaces/<project>/<branch>` there, or `/work/arakun-workspaces/<project>/<branch>` on a cloud environment.
 
 To spread new environments across machines, turn on **Spread new environments** at the foot of the Computers tab's list. A new environment then goes to the least busy connected machine that has the project, this computer included. Set each machine to Prefer, Normal, Avoid or Off under **New environments** in its settings there. A preferred machine takes new environments before the others. An avoided one takes them only when no other can. One that is Off never takes them this way, but you can still pick it in the New environment dialog. When every machine is Off, a new environment goes to the open environment's machine.
 
 ### Add a folder on a server
 
 To add a folder on a server, pick it in the Computers tab and press **Add a folder**. Clone runs that machine's git, with its logins, and puts the repository in the folder that holds most of the server's folders. A folder right under the root, such as a cloud environment's `/work`, holds the clones itself (`/work/<repo>`). You can also paste a clone URL in Add project (<kbd>Ctrl+O</kbd>) and pick the item that clones it on the server, such as **Clone owner/app on box**. The new folder opens in its project once the server has it. If the clone fails, a notice says so.
+
+### Sandbox agents on a server
+
+On a Linux server, agents can run in a bubblewrap sandbox. They can change the folder they work in, the repository's Git folder (but not its config or hooks), their own sign-in and settings folders, caches and their own `/tmp`, and nothing else.
+
+Settings › Project shows **Sandbox agents on** the server for each server where the project has folders. The switch changes it for all of the project's folders there, and applies to sessions started afterwards. It shows on only when the sandbox is on for all of them, and it can be changed only while the server is connected. A Windows server offers no switch.
+
+A folder with no choice of its own follows the other folders of its repository, so a new environment follows its project. Otherwise it follows `ARAKUN_SERVER_SANDBOX`: set it to `1` in the server's environment to sandbox agents by default. A cloud environment sets it, so its agents run in the sandbox unless you turn it off.
 
 ### Plugins, skills and MCP servers
 
@@ -177,13 +186,13 @@ The free plan gives 3, named Cloud, Cloud 2 and Cloud 3. The section lists each 
 
 Each time a cloud environment wakes, it updates its server and the agents' CLIs (Claude Code, Codex) to the latest Arakun release. Your files stay, so clones, commits you have not pushed and sign-ins are still there. If the update fails, it starts with the versions it had. Rarely, a change to the environment's system starts it with empty files. You get a notice at least a week before.
 
-A cloud environment goes to sleep 15 minutes after its sessions stop working and no device is connected, and keeps your files. A session waiting on you counts as stopped. An agent with no progress for 20 minutes looks stuck: if no device is connected and no other session is working, the environment sleeps at once. In these two cases you get a notice that says why.
+A cloud environment goes to sleep 2 minutes after its sessions stop working and you last used it, and keeps your files. A session waiting on you keeps it awake for 15 minutes. A connected device alone doesn't keep it awake. Starting a session or sending a message wakes it, and the message goes once it is back. An agent with no progress for 20 minutes looks stuck: if no device is connected and no other session is working, the environment sleeps at once. In these two cases you get a notice that says why.
 
 A sleeping cloud environment keeps its disk for 30 days, since that is how long Cloudflare keeps it. Any wake, by you, a device or Linear, starts the 30 days again. A week before the disk goes, and again on the day, you get a notice that names the environment. After that the disk is removed, and the environment's next wake starts clean.
 
 **Sleep after** sets how long a cloud environment may run before it stops: 1, 2, 4 or 8 hours, or **No limit**. Until you choose, your plan's default applies (2 hours on the free plan), and the choice marks it. With no limit, a stuck agent can use the month's hours. The phone's Computers screen has the same choice.
 
-A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder. Terminals there run as the same user as the agents, so agents can change what you clone from a terminal.
+A cloud environment has git and ripgrep, a C compiler and build tools (`build-essential`, `pkg-config`), Python 3 with `pip` and `venv`, `jq`, `zip`, `unzip`, `xz`, `file` and `ssh-keygen`. Its agents run in the [sandbox](#sandbox-agents-on-a-server): they can change the folder a session works in, their own settings and caches, and nothing else on the environment's disk. Agents there can't install system packages, so put a Python package in a virtual environment and other tools in the home folder. Terminals there run as the same user as the agents, so agents can change what you clone from a terminal.
 
 To let a cloud environment clone your private repositories and push branches, install the Arakun Cloud GitHub App on the repositories you choose, or on your whole account. Your own GitHub account must also be able to read the repository, and write to it for a push. No GitHub token is stored in the environment: Arakun adds a short-lived token for the one repository on each `git` request.
 
