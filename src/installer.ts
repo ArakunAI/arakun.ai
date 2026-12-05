@@ -1,6 +1,6 @@
 /**
- * `curl -fsSL https://arakun.dev/install | sh`, `curl -fsSL https://arakun.dev/install-server | sh`
- * and `irm https://arakun.dev/install.ps1 | iex`.
+ * `curl -fsSL https://arakun.ai/install | sh`, `curl -fsSL https://arakun.ai/install-server | sh`
+ * and `irm https://arakun.ai/install.ps1 | iex`.
  * The scripts come from the app repository's main, so a fix there reaches the
  * one-line install without redeploying the site. Plain text, so a browser shows
  * the script for reading before anyone runs it.

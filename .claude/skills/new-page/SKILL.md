@@ -1,6 +1,6 @@
 ---
 name: new-page
-description: Use when adding a page to arakun.dev (a new route in src/routes/), or changing a page's title, description, link preview card or place in the sitemap.
+description: Use when adding a page to arakun.ai (a new route in src/routes/), or changing a page's title, description, link preview card or place in the sitemap.
 ---
 
 # new-page: a page and everything that points at it

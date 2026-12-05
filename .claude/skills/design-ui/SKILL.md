@@ -1,6 +1,6 @@
 ---
 name: design-ui
-description: Use when designing a new page, section, form or interaction for arakun.dev before building it, or redesigning one - deciding what it shows, its states and how it behaves.
+description: Use when designing a new page, section, form or interaction for arakun.ai before building it, or redesigning one - deciding what it shows, its states and how it behaves.
 ---
 
 # design-ui: design it before you build it
@@ -12,7 +12,7 @@ a mockup the user approved.
 
 1. **The job.** Who lands here, from where (search, a link, the app, the docs), and the
    one thing they should do next. Read the issue; open the neighboring pages on
-   arakun.dev in both themes.
+   arakun.ai in both themes.
 2. **Borrow before you invent.** The shared pieces are in `src/components/ui.tsx`
    (buttons, the install line, cards, `PageHeader`) and `chrome.tsx`; the tokens in
    `src/styles.css`. Find the closest section that works this way and reuse its layout.

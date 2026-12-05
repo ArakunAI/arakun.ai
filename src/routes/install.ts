@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { countInstall } from '#/download-counts'
 import { head, INSTALLERS, installer } from '#/installer'
 
-// `curl -fsSL https://arakun.dev/install | sh` (see src/installer.ts).
+// `curl -fsSL https://arakun.ai/install | sh` (see src/installer.ts).
 export const Route = createFileRoute('/install')({
   server: {
     handlers: {

@@ -1,6 +1,6 @@
 ---
 name: site-copy
-description: Use when writing or reviewing the words on arakun.dev - headlines, leads, buttons, page titles and descriptions, form text, errors, the cookie banner - or fixing what Vale flags.
+description: Use when writing or reviewing the words on arakun.ai - headlines, leads, buttons, page titles and descriptions, form text, errors, the cookie banner - or fixing what Vale flags.
 ---
 
 # site-copy: the words on the site

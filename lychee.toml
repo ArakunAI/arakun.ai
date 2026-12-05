@@ -1,7 +1,7 @@
 # lychee checks the links in the docs, the blog and the Markdown files. CI
 # doesn't run it; run it yourself:
 #   lychee --root-dir docs docs '*.md' '.github/**/*.md'
-#   lychee --base-url https://arakun.dev content
+#   lychee --base-url https://arakun.ai content
 # The docs link to each other as /page, which is docs/page.mdx. The blog links
 # to pages of the site as /page, which only the live site has.
 

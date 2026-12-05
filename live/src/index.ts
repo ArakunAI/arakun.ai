@@ -1,4 +1,4 @@
-// The live poll & idea board behind arakun.dev/vote: one Durable Object holds the room,
+// The live poll & idea board behind arakun.ai/vote: one Durable Object holds the room,
 // every open page keeps a WebSocket to it, and every change goes out to all of them.
 //
 // Paths work with or without the /live prefix:

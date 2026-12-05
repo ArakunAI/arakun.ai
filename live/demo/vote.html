@@ -10,7 +10,7 @@
       content="Vote on what hurts most with your agents, and watch Arakun fix it live."
       name="description"
     >
-    <link href="https://arakun.dev/brand/favicon.svg" rel="icon">
+    <link href="https://arakun.ai/brand/favicon.svg" rel="icon">
     <link
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
@@ -534,8 +534,8 @@
   <body data-stage="loading">
     <main>
       <header>
-        <a aria-label="Arakun home" class="brand" href="https://arakun.dev"
-          ><img alt="" height="24" src="https://arakun.dev/brand/app-icon.svg" width="24">Arakun</a
+        <a aria-label="Arakun home" class="brand" href="https://arakun.ai"
+          ><img alt="" height="24" src="https://arakun.ai/brand/app-icon.svg" width="24">Arakun</a
         >
         <span class="live" id="live"
           ><span class="dot"></span><span id="live-word">Live</span></span
@@ -665,11 +665,11 @@
       <footer>
         <p class="hint">Try Arakun yourself. One line, on Linux and macOS:</p>
         <div class="cmd">
-          <code>curl -fsSL <span class="url">https://arakun.dev/install</span> | sh</code
+          <code>curl -fsSL <span class="url">https://arakun.ai/install</span> | sh</code
           ><button aria-label="Copy the install command" id="copy">Copy</button>
         </div>
         <p class="links">
-          <a href="https://arakun.dev">arakun.dev</a> ·
+          <a href="https://arakun.ai">arakun.ai</a> ·
           <a href="https://github.com/ArakunHQ/arakun">GitHub</a>
         </p>
       </footer>
@@ -936,7 +936,7 @@
 
       $('copy').addEventListener('click', async (e) => {
         try {
-          await navigator.clipboard.writeText('curl -fsSL https://arakun.dev/install | sh')
+          await navigator.clipboard.writeText('curl -fsSL https://arakun.ai/install | sh')
           e.target.textContent = 'Copied'
         } catch (err) {
           e.target.textContent = 'Select it'

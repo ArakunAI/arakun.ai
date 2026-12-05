@@ -217,7 +217,7 @@ test('the email binding allows exactly the inboxes the form sends to', () => {
   assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
 })
 
-const PAGE_LINE = /^Page: https:\/\/arakun\.dev\/docs\/crash-reports$/mu
+const PAGE_LINE = /^Page: https:\/\/arakun\.ai\/docs\/crash-reports$/mu
 
 const privacy = { topic: 'privacy', email: 'ann@example.com', message: '' }
 

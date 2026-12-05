@@ -162,7 +162,7 @@ async function toLinear(
     website: 'Docs report',
   }[team]
   const issue = {
-    title: titleOf(input.message, `${kind} from arakun.dev`),
+    title: titleOf(input.message, `${kind} from arakun.ai`),
     description: `${scrub(input.message)}\n\n${detailsOf(input)}${SOURCE} The full message is in the customer request.`,
   }
   const need = `${scrubKeys(input.message)}\n\n${detailsOf(input)}${SOURCE}`
@@ -255,7 +255,7 @@ async function toInbox(input: ContactInput, to: string) {
   }
   // Plain text: it goes to our own inboxes, and the visitor's words stay as they wrote them.
   await mailer.send({
-    from: { email: CONTACT_FROM, name: 'arakun.dev contact form' },
+    from: { email: CONTACT_FROM, name: 'arakun.ai contact form' },
     to,
     replyTo: input.name ? { email: input.email, name: input.name } : input.email,
     ...mailOf(input),

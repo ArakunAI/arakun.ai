@@ -1,5 +1,5 @@
 /**
- * arakun-live: the realtime poll behind arakun.dev/vote (live/README.md).
+ * arakun-live: the realtime poll behind arakun.ai/vote (live/README.md).
  * A separate Worker from the site, so the site's deploy and domains never change for it.
  * https://developers.cloudflare.com/workers/wrangler/configuration/
  */
@@ -9,7 +9,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-13",
   // The default deploy is the preview: arakun-live.<account>.workers.dev, no route on
-  // arakun.dev. The production env below adds the route.
+  // arakun.ai. The production env below adds the route.
   "workers_dev": true,
   "observability": {
     "enabled": true,
@@ -32,7 +32,7 @@
   "env": {
     // `wrangler deploy -c live/wrangler.jsonc --env production`. Same Worker, plus the
     // route. A route runs in front of the site's custom domain, so only /live/* reaches
-    // this Worker and the rest of arakun.dev stays with arakun-website. Once the route
+    // this Worker and the rest of arakun.ai stays with arakun-website. Once the route
     // is on, deploy with --env production only, so a preview deploy never drops it.
     "production": {
       "name": "arakun-live",
@@ -40,6 +40,8 @@
       // Vars aren't inherited by an env, so production sets its own.
       "vars": { "DEMO_OPEN": "false" },
       "routes": [
+        // arakun.ai/vote/admin reaches the poll at /live on its own origin (src/live.ts).
+        { "pattern": "arakun.ai/live/*", "zone_name": "arakun.ai" },
         { "pattern": "arakun.dev/live/*", "zone_name": "arakun.dev" },
         // The Demo Day talk (src/demo.ts): audience page, deck, OBS overlay and API.
         // A route, not a custom domain: the cloud Worker (ArakunHQ/arakun, cloud/) has

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when reviewing a diff, a branch or someone's pull request on arakun.dev, or checking your own work before opening a draft.
+description: Use when reviewing a diff, a branch or someone's pull request on arakun.ai, or checking your own work before opening a draft.
 ---
 
 # review: read it as the reviewer will

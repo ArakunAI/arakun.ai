@@ -6,7 +6,7 @@ name: Preview
 #
 # CI builds the pull request without any secret and keeps the build. This
 # workflow uploads that build to a Worker of its own, with no route, so a
-# preview can't take over arakun.dev. It uses the `production` environment
+# preview can't take over arakun.ai. It uses the `production` environment
 # for the Cloudflare token; these events always run from main, which that
 # environment allows.
 #
@@ -168,7 +168,7 @@ jobs:
       pull-requests: write
     # The production token. The environment is limited to main, which is
     # where this runs, so a workflow on a pull request's branch can't read it.
-    # No url: it would replace arakun.dev as the environment's link on GitHub.
+    # No url: it would replace arakun.ai as the environment's link on GitHub.
     environment:
       name: production
     # One deploy per pull request. A new push replaces a deploy that is running.
@@ -225,7 +225,7 @@ jobs:
           github-token: ${{ github.token }}
 
       # The build's own wrangler.json comes from the pull request and could
-      # name arakun.dev as a route, so it is never used. This config takes
+      # name arakun.ai as a route, so it is never used. This config takes
       # only the compatibility settings from it, after checking their shape.
       # It lives in a folder of its own: Wrangler reads `.env` files next to
       # its config, and one from the build could point Wrangler, and the

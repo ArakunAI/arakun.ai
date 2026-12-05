@@ -1,6 +1,6 @@
 # Security policy
 
-This repository is the website at arakun.dev, a Cloudflare Worker. It serves the
+This repository is the website at arakun.ai, a Cloudflare Worker. It serves the
 download links and install commands for the Arakun app, and shows release notes it
 reads from GitHub. We take reports about any of these seriously.
 
@@ -12,7 +12,7 @@ Report it privately through GitHub Security Advisories:
 <https://github.com/arakunhq/arakun/security/advisories/new>
 (the app repository's **Security** tab, then **Report a vulnerability**). The same
 maintainers look after the site, so use that form for the site too, and say that the
-report is about arakun.dev.
+report is about arakun.ai.
 
 Include what you can of:
 
@@ -27,7 +27,7 @@ fix before disclosing details publicly.
 
 ## Supported versions
 
-Only the site that is live at arakun.dev, built from `main`, is supported.
+Only the site that is live at arakun.ai, built from `main`, is supported.
 
 ## Scope
 

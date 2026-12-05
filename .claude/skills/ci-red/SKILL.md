@@ -1,6 +1,6 @@
 ---
 name: ci-red
-description: Use when a check on a site pull request has failed, the deploy to arakun.dev failed, or the user asks why CI is red.
+description: Use when a check on a site pull request has failed, the deploy to arakun.ai failed, or the user asks why CI is red.
 ---
 
 # ci-red: a failed check
@@ -28,7 +28,7 @@ global `recover-ci` skill does the same job; here, use this one.
    | `qlty check`                          | a linter, a secret, a vulnerable package                                                                                                    | `qlty check` locally                                                                                            |
    | `zizmor`                              | a workflow                                                                                                                                  | pin by SHA, narrow `permissions:`                                                                               |
    | a runner, network or registry timeout | not the change                                                                                                                              | one rerun: `gh run rerun <run id> --failed`                                                                     |
-   | `Deploy to arakun.dev` on `main`      | a Cloudflare token, route or binding                                                                                                        | tell the user with the run link; a person with the account fixes it                                             |
+   | `Deploy to arakun.ai` on `main`       | a Cloudflare token, route or binding                                                                                                        | tell the user with the run link; a person with the account fixes it                                             |
 
 4. **Reproduce locally** before pushing a fix: `sh .claude/skills/lfg/checks.sh --run`.
    CI uses Node 24 and the pnpm in `packageManager`; a different local version can hide

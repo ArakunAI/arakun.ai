@@ -30,7 +30,7 @@ The README's "Writing a blog post" is the reference; read it first. A post is
    comparison has a source you can link or a measurement you ran (a benchmark post says how it was run). The voice rules: plain, concrete, no
    hype (`anti-slop`).
 7. **Check:** `pnpm build` (fails on an unknown author, category or component), Vale on
-   `content`, lychee for links (`lychee --base-url https://arakun.dev content`), and the
+   `content`, lychee for links (`lychee --base-url https://arakun.ai content`), and the
    post in both themes at 390px and wide, with its card at `/og/blog/<slug>.png`.
 
 Publishing is removing `draft` (or setting `published` to the day it goes out) in a

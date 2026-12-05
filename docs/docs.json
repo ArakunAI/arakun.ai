@@ -11,7 +11,7 @@
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
-    "href": "https://arakun.dev"
+    "href": "https://arakun.ai"
   },
   "favicon": "/favicon.svg",
   "appearance": {
@@ -34,8 +34,8 @@
   },
   "variables": {
     "version": "0.40.0",
-    "installUrl": "https://arakun.dev/install",
-    "installServerUrl": "https://arakun.dev/install-server",
+    "installUrl": "https://arakun.ai/install",
+    "installServerUrl": "https://arakun.ai/install-server",
     "privacyEmail": "privacy@arakun.dev"
   },
   "navigation": {
@@ -98,17 +98,17 @@
     "links": [
       {
         "label": "Features",
-        "href": "https://arakun.dev/features"
+        "href": "https://arakun.ai/features"
       },
       {
         "label": "Changelog",
-        "href": "https://arakun.dev/changelog"
+        "href": "https://arakun.ai/changelog"
       }
     ],
     "primary": {
       "type": "button",
       "label": "Download",
-      "href": "https://arakun.dev/download"
+      "href": "https://arakun.ai/download"
     }
   },
   "footer": {
@@ -121,15 +121,15 @@
         "items": [
           {
             "label": "Website",
-            "href": "https://arakun.dev"
+            "href": "https://arakun.ai"
           },
           {
             "label": "Download",
-            "href": "https://arakun.dev/download"
+            "href": "https://arakun.ai/download"
           },
           {
             "label": "Privacy",
-            "href": "https://arakun.dev/privacy"
+            "href": "https://arakun.ai/privacy"
           }
         ]
       },

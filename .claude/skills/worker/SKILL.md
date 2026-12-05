@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Use when changing what runs on the server for arakun.dev - server functions, the contact form, the waitlist, beta invites, support chat, docs search, redirects, bindings, secrets, rate limits or analytics.
+description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, support chat, docs search, redirects, bindings, secrets, rate limits or analytics.
 ---
 
 # worker: the server side of the site
@@ -32,8 +32,8 @@ to PostHog). Collecting an email already has a pattern: `joinWaitlist` in
   and the events of forms a visitor submits (`captureServerEvent`). A new kind of data
   collected or sent goes in the privacy policy: `src/routes/privacy.tsx`, its Markdown
   copy in `src/markdown.ts`, and `pages.privacy.updated` in `src/site.ts`.
-- **Custom domains:** keep every entry in `routes` (arakun.dev, www.arakun.dev,
-  docs.arakun.dev); a deploy without one detaches it.
+- **Custom domains:** keep every entry in `routes` (arakun.ai, www.arakun.ai,
+  arakun.dev, www.arakun.dev, docs.arakun.dev); a deploy without one detaches it.
 
 ## Steps
 

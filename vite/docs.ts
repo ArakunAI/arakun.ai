@@ -218,7 +218,7 @@ const docsMarkdown: MarkdownRenderers = {
   video: (a) => `[Video: ${a.title ?? a.src}](${a.src})`,
 }
 
-/** A page as Markdown: its title and description, then its body, with links on arakun.dev. */
+/** A page as Markdown: its title and description, then its body, with links on arakun.ai. */
 function pageMarkdown(
   prepared: string,
   meta: { description: string; title: string },
