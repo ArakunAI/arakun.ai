@@ -2,6 +2,7 @@ import type Hls from 'hls.js'
 import type { CSSProperties, KeyboardEvent, PointerEvent, RefObject } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatTime, streamPoster } from '#/hls'
+import { m } from '#/paraglide/messages'
 import { RaccoonSvg } from './raccoon-art'
 
 const HLS_TYPE = 'application/vnd.apple.mpegurl'
@@ -241,9 +242,9 @@ function ownsKey(target: HTMLElement, key: string) {
 }
 
 const NOTES = {
-  idle: 'Press to play, with sound',
-  loading: 'Loading the video…',
-  failed: 'The video did not load. Press to try again.',
+  idle: m.video_idle,
+  loading: m.video_loading,
+  failed: m.video_failed,
 }
 
 function StartButton({
@@ -258,7 +259,7 @@ function StartButton({
   return (
     <button
       aria-busy={state === 'loading'}
-      aria-label={`Play the video: ${title}`}
+      aria-label={m.video_play_title({ title })}
       className="hls-player-start"
       onClick={onStart}
       type="button"
@@ -268,7 +269,7 @@ function StartButton({
       </span>
       <span className="hls-player-meta">
         <span className="hls-player-title">{title}</span>
-        <span className="hls-player-note">{NOTES[state]}</span>
+        <span className="hls-player-note">{NOTES[state]()}</span>
       </span>
     </button>
   )
@@ -315,7 +316,7 @@ function Scrubber({
         </span>
       ) : null}
       <input
-        aria-label="Seek"
+        aria-label={m.video_seek()}
         aria-valuetext={`${formatTime(current)} of ${formatTime(duration)}`}
         className="hls-scrub-range"
         max={duration}
@@ -344,11 +345,14 @@ function Controls({
   run: (action: (video: HTMLVideoElement, frame: HTMLElement) => void) => void
   toggleRef: RefObject<HTMLButtonElement | null>
 }) {
-  let toggle: { icon: keyof typeof ICONS; label: string } = { icon: 'pause', label: 'Pause' }
+  let toggle: { icon: keyof typeof ICONS; label: string } = {
+    icon: 'pause',
+    label: m.video_pause(),
+  }
   if (media.ended) {
-    toggle = { icon: 'replay', label: 'Play again' }
+    toggle = { icon: 'replay', label: m.video_replay() }
   } else if (media.paused) {
-    toggle = { icon: 'play', label: 'Play' }
+    toggle = { icon: 'play', label: m.video_play() }
   }
   const level = media.muted ? 0 : media.volume
 
@@ -371,7 +375,7 @@ function Controls({
         </button>
         <div className="hls-volume">
           <button
-            aria-label={media.muted ? 'Unmute' : 'Mute'}
+            aria-label={media.muted ? m.video_unmute() : m.video_mute()}
             className="hls-button"
             onClick={() => run(toggleMute)}
             type="button"
@@ -379,7 +383,7 @@ function Controls({
             <Icon name={media.muted ? 'muted' : 'volume'} />
           </button>
           <input
-            aria-label="Volume"
+            aria-label={m.video_volume()}
             aria-valuetext={`${Math.round(level * 100)}%`}
             className="hls-volume-range"
             max={1}
@@ -400,7 +404,7 @@ function Controls({
         </span>
         <span className="hls-bar-gap" />
         <button
-          aria-label={`Playback speed: ${media.rate} times`}
+          aria-label={m.video_speed({ rate: media.rate })}
           className="hls-button hls-speed"
           onClick={() => run(cycleSpeed)}
           type="button"
@@ -409,7 +413,7 @@ function Controls({
         </button>
         {media.captions === 'none' ? null : (
           <button
-            aria-label="Captions"
+            aria-label={m.video_captions()}
             aria-pressed={media.captions === 'on'}
             className="hls-button"
             onClick={() => run(toggleCaptions)}
@@ -420,7 +424,7 @@ function Controls({
         )}
         {pipSupported ? (
           <button
-            aria-label="Picture in picture"
+            aria-label={m.video_pip()}
             className="hls-button hls-pip"
             onClick={() => run(togglePip)}
             type="button"
@@ -429,7 +433,7 @@ function Controls({
           </button>
         ) : null}
         <button
-          aria-label={full ? 'Exit full screen' : 'Full screen'}
+          aria-label={full ? m.video_full_exit() : m.video_full()}
           className="hls-button"
           onClick={() => run((video, frame) => toggleFullscreen(frame, video))}
           type="button"
@@ -498,10 +502,10 @@ export function HlsPlayer({
   const sync = useCallback(() => {
     const element = video.current
     if (element) {
-      setMedia((m) => ({ ...m, ...read(element) }))
+      setMedia((current) => ({ ...current, ...read(element) }))
     }
   }, [])
-  const setWaiting = (waiting: boolean) => setMedia((m) => ({ ...m, waiting }))
+  const setWaiting = (waiting: boolean) => setMedia((current) => ({ ...current, waiting }))
 
   // Captions arrive with the manifest, after the video starts.
   useEffect(() => {
