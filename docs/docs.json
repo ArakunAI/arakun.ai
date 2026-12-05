@@ -36,7 +36,7 @@
     "version": "0.40.0",
     "installUrl": "https://arakun.ai/install",
     "installServerUrl": "https://arakun.ai/install-server",
-    "privacyEmail": "privacy@arakun.dev"
+    "privacyEmail": "privacy@arakun.ai"
   },
   "navigation": {
     "groups": [
