@@ -12,7 +12,8 @@ import {
   postsInCategory,
 } from '#/blog'
 import { authors } from '#/blog-data'
-import { routeLabel, topics } from '#/contact'
+import { topics } from '#/contact'
+import { localRouteLabel, topicLabel } from '#/contact-text'
 import { docsGroups, docsPages, groupOf } from '#/docs'
 import { docPath } from '#/docs-data'
 import { localPages } from '#/page-text'
@@ -120,8 +121,12 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
   },
   contact: {
     kind: 'list',
-    label: 'Where your message goes',
-    rows: topics.map((topic, i) => ({ text: topic.label, note: routeLabel(topic), on: i === 0 })),
+    label: m.contact_card_label(),
+    rows: topics.map((topic, i) => ({
+      text: topicLabel(topic.id),
+      note: localRouteLabel(topic),
+      on: i === 0,
+    })),
   },
   pro: {
     kind: 'list',
