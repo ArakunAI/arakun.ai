@@ -1,0 +1,91 @@
+docs/index.mdx
+  s_785c620f34ef32::t_751e27e7f814ee 71
+tools/pr-assets.sh
+  s_785c620f34ef32::t_751e27e7f814ee 2,16
+src/components/app-icons.tsx
+  s_785c620f34ef32::t_751e27e7f814ee 3
+CODE_OF_CONDUCT.md
+  s_785c620f34ef32::t_1cb65ed0b94524 64
+.github/workflows/reviewers.yml
+  s_785c620f34ef32::t_751e27e7f814ee 5,71,73
+src/download-links.test.ts
+  s_785c620f34ef32::t_751e27e7f814ee 43
+live/demo/vote.html
+  s_785c620f34ef32::t_751e27e7f814ee 632,673
+content/blog/what-arakun-sends-home.mdx
+  s_785c620f34ef32::t_751e27e7f814ee 129
+biome.jsonc
+  s_785c620f34ef32::t_751e27e7f814ee 8
+.github/pull_request_template.md
+  s_785c620f34ef32::t_751e27e7f814ee 37-38,42
+docs/docs.json
+  s_785c620f34ef32::t_751e27e7f814ee 116,141,145,149
+SECURITY.md
+  s_785c620f34ef32::t_751e27e7f814ee 12,37
+AGENTS.md
+  s_785c620f34ef32::t_751e27e7f814ee 7,144
+.github/workflows/human-approval.yml
+  s_785c620f34ef32::t_751e27e7f814ee 27,45,47
+.github/workflows/cla.yml
+  s_785c620f34ef32::t_751e27e7f814ee 5
+.github/workflows/preview.yml
+  s_785c620f34ef32::t_751e27e7f814ee 35
+.github/scripts/cla.mjs
+  s_785c620f34ef32::t_751e27e7f814ee 26
+CONTRIBUTING.md
+  s_785c620f34ef32::t_751e27e7f814ee 6-7,12,23,148,152
+README.md
+  s_785c620f34ef32::t_751e27e7f814ee 24,188,197
+cubic.yaml
+  s_785c620f34ef32::t_751e27e7f814ee 12,131,158
+.claude/skills/docs-page/SKILL.md
+  s_785c620f34ef32::t_751e27e7f814ee 14,16
+src/vote.css
+  s_785c620f34ef32::t_751e27e7f814ee 8
+src/installer.ts
+  s_785c620f34ef32::t_751e27e7f814ee 11,93
+.claude/skills/explore/SKILL.md
+  s_785c620f34ef32::t_751e27e7f814ee 18
+src/release-entry.ts
+  s_785c620f34ef32::t_751e27e7f814ee 6
+docs/install.mdx
+  s_785c620f34ef32::t_751e27e7f814ee 42,75
+.github/ISSUE_TEMPLATE/config.yml
+  s_785c620f34ef32::t_751e27e7f814ee 4-5,7
+.claude/skills/site-release/SKILL.md
+  s_785c620f34ef32::t_751e27e7f814ee 8,15,18
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_785c620f34ef32::t_751e27e7f814ee 8
+src/components/vote/icons.tsx
+  s_785c620f34ef32::t_751e27e7f814ee 1
+.github/ISSUE_TEMPLATE/feature_request.yml
+  s_785c620f34ef32::t_751e27e7f814ee 8
+.claude/skills/docs-sync/SKILL.md
+  s_785c620f34ef32::t_751e27e7f814ee 8,17,19
+docs/open-pages-and-files.mdx
+  s_785c620f34ef32::t_751e27e7f814ee 55
+src/site.ts
+  s_785c620f34ef32::t_751e27e7f814ee 1-2
+src/page-url.test.ts
+  s_785c620f34ef32::t_751e27e7f814ee 17
+live/wrangler.jsonc
+  s_785c620f34ef32::t_751e27e7f814ee 47
+.claude/skills/pr-feedback/SKILL.md
+  s_785c620f34ef32::t_751e27e7f814ee 23,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7a46952b97527b0f897b9673a65c81e9de4d9ba6",
+  "prompts": {},
+  "sessions": {
+    "s_785c620f34ef32": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "752a0ccb-a81f-4c7c-84d1-cbb0bcedb7ea",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
