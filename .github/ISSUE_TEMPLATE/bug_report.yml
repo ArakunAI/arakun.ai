@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. This form is for the website. For a bug in the Arakun app, use [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun/issues/new/choose). For security issues, use a private advisory instead (see SECURITY.md).
+        Thanks for the report. This form is for the website. For a bug in the Arakun app, use [ArakunAI/arakun](https://github.com/ArakunAI/arakun/issues/new/choose). For security issues, use a private advisory instead (see SECURITY.md).
   - type: input
     id: page
     attributes:

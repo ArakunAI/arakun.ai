@@ -3,13 +3,13 @@
 Thanks for helping out. Issues, ideas and pull requests are all welcome.
 
 This repository is the website at [arakun.ai](https://arakun.ai). The app itself
-lives in [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun), and has its own
-[contributing guide](https://github.com/ArakunHQ/arakun/blob/main/CONTRIBUTING.md).
+lives in [ArakunAI/arakun](https://github.com/ArakunAI/arakun), and has its own
+[contributing guide](https://github.com/ArakunAI/arakun/blob/main/CONTRIBUTING.md).
 
 ## Ways to help
 
 - **Report a problem with the site** with the
-  [bug report form](https://github.com/ArakunHQ/arakun.dev/issues/new/choose): a broken
+  [bug report form](https://github.com/ArakunAI/arakun.dev/issues/new/choose): a broken
   link, a page that looks wrong, text that is out of date. The page's address, your
   browser and a screenshot help most.
 - **Suggest a change** with the feature request form. Say what a visitor can't find or
@@ -20,7 +20,7 @@ lives in [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun), and has its own
   we can agree on the approach before you spend time on it.
 
 **A bug in the app**, not the site? Report it in
-[ArakunHQ/arakun](https://github.com/ArakunHQ/arakun/issues/new/choose).
+[ArakunAI/arakun](https://github.com/ArakunAI/arakun/issues/new/choose).
 
 **Security problems:** do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
@@ -145,11 +145,11 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   why it is needed. Its license must allow use in AGPL-3.0 code that is also offered
   under other terms: no GPL, LGPL or AGPL packages.
 - **Docs pages.** If the app's behavior changed, check the README of
-  [ArakunHQ/arakun](https://github.com/ArakunHQ/arakun) and keep the pages in
+  [ArakunAI/arakun](https://github.com/ArakunAI/arakun) and keep the pages in
   `docs/` in step with it. The README says how to write one.
 - **Add a screenshot** to the pull request for any visible change, before and after,
   in both themes. Drag it into the description. With write access to
-  [ArakunHQ/pr-assets](https://github.com/ArakunHQ/pr-assets), `tools/pr-assets.sh
+  [ArakunAI/pr-assets](https://github.com/ArakunAI/pr-assets), `tools/pr-assets.sh
   <file>...` uploads it there instead and prints the Markdown to paste; agents do
   this, since GitHub has no API to upload images. That repository is public: no
   real accounts, tokens, email addresses or home-directory paths in the picture.

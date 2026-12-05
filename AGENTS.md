@@ -4,7 +4,7 @@ These rules come from [CONTRIBUTING.md](CONTRIBUTING.md). If the two disagree,
 CONTRIBUTING.md is right; update this file to match.
 
 This repository is the website at arakun.ai: TanStack Start on Cloudflare Workers,
-managed with pnpm. The app is a separate repository, ArakunHQ/arakun. The README says
+managed with pnpm. The app is a separate repository, ArakunAI/arakun. The README says
 where each part of the site lives.
 
 ## Setting up
@@ -141,7 +141,7 @@ hooks.
   never hand-written values. Check both themes: dark is the default, light is
   `data-theme="light"` on `<html>`.
 - Docs pages are Mintlify-format MDX in `docs/`, rendered by this site at `/docs`, and
-  follow the README of ArakunHQ/arakun. Keep them in step when the app changes. Write
+  follow the README of ArakunAI/arakun. Keep them in step when the app changes. Write
   `{{version}}` and the like for facts from `variables` in `docs/docs.json`; they must
   match `src/site.ts`. "Writing docs" in the README lists the components; the build
   fails on any other. Run `npx mint validate` and `npx mint broken-links` in `docs/`.

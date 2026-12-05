@@ -20,7 +20,7 @@ lately. Both get the same treatment.
 
    ```sh
    gh api graphql -F n=<number> -f query='
-     query($n: Int!) { repository(owner: "ArakunHQ", name: "arakun.ai") {
+     query($n: Int!) { repository(owner: "ArakunAI", name: "arakun.dev") {
        pullRequest(number: $n) { reviewThreads(first: 100) { nodes {
          id isResolved path line
          comments(first: 20) { nodes { author { login } body url } } } } } } }' \
@@ -37,7 +37,7 @@ lately. Both get the same treatment.
 5. **Reply** on the ones you declined; leave every bot thread open for the bot:
 
    ```sh
-   gh api repos/ArakunHQ/arakun.dev/pulls/<number>/comments/<comment id>/replies -f body='<reason>'
+   gh api repos/ArakunAI/arakun.dev/pulls/<number>/comments/<comment id>/replies -f body='<reason>'
    ```
 
    A person's thread you fixed: say which commit fixed it; let them resolve it.

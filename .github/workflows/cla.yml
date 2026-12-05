@@ -2,7 +2,7 @@ name: CLA
 
 # Checks that everyone in a pull request has signed CLA.md, and records a
 # signature when someone posts the sentence from CONTRIBUTING.md. The work is
-# in .github/scripts/cla.mjs, copied from ArakunHQ/arakun; fix it there too. It
+# in .github/scripts/cla.mjs, copied from ArakunAI/arakun; fix it there too. It
 # sets the "cla-assistant" status, which the main ruleset should require.
 #
 # The signatures are on the cla-signatures branch of this repository, so a

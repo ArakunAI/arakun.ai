@@ -56,17 +56,24 @@ function Privacy() {
 
           <Section title="Without your consent">
             <p>
-              Until you accept the cookie banner, the site sets no cookie and loads no analytics. It
-              keeps two things in your browser's local storage, and they never leave it:
+              Until you accept the cookie banner, the site loads no analytics. It keeps two things
+              in your browser's local storage, and they never leave it:
             </p>
             <ul>
               <li>your answer to the banner, so it does not ask again</li>
               <li>your light or dark theme</li>
             </ul>
             <p>
+              If you pick a language at the bottom of a page, a cookie (<code>lang</code>) remembers
+              it for a year, so the site opens in that language next time. It holds only the
+              language.
+            </p>
+            <p>
               Cloudflare runs the site. It sees each request, including your IP address, to deliver
-              the page and keep the site safe from abuse. Videos on the blog and in the docs come
-              from Cloudflare Stream, so Cloudflare sees those requests too.
+              the page and keep the site safe from abuse. It also tells the site which country a
+              request comes from, so a first visit opens in that country's language. The site does
+              not keep it. Videos on the blog and in the docs come from Cloudflare Stream, so
+              Cloudflare sees those requests too.
             </p>
           </Section>
 

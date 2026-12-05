@@ -9,9 +9,9 @@ import { getPostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/s
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { createRouter as createTanStackRouter, ErrorComponent } from '@tanstack/react-router'
 import { setupAnalytics } from './analytics'
-import { currentLanguage } from './i18n'
+import { currentLanguage, rememberedLanguage } from './i18n'
 import { routeTree } from './routeTree.gen'
-import { localizePath, parsePath } from './site-language'
+import { localizePath, parsePath, sourceLanguage } from './site-language'
 import { setSupportConfig } from './support-chat'
 import { getSupportConfig } from './support-config'
 import { pageTransition } from './view-transition'
@@ -35,8 +35,12 @@ export function getRouter() {
         return url
       },
       // A link from a Dutch page stays in Dutch, unless the page it opens is English only.
+      // From an English-only page, such as the changelog, links follow the language the
+      // visitor picked in the switcher.
       output: ({ url }) => {
-        url.pathname = localizePath(url.pathname, currentLanguage())
+        const here = currentLanguage()
+        const language = here === sourceLanguage ? (rememberedLanguage() ?? here) : here
+        url.pathname = localizePath(url.pathname, language)
         return url
       },
     },

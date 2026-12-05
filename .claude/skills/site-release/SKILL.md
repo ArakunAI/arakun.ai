@@ -5,17 +5,17 @@ description: Use when a new Arakun version is released and the site needs its fa
 
 # site-release: a new app version on the site
 
-The site follows GitHub by itself: within ten minutes of a release on ArakunHQ/arakun,
+The site follows GitHub by itself: within ten minutes of a release on ArakunAI/arakun,
 the version on the home page and in the footer, every download button and the
 changelog update, with no deploy (README "On a new release" and "The changelog syncs
 from GitHub"). What needs a pull request:
 
 ## Steps
 
-1. **Check the release exists** (`gh release list --repo ArakunHQ/arakun -L 3`); if it
+1. **Check the release exists** (`gh release list --repo ArakunAI/arakun -L 3`); if it
    isn't published yet, say so and stop. Then check it has a file for each platform (`*-linux-x86_64.tar.gz`,
    `*-linux-arm64.tar.gz`, `*-windows-x86_64.zip`, `*-macos-arm64.dmg` or `.tar.gz`):
-   `gh release view v<version> --repo ArakunHQ/arakun --json assets --jq '.assets[].name'`.
+   `gh release view v<version> --repo ArakunAI/arakun --json assets --jq '.assets[].name'`.
    A release still uploading waits; names that changed need `ARCHIVES` in
    `src/releases.ts` updated.
 2. **The fallback and the docs version, together:** `version` (and `released`, kept for

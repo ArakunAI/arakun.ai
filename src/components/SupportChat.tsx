@@ -12,8 +12,16 @@ import {
 import { RaccoonSpot } from '#/components/raccoon-art'
 import { isLocalHost } from '#/download-links'
 import { site } from '#/site'
-import type { ChatMessage, MessagePage, Saved, SupportApi, TicketStatus } from '#/support-chat'
+import type {
+  ChatMessage,
+  Contact,
+  MessagePage,
+  Saved,
+  SupportApi,
+  TicketStatus,
+} from '#/support-chat'
 import {
+  contactFor,
   linkParts,
   loadSaved,
   localSupportApi,
@@ -103,11 +111,6 @@ function Chat({ api }: { api: SupportApi }) {
 
 type Conversation = ReturnType<typeof useConversation>
 
-interface Contact {
-  email: string | null
-  name: string | null
-}
-
 /** The conversation: what this browser kept, the messages, and sending a new one. */
 function useConversation(api: SupportApi, open: boolean) {
   const [saved, setSaved] = useState<Saved | null>(null)
@@ -138,10 +141,7 @@ function useConversation(api: SupportApi, open: boolean) {
       name: null,
       email: null,
     }
-    const contact: Contact = {
-      name: current.name ?? typed?.name ?? null,
-      email: current.email ?? typed?.email ?? null,
-    }
+    const contact = contactFor(saved, typed)
     // The message shows at once, faded, until PostHog has it.
     const pending: ChatMessage = {
       id: `pending-${crypto.randomUUID()}`,

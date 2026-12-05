@@ -178,6 +178,18 @@ export interface Saved {
   ticket: string | null
 }
 
+/** Who a conversation is with, as the first message tells PostHog. */
+export type Contact = Pick<Saved, 'name' | 'email'>
+
+/**
+ * The name and email a message carries. What the visitor typed wins: the form shows only
+ * when the kept details are incomplete, and an email kept from an older conversation may
+ * be one they no longer read.
+ */
+export function contactFor(saved: Saved | null, typed: Contact | null): Contact {
+  return typed ?? { name: saved?.name ?? null, email: saved?.email ?? null }
+}
+
 const KEY = 'support-chat'
 
 export function loadSaved(): Saved | null {

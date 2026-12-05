@@ -3,7 +3,7 @@
  * always had; every other language puts its code in front: /features is /nl/features in
  * Dutch. Only translated pages have those URLs. The docs and the changelog stay English.
  * See agents/adr/0002-translate-the-site-through-poeditor.md and
- * agents/adr/0003-translate-the-blog.md.
+ * agents/adr/0004-translate-the-blog.md.
  */
 
 /** Every language the site has a message file for (messages/<language>.json). */
@@ -18,7 +18,7 @@ export const sourceLanguage: SiteLanguage = 'en'
  * The languages offered in the switcher and the sitemap, and open to search engines. A
  * language goes here by hand, after a person has read all of it, and stays.
  */
-export const liveLanguages: readonly SiteLanguage[] = ['en']
+export const liveLanguages: readonly SiteLanguage[] = ['en', 'nl', 'es']
 
 /** Each language by its own name, as the switcher shows it. */
 export const languageNames: Record<SiteLanguage, string> = {

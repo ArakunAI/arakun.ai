@@ -21,7 +21,7 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 ## Where things are
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
-- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.ai/docs, Mintlify-format pages written from the app's README at github.com/ArakunHQ/arakun. See "Writing docs" below.
+- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.ai/docs, Mintlify-format pages written from the app's README at github.com/ArakunAI/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
@@ -117,14 +117,14 @@ Text in Markdown. `##` headings become the "On this page" list.
 - **New component:** add it to `mdxComponents` in `src/components/blog-mdx.tsx` and give it a plain Markdown form in `asMarkdown` in `vite/blog.ts`. Agents that ask for `/blog/<slug>` as Markdown get that form, and the build fails on a component without one.
 - Reading time, the contents list, the link preview card, the sitemap entry and the author and category pages all come from the file. Nothing else needs a change.
 - Never write an Arakun version URL into a post: use `<Release version="v0.18.1" />`.
-- **Translations:** a post in Dutch or Spanish is `content/blog/nl/<slug>.mdx` or `content/blog/es/<slug>.mdx`, with the English post's slug, served at `/nl/blog/<slug>`. Its frontmatter holds only `title`, `description`, `seoTitle` and `cardTitle`; the dates, authors, categories and cover come from the English post. Keep the same sections and components, and translate the text in their props, but leave `AppMock` and `Terminal` in English, as the app shows them. A post with no translation shows in English on a Dutch page. A change to the English post needs the same change in each translation. See `agents/adr/0003-translate-the-blog.md`.
+- **Translations:** a post in Dutch or Spanish is `content/blog/nl/<slug>.mdx` or `content/blog/es/<slug>.mdx`, with the English post's slug, served at `/nl/blog/<slug>`. Its frontmatter holds only `title`, `description`, `seoTitle` and `cardTitle`; the dates, authors, categories and cover come from the English post. Keep the same sections and components, and translate the text in their props, but leave `AppMock` and `Terminal` in English, as the app shows them. A post with no translation shows in English on a Dutch page. A change to the English post needs the same change in each translation. See `agents/adr/0004-translate-the-blog.md`.
 
 ## Translating the site
 
 The marketing pages and the blog are also served in Dutch, at `/nl/...`, and Spanish, at
 `/es/...`. English keeps its URLs. The rules are in `src/site-language.ts`, and the
 reasons in `agents/adr/0002-translate-the-site-through-poeditor.md` and
-`agents/adr/0003-translate-the-blog.md`. Blog posts are translated as MDX files, not
+`agents/adr/0004-translate-the-blog.md`. Blog posts are translated as MDX files, not
 messages: see "Writing a blog post" above.
 
 - **A string:** add a key to `messages/en.json` and call it in a component:
@@ -187,7 +187,7 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
 
 ## The changelog syncs from GitHub
 
-The Changelog page reads the releases of github.com/ArakunHQ/arakun. Publish a
+The Changelog page reads the releases of github.com/ArakunAI/arakun. Publish a
 release there and it shows on the site within ten minutes. No deploy is needed.
 
 - `src/releases.ts` asks GitHub, at most once every ten minutes, and remembers
@@ -196,7 +196,7 @@ release there and it shows on the site within ten minutes. No deploy is needed.
 - The page shows the notes written on the GitHub release. Drafts are never shown;
   pre-releases get a "Pre-release" label.
 - GitHub's generated notes are a list of pull requests, written for developers. So
-  the version bump pull request in ArakunHQ/arakun adds `release-notes/<version>.md`,
+  the version bump pull request in ArakunAI/arakun adds `release-notes/<version>.md`,
   an entry for people who use the app, and the release workflow puts it at the top of
   the release's notes. `src/release-entry.ts` reads it from there:
 

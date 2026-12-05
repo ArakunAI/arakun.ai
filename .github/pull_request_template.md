@@ -34,12 +34,12 @@
 - [ ] `.github/` changed: `zizmor .github` passes
 - [ ] Visible change: screenshots in both themes are under Changes (`tools/pr-assets.sh` uploads them), and it was checked on a narrow screen
 - [ ] One fix or feature per pull request
-- [ ] The title follows [Conventional Commits](https://github.com/ArakunHQ/arakun.dev/blob/main/CONTRIBUTING.md#pull-requests) (CI checks it; it becomes the commit message on `main`)
-- [ ] I have signed the [CLA](https://github.com/ArakunHQ/arakun.dev/blob/main/CLA.md) (the bot asks on your first pull request; reply with the sentence it gives)
+- [ ] The title follows [Conventional Commits](https://github.com/ArakunAI/arakun.dev/blob/main/CONTRIBUTING.md#pull-requests) (CI checks it; it becomes the commit message on `main`)
+- [ ] I have signed the [CLA](https://github.com/ArakunAI/arakun.dev/blob/main/CLA.md) (the bot asks on your first pull request; reply with the sentence it gives)
 
 ## Docs
 
-<!-- Changed a docs page, the version, a download link or a command shown on the site? Check it against the app's README at github.com/ArakunHQ/arakun, and update README.md here if a command or file moved. Name what you updated, or write "- None." -->
+<!-- Changed a docs page, the version, a download link or a command shown on the site? Check it against the app's README at github.com/ArakunAI/arakun, and update README.md here if a command or file moved. Name what you updated, or write "- None." -->
 
 ## 🤖 Agent context
 

@@ -4,6 +4,7 @@ import {
 } from '@rivi-software/posthog-tanstack-start/start'
 import { createMiddleware, createStart } from '@tanstack/react-start'
 import { DOCS_PATH } from '#/docs-data'
+import { languageRedirect } from '#/language-choice'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
 import { site } from '#/site'
 
@@ -82,9 +83,44 @@ const oldHostRedirect = createMiddleware().server(({ next, request }) => {
   })
 })
 
+/**
+ * An English page that is also translated opens in the visitor's language: the one they
+ * picked in the switcher, or else their country's (src/language-choice.ts).
+ */
+const visitorLanguage = createMiddleware().server(({ next, pathname, request }) => {
+  const url = new URL(request.url)
+  const { headers } = request
+  // Cloudflare puts the visitor's country on the request. Local dev has none.
+  const { cf } = request as { cf?: { country?: string } }
+  const location = languageRedirect({
+    method: request.method,
+    path: pathname,
+    search: url.search,
+    accept: headers.get('accept'),
+    userAgent: headers.get('user-agent'),
+    cookie: headers.get('cookie'),
+    country: cf?.country ?? null,
+    acceptLanguage: headers.get('accept-language'),
+  })
+  if (location === null) {
+    return next()
+  }
+  return new Response(null, {
+    status: 302,
+    // The answer depends on who asks, so no cache may keep it.
+    headers: { location, 'cache-control': 'private, no-store', vary: 'Cookie' },
+  })
+})
+
 // Server functions and server routes turn a thrown error into a response before the
 // Worker sees it, so these report it to PostHog. No cookie is set on the server.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [oldHostRedirect, docsHostRedirect, posthogRequestErrors, markdownForAgents],
+  requestMiddleware: [
+    oldHostRedirect,
+    docsHostRedirect,
+    posthogRequestErrors,
+    visitorLanguage,
+    markdownForAgents,
+  ],
   functionMiddleware: [posthogFunctionErrors],
 }))

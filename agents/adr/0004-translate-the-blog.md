@@ -1,4 +1,4 @@
-# 3. Translate the blog, post by post, as MDX files
+# 4. Translate the blog, post by post, as MDX files
 
 Date: 2026-12-05. Status: accepted. Changes ADR 0002, which kept the blog English.
 
