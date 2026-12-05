@@ -63,6 +63,7 @@ export interface SupportApi {
     distinctId: string
     ticket: string | null
     message: string
+    name: string | null
     email: string | null
   }) => Promise<SentMessage>
 }
@@ -86,14 +87,14 @@ export function supportApi({ host, token }: SupportConfig): SupportApi {
     return (await res.json()) as T
   }
   return {
-    send: ({ session, distinctId, ticket, message, email }) =>
+    send: ({ session, distinctId, ticket, message, name, email }) =>
       call<SentMessage>('/message', {
         method: 'POST',
         body: JSON.stringify({
           widget_session_id: session,
           distinct_id: distinctId,
           message,
-          traits: { name: null, email },
+          traits: { name, email },
           ticket_id: ticket,
           // Where the visitor was when they started, with no query: it can hold tokens.
           ...(ticket
@@ -171,6 +172,7 @@ export interface Saved {
   /** A random id for the ticket's contact. It is not the analytics id. */
   distinctId: string
   email: string | null
+  name: string | null
   /** The widget session: only this browser can read tickets opened with it. */
   session: string
   ticket: string | null
@@ -187,6 +189,7 @@ export function loadSaved(): Saved | null {
         distinctId: value.distinctId,
         ticket: typeof value.ticket === 'string' ? value.ticket : null,
         email: typeof value.email === 'string' ? value.email : null,
+        name: typeof value.name === 'string' ? value.name : null,
       }
     }
   } catch {
