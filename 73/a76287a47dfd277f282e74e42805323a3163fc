@@ -1,0 +1,43 @@
+src/language-choice.ts
+  s_1c57981e0073ef::t_ce27d855eca3d8 71-72,79
+  s_1c57981e0073ef::t_444574506b94f9 1-7,15-70,73-78,80-87,92-116
+  s_1c57981e0073ef::t_67ac7f0b9a5caa 8-14,88-91
+src/router.tsx
+  s_1c57981e0073ef::t_8851baa3c325c6 12,14,38-39,41-43
+src/language-choice.test.ts
+  s_1c57981e0073ef::t_22759a8fa53300 1-83
+src/markdown.ts
+  s_1c57981e0073ef::t_1158c20611f290 254
+src/site-language.ts
+  s_1c57981e0073ef::t_475d875d213034 20
+src/start.ts
+  s_1c57981e0073ef::t_a41f68b698b4d5 86-114,118-124
+  s_1c57981e0073ef::t_8851baa3c325c6 7
+src/components/chrome.tsx
+  s_1c57981e0073ef::t_8851baa3c325c6 6,378-379,396
+src/routes/privacy.tsx
+  s_1c57981e0073ef::t_1158c20611f290 59-60,66-70,73-76
+agents/adr/0003-pick-the-language-by-country.md
+  s_1c57981e0073ef::t_257d58fede9eb8 1-36
+agents/adr/0002-translate-the-site-through-poeditor.md
+  s_1c57981e0073ef::t_257d58fede9eb8 3
+src/i18n.ts
+  s_1c57981e0073ef::t_8851baa3c325c6 4,37-53
+  s_1c57981e0073ef::t_cd47994cef5889 54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73a76287a47dfd277f282e74e42805323a3163fc",
+  "prompts": {},
+  "sessions": {
+    "s_1c57981e0073ef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f9bc9968-8dc5-4769-9100-36b21bc176ed",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@rivi.software>"
+    }
+  }
+}
