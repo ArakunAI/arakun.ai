@@ -1,6 +1,6 @@
 # 2. Translate the site through POEditor, with Paraglide
 
-Date: 2026-12-04. Status: accepted.
+Date: 2026-12-04. Status: accepted. The "No detection" point is replaced by [ADR 3](0003-pick-the-language-by-country.md).
 
 ## Context
 
