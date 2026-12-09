@@ -1,0 +1,25 @@
+README.md
+  s_b5d3abdaa5db58::t_cff95db2e26ffa 46,49-50
+src/support-config.ts
+  s_b5d3abdaa5db58::t_17ae87cb6a5d78 11-12
+worker-configuration.d.ts
+  s_b5d3abdaa5db58::t_1882ccfc7f52d9 2,13,25
+wrangler.jsonc
+  s_b5d3abdaa5db58::t_75212a7f5be17c 61-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29870474a5c393807d18839627948caa6a280b7c",
+  "prompts": {},
+  "sessions": {
+    "s_b5d3abdaa5db58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71cfce8a-0a44-4b68-ba92-8b962dd1a620",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
