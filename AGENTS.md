@@ -9,7 +9,7 @@ where each part of the site lives.
 
 ## Setting up
 
-Node 24.15 or newer (Ultracite needs it) and pnpm (the version in `packageManager` in
+Node 24.22 or newer (the `cf` CLI needs it) and pnpm (the version in `packageManager` in
 `package.json`):
 
 ```sh
