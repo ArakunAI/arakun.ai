@@ -48,7 +48,7 @@ export const authors = {
     avatar: '/blog/authors/rik-visser.jpg',
     links: [
       { label: 'rikvisser.dev', url: 'https://rikvisser.dev' },
-      { label: 'X', url: 'https://x.com/rikvisser' },
+      { label: 'X', url: 'https://x.com/Rik_ArakunAI' },
       { label: 'GitHub', url: 'https://github.com/rikvisser-dev' },
     ],
   },
