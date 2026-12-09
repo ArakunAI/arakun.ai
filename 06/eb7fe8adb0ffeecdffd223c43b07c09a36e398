@@ -1,0 +1,21 @@
+AGENTS.md
+  s_3a9b0e1cecbec1::t_50f8bd15bc5a5f 12
+CONTRIBUTING.md
+  s_3a9b0e1cecbec1::t_9361fb26830066 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "06eb7fe8adb0ffeecdffd223c43b07c09a36e398",
+  "prompts": {},
+  "sessions": {
+    "s_3a9b0e1cecbec1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adf309a4-0331-4293-8ba8-328dde2c2948",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
