@@ -1,0 +1,19 @@
+tsconfig.json
+  s_3a9b0e1cecbec1::t_e70cadbdf27f2a 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9666bee35462c49c8d217f2842949806a741b75a",
+  "prompts": {},
+  "sessions": {
+    "s_3a9b0e1cecbec1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adf309a4-0331-4293-8ba8-328dde2c2948",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
