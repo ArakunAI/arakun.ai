@@ -1,0 +1,25 @@
+messages/es.json
+  s_177066cbbbcca7::t_88027b7fa9a7e1 113,115,147,169
+docs/more-tabs.mdx
+  s_177066cbbbcca7::t_88027b7fa9a7e1 3
+messages/nl.json
+  s_177066cbbbcca7::t_88027b7fa9a7e1 113,115,147,169
+messages/en.json
+  s_177066cbbbcca7::t_88027b7fa9a7e1 113,115,147,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ef7e110f3d55d7934bd41a43593be94d90c875ff",
+  "prompts": {},
+  "sessions": {
+    "s_177066cbbbcca7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b1d8789-0f4e-45e9-a823-2c2e5391545f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
