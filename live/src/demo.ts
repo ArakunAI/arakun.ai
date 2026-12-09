@@ -24,7 +24,7 @@ import voteHtml from '../demo/vote.html'
 
 export interface DemoEnv {
   DEMO: DurableObjectNamespace<DemoDay>
-  /** "true" while a talk is on (live/wrangler.jsonc). */
+  /** "true" while a talk is on (live/cloudflare.config.ts). */
   DEMO_OPEN?: string
   DEMO_TOKEN?: string
 }

@@ -63,7 +63,11 @@ pnpm typecheck
 pnpm check       # lint and format; `pnpm fix` fixes most findings
 pnpm test        # unit tests (src/*.test.ts)
 pnpm build
-pnpm exec wrangler deploy --dry-run   # checks the Worker bundles; uploads nothing
+pnpm exec cf deploy --prebuilt --dry-run   # checks the build; uploads nothing
+
+# live/ changed: arakun-live is a project of its own
+pnpm --dir live install --frozen-lockfile
+(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
 
 # .github/ changed (brew install zizmor, or pipx install zizmor)
 zizmor .github
@@ -77,8 +81,8 @@ Once CI passes, a comment on the pull request links to a preview of the site wit
 change. If you are not on the team, the preview comes once a maintainer approves the pull request
 (Dependabot's pull requests are previewed at once).
 
-CI also fails when `worker-configuration.d.ts` is out of date. After you change
-`wrangler.jsonc`, run `pnpm cf-typegen` and commit the result.
+The Worker's settings and bindings are in `cloudflare.config.ts`. `pnpm typecheck`
+generates the Worker's types from it into `.cloudflare/types/`, which git ignores.
 
 Some notes:
 
@@ -168,7 +172,7 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   ```
 
   - **type:** `feat` (a new page or feature), `fix` (a bug fix), `docs`, `refactor`
-    (no change in behavior), `perf`, `test`, `build` (dependencies, Vite, Wrangler),
+    (no change in behavior), `perf`, `test`, `build` (dependencies, Vite, cf),
     `ci`, `chore` or `revert` (`revert: <the title of the change you undo>`).
   - **scope** (optional): the part of the site it touches, usually a page or folder:
     `home`, `features`, `download`, `changelog`, `docs`, `ui`, `theme`...

@@ -46,6 +46,6 @@ by itself (an unknown docs component, a missing page, an unknown author).
 
 - **The Worker runtime:** `nodejs_compat` is on, but code the Worker runs can't use `fs`, `child_process` or native modules; a test
   that passes in Node proves the logic, and `pnpm build` with
-  `wrangler deploy --dry-run` proves it bundles.
+  `cf deploy --prebuilt --dry-run` proves it bundles.
 - **Network in tests:** never call GitHub or Mintlify from a test; pass the response in.
 - **Facts:** a test that needs the version or a URL reads it from `src/site.ts`.

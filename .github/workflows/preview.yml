@@ -196,8 +196,8 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # The default branch, for Wrangler and the comment script. Never the
-      # pull request.
+      # The default branch, for cf and the comment script. Never the pull
+      # request.
       - if: steps.current.outputs.deploy == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -224,13 +224,14 @@ jobs:
           run-id: ${{ needs.find.outputs.ci-run }}
           github-token: ${{ github.token }}
 
-      # The build's own wrangler.json comes from the pull request and could
-      # name arakun.ai as a route, so it is never used. This config takes
-      # only the compatibility settings from it, after checking their shape.
-      # It lives in a folder of its own: Wrangler reads `.env` files next to
-      # its config, and one from the build could point Wrangler, and the
+      # The build's own worker.config.json comes from the pull request and
+      # could name arakun.ai as a domain, so it is never deployed. This writes
+      # a Build Output of our own around the build's code and assets, and
+      # takes only the compatibility settings from it, after checking their
+      # shape. It lives in a folder of its own: cf reads `.env` files in the
+      # folder it runs in, and one from the build could point cf, and the
       # token, at another server.
-      - name: Write the preview's Wrangler config
+      - name: Write the preview's Build Output
         if: steps.current.outputs.deploy == 'true'
         env:
           BUILD: ${{ runner.temp }}/build
@@ -238,37 +239,39 @@ jobs:
         run: |
           set -euo pipefail
 
-          # A link in the build could make Wrangler upload a file of the
-          # runner as a public asset.
+          # A link in the build could make cf upload a file of the runner as
+          # a public asset.
           odd=$(find "$BUILD" ! -type f ! -type d -print -quit)
           if [ -n "$odd" ]; then
             echo "::error::The build holds something that is not a file or a folder: $odd"
             exit 1
           fi
-          test -f "$BUILD/server/index.js"
-          test -d "$BUILD/client"
+          test -f "$BUILD/bundle/index.js"
+          test -d "$BUILD/assets"
 
-          mkdir "$WORKER"
+          out="$WORKER/.cloudflare/output/v1"
+          mkdir -p "$out/workers/default"
+          cp -R "$BUILD/bundle" "$BUILD/assets" "$out/workers/default/"
+          jq -n '{producer: {name: "arakun-preview", version: "1"},
+            buildContext: {isPreview: false, mode: "production"}}' > "$out/config.json"
           # No route and no custom domain: only the workers.dev address. The
           # PostHog token is empty, which turns analytics off.
-          jq -e -n --arg name "arakun-website-pr-$PR" --arg build "$BUILD" \
-            --slurpfile built "$BUILD/server/wrangler.json" '
-            $built[0] as $b
-            | {
-                name: $name,
-                main: "\($build)/server/index.js",
-                compatibility_date: ($b.compatibility_date
-                  | select(type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))),
-                compatibility_flags: [$b.compatibility_flags[]?
-                  | select(type == "string" and test("^[a-z0-9_]+$"))],
-                no_bundle: true,
-                rules: [{ type: "ESModule", globs: ["**/*.js", "**/*.mjs"] }],
-                assets: { directory: "\($build)/client" },
-                workers_dev: true,
-                preview_urls: false,
-                vars: { POSTHOG_PROJECT_TOKEN: "", POSTHOG_HOST: "" }
-              }' > "$WORKER/wrangler.json"
-          cat "$WORKER/wrangler.json"
+          jq -e --arg name "arakun-website-pr-$PR" '
+            {
+              name: $name,
+              compatibilityDate: (.compatibilityDate
+                | select(type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))),
+              compatibilityFlags: [.compatibilityFlags[]?
+                | select(type == "string" and test("^[a-z0-9_]+$"))],
+              workersDev: true,
+              previewUrls: false,
+              env: {
+                POSTHOG_PROJECT_TOKEN: { type: "text", value: "" },
+                POSTHOG_HOST: { type: "text", value: "" }
+              },
+              manifest: { type: "partial", mainModule: "index.js", modules: {} }
+            }' "$BUILD/worker.config.json" > "$out/workers/default/worker.config.json"
+          cat "$out/workers/default/worker.config.json"
 
       - name: Deploy
         id: deploy
@@ -277,16 +280,20 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: "false"
         run: |
           set -euo pipefail
-          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" deploy --config wrangler.json \
-            --message "$HEAD_SHA" | tee deploy.log
-          url=$(grep -oE "https://arakun-website-pr-$PR\.[a-z0-9-]+\.workers\.dev" deploy.log | head -n 1)
-          if [ -z "$url" ]; then
-            echo "::error::Wrangler printed no workers.dev address. Does the account have a workers.dev subdomain?"
+          "$GITHUB_WORKSPACE/node_modules/.bin/cf" deploy --prebuilt --message "$HEAD_SHA"
+          # The address is the account's workers.dev subdomain, asked of the
+          # API rather than read from cf's output.
+          sub=$(curl -sSf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" |
+            jq -r '.result.subdomain // empty')
+          if ! [[ "$sub" =~ ^[a-z0-9-]+$ ]]; then
+            echo "::error::The account has no workers.dev subdomain."
             exit 1
           fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "url=https://arakun-website-pr-$PR.$sub.workers.dev" >> "$GITHUB_OUTPUT"
 
       - name: Comment the address
         if: steps.current.outputs.deploy == 'true'

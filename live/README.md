@@ -35,8 +35,13 @@ Each path also works under `/live`, which is how arakun.ai reaches it.
 
 ## Run it locally
 
+`live/` is a project of its own, with its own `package.json` and lockfile, and
+`cloudflare.config.ts` for the `cf` CLI. Install it once with
+`pnpm --dir live install`. Put `ADMIN_TOKEN=local-only` in `live/.dev.vars`
+(git ignores it), then:
+
 ```sh
-pnpm exec wrangler dev -c live/wrangler.jsonc --port 8788 --var ADMIN_TOKEN:local-only
+(cd live && pnpm exec cf dev --port 8788)
 VITE_LIVE_URL=http://localhost:8788 pnpm dev   # then open http://localhost:3000/vote
 ```
 
@@ -44,17 +49,17 @@ The admin page is http://localhost:3000/vote/admin; type `local-only` as the tok
 
 ## Deploy
 
-The admin token is a Wrangler secret. Make a long random one and set it once per
-Worker; nobody else needs it:
+The admin token is a Worker secret. Make a long random one and set it once;
+nobody else needs it:
 
 ```sh
-pnpm exec wrangler secret put ADMIN_TOKEN -c live/wrangler.jsonc
+(cd live && pnpm exec cf workers secrets update ADMIN_TOKEN --worker arakun-live)
 ```
 
 **Preview** on workers.dev, with no route on arakun.ai:
 
 ```sh
-pnpm exec wrangler deploy -c live/wrangler.jsonc --env=""
+(cd live && pnpm exec cf deploy)
 ```
 
 Point a local or preview build of the site at it with
@@ -64,11 +69,11 @@ Point a local or preview build of the site at it with
 `/live/ws` and `/live/state` on its own origin:
 
 ```sh
-pnpm exec wrangler deploy -c live/wrangler.jsonc --env production
+(cd live && pnpm exec cf deploy --mode production)
 ```
 
 A route runs in front of the site's custom domain, so only `/live/*` reaches this
-Worker. Once the route is on, deploy with `--env production` only, so a preview deploy
+Worker. Once the route is on, deploy with `--mode production` only, so a preview deploy
 never drops it. The site itself needs no deploy for the route, only for the `/vote`
 pages.
 
@@ -83,8 +88,8 @@ Each vote also sends a `demo_vote` event to PostHog from the browser (`pain`: 1â
 
 ## Between talks
 
-`DEMO_OPEN` in `wrangler.jsonc` is `"false"` between talks. Then every page on
+`DEMO_OPEN` in `cloudflare.config.ts` is `"false"` between talks. Then every page on
 demo.arakun.dev says there is no demo and its API answers 503; the room keeps its state.
-Set it to `"true"` (top level and `production`) and deploy before the next talk. Every
+Set it to `"true"` and deploy before the next talk. Every
 response from demo.arakun.dev has `X-Robots-Tag: noindex, nofollow`, so search engines
 leave it out either way.

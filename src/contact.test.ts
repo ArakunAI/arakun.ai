@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import config from '../cloudflare.config.ts'
 import {
   CONTACT_FROM,
   contactErrors,
@@ -189,32 +189,13 @@ test('a title is the first line, short and without secrets', () => {
   assert.ok(!long.includes('wor…'), 'cut at a word')
 })
 
-// A string, or a comment outside one.
-const JSONC_COMMENTS = /(?<text>"(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//gu
-const TRAILING_COMMAS = /,(?<end>\s*[}\]])/gu
-
-/** wrangler.jsonc as JSON: without its comments and trailing commas, strings left alone. */
-function readJsonc(path: string): unknown {
-  const source = readFileSync(new URL(path, import.meta.url), 'utf8')
-  const stripped = source.replace(JSONC_COMMENTS, (_match, text: string | undefined) => text ?? '')
-  return JSON.parse(stripped.replace(TRAILING_COMMAS, '$<end>'))
-}
-
 test('the email binding allows exactly the inboxes the form sends to', () => {
-  const config = readJsonc('../wrangler.jsonc') as {
-    send_email?: {
-      name: string
-      allowed_destination_addresses?: string[]
-      allowed_sender_addresses?: string[]
-    }[]
-  }
-  const binding = config.send_email?.find((entry) => entry.name === 'CONTACT_EMAIL')
-  assert.ok(binding, 'wrangler.jsonc has no CONTACT_EMAIL binding')
+  const binding = config.worker.env.CONTACT_EMAIL
   assert.deepEqual(
-    [...(binding.allowed_destination_addresses ?? [])].sort(),
+    [...(binding.allowedDestinationAddresses ?? [])].sort(),
     [...mailRecipients].sort()
   )
-  assert.deepEqual(binding.allowed_sender_addresses, [CONTACT_FROM])
+  assert.deepEqual(binding.allowedSenderAddresses, [CONTACT_FROM])
 })
 
 const PAGE_LINE = /^Page: https:\/\/arakun\.ai\/docs\/crash-reports$/mu

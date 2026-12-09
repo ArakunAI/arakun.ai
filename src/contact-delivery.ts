@@ -21,7 +21,7 @@ import { isLocalHost } from '#/download-links'
  * function imports this file, so the keys and bindings never reach the browser.
  *
  * A message from a developer's machine reaches no inbox: the Worker logs the ticket or
- * the issue it would open, and Wrangler only simulates the email.
+ * the issue it would open, and the dev server only simulates the email.
  */
 
 interface ContactEnv {

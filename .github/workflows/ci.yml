@@ -1,7 +1,7 @@
 name: CI
 
-# Typechecks, lints and builds the site, and checks that the Worker bundles
-# the way `wrangler deploy` would, without uploading anything. A push to main
+# Typechecks, lints and builds the site, and checks the build the way
+# `cf deploy` would, without uploading anything. A push to main
 # that passes those checks then deploys to arakun.ai (see "Deploys" in README.md).
 # A pull request's build is kept, and the Preview workflow deploys it as a preview.
 
@@ -12,6 +12,10 @@ on:
   workflow_dispatch:
 
 permissions: {}
+
+# cf sends anonymous usage data unless told not to.
+env:
+  CF_SEND_TELEMETRY: "false"
 
 # A pull request's runs share a group, so a new push cancels the old run. Pushes
 # to main get a group per commit, so every commit keeps its own result.
@@ -48,32 +52,39 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-      # Bundles the Worker and lists its bindings and assets. No account or
+      # Validates the build and lists its bindings and assets. No account or
       # token is needed for a dry run.
-      - run: pnpm exec wrangler deploy --dry-run
+      - run: pnpm exec cf deploy --prebuilt --dry-run
 
-      # worker-configuration.d.ts is generated from wrangler.jsonc, and the
-      # typecheck relies on it. A stale copy hides type errors.
-      - name: Worker types are up to date
+      # The build regenerates the route tree. A stale copy hides type errors.
+      - name: Route tree is up to date
         run: |
-          pnpm cf-typegen
-          if ! git diff --exit-code -- worker-configuration.d.ts src/routeTree.gen.ts; then
-            echo "::error::Generated files are out of date. Run 'pnpm cf-typegen' and 'pnpm build', then commit the result."
+          if ! git diff --exit-code -- src/routeTree.gen.ts; then
+            echo "::error::src/routeTree.gen.ts is out of date. Run 'pnpm build', then commit the result."
             exit 1
           fi
 
+      # arakun-live (live/) is a project of its own: check that it builds in
+      # both modes. Its production deploy is in the deploy job below.
+      - run: pnpm --dir live install --frozen-lockfile
+      - run: pnpm exec cf deploy --dry-run
+        working-directory: live
+      - run: pnpm exec cf deploy --dry-run --mode production
+        working-directory: live
+
       # preview.yml uploads this build as the pull request's preview. That
-      # workflow holds the Cloudflare token; this job has no secret. Hidden
-      # files are kept for dist/client/.assetsignore.
+      # workflow holds the Cloudflare token; this job has no secret. It reads
+      # only the Worker's code and assets, never the build's own config.
       - name: Keep the build for the preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview
           path: |
-            dist/client
-            dist/server
-            !dist/**/*.map
+            .cloudflare/output/v1/workers/default/bundle
+            .cloudflare/output/v1/workers/default/assets
+            .cloudflare/output/v1/workers/default/worker.config.json
+            !.cloudflare/**/*.map
           include-hidden-files: true
           if-no-files-found: error
           # An outsider's preview waits for a maintainer's approval, which can
@@ -147,14 +158,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --message "$GITHUB_SHA"
+        run: pnpm exec cf deploy --prebuilt --message "$GITHUB_SHA"
 
       # The arakun-live Worker (live/): the /vote poll and the Demo Day talk at
       # demo.arakun.dev. Production only, so its routes and custom domain stay on.
       # DEMO_TOKEN (an environment secret) opens the talk's deck and presenter
       # controls. It goes up with the version, so code and token always match.
+      - if: steps.latest.outputs.deploy == 'true'
+        run: pnpm --dir live install --frozen-lockfile
+
       - name: Deploy arakun-live
         if: steps.latest.outputs.deploy == 'true'
+        working-directory: live
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -166,6 +181,6 @@ jobs:
           fi
           secrets="$RUNNER_TEMP/live-secrets.json"
           jq -n --arg token "$DEMO_TOKEN" '{DEMO_TOKEN: $token}' > "$secrets"
-          pnpm exec wrangler deploy -c live/wrangler.jsonc --env production \
+          pnpm exec cf deploy --mode production \
             --secrets-file "$secrets" --message "$GITHUB_SHA"
           rm -f "$secrets"
