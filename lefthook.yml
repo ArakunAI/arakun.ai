@@ -7,7 +7,7 @@ pre-commit:
   jobs:
     # Runs on the working tree, so changes you have not staged count too.
     - name: typecheck
-      glob: ["*.ts", "*.tsx", "tsconfig.json", "package.json", "pnpm-lock.yaml", "wrangler.jsonc"]
+      glob: ["*.ts", "*.tsx", "tsconfig.json", "package.json", "pnpm-lock.yaml"]
       run: pnpm typecheck
 
     # Lints and checks the format of the staged files only.

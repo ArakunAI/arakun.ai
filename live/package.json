@@ -1,0 +1,15 @@
+{
+  "name": "arakun-live",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy --mode production",
+    "dev": "cf dev"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0",
+    "wrangler": "4.169.1"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

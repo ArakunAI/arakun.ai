@@ -28,8 +28,7 @@
 <!-- Tick only what you ran. Delete an item that does not apply to this diff, so an unticked box always means "not run". The commands are in CONTRIBUTING.md under "Checks". -->
 
 - [ ] `pnpm typecheck` passes
-- [ ] `pnpm build` and `pnpm exec wrangler deploy --dry-run` pass
-- [ ] `wrangler.jsonc` changed: `pnpm cf-typegen` was run and `worker-configuration.d.ts` is committed
+- [ ] `pnpm build` and `pnpm exec cf deploy --prebuilt --dry-run` pass
 - [ ] Dependencies changed: `pnpm-lock.yaml` is committed, and the description says why each new package is needed
 - [ ] `.github/` changed: `zizmor .github` passes
 - [ ] Visible change: screenshots in both themes are under Changes (`tools/pr-assets.sh` uploads them), and it was checked on a narrow screen

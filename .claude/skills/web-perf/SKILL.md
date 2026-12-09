@@ -20,7 +20,7 @@ No change without a number before and after, taken the same way.
   `cumulative-layout-shift`, `total-blocking-time` and the transfer size.
 - **Field:** PostHog's web vitals for arakun.ai, if you can read the project (the
   `posthog` skills); they show what visitors get.
-- **The bundle:** the sizes `pnpm build` prints for `dist/client` and `dist/server`.
+- **The bundle:** the sizes `pnpm build` prints for the assets and the Worker bundle in `.cloudflare/output/`.
   `workers-bundle-check` runs after the build.
 - **The Worker:** `curl -s -o /dev/null -w '%{time_starttransfer}\n' https://arakun.ai/<path>`
   a few times; GitHub lookups are cached for ten minutes.

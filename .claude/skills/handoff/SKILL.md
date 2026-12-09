@@ -31,5 +31,5 @@ they need there, not in this chat. With no issue yet, open one in the Website te
    ```
 
 4. **Release the issue:** `assignee: null`, `state: "Todo"`.
-5. **Clean up:** stop the `pnpm dev` or `wrangler` processes you started, by PID.
+5. **Clean up:** stop the `pnpm dev` or `cf dev` processes you started, by PID.
 6. **Tell the user** in two or three lines, with the issue link.

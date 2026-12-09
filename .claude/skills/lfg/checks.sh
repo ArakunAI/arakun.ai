@@ -28,18 +28,22 @@ add() { cmds="$cmds$1
 note() { echo "note: $1"; }
 
 # The site: anything that reaches the build.
-if has '^(src|vite|public|content|docs)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|vite\.config\.ts|wrangler\.jsonc|biome\.jsonc|workers-bundle-check\.config\.ts)$'; then
+if has '^(src|vite|public|content|docs)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|vite\.config\.ts|cloudflare\.config\.ts|biome\.jsonc|workers-bundle-check\.config\.ts)$'; then
   add "pnpm install --frozen-lockfile"
   add "pnpm typecheck"
   add "pnpm check"
   add "pnpm test"
   add "pnpm build"
-  add "pnpm exec wrangler deploy --dry-run"
+  add "pnpm exec cf deploy --prebuilt --dry-run"
 elif has '\.(ts|tsx|js|json|jsonc|css)$'; then
   add "pnpm check"
 fi
 has '^package\.json$' && note "package.json changed: commit pnpm-lock.yaml, and say in the pull request why each new package is needed (no GPL, LGPL or AGPL; it must run on Workers)."
-has '^wrangler\.jsonc$' && add "pnpm cf-typegen" && note "wrangler.jsonc changed: commit worker-configuration.d.ts with it."
+# arakun-live: its own project with its own lockfile.
+if has '^live/'; then
+  add "pnpm --dir live install --frozen-lockfile"
+  add "(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)"
+fi
 
 # Prose: the docs, the blog and Markdown files.
 if has '^(docs|content)/.*\.mdx?$|\.md$'; then

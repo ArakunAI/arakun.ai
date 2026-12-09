@@ -8,7 +8,7 @@ import { docPath } from '#/docs-data'
  * docs/ from the repo, so its answers follow the pages here.
  *
  * The key stays in the Worker: anyone with it could spend our assistant credits. Each
- * visitor is limited per minute (the ratelimits in wrangler.jsonc), and a spending cap
+ * visitor is limited per minute (the rate limits in cloudflare.config.ts), and a spending cap
  * in Mintlify's dashboard covers the rest.
  */
 

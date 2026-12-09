@@ -29,7 +29,7 @@ Every commit message and pull request title follows
 ```
 
 - **type:** `feat`, `fix`, `docs`, `refactor` (no change in behavior), `perf`, `test`,
-  `build` (dependencies, Vite, Wrangler), `ci`, `chore` or `revert`
+  `build` (dependencies, Vite, cf), `ci`, `chore` or `revert`
   (`revert: <the title of the change you undo>`). Pick the one that matches the
   effect for the visitor: a bug fix that needs a refactor is still `fix`.
 - **scope** (optional): the page or folder it touches, such as `home`, `features`,
@@ -110,9 +110,10 @@ pnpm typecheck
 pnpm check       # lint and format; `pnpm fix` fixes most findings
 pnpm test        # unit tests (src/*.test.ts)
 pnpm build
-pnpm exec wrangler deploy --dry-run
-# wrangler.jsonc changed: regenerate the Worker types and commit them
-pnpm cf-typegen
+pnpm exec cf deploy --prebuilt --dry-run
+# live/ changed: arakun-live is a project of its own
+pnpm --dir live install --frozen-lockfile
+(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
 # .github/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github
 # docs, blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
@@ -146,8 +147,10 @@ hooks.
   match `src/site.ts`. "Writing docs" in the README lists the components; the build
   fails on any other. Run `npx mint validate` and `npx mint broken-links` in `docs/`.
 - Comments say why, not what. Comments and text on the site use plain, short sentences.
-- Never commit a token. `GITHUB_TOKEN` is a Wrangler secret (`wrangler secret put`),
-  and `.dev.vars` is ignored by git.
+- Never commit a token. `GITHUB_TOKEN` is a Worker secret
+  (`pnpm exec cf workers secrets update`), and `.dev.vars` is ignored by git.
+- Cloudflare commands use the `cf` CLI, not Wrangler. The Workers are configured in
+  `cloudflare.config.ts` (the site) and `live/cloudflare.config.ts` (arakun-live).
 
 ## Issues and decisions
 

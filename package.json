@@ -7,16 +7,16 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "build": "vite build && workers-bundle-check",
-    "cf-typegen": "wrangler types",
+    "build": "cf build && workers-bundle-check",
+    "cf-typegen": "cf workers types",
     "check": "ultracite check",
-    "deploy": "pnpm run build && wrangler deploy",
-    "dev": "vite dev --port 3000",
+    "deploy": "pnpm run build && cf deploy --prebuilt",
+    "dev": "cf dev --port 3000",
     "fix": "ultracite fix",
     "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy baseLocale --silent",
     "preview": "pnpm run build && vite preview",
     "test": "node --test src/*.test.ts",
-    "typecheck": "pnpm i18n && tsc --noEmit"
+    "typecheck": "pnpm i18n && pnpm cf-typegen && tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@fontsource/geist": "^5.3.0",
     "@fontsource/geist-mono": "^5.3.0",
     "@inlang/paraglide-js": "3.2.2",
@@ -49,6 +49,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "cf": "^1.0.0",
     "lucide-static": "^1.84.0",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-markdown": "^2.2.5",
@@ -63,7 +64,6 @@
     "ultracite": "8.3.2",
     "unified": "^11.0.5",
     "vite": "^8.4.0",
-    "wrangler": "^4.169.1",
     "yaml": "^2.9.1"
   },
   "packageManager": "pnpm@12.15.0",

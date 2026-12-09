@@ -29,7 +29,7 @@ claim it, branch from `origin/main`, and open a draft at the end.
    `src/docs.ts`), the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
    falls back to `src/release-notes.ts`), the contact form, the Worker entry
    (`src/start.ts`).
-4. **Collect evidence.** The browser console and network tab; `wrangler tail` for the
+4. **Collect evidence.** The browser console and network tab; `pnpm exec cf observability tail --worker arakun-website` for the
    live Worker if you have access; PostHog's error tracking for exceptions (the
    `posthog` skills); the build's own error, read from its first line.
 5. **Find the cause.** One hypothesis at a time, tested with the smallest change. Done

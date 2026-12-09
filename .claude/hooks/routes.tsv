@@ -14,7 +14,7 @@ docs-sync	Bring the docs in step with a change in the app	(sync|update|refresh) 
 site-release	A new app release: the version, the downloads and the changelog on the site	new (app )?(release|version)|version bump|bump (the )?version|release v?[0-9]+\.[0-9]+|v[0-9]+\.[0-9]+\.[0-9]+|changelog (entry|page|is wrong)|release notes
 docs-page	Write or change one docs page (Mintlify MDX in docs/)	docs? page|mintlify|docs\.json|docs/[a-z0-9./_-]*|the docs|documentation|llms\.txt
 blog-post	Write or change a blog post	blog( post)?|post about|article|content/blog[a-z0-9./_-]*|cover art|author page
-worker	The Worker: server functions, the contact form, bindings, secrets, redirects	worker|wrangler|server function|api route|contact form|binding|secrets?|rate ?limit|support chat|waitlist|beta invites?|redirect(s)?|posthog|analytics|cache|kv|durable object
+worker	The Worker: server functions, the contact form, bindings, secrets, redirects	worker|wrangler|cf cli|cloudflare config|server function|api route|contact form|binding|secrets?|rate ?limit|support chat|waitlist|beta invites?|redirect(s)?|posthog|analytics|cache|kv|durable object
 preview	Look at a pull request's preview deploy	(the |a )?preview (url|link|deploy(ment)?|build|site|worker)|check the preview|workers\.dev
 new-page	Add a page to the site: route, head, sitemap and link preview card	new page|add a page|(new|add a) route|landing page|og (card|image)|link preview card|sitemap|robots\.txt
 tdd	Build or fix something test-first	tdd|test[- ]first|test[- ]driven|red[- ]green|write (the |a )?(failing )?tests? first|failing test first

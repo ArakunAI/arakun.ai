@@ -226,7 +226,7 @@ export function destinationOf(topic: TopicId, founder: FounderId | null): Destin
 }
 
 /**
- * Every address the form sends to. The `send_email` binding in wrangler.jsonc allows
+ * Every address the form sends to. The `CONTACT_EMAIL` binding in cloudflare.config.ts allows
  * these and no others, so a mistake here can't mail anyone else (src/contact.test.ts
  * checks that the two agree).
  */
@@ -242,7 +242,7 @@ export const mailRecipients = [
 /** The line every message ends on, so whoever reads it knows where it came from. */
 export const SOURCE = 'Sent with the contact form on arakun.ai.'
 
-/** The address messages come from. wrangler.jsonc allows only this one as the sender. */
+/** The address messages come from. cloudflare.config.ts allows only this one as the sender. */
 export const CONTACT_FROM = 'contact@arakun.ai'
 
 /** The address to write to when the form fails: the inbox the message was meant for. */

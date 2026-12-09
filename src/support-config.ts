@@ -3,7 +3,7 @@ import { createServerOnlyFn } from '@tanstack/react-start'
 import type { SupportConfig } from '#/support-chat'
 
 /**
- * The chat's settings are Worker vars (wrangler.jsonc), read during SSR like PostHog's and
+ * The chat's settings are Worker vars (cloudflare.config.ts), read during SSR like PostHog's and
  * handed to the browser by the router. Our own support system when the Worker names it,
  * else PostHog Support. Null turns the chat off, as on a preview Worker.
  */

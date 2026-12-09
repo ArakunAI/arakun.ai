@@ -26,3 +26,5 @@ todos.json
 # Paraglide compiles messages/ here, and inlang caches its plugins here.
 /src/paraglide/
 /project.inlang/cache/
+# cf: the build output, the generated Worker types and local dev state.
+.cloudflare/

@@ -16,7 +16,7 @@ a plan for this site has to account for.
    ADRs in `agents/adr/` (the docs render here because of ADR 0001).
 3. **Account for the site's constraints:**
    - **One source of facts:** `src/site.ts`, and `docs/docs.json` variables that match it.
-   - **Workers:** every package and API must run there; secrets via `wrangler secret`.
+   - **Workers:** every package and API must run there; secrets via `cf workers secrets update`.
    - **Two renderers** for the docs: this site and Mintlify.
    - **Both themes,** narrow screens, motion that respects reduced motion.
    - **SEO and sharing:** the head (`src/seo.ts`), the link preview card

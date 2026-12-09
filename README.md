@@ -10,13 +10,13 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 ## Commands
 
-| Command           | What it does                                                                                                                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`        | Runs the site at http://localhost:3000 in the Workers runtime.                                                                                                                     |
-| `pnpm build`      | Builds the Worker and its static assets into `dist/`, then checks the build: no source map the site would serve, no value shaped like a secret (`workers-bundle-check.config.ts`). |
-| `pnpm preview`    | Builds, then serves the production build locally.                                                                                                                                  |
-| `pnpm typecheck`  | Runs TypeScript without emitting.                                                                                                                                                  |
-| `pnpm run deploy` | Builds and deploys with Wrangler, by hand. Needs `wrangler login` first. Not `pnpm deploy`, which is a pnpm command of its own.                                                    |
+| Command           | What it does                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`        | Runs the site at http://localhost:3000 in the Workers runtime.                                                                                                                                   |
+| `pnpm build`      | Builds the Worker and its static assets into `.cloudflare/output/`, then checks the build: no source map the site would serve, no value shaped like a secret (`workers-bundle-check.config.ts`). |
+| `pnpm preview`    | Builds, then serves the production build locally.                                                                                                                                                |
+| `pnpm typecheck`  | Runs TypeScript without emitting.                                                                                                                                                                |
+| `pnpm run deploy` | Builds and deploys with the `cf` CLI, by hand. Needs `pnpm exec cf auth login` first. Not `pnpm deploy`, which is a pnpm command of its own.                                                     |
 
 ## Where things are
 
@@ -46,14 +46,14 @@ inboxes. Which one is a Worker setting, so the switch needs no code change.
 - **PostHog Support** is the fallback, when `SUPSYS_URL` is removed: the chat talks to it from the browser with
   `POSTHOG_SUPPORT_TOKEN`, and the contact form opens an email ticket there. /help/tickets
   then says that answers come by email.
-- **Our own support system (Supsys)** takes over while `SUPSYS_URL` in `wrangler.jsonc`
+- **Our own support system (Supsys)** takes over while `SUPSYS_URL` in `cloudflare.config.ts`
   holds its origin (`https://support.arakun.ai`), as it does now. The chat is then a live chat: a person
   answers while one of the team is online, and when nobody is, the message becomes a
   ticket and the answer comes by email. The chat's header says which it is.
   /help/tickets lists the tickets this browser's session reaches and shows one with its
   thread, a reply box and, once it is solved, a rating. The link in each email Supsys
   sends about a ticket opens that session. With the secret `SUPSYS_FORMS_TOKEN`
-  (`wrangler secret put SUPSYS_FORMS_TOKEN`, Supsys's `FORMS_API_TOKEN`) the contact
+  (`pnpm exec cf workers secrets update SUPSYS_FORMS_TOKEN --worker arakun-website`, Supsys's `FORMS_API_TOKEN`) the contact
   form's help topic opens its ticket there too.
 
 Supsys must name this site: its `WEBSITE_URL` is `https://arakun.ai` and its
@@ -93,13 +93,13 @@ preview on its own domain. So a page must work for both. See
 - **Search and the assistant:** ⌘K on a docs page searches the pages and answers
   questions, through Mintlify's API (`src/docs-search.ts`). The Worker needs the
   assistant key from Mintlify's dashboard (API keys, `mint_dsc_…`):
-  `wrangler secret put MINTLIFY_ASSISTANT_KEY`. For `pnpm dev`, put it in `.dev.vars`.
-  Each visitor gets 60 searches and 10 questions a minute (`ratelimits` in
-  `wrangler.jsonc`); set a spending cap in Mintlify's dashboard too.
+  `pnpm exec cf workers secrets update MINTLIFY_ASSISTANT_KEY --worker arakun-website`. For `pnpm dev`, put it in `.dev.vars`.
+  Each visitor gets 60 searches and 10 questions a minute (the rate limit
+  bindings in `cloudflare.config.ts`); set a spending cap in Mintlify's dashboard too.
 - **For agents:** each page is also Markdown, at `/docs/<slug>.md` or with
   `Accept: text/markdown`. `/docs/llms.txt` lists them, and `/docs/llms-full.txt` holds all
   of them. `docsMarkdown` in `vite/docs.ts` says how each component reads as Markdown.
-- **docs.arakun.dev:** a custom domain of the Worker (`routes` in `wrangler.jsonc`). The
+- **docs.arakun.dev:** a custom domain of the Worker (`domains` in `cloudflare.config.ts`). The
   Worker sends every request on that name to the same path under `/docs`, with a 301
   (`src/start.ts`).
 - **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
@@ -194,23 +194,23 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
 | Sales and partnerships, Privacy and your data, Write to a founder | An email to `sales@`, `privacy@`, `karlo@` or `rik@arakun.ai`, through Cloudflare Email Service. Replying to it writes to the visitor.                                                                      |
 
 - The server picks the place from the topic; a visitor never names an address. The
-  `CONTACT_EMAIL` binding in `wrangler.jsonc` sends only from `contact@arakun.ai` and only
+  `CONTACT_EMAIL` binding in `cloudflare.config.ts` sends only from `contact@arakun.ai` and only
   to those four inboxes. `src/contact.test.ts` fails when the binding and the topics
   disagree.
 - Each visitor can send three messages a minute (`CONTACT_LIMIT`). Keys and tokens are
   taken out of every message before it leaves the Worker.
 - Set it up once:
-  1. Let the Worker send email as arakun.ai: `wrangler email sending enable arakun.ai`,
-     or Email Service in the Cloudflare dashboard. It adds DNS records next to Email
+  1. Let the Worker send email as arakun.ai: Email Service in the Cloudflare dashboard (`cf` has
+     no command for it yet; `npx wrangler email sending enable arakun.ai` does the same). It adds DNS records next to Email
      Routing. Until then, emails fail and the form shows the address to write to.
-  2. `wrangler secret put LINEAR_API_KEY`: a personal API key of a Linear member who can
+  2. `pnpm exec cf workers secrets update LINEAR_API_KEY --worker arakun-website`: a personal API key of a Linear member who can
      create issues and customers in the Arakun team, like the app's cloud Worker has.
-  3. `wrangler secret put POSTHOG_SUPPORT_KEY`: a PostHog personal API key with the
+  3. `pnpm exec cf workers secrets update POSTHOG_SUPPORT_KEY --worker arakun-website`: a PostHog personal API key with the
      `ticket:write` scope, limited to the project in `POSTHOG_PROJECT_ID`. Support needs
      `support@arakun.ai` as its default email channel, with a verified domain.
 - In `pnpm dev`, nothing reaches an inbox: help and bug topics log the ticket or issue
-  they would open, and Wrangler writes the email to `.wrangler/tmp/email/` instead of
-  sending it.
+  they would open, and the email shows in Local Explorer
+  (http://localhost:3000/cdn-cgi/local/explorer) instead of being sent.
 - A preview Worker has none of this, so its form shows the address to write to.
 
 ## The changelog syncs from GitHub
@@ -239,7 +239,7 @@ release there and it shows on the site within ten minutes. No deploy is needed.
   doesn't follow this shape, shows its GitHub notes.
 - `src/release-notes.ts` holds hand-written entries per tag, and they win. Correct a
   published entry there, or by editing the notes of its release on GitHub.
-- Optional: `wrangler secret put GITHUB_TOKEN` raises GitHub's limit from 60 to
+- Optional: `pnpm exec cf workers secrets update GITHUB_TOKEN --worker arakun-website` raises GitHub's limit from 60 to
   5000 requests an hour. A token with no scopes is enough for a public repository.
 - The shared cache only works on a custom domain. On a `workers.dev` address each
   Worker instance remembers the answer by itself, which still keeps requests low.
@@ -255,12 +255,12 @@ PostHog counts visits and reports errors, through
 - The Worker reports what server functions throw (`src/start.ts`). It sets no cookie.
 - Browser events and the Worker's `download started` carry `site_language`, the
   language of the page (`en`, `nl` or `es`).
-- `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `wrangler.jsonc` configure both
+- `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `cloudflare.config.ts` configure both
   sides. The token is public, since browsers send it. Empty turns PostHog off and
   hides the banner. To try it locally, put a token in `.dev.vars`.
 - Events go through PostHog's managed proxy at `events.arakun.dev`, a CNAME to
   PostHog, so ad blockers that drop `*.posthog.com` let them through.
-- The project is on PostHog's US Cloud. The comment in `wrangler.jsonc` says why,
+- The project is on PostHog's US Cloud. The comment in `cloudflare.config.ts` says why,
   and how the DPA with PostHog covers EU visitors.
 
 ## On a new release
@@ -284,7 +284,7 @@ Every push to `main` deploys to https://arakun.ai, once CI's checks pass (the
 "Deploy to arakun.ai" job in `.github/workflows/ci.yml`). Pull requests never deploy
 there; they get a preview (see "Previews" below).
 
-- `wrangler.jsonc` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
+- `cloudflare.config.ts` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
   docs.arakun.dev to the Worker as custom domains. A deploy without one of them detaches
   it, so keep them all. The `workers.dev` address is off.
 - The site lives on arakun.ai. Every other name gets a 301 to the same path there
@@ -301,9 +301,9 @@ there; they get a preview (see "Previews" below).
 - Limit the environment to `main` (Settings > Environments > production >
   Deployment branches), so no other branch can read the token.
 - To roll back, first cancel any "Deploy to arakun.ai" job that is queued or running
-  in the Actions tab, or it deploys `main` again after you. Then run
-  `pnpm exec wrangler rollback`, or pick an older version under Workers >
-  arakun-website > Deployments in the Cloudflare dashboard. Then revert the commit on
+  in the Actions tab, or it deploys `main` again after you. Then pick an older version under Workers >
+  arakun-website > Deployments in the Cloudflare dashboard, or deploy it with
+  `pnpm exec cf workers deployments create --worker arakun-website`. Then revert the commit on
   `main`, or the next push deploys it again.
 
 ## Previews
@@ -327,7 +327,7 @@ removes it (`.github/workflows/preview.yml`).
   arakun.ai does, and before it has one, the releases in `src/release-notes.ts`.
 - CI builds the pull request without a secret and keeps the build. The Preview
   workflow runs from `main` and only uploads that build. It never runs code from the
-  pull request, and it writes the Wrangler config itself. Keep it that way: a change
+  pull request, and it writes the Build Output config itself. Keep it that way: a change
   to `preview.yml` takes effect once it is on `main`.
 - The workflow uses the `production` environment, with its `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`. It runs from `main`, which the environment allows. Its

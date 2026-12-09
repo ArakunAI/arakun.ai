@@ -23,8 +23,7 @@ git diff origin/main...HEAD             # your own branch
    a preview workflow that runs pull request code (`preview.yml` must not).
 3. **The site's rules (AGENTS.md):** versions and URLs from `src/site.ts`; styles from
    CSS variables; docs components only from the allowed list, `docs.json` updated, the
-   variables matching; `pnpm-lock.yaml` with a dependency change; `worker-configuration.d.ts`
-   with a `wrangler.jsonc` change; comments that say why.
+   variables matching; `pnpm-lock.yaml` with a dependency change; comments that say why.
 4. **The Worker.** Node-only APIs; a missing rate limit on a new endpoint; a binding or
    secret not documented in the README.
 5. **The pull request.** Conventional title; the template filled in; screenshots in both

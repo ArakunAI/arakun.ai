@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // live/ installs Wrangler in its own project, which the site's typecheck doesn't install.
+  "exclude": ["**/node_modules", "live/wrangler.config.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
@@ -9,7 +11,7 @@
       "@/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["./worker-configuration.d.ts", "node", "vite/client"],
+    "types": ["./.cloudflare/types/index.d.ts", "node", "vite/client"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",

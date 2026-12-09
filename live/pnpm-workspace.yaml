@@ -1,0 +1,7 @@
+# arakun-live is a project of its own, not part of the site's workspace: cf needs the
+# Worker's build tool in live/node_modules, and a workspace package confuses cf's project
+# detection at the root.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
