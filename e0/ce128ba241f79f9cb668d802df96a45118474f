@@ -1,0 +1,25 @@
+content/blog/es/posthog-community-demo-day.mdx
+  s_bb83032b38d204::t_904171d15438f8 17
+content/blog/nl/posthog-community-demo-day.mdx
+  s_bb83032b38d204::t_904171d15438f8 17
+content/blog/posthog-community-demo-day.mdx
+  s_bb83032b38d204::t_904171d15438f8 22
+src/blog-data.ts
+  s_bb83032b38d204::t_904171d15438f8 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e0ce128ba241f79f9cb668d802df96a45118474f",
+  "prompts": {},
+  "sessions": {
+    "s_bb83032b38d204": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0c6dd26-1a99-4826-abd6-670ebe27ccec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
