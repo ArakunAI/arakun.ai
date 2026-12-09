@@ -388,7 +388,8 @@ export function SessionRow({
 
 /**
  * Each capture also comes about 720 and 1440 pixels wide (cwebp -resize), so phones get a small one.
- * The captures are cropped 2 pixels on each side (cwebp -crop 2 1 2876 1798): the capture tool leaves a black edge.
+ * The captures are cropped 2 pixels on each side (cwebp -crop 2 1 2876 1798): older capture tools left a black
+ * edge, and the crop keeps every size the same.
  */
 const srcSet = (name: string) =>
   `/img/${name}-720.webp 719w, /img/${name}-1440.webp 1438w, /img/${name}.webp 2876w`
@@ -396,7 +397,7 @@ const srcSet = (name: string) =>
 // As wide as .wrap's content at most: var(--page) less two gutters.
 const SHOT_SIZES = '(min-width: 1440px) 1312px, 100vw'
 
-/** Real captures of Arakun v0.23.0 with the demo project of tools/product-shots.sh in the app repo, taken with `arakun dev`. */
+/** Real captures of Arakun v0.41.0 with the demo project of tools/product-shots.sh in the app repo, taken with `arakun dev`. */
 /** Each capture's alt text, as message functions: called at render, in the page's language. */
 const shots = {
   app: { dark: m.shot_app_dark, light: m.shot_app_light },

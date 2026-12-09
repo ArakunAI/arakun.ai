@@ -2674,7 +2674,7 @@ html:has(.sm[data-open='true']) {
   object-position: 0 0;
   /* At 1.75×, this origin frames the diff and the top of the Changes list. */
   transform: scale(1.75);
-  transform-origin: 36% 15%;
+  transform-origin: 44% 15%;
 }
 
 /* Session rows on the home page, staggered. */
@@ -2812,7 +2812,7 @@ html:has(.sm[data-open='true']) {
   }
   .shot.zoom img {
     transform: scale(2.8);
-    transform-origin: 24% 7%;
+    transform-origin: 30% 7%;
   }
 }
 
@@ -9165,6 +9165,30 @@ a.dx-card:hover .dx-card-icon {
   flex-direction: column;
   width: 232px;
 }
+.aw-mode {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  padding: 3px;
+  margin-bottom: 6px;
+  border: 1px solid var(--aw-border);
+  border-radius: 8px;
+}
+.aw-mode span {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--aw-muted);
+  border-radius: 6px;
+}
+.aw-mode span[data-on='true'] {
+  font-weight: 600;
+  color: var(--app-text);
+  background: var(--app-seg-on);
+}
 .aw-search {
   display: flex;
   gap: 6px;
@@ -9342,13 +9366,6 @@ a.dx-card:hover .dx-card-icon {
   overflow: hidden;
   background: var(--app-surface);
   border-radius: 12px;
-}
-.aw-ssh {
-  position: absolute;
-  top: 8px;
-  right: 23px;
-  font-size: 12px;
-  font-weight: 600;
 }
 .aw-scroll {
   position: absolute;
@@ -9675,6 +9692,22 @@ li[data-state='now'] > .aw-task-mark {
 .aw-composer-bar > .aw-i {
   color: var(--aw-muted);
 }
+.aw-hint {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: 10px;
+  font-size: 11px;
+  color: var(--aw-subtle);
+}
+.aw-hint kbd {
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  background: var(--app-button);
+  border-radius: 4px;
+}
 .aw-btn {
   display: flex;
   align-items: center;
@@ -9736,7 +9769,7 @@ li[data-state='now'] > .aw-task-mark {
   display: flex;
   gap: 6px;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 9px;
   font-size: 12px;
   color: var(--aw-muted);
   border-radius: 6px;
@@ -9744,6 +9777,10 @@ li[data-state='now'] > .aw-task-mark {
 .aw-seg span[data-on='true'] {
   color: var(--app-text);
   background: var(--app-seg-on);
+}
+.aw-seg .aw-seg-icon {
+  padding: 0 6px;
+  margin-left: auto;
 }
 .aw-seg i {
   padding: 0 4px;

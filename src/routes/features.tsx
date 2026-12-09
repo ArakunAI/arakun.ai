@@ -19,8 +19,8 @@ const featureCount = featureGroups.reduce((sum, group) => sum + group.items.leng
 
 /** What each group shows beside its list: a part of a real capture, or what it prints. */
 const visuals: Record<string, ReactNode> = {
-  run: <ShotCrop eager h={0.6} name="app" w={0.66} x={0.15} y={0.055} />,
-  review: <ShotCrop h={0.42} name="diff" w={0.62} x={0.15} y={0.05} />,
+  run: <ShotCrop eager h={0.6} name="app" w={0.62} x={0.187} y={0.055} />,
+  review: <ShotCrop h={0.42} name="diff" w={0.62} x={0.187} y={0.055} />,
   notices: (
     <div className="feed">
       {sessions.map((session) => (
@@ -28,7 +28,7 @@ const visuals: Record<string, ReactNode> = {
       ))}
     </div>
   ),
-  palette: <ShotCrop h={0.67} name="palette" w={0.7} x={0.15} y={0.162} />,
+  palette: <ShotCrop h={0.668} name="palette" w={0.692} x={0.154} y={0.161} />,
   command: (
     <div className="term ref-term">
       <i>$ </i>
@@ -47,7 +47,7 @@ const visuals: Record<string, ReactNode> = {
       <b>arakun fetch</b> <u>https://example.com</u>
     </div>
   ),
-  customize: <ShotCrop h={0.6} maxWidth={440} name="customize" w={0.235} x={0.765} y={0.01} />,
+  customize: <ShotCrop h={0.6} maxWidth={440} name="customize" w={0.228} x={0.772} y={0.01} />,
 }
 
 function Features() {

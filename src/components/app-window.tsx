@@ -3,7 +3,7 @@ import { AGENT_LOGOS, ICONS } from './app-icons'
 import { RaccoonSvg } from './raccoon-art'
 
 /**
- * The Arakun window as the app draws it (v0.36.0, the "Needs you first" sidebar), at its
+ * The Arakun window as the app draws it (v0.41.0, the "Needs you first" sidebar), at its
  * real size of 1440 by 900 and scaled down as one picture, so every mock on the site
  * looks like the app. The layout, sizes, colors, icons and words come from the app's
  * product shots and its source: change them only to follow the app.
@@ -158,6 +158,16 @@ function Sidebar({
   const rest = sessions.filter((s) => s.status !== 'need')
   return (
     <aside className="aw-side">
+      <div className="aw-mode">
+        <span data-on="true">
+          <Icon name="folder01" size={14} />
+          Work
+        </span>
+        <span>
+          <Icon name="chatting01" size={14} />
+          Chats
+        </span>
+      </div>
       <div className="aw-search">
         <span className="aw-field">
           <Icon name="search01" />
@@ -275,6 +285,10 @@ function Panel({
         <span data-on="true">Sessions</span>
         <span>Explorer</span>
         <span>Changes {files ? <i>{files}</i> : null}</span>
+        {/* The open session's own tab: only an icon. */}
+        <span className="aw-seg-icon">
+          <Icon name="bot" size={14} />
+        </span>
       </div>
       <div className="aw-find">
         <Icon name="search01" size={14} />
@@ -623,13 +637,12 @@ export function AppWindow({
         </div>
         <Sidebar archived={archived} open={open} project={project} sessions={sessions} />
         <main className="aw-chat">
-          <span className="aw-ssh">Connect SSH</span>
           <div className="aw-scroll">{children}</div>
           <span className="aw-mascot">
             <RaccoonSvg />
           </span>
           <div className="aw-composer">
-            <span className="aw-ph">Ask, build, / for commands, @ for references...</span>
+            <span className="aw-ph">Message {AGENT_NAMES[agent]}</span>
             <div className="aw-composer-bar">
               <span className="aw-btn">
                 <Icon name="add01" />
@@ -637,6 +650,14 @@ export function AppWindow({
               <AgentLogo agent={agent} />
               <span>{AGENT_NAMES[agent]}</span>
               <Icon name="arrow-down01" size={12} />
+              <span className="aw-hint">
+                <kbd>/</kbd>
+                commands
+              </span>
+              <span className="aw-hint">
+                <kbd>@</kbd>
+                files
+              </span>
               <span className="aw-grow" />
               <span className="aw-cost">67.1k tok · ≈ $0.41</span>
               <span className="aw-cost">24% context</span>
