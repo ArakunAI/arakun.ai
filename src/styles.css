@@ -2674,7 +2674,7 @@ html:has(.sm[data-open='true']) {
   object-position: 0 0;
   /* At 1.75×, this origin frames the diff and the top of the Changes list. */
   transform: scale(1.75);
-  transform-origin: 36% 15%;
+  transform-origin: 44% 15%;
 }
 
 /* Session rows on the home page, staggered. */
@@ -2812,7 +2812,7 @@ html:has(.sm[data-open='true']) {
   }
   .shot.zoom img {
     transform: scale(2.8);
-    transform-origin: 24% 7%;
+    transform-origin: 30% 7%;
   }
 }
 
