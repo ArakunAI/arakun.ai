@@ -1,0 +1,103 @@
+cloudflare.config.ts
+  s_3a9b0e1cecbec1::t_cd0bd96e4da60d 1-65
+  s_d06187fd6fa7a7::t_da4c01f7db9b7f 66-92,94-95
+pnpm-lock.yaml
+  s_3a9b0e1cecbec1::t_475045c32f4c9d 235-236,279-281,542-549,560-561,563,571-572,574,583-584,586-587,595-596,598,607-608,610-611,619-626,1845-1846,2072-2075,2945-2946,3613-3615,3622-3623,3656-3658,3878-3894,3902,3904-3906,3908,3911,3922,3928,3934,3940,3946-3949,4987,4989,5123-5133,5281,6524,6526,6528,6531-6532,6534,7318,7320,7322-7326,7333,7361-7362
+package.json
+  s_3a9b0e1cecbec1::t_cd0bd96e4da60d 37,52
+  s_3a9b0e1cecbec1::t_7c4626ec08f5db 10-11,13-14,19
+.gitignore
+  s_3a9b0e1cecbec1::t_cd0bd96e4da60d 29-30
+.claude/hooks/routes.tsv
+  s_3a9b0e1cecbec1::t_837c5dab96d194 17
+.claude/skills/debug/SKILL.md
+  s_3a9b0e1cecbec1::t_b92b047fd36af1 32
+.claude/skills/deps/SKILL.md
+  s_3a9b0e1cecbec1::t_0d41a4d953a0c4 30,35-37
+.claude/skills/handoff/SKILL.md
+  s_3a9b0e1cecbec1::t_3d2a751e567fb9 34
+.claude/skills/lfg/checks.sh
+  s_3a9b0e1cecbec1::t_b22d6d7d8cd43c 31,37,42-46
+.claude/skills/plan/SKILL.md
+  s_3a9b0e1cecbec1::t_3f2834c6df8354 19
+.claude/skills/review/SKILL.md
+  s_3a9b0e1cecbec1::t_140a8eb2e53db3 26
+.claude/skills/tdd/SKILL.md
+  s_3a9b0e1cecbec1::t_9583a15a6d5fed 49
+.claude/skills/web-perf/SKILL.md
+  s_3a9b0e1cecbec1::t_3f4827badf51d4 23
+.claude/skills/worker/SKILL.md
+  s_3a9b0e1cecbec1::t_7affe95af92857 8,13-14,21-25,28-29,45-47
+.github/pull_request_template.md
+  s_3a9b0e1cecbec1::t_28a014ca9dd7b6 31
+.github/workflows/ci.yml
+  s_3a9b0e1cecbec1::t_739fb0dc65bc91 3-4,16-19,55,57,59-60,62-63,67-74,76-77,84-87,161,167-169,172,184
+.github/workflows/preview.yml
+  s_3a9b0e1cecbec1::t_c4b095b49ef249 199-200,227-232,234,242-243,249-250,252-256,259-274,283,286-293,296
+AGENTS.md
+  s_3a9b0e1cecbec1::t_91d964f62d1b24 32,113-116,150-153
+CONTRIBUTING.md
+  s_3a9b0e1cecbec1::t_b9d3e4cb884cc7 66-70,84-85,175
+README.md
+  s_3a9b0e1cecbec1::t_cb71fc6a84884a 13-19,49,56,96-98,102,197,203-204,206,208,212-213,242,258,263,287,304-306,330
+cubic.yaml
+  s_3a9b0e1cecbec1::t_74b94087d5468e 69-70,92,96-97,114,118-119
+lefthook.yml
+  s_3a9b0e1cecbec1::t_81902c840d55a0 10
+live/README.md
+  s_3a9b0e1cecbec1::t_e7e4f29302b18f 38-42,44,52-53,56,62,72,76,91,93
+live/package.json
+  s_3a9b0e1cecbec1::t_72b7ed6f816fba 1-15
+live/pnpm-lock.yaml
+  s_3a9b0e1cecbec1::t_6089a3fe44caba 1-1567
+live/pnpm-workspace.yaml
+  s_3a9b0e1cecbec1::t_00442bf43e83a8 1-7
+live/src/demo.ts
+  s_3a9b0e1cecbec1::t_96122283c10a7f 27
+live/src/html.d.ts
+  s_3a9b0e1cecbec1::t_4244ff21e03496 1
+src/analytics.ts
+  s_3a9b0e1cecbec1::t_b7cff38c0c7209 67
+src/contact-delivery.ts
+  s_3a9b0e1cecbec1::t_c525d5445d82ab 24
+src/contact.test.ts
+  s_3a9b0e1cecbec1::t_ee5763e16f9297 3,193,195,198
+src/contact.ts
+  s_3a9b0e1cecbec1::t_a61278e92e55a3 229,245
+src/docs-search.ts
+  s_3a9b0e1cecbec1::t_3cd5b6c88c2ee2 11
+src/support-config.ts
+  s_3a9b0e1cecbec1::t_26c30cbf82eacc 6
+tsconfig.json
+  s_3a9b0e1cecbec1::t_2b6bc22b6c6da8 12
+workers-bundle-check.config.ts
+  s_3a9b0e1cecbec1::t_bd633e24e56493 3,10-11
+live/cloudflare.config.ts
+  s_3a9b0e1cecbec1::t_ea674181a0ef45 4,6-46,48
+live/wrangler.config.ts
+  s_3a9b0e1cecbec1::t_2805f075c9546d 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "19d5091d1d9c08b046f26a36daa9abbb04233381",
+  "prompts": {},
+  "sessions": {
+    "s_3a9b0e1cecbec1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adf309a4-0331-4293-8ba8-328dde2c2948",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    },
+    "s_d06187fd6fa7a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a1637e5b-47b2-4d97-9ab2-cc62419bdadc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
