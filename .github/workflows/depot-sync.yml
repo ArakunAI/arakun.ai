@@ -1,0 +1,90 @@
+name: Sync Depot CI secrets
+
+# Copies the secrets and variables of the GitHub `production` environment to
+# Depot CI, where the workflows in .depot/workflows read them. GitHub stays
+# the place to change them: change one here, then run this workflow (Actions >
+# Sync Depot CI secrets > Run workflow). Only a GitHub workflow can read a
+# GitHub secret's value, which is why this runs on GitHub and not on Depot.
+#
+# Depot doesn't enforce GitHub's environment rules, so each value is scoped
+# in Depot to this repository, the main branch and the production
+# environment. A pull request's run is on its own branch and never matches.
+#
+# A new secret or variable in the production environment goes in the lists
+# below too. Removing one here doesn't remove it from Depot; do that with
+# `depot ci secrets remove`.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/depot-sync.yml]
+
+permissions: {}
+
+concurrency:
+  group: depot-sync
+  cancel-in-progress: false
+
+env:
+  # The Arakun organization on Depot (`depot org list`).
+  DEPOT_ORG_ID: kjzk7gbz17
+  # The variant every value is stored under, and what it applies to.
+  VARIANT: arakun-ai-production
+  SCOPE: --repo ArakunAI/arakun.ai --branch main --env production
+
+jobs:
+  sync:
+    name: Sync secrets and variables
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    # The environment is limited to main, so only main can read these.
+    environment:
+      name: production
+    steps:
+      - uses: depot/setup-action@91bc8495a33ebfc504ffc89e5674379ccf23c29c # v1.7.2
+        with:
+          version: 2.103.33
+
+      - name: Sync
+        env:
+          # An organization token from the Depot dashboard, as an environment
+          # secret. It can change every secret in the Depot organization.
+          DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          secrets=(CLOUDFLARE_API_TOKEN DEMO_TOKEN)
+          variables=(CLOUDFLARE_ACCOUNT_ID)
+
+          if [ -z "$DEPOT_TOKEN" ]; then
+            echo "::error::Set the DEPOT_TOKEN secret in the production environment."
+            exit 1
+          fi
+
+          # SCOPE is a list of flags, so it is split on purpose.
+          # shellcheck disable=SC2086
+          for name in "${secrets[@]}"; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The production environment has no $name secret."
+              exit 1
+            fi
+            printf '%s' "${!name}" |
+              depot ci secrets set "$name" "$VARIANT" --from-stdin --org "$DEPOT_ORG_ID" $SCOPE \
+                --description "Synced from GitHub by depot-sync.yml"
+            echo "Synced secret $name."
+          done
+
+          # shellcheck disable=SC2086
+          for name in "${variables[@]}"; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The production environment has no $name variable."
+              exit 1
+            fi
+            depot ci vars set "$name" "$VARIANT" --value "${!name}" --org "$DEPOT_ORG_ID" $SCOPE \
+              --description "Synced from GitHub by depot-sync.yml"
+            echo "Synced variable $name."
+          done
