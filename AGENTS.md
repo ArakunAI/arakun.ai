@@ -114,8 +114,8 @@ pnpm exec cf deploy --prebuilt --dry-run
 # live/ changed: arakun-live is a project of its own
 pnpm --dir live install --frozen-lockfile
 (cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
-# .github/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
-zizmor .github
+# .github/ or .depot/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
+zizmor .github .depot/workflows/*.yml
 # docs, blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
 vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
 ```

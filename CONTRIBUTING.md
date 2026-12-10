@@ -69,15 +69,15 @@ pnpm exec cf deploy --prebuilt --dry-run   # checks the build; uploads nothing
 pnpm --dir live install --frozen-lockfile
 (cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
 
-# .github/ changed (brew install zizmor, or pipx install zizmor)
-zizmor .github
+# .github/ or .depot/ changed (brew install zizmor, or pipx install zizmor)
+zizmor .github .depot/workflows/*.yml
 
 # Docs, blog or Markdown changed (brew install vale)
 vale sync        # once, downloads the styles
 vale docs content *.md
 ```
 
-Once CI passes, a comment on the pull request links to a preview of the site with your
+Once the pull request builds, a comment on it links to a preview of the site with your
 change. If you are not on the team, the preview comes once a maintainer approves the pull request
 (Dependabot's pull requests are previewed at once).
 
@@ -96,7 +96,7 @@ Some notes:
 - CI doesn't check links. To check them yourself, run lychee (`brew install lychee`)
   with the settings in `lychee.toml`: `lychee --root-dir docs docs '*.md' '.github/**/*.md'`
   for the docs and `lychee --base-url https://arakun.ai content` for the blog.
-- `zizmor .github` checks the workflows for security problems. Pin every action to a
+- `zizmor .github .depot/workflows/*.yml` checks the workflows for security problems. Pin every action to a
   full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`);
   Dependabot updates both. Give `actions/checkout` `persist-credentials: false` unless
   the job pushes, and a job only the `permissions:` it uses. If a finding is safe
@@ -117,7 +117,7 @@ qlty check                    # the files you changed
 qlty check --all              # every file
 ```
 
-Keep Vale in `.qlty/qlty.toml` at the version in `.github/workflows/prose.yml`.
+Keep Vale in `.qlty/qlty.toml` at the version in `.depot/workflows/prose.yml`.
 
 ### Git hooks
 

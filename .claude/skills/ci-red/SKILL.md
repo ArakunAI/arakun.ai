@@ -12,8 +12,11 @@ global `recover-ci` skill does the same job; here, use this one.
 ## Steps
 
 1. **Name the check** from GitHub, never a guess: `gh pr checks` (this branch's pull
-   request), or `gh run list --branch main -L 10` for a deploy.
-2. **Read the log** from the first error: `gh run view <run id> --log-failed | head -100`.
+   request). CI, Vale, zizmor, the title and CLA checks run on Depot CI and show under
+   "Depot"; the check's link holds the Depot run ID. The preview, reviewers and CodeQL
+   run on GitHub Actions (`gh run list --branch main -L 10`).
+2. **Read the log** from the first error. Depot: `depot ci diagnose --run <run id>` or
+   `depot ci logs <run id> --job <job>`. GitHub: `gh run view <run id> --log-failed | head -100`.
 3. **Sort it:**
 
    | Check                                 | Usually                                                                                                                                     | Do                                                                                                              |
@@ -26,7 +29,7 @@ global `recover-ci` skill does the same job; here, use this one.
    | `Pull request title`                  | the title                                                                                                                                   | `tools/conventional-commits.sh title "<new title>"`, then `gh pr edit --title "<new title>"`                    |
    | `qlty check`                          | a linter, a secret, a vulnerable package                                                                                                    | `qlty check` locally                                                                                            |
    | `zizmor`                              | a workflow                                                                                                                                  | pin by SHA, narrow `permissions:`                                                                               |
-   | a runner, network or registry timeout | not the change                                                                                                                              | one rerun: `gh run rerun <run id> --failed`                                                                     |
+   | a runner, network or registry timeout | not the change                                                                                                                              | one rerun: `depot ci retry <run id> --failed` (Depot) or `gh run rerun <run id> --failed`                       |
    | `Deploy to arakun.ai` on `main`       | a Cloudflare token, route or binding                                                                                                        | tell the user with the run link; a person with the account fixes it                                             |
 
 4. **Reproduce locally** before pushing a fix: `sh .claude/skills/lfg/checks.sh --run`.

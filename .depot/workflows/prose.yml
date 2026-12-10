@@ -1,5 +1,7 @@
 name: Prose
 
+# Runs on Depot CI.
+#
 # Vale checks the spelling and style of the docs, the blog and the Markdown
 # files, with the rules in .vale.ini. Words it doesn't know go in
 # .vale/styles/config/vocabularies/Arakun/accept.txt. Only errors fail the
@@ -15,7 +17,7 @@ on:
       - .vale/**
       # mdx2vast's version
       - pnpm-lock.yaml
-      - .github/workflows/prose.yml
+      - .depot/workflows/prose.yml
   # Not a required check, so a skipped run leaves nothing pending.
   pull_request:
     paths:
@@ -25,7 +27,7 @@ on:
       - .vale/**
       # mdx2vast's version
       - pnpm-lock.yaml
-      - .github/workflows/prose.yml
+      - .depot/workflows/prose.yml
   workflow_dispatch:
 
 permissions: {}
@@ -44,7 +46,7 @@ env:
 jobs:
   vale:
     name: Vale
-    runs-on: ubuntu-24.04
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

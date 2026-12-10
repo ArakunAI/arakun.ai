@@ -60,6 +60,7 @@ reviews:
     # could expose a secret or send visitors something we didn't build.
     exclude:
       - ".github/**"
+      - ".depot/**"
       - "cubic.yaml"
       - "AGENTS.md"
       - "CLAUDE.md"
@@ -158,6 +159,7 @@ reviews:
     - name: Workflows
       include:
         - ".github/**"
+        - ".depot/**"
       description: |
         Check permissions are as narrow as the job needs, every action is pinned to a full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`), never a tag or branch, and untrusted input (pull request titles, branch names, comments) reaches a shell only through `env:`.
         `reviewers.yml` and `human-approval.yml` run with a write token on pull requests from forks; they must never check out or run the pull request's code. `reviewers.yml` starts on cubic's "cubic · AI code reviewer" check run and reads cubic-dev-ai[bot]'s reviews; a change to that name or login there must match cubic. The TEAM list must be the same in `reviewers.yml`, `human-approval.yml` and `preview.yml`.
