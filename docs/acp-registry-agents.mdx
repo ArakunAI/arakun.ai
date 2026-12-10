@@ -1,0 +1,33 @@
+---
+title: Agents from the ACP registry
+sidebarTitle: ACP registry
+description: Run Gemini CLI, GitHub Copilot, Qwen Code, Cline and the other npx agents from the ACP registry in Arakun. Install one from the agent menu and give it an API key.
+---
+
+Besides its built-in agents, Arakun runs the agents in the [ACP registry](https://agentclientprotocol.com/registry) that install with `npx`, such as Gemini CLI, GitHub Copilot, Qwen Code and Cline. Agents that ship as a download or a Python package aren't offered yet.
+
+## What you need
+
+Node.js with `npm`. Arakun installs each agent's package with npm.
+
+## Pick a registry agent
+
+The agent menu lists the registry agents after the built-in ones. Arakun leaves out the registry's entries for agents it has built in, such as Claude Code or Codex.
+
+Arakun fetches the registry's list once a day and keeps it in `agents/registry.json` in its data folder. Offline, with no list kept, the menu has no registry agents.
+
+## Install one
+
+The first session with a registry agent asks before it installs the package the registry pins. The package goes in `agents/registry/<id>` in Arakun's data folder. To install it yourself, run the npm command the session shows, then click **Retry**.
+
+When the registry pins a new version, Arakun updates the package.
+
+## Sign in
+
+Arakun can't sign these agents in yet. Give the agent its API key through the environment Arakun starts in, for example `GEMINI_API_KEY` for Gemini CLI, then restart Arakun and retry.
+
+Each registry agent runs with a home folder of its own, `agent-homes/<id>` in Arakun's data folder, with or without the sandbox. It keeps its sign-in and settings there and can't see your other agents' sign-ins. So it doesn't reuse a sign-in you made with the same CLI in your own home folder.
+
+## What Arakun sends
+
+Fetching the list is a plain download from `cdn.agentclientprotocol.com`. It sends nothing about you beyond what any download does: your IP address and Arakun's version in the user agent. When you start a session with a registry agent, npm downloads its package from the npm registry.

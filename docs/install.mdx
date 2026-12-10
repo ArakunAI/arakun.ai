@@ -16,7 +16,7 @@ irm {{installUrl}}.ps1 | iex
 ```
 </CodeGroup>
 
-On macOS and Linux, run it in a terminal. It works on macOS with Apple silicon and on Linux x86_64 and arm64. It picks the build for your machine. On Windows, run it in PowerShell.
+On macOS and Linux, run it in a terminal. It works on macOS with Apple silicon and on Linux x86_64 and arm64. It picks the build for your machine. On Windows, run it in PowerShell. Arakun on Windows needs no Visual C++ Redistributable, so it also starts on a fresh Windows 11 install.
 
 ## What the script does
 
@@ -131,6 +131,9 @@ Arakun does not bundle the agents. Install the ones you want to use. The first l
   </Card>
   <Card title="Workers AI" href="/workers-ai">
     Cloudflare's models with an API token. Nothing to install.
+  </Card>
+  <Card title="ACP registry" href="/acp-registry-agents">
+    Gemini CLI, GitHub Copilot, Qwen Code and other npx agents, with Node.js.
   </Card>
 </Columns>
 

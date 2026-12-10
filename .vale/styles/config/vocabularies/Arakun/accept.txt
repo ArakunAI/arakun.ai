@@ -39,6 +39,7 @@ PTY
 px
 Qlty
 Radeon
+Redistributable
 ripgrep
 Ryzen
 scrollback

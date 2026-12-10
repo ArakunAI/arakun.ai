@@ -39,11 +39,13 @@ Under Breakdown, **Where tokens go** reads the Claude Code transcripts on this c
 - the setup that loads with every message (skills, plugins, MCP servers, `CLAUDE.md` files, hook output), and which of it no session called,
 - each project's first-message size,
 - how full sessions got,
-- the noisiest tool results.
+- the noisiest tool results,
+- what subagents spent: how many messages they sent and their tokens.
 
 It lists what to fix first, largest first, with one suggestion each. Every number is an estimate, at about 4 bytes a token. Arakun only reads the files: nothing is sent anywhere.
 
 - A plugin, MCP server or skills that were never used get a button that turns them off, after you confirm: a server in this project or every project, skills where they live.
+- When subagents ran on Opus, a finding says how many messages and tokens that took. **Use sonnet for subagents** sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in `~/.claude/settings.json`, so new subagents run on Sonnet unless asked for Opus. Running sessions keep what they loaded.
 - **Applied fixes** lists what was turned off, each with **Undo**.
 - Other findings get a button that opens the file, or the Marketplace tab's installed MCP servers, plugins or skills, where you change it.
 
@@ -53,12 +55,12 @@ From a terminal, `arakun usage where` shows the same. The last 30 days count by 
 
 In a Claude Code session on this computer, click **N% context** under the composer to see where that session's context goes. Every number in it is an estimate.
 
-- **Overview** shows how much is in the context and how it grew, turn by turn, what is sent with every message and how much of that was never used, and what tool results added. **The window** draws the whole context window as 200 squares: setup, setup never used (hatched), messages, tool results and free space. **Fix first** lists what can be turned off, largest saving per message first.
+- **Overview** shows how much is in the context and how it grew, turn by turn, what is sent with every message and how much of that was never used, what tool results added, and what the session's subagents spent. **The window** draws the whole context window as 200 squares: setup, setup never used (hatched), messages, tool results and free space. **Fix first** lists what can be turned off, largest saving per message first. When the session's subagents ran on Opus, it also has a card that moves them to a lighter model for every project.
 - **Every message** draws what rides along with each message as blocks by size: MCP servers, claude.ai connectors, plugins, skills, `CLAUDE.md` files and hooks. Hatched blocks were never used in the session. Click one to see what it is, what it costs per message, and its fix.
 
 A fix turns a plugin off for you, an MCP server or connector off in that project and its environments, or skills off. Your skills go in every project, a project's only there, and a plugin's skills only with their plugin. It asks you to confirm first, the session keeps what it already has, and **Undo** puts it back. The footer says what each message would carry with every fix.
 
-Past half the window, **N% context** turns amber, and the dialog offers to start a new session in the same project. Other agents, and sessions on a server, show the percentage only.
+Past half the window, or once it holds 200k tokens (on a 1M window, long before half), **N% context** turns amber, and the dialog offers to start a new session in the same project. Other agents, and sessions on a server, show the percentage only.
 
 ## Claude seats
 
@@ -154,7 +156,7 @@ Until you share one, pages are served from this computer only, and only the file
 
 ### Share an artifact
 
-**Share** gives the artifact on screen a link at `artifacts.arakun.dev` that anyone can open without signing in. Arakun asks first, then uploads the page as Export HTML writes it, at most 10 MB, and copies the link. The link shows the artifact as it was when you shared it. **Copy link** copies it again, and **Stop sharing** removes it.
+**Share** gives the artifact on screen a link at `artifacts.arakun.ai` that anyone can open without signing in. Arakun asks first, then uploads the page as Export HTML writes it, at most 10 MB, and copies the link. The link shows the artifact as it was when you shared it. Links shared earlier on `artifacts.arakun.dev` keep working. **Copy link** copies it again, and **Stop sharing** removes it.
 
 Sharing needs an Arakun account, and access is given by hand for now. The first time, Share offers **Request access** and then says where your request stands.
 
