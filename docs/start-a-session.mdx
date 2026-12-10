@@ -43,7 +43,7 @@ Press <kbd>Ctrl+T</kbd>, or click **New session** at the top of the sidebar. A c
 </Step>
 <Step title="Pick the agent and the model">
 
-The menu next to the composer lists the models of the agent in use, its reasoning levels and, where the agent has one, a fast mode switch. The strip of agent icons at the bottom shows another agent's models. Pick one of them to switch to that agent. The chip beside the menu sets the agent's mode, such as Plan mode.
+The menu next to the composer lists the models of the agent in use, its reasoning levels and, where the agent has one, a fast mode switch. The strip of agent icons at the bottom shows another agent's models. Pick one of them to switch to that agent. The menu also offers the [agents from the ACP registry](/acp-registry-agents). The chip beside the menu sets the agent's mode, such as Plan mode.
 
 </Step>
 <Step title="Pick a focus">
@@ -113,11 +113,19 @@ The title bar holds the sessions you pin to it. Drag a row up to the bar, or pre
 - <kbd>Enter</kbd> queues your next message. <kbd>Ctrl+Enter</kbd> stops the turn and sends it now.
 - <kbd>Esc</kbd> stops the turn.
 - A running command shows its time so far, and a subagent how long it has run.
-- When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed. A click opens it full size.
+- When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed. A click opens it fit whole in the window, never larger than its own size.
 
 A session of two screens or more shows an outline on its right edge: a long line for each prompt and short lines for what follows it, with a box over the part on screen. The lines fade away from the box toward both ends. Drag the box to scroll, or drag it to the end to follow new output again. Click a turn outside the box to bring its prompt to the top. Point at a turn to see its prompt, number, time, steps and errors.
 
 To hand a running session to another agent, open the model menu, pick that agent in the strip and click **Continue with**.
+
+## Plans in the chat
+
+When you plan something with dates or a goal, the agent sends the plan as a card in its reply. The card shows the dates, the goal's bar with its milestones, a calendar with a dot for each task (yours and the agent's in two colors) and the tasks with a checkbox.
+
+- Click a day to see only its tasks, and a task to unfold how to do it.
+- What you check off is kept with the session, and the agent's next prompt says what you changed.
+- The services the plan needs show as cards under it. **Connect** signs in to an MCP server or claude.ai connector Claude Code has for the service. Without one, it opens the Marketplace on a plugin or MCP server for it, with its install form. Otherwise it asks the agent to request the key as a [secret](#when-the-agent-needs-a-secret). The plan card never asks for a key itself.
 
 ## Keep secrets out of the chat
 

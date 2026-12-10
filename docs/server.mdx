@@ -63,7 +63,7 @@ Through the relay without a sign-in, `serve` in a terminal stops and says to run
 Through the relay, there is no link. Devices signed in to the same GitHub account get in:
 
 - In the app: sign in with GitHub, then open the Computers tab. The server joins the list under **Your servers** by itself.
-- On a phone, or in any browser: open `https://app.arakun.dev`, sign in as the same account and pick the server. It is the page the [phone remote](/phone-remote) uses: it lists the sessions, reads them live, and notifies you when one finishes or needs you.
+- On a phone, or in any browser: open `https://app.arakun.ai`, sign in as the same account and pick the server. It is the page the [phone remote](/phone-remote) uses: it lists the sessions, reads them live, and notifies you when one finishes or needs you.
 
 Through the relay, `arakun-server pair` prints where to sign in and as which account.
 
@@ -199,7 +199,9 @@ To let a cloud environment clone your private repositories and push branches, in
 - Public repositories clone without the app.
 - When git is refused, it prints why, with the link to install the app where it is missing.
 - `git@github.com:` URLs work too. Git uses https for them.
-- The `gh` CLI and Git LFS don't get a token yet.
+- Git LFS and release asset uploads don't get a token.
+
+The `gh` CLI is installed and reaches GitHub through the same app, on the repositories you installed the app on and only as far as your own GitHub account may. It reads issues, pull requests, checks and Actions runs, and opens and comments on pull requests and issues. It can't merge, rerun a workflow or upload a release asset. Where the app hasn't been given the permissions it now asks for, `gh` says so with a link to accept them.
 
 ## Keep it running
 

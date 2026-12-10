@@ -33,7 +33,7 @@
     "codeblocks": "dark"
   },
   "variables": {
-    "version": "0.40.0",
+    "version": "0.42.1",
     "installUrl": "https://arakun.ai/install",
     "installServerUrl": "https://arakun.ai/install-server",
     "privacyEmail": "privacy@arakun.ai"
@@ -61,7 +61,8 @@
           "devin",
           "cursor",
           "antigravity",
-          "workers-ai"
+          "workers-ai",
+          "acp-registry-agents"
         ]
       },
       {

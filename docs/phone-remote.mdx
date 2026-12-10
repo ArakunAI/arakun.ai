@@ -33,7 +33,7 @@ With Relay chosen, the Phone tab says "Sign in to reach this computer from anywh
 The dialog offers two ways:
 
 - **Continue with GitHub** shows a code to approve on GitHub.
-- **Email me a code** sends a six-digit code to the address you type. Type it in the dialog. It works once, for 10 minutes.
+- **Email me a code** sends a six-digit code from `sign-in@arakun.ai` to the address you type. Type it in the dialog. It works once, for 10 minutes.
 
 Either way makes an account if you have none. An account made by email is not the same as one made with GitHub, so sign in the same way on every device, or link both to one account in Settings › Account.
 
@@ -42,7 +42,9 @@ Settings › Account lists how the account signs in: GitHub, an email address, o
 </Step>
 <Step title="Open the page on the phone">
 
-The Phone tab shows the address to open on the phone, `https://app.arakun.dev`, with its QR code.
+The Phone tab shows the address to open on the phone, `https://app.arakun.ai`, with its QR code.
+
+The page used to live at `app.arakun.dev`. That address and its home-screen bookmarks still work: they send you on to `app.arakun.ai`, where you sign in once more.
 
 </Step>
 <Step title="Sign in on the phone and pick the computer">
@@ -206,6 +208,6 @@ In redacted mode, the Phone tab hides the pairing code, its addresses and the na
 
 ## Run your own relay
 
-The relay defaults to the hosted one at `app.arakun.dev`. The relay can't hand your computer's address to anyone else: it comes from a key only your computer has.
+The relay defaults to the hosted one at `app.arakun.ai`. A `relay_base` of `https://arakun.dev` or `https://app.arakun.dev`, the old defaults, reads as the new one. The relay can't hand your computer's address to anyone else: it comes from a key only your computer has.
 
 You can run your own: it is a Cloudflare Worker in the `cloud/` folder of the repository. Point `relay_base` in `phone.json` at it, and set `ARAKUN_TEAMS_URL` to the same server. Arakun sends your session only to the server that issued it, so when the two differ the relay stays signed out and the Phone tab names both addresses.
