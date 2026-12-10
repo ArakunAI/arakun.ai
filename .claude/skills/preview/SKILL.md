@@ -6,7 +6,7 @@ description: Use when looking at a site pull request's preview deploy - to check
 # preview: the pull request's own copy of the site
 
 Every pull request gets a preview at
-`https://arakun-website-pr-<number>.<account>.workers.dev` once CI passes (README
+`https://arakun-website-pr-<number>.<account>.workers.dev` once its build passes (README
 "Previews"); a comment on the pull request gives the address.
 
 ## Find it

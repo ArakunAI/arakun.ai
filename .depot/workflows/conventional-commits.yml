@@ -1,5 +1,7 @@
 name: Conventional Commits
 
+# Runs on Depot CI.
+#
 # main only takes squash merges, and a squash uses the pull request title as
 # the commit message, so the title is what gets checked; the commits in the
 # pull request never reach main. Separate from CI, so editing a title doesn't
@@ -19,7 +21,7 @@ permissions:
 jobs:
   title:
     name: Pull request title
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

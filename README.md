@@ -281,8 +281,17 @@ in the footer, and every download button, follow it. No deploy is needed.
 ## Deploys
 
 Every push to `main` deploys to https://arakun.ai, once CI's checks pass (the
-"Deploy to arakun.ai" job in `.github/workflows/ci.yml`). Pull requests never deploy
+"Deploy to arakun.ai" job in `.depot/workflows/ci.yml`). Pull requests never deploy
 there; they get a preview (see "Previews" below).
+
+CI, Prose, zizmor, the pull request title check and the CLA check run on
+[Depot CI](https://depot.dev/docs/ci/overview), from `.depot/workflows/`. Their checks
+show under "Depot" on a pull request, and their runs are in the Depot dashboard, or
+`depot ci status <run-id>` and `depot ci logs <run-id>`. The rest stays on GitHub
+Actions in `.github/workflows/`: Reviewers needs the `check_run` trigger, which Depot
+lacks, Human approval and Review submitted go with it, CodeQL uploads to GitHub's
+code scanning, and the preview build and deploy hand the build over through GitHub's
+artifacts.
 
 - `cloudflare.config.ts` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
   docs.arakun.dev to the Worker as custom domains. A deploy without one of them detaches
@@ -294,14 +303,21 @@ there; they get a preview (see "Previews" below).
   on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has
   moved on, it skips, and the newer commit's run deploys.
-- The job runs in the `production` environment of the GitHub repository. It needs:
+- The secrets live in the `production` environment of the GitHub repository:
   - `CLOUDFLARE_API_TOKEN`, an environment secret: a Cloudflare API token with
     "Edit Cloudflare Workers" on the account and the zones that hold arakun.ai and arakun.dev.
   - `CLOUDFLARE_ACCOUNT_ID`, an environment variable: the ID of that account.
+  - `DEMO_TOKEN`, an environment secret: opens the Demo Day talk on arakun-live.
+  - `DEPOT_TOKEN`, an environment secret: a Depot organization token, for the sync below.
 - Limit the environment to `main` (Settings > Environments > production >
   Deployment branches), so no other branch can read the token.
+- The deploy runs on Depot CI, which keeps its own copy. After changing a value on
+  GitHub, run "Sync Depot CI secrets" in the Actions tab
+  (`.github/workflows/depot-sync.yml`). Depot doesn't enforce GitHub's environment
+  rules, so the sync scopes each value to this repository, `main` and `production`.
+  A new secret goes in that workflow's lists too.
 - To roll back, first cancel any "Deploy to arakun.ai" job that is queued or running
-  in the Actions tab, or it deploys `main` again after you. Then pick an older version under Workers >
+  in the Depot dashboard (`depot ci cancel`), or it deploys `main` again after you. Then pick an older version under Workers >
   arakun-website > Deployments in the Cloudflare dashboard, or deploy it with
   `pnpm exec cf workers deployments create --worker arakun-website`. Then revert the commit on
   `main`, or the next push deploys it again.
@@ -313,19 +329,20 @@ Every pull request gets a preview of the site at
 request gives the address. Each push updates the preview, and closing the pull request
 removes it (`.github/workflows/preview.yml`).
 
-- A pull request from the team, or from Dependabot, deploys once CI passes. One from
+- A pull request from the team, or from Dependabot, deploys once its build passes
+  (the "Preview build" workflow, `.github/workflows/preview-build.yml`). One from
   anyone else deploys once a maintainer approves the pull request, the same approval the
   "Human approval" status waits for, and again after each new push and approval. A
   push removes the preview until a maintainer approves the new commit. Read the diff
   first: the preview serves that code from our Cloudflare account.
-- CI keeps each build for 30 days. If an approval comes later, the comment links to
-  the CI run; re-running it deploys the preview.
+- Each build is kept for 30 days. If an approval comes later, the comment links to
+  the build's run; re-running it deploys the preview.
 - A preview is a Worker of its own, `arakun-website-pr-<number>`, with no route and no
   custom domain. It can't change arakun.ai.
 - Analytics are off in a preview, and it has no `GITHUB_TOKEN`, so it asks GitHub for
   the releases without one. If GitHub refuses, it serves the last answer it has, as
   arakun.ai does, and before it has one, the releases in `src/release-notes.ts`.
-- CI builds the pull request without a secret and keeps the build. The Preview
+- The preview build runs without a secret and keeps the build. The Preview
   workflow runs from `main` and only uploads that build. It never runs code from the
   pull request, and it writes the Build Output config itself. Keep it that way: a change
   to `preview.yml` takes effect once it is on `main`.

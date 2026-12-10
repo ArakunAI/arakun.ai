@@ -62,8 +62,8 @@ fi
 has '^docs/.*\.mdx$|^src/components/docs-mdx\.tsx$' && note "a docs page or component changed: Mintlify renders these too; use only the components in docs/.mintlify/AGENTS.md."
 
 # Workflows and scripts.
-if has '^\.github/'; then
-  if command -v zizmor >/dev/null 2>&1; then add "zizmor .github"; else note ".github/ changed: run zizmor .github (brew install zizmor); pin every action to a full SHA."; fi
+if has '^\.github/|^\.depot/'; then
+  if command -v zizmor >/dev/null 2>&1; then add "zizmor .github .depot/workflows/*.yml"; else note "workflows changed: run zizmor .github .depot/workflows/*.yml (brew install zizmor); pin every action to a full SHA."; fi
 fi
 if has '^\.claude/'; then
   add "sh .claude/hooks/route-mode.test.sh"

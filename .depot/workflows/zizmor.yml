@@ -1,9 +1,9 @@
 name: Workflow lint
 
-# zizmor checks the workflows and dependabot.yml for security problems: actions
+# zizmor checks the workflows (on GitHub and on Depot CI) and dependabot.yml for security problems: actions
 # not pinned to a commit, tokens with more access than a job needs, checkouts
 # that keep the token, and untrusted input expanded into scripts. Run it locally
-# with `zizmor .github`.
+# with `zizmor .github .depot/workflows/*.yml`.
 #
 # A finding that is safe in context gets a `# zizmor: ignore[<rule>]` comment
 # on the line zizmor points at, with the reason next to it.
@@ -16,9 +16,9 @@ name: Workflow lint
 on:
   push:
     branches: [main]
-    paths: [".github/**"]
+    paths: [".github/**", ".depot/**"]
   pull_request:
-    paths: [".github/**"]
+    paths: [".github/**", ".depot/**"]
   schedule:
     - cron: "47 6 * * *"
   workflow_dispatch:
@@ -32,13 +32,19 @@ concurrency:
 jobs:
   zizmor:
     name: zizmor
-    runs-on: ubuntu-24.04
+    runs-on: depot-ubuntu-24.04
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # zizmor finds workflows only under .github/workflows when given a
+      # folder, so the Depot workflows are passed one by one.
+      - name: List the workflows
+        id: inputs
+        run: echo "list=.github $(printf '%s ' .depot/workflows/*.yml)" >> "$GITHUB_OUTPUT"
 
       # Findings go to the log and as annotations on the pull request, not to
       # the Security tab: uploading needs security-events: write, which a
@@ -48,5 +54,6 @@ jobs:
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           version: 1.32.0
+          inputs: ${{ steps.inputs.outputs.list }}
           advanced-security: false
           annotations: true

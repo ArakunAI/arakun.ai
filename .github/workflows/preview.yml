@@ -4,13 +4,14 @@ name: Preview
 # https://arakun-website-pr-<number>.<account>.workers.dev, and removes it when
 # the pull request closes (see "Previews" in README.md).
 #
-# CI builds the pull request without any secret and keeps the build. This
+# Preview build (preview-build.yml) builds the pull request without any
+# secret and keeps the build. This
 # workflow uploads that build to a Worker of its own, with no route, so a
 # preview can't take over arakun.ai. It uses the `production` environment
 # for the Cloudflare token; these events always run from main, which that
 # environment allows.
 #
-# A pull request from the team deploys once CI passes. One from anyone else
+# A pull request from the team deploys once its build passes. One from anyone else
 # deploys once a maintainer approves its head commit, the rule of the Human
 # approval status: the preview serves that person's code from our Cloudflare
 # account. So this also runs when a review is submitted.
@@ -24,7 +25,7 @@ name: Preview
 on:
   # Safe as the comment above says; zizmor can't see that the build is not run.
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [CI, Review submitted]
+    workflows: [Preview build, Review submitted]
     types: [completed]
   pull_request_target: # zizmor: ignore[dangerous-triggers]
     types: [closed]
@@ -40,11 +41,11 @@ env:
 jobs:
   find:
     name: Find the pull request
-    # CI on a pull request that passed, or any review. "Review submitted" is
+    # A preview build that passed, or any review. "Review submitted" is
     # only a trigger, and its result means nothing.
     if: >-
       github.event_name == 'workflow_run' && (
-        (github.event.workflow_run.name == 'CI' &&
+        (github.event.workflow_run.name == 'Preview build' &&
           github.event.workflow_run.event == 'pull_request' &&
           github.event.workflow_run.conclusion == 'success') ||
         (github.event.workflow_run.name == 'Review submitted' &&
@@ -52,7 +53,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: read # to find CI's run after a review
+      actions: read # to find the build's run after a review
       contents: read
       pull-requests: write
     outputs:
@@ -96,8 +97,8 @@ jobs:
           read -r pr author <<<"$found"
 
           if [ "$author" = "dependabot[bot]" ] || in_team "$author"; then
-            if [ "$TRIGGER" != CI ]; then
-              echo "#$pr is from $author: CI deployed it, and a review changes nothing."
+            if [ "$TRIGGER" != "Preview build" ]; then
+              echo "#$pr is from $author: its build deployed it, and a review changes nothing."
               exit 0
             fi
             echo "#$pr is from $author, so it deploys."
@@ -128,28 +129,28 @@ jobs:
             echo "#$pr is from $author, and $approver approved $HEAD_SHA, so it deploys."
           fi
 
-          # The CI run that built this commit. After a review, the newest one
-          # that passed; if none has, CI's own completion deploys later.
-          if [ "$TRIGGER" = CI ]; then
+          # The run that built this commit. After a review, the newest one
+          # that passed; if none has, the build's own completion deploys later.
+          if [ "$TRIGGER" = "Preview build" ]; then
             run=$TRIGGER_RUN
           else
-            run=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$HEAD_SHA&event=pull_request&status=success&per_page=1" \
+            run=$(gh api "repos/$GH_REPO/actions/workflows/preview-build.yml/runs?head_sha=$HEAD_SHA&event=pull_request&status=success&per_page=1" \
               --jq '.workflow_runs[0].id // empty')
             if [ -z "$run" ]; then
-              echo "::notice::CI has not passed on $HEAD_SHA yet. It deploys the preview when it does."
+              echo "::notice::The preview build has not passed on $HEAD_SHA yet. It deploys the preview when it does."
               exit 0
             fi
           fi
 
-          # CI keeps the build for 30 days. An approval after that finds it
-          # gone; running CI again builds it anew, and its completion deploys.
+          # The build is kept for 30 days. An approval after that finds it
+          # gone; running the build again makes it anew, and its completion deploys.
           kept=$(gh api "repos/$GH_REPO/actions/runs/$run/artifacts" \
             --jq '.artifacts[] | select(.name == "preview" and (.expired | not)) | .id' | head -n 1)
           if [ -z "$kept" ]; then
             ci_url=$(gh api "repos/$GH_REPO/actions/runs/$run" --jq .html_url)
             echo "::notice::The build of $HEAD_SHA has expired."
             .github/scripts/preview-comment.sh "$pr" \
-              "**Preview:** the build of \`${HEAD_SHA:0:7}\` has expired. A maintainer can [re-run CI]($ci_url) to deploy it."
+              "**Preview:** the build of \`${HEAD_SHA:0:7}\` has expired. A maintainer can [re-run the build]($ci_url) to deploy it."
             exit 0
           fi
 
@@ -163,7 +164,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      actions: read # to download the build from the CI run
+      actions: read # to download the build from its run
       contents: read
       pull-requests: write
     # The production token. The environment is limited to main, which is
@@ -206,7 +207,7 @@ jobs:
       - if: steps.current.outputs.deploy == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # No dependency cache, as in CI's deploy job.
+      # No dependency cache, as in CI's deploy job on Depot.
       - if: steps.current.outputs.deploy == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

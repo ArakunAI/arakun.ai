@@ -1,9 +1,10 @@
 name: CLA
 
-# Checks that everyone in a pull request has signed CLA.md, and records a
-# signature when someone posts the sentence from CONTRIBUTING.md. The work is
-# in .github/scripts/cla.mjs, copied from ArakunAI/arakun; fix it there too. It
-# sets the "cla-assistant" status, which the main ruleset should require.
+# Runs on Depot CI. Checks that everyone in a pull request has signed CLA.md,
+# and records a signature when someone posts the sentence from CONTRIBUTING.md.
+# The work is in .github/scripts/cla.mjs, copied from ArakunAI/arakun; fix it
+# there too. It sets the "cla-assistant" status, which the main ruleset should
+# require.
 #
 # The signatures are on the cla-signatures branch of this repository, so a
 # signature on the app does not count here. That branch must exist before the
@@ -35,7 +36,7 @@ on:
     types: [created]
   push:
     branches: [main]
-    paths: [.github/workflows/cla.yml, .github/scripts/cla.mjs]
+    paths: [.depot/workflows/cla.yml, .github/scripts/cla.mjs]
   workflow_dispatch:
     inputs:
       pr:
@@ -61,7 +62,7 @@ jobs:
       (github.event.issue.pull_request &&
         (contains(github.event.comment.body, 'recheck') ||
          contains(github.event.comment.body, 'hereby')))
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     permissions:
       # Commits to the cla-signatures branch.
       contents: write
@@ -80,5 +81,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node .github/scripts/cla.mjs

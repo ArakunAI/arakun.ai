@@ -1,0 +1,59 @@
+name: Preview build
+
+# Builds a pull request and keeps the build, which the Preview workflow
+# (preview.yml) deploys as the pull request's preview. The checks themselves
+# run on Depot CI (.depot/workflows/ci.yml); this stays on GitHub because
+# preview.yml downloads the build from GitHub's artifacts. It has no secret.
+
+on:
+  pull_request:
+
+permissions: {}
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+concurrency:
+  group: preview-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Reads the version from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      # preview.yml uploads this build. That workflow holds the Cloudflare
+      # token; this job has no secret. It reads only the Worker's code and
+      # assets, never the build's own config.
+      - name: Keep the build for the preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: |
+            .cloudflare/output/v1/workers/default/bundle
+            .cloudflare/output/v1/workers/default/assets
+            .cloudflare/output/v1/workers/default/worker.config.json
+            !.cloudflare/**/*.map
+          include-hidden-files: true
+          if-no-files-found: error
+          # An outsider's preview waits for a maintainer's approval, which can
+          # take a while. preview.yml asks for a new run if this expires.
+          retention-days: 30

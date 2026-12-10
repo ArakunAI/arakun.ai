@@ -71,7 +71,7 @@ only the user can make (then ask one question, with your pick).
    ```
 
    Don't wait for **Human approval**: it resolves after a person reviews. A red check:
-   invoke `ci-red`, then come back. Once CI passes, the preview comment links to the
+   invoke `ci-red`, then come back. Once the preview build passes, the preview comment links to the
    preview deploy; for a visible change, look at it (the `preview` skill).
 
 9. **Review comments.** Marking it ready starts the bot's review. Invoke

@@ -30,7 +30,7 @@
 - [ ] `pnpm typecheck` passes
 - [ ] `pnpm build` and `pnpm exec cf deploy --prebuilt --dry-run` pass
 - [ ] Dependencies changed: `pnpm-lock.yaml` is committed, and the description says why each new package is needed
-- [ ] `.github/` changed: `zizmor .github` passes
+- [ ] `.github/` or `.depot/` changed: `zizmor .github .depot/workflows/*.yml` passes
 - [ ] Visible change: screenshots in both themes are under Changes (`tools/pr-assets.sh` uploads them), and it was checked on a narrow screen
 - [ ] One fix or feature per pull request
 - [ ] The title follows [Conventional Commits](https://github.com/ArakunAI/arakun.dev/blob/main/CONTRIBUTING.md#pull-requests) (CI checks it; it becomes the commit message on `main`)

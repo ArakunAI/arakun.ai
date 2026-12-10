@@ -94,7 +94,7 @@ name = "zizmor"
 # reports the deploy job in ci.yml as a syntax error. Remove this once it does.
 [[exclude]]
 plugins = ["actionlint"]
-file_patterns = [".github/workflows/ci.yml"]
+file_patterns = [".depot/workflows/ci.yml"]
 
 # Vale checks what CI checks: the docs, the blog and the Markdown at the root.
 # The notes for agents and maintainers use words it doesn't know.

@@ -1,9 +1,10 @@
 name: CI
 
-# Typechecks, lints and builds the site, and checks the build the way
-# `cf deploy` would, without uploading anything. A push to main
-# that passes those checks then deploys to arakun.ai (see "Deploys" in README.md).
-# A pull request's build is kept, and the Preview workflow deploys it as a preview.
+# Runs on Depot CI. Typechecks, lints and builds the site, and checks the build
+# the way `cf deploy` would, without uploading anything. A push to main that
+# passes those checks then deploys to arakun.ai (see "Deploys" in README.md).
+# A pull request's preview is built on GitHub by preview-build.yml, because
+# the Preview workflow reads the build from GitHub's artifacts.
 
 on:
   push:
@@ -27,7 +28,7 @@ jobs:
   build:
     # The main ruleset can require this name; renaming it blocks every merge.
     name: Typecheck and build
-    runs-on: ubuntu-24.04
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -72,37 +73,20 @@ jobs:
       - run: pnpm exec cf deploy --dry-run --mode production
         working-directory: live
 
-      # preview.yml uploads this build as the pull request's preview. That
-      # workflow holds the Cloudflare token; this job has no secret. It reads
-      # only the Worker's code and assets, never the build's own config.
-      - name: Keep the build for the preview
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: preview
-          path: |
-            .cloudflare/output/v1/workers/default/bundle
-            .cloudflare/output/v1/workers/default/assets
-            .cloudflare/output/v1/workers/default/worker.config.json
-            !.cloudflare/**/*.map
-          include-hidden-files: true
-          if-no-files-found: error
-          # An outsider's preview waits for a maintainer's approval, which can
-          # take a while. preview.yml asks for a new CI run if this expires.
-          retention-days: 30
-
   deploy:
     name: Deploy to arakun.ai
     needs: build
     # Only commits on main go live. Pull requests never get this token; their
     # previews are another Worker (preview.yml).
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
-    # The token is an environment secret, so only jobs that name this
-    # environment can read it, and the environment can be limited to main.
+    # Depot only matches the environment by name and doesn't enforce GitHub's
+    # branch rule. The secrets are scoped in Depot to this repository, main
+    # and production instead, so a run on any other branch gets none
+    # (.github/workflows/depot-sync.yml copies them from GitHub).
     environment:
       name: production
       url: https://arakun.ai
@@ -162,7 +146,7 @@ jobs:
 
       # The arakun-live Worker (live/): the /vote poll and the Demo Day talk at
       # demo.arakun.dev. Production only, so its routes and custom domain stay on.
-      # DEMO_TOKEN (an environment secret) opens the talk's deck and presenter
+      # DEMO_TOKEN (a production secret) opens the talk's deck and presenter
       # controls. It goes up with the version, so code and token always match.
       - if: steps.latest.outputs.deploy == 'true'
         run: pnpm --dir live install --frozen-lockfile
@@ -176,7 +160,7 @@ jobs:
           DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
         run: |
           if [ -z "$DEMO_TOKEN" ]; then
-            echo "::error::Set the DEMO_TOKEN secret in the production environment."
+            echo "::error::Set DEMO_TOKEN in the GitHub production environment, then run the Sync Depot CI secrets workflow."
             exit 1
           fi
           secrets="$RUNNER_TEMP/live-secrets.json"
