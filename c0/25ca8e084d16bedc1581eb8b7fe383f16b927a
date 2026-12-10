@@ -1,0 +1,23 @@
+.vale/styles/config/vocabularies/Arakun/accept.txt
+  s_c11fa1dd488359::t_259db6c51117b7 68
+.claude/skills/pr-feedback/SKILL.md
+  s_c11fa1dd488359::t_941c7c8bda7add 3,12-13,45
+.coderabbit.yaml
+  s_c11fa1dd488359::t_e100c47673b8f5 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c025ca8e084d16bedc1581eb8b7fe383f16b927a",
+  "prompts": {},
+  "sessions": {
+    "s_c11fa1dd488359": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a28df64-d350-4b1e-ac1a-b2e13ce9a820",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
