@@ -65,7 +65,7 @@ zizmor
 [Ll]ucide
 [Cc]ubic
 waitlist
-Greptile
+CodeRabbit
 [Mm]ockups?
 lfg
 tdd
