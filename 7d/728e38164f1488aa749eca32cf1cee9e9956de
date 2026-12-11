@@ -1,0 +1,21 @@
+.github/workflows/coderabbit.yml
+  s_b65c63924efe63::t_7697b2f606e42a 1-32
+CONTRIBUTING.md
+  s_b65c63924efe63::t_b3f89aeaacb4e4 194-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d728e38164f1488aa749eca32cf1cee9e9956de",
+  "prompts": {},
+  "sessions": {
+    "s_b65c63924efe63": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a6e22c6-13d0-4c10-bd07-2330ce18ad07",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
