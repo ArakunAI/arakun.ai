@@ -1,0 +1,32 @@
+name: CodeRabbit
+
+# Asks CodeRabbit to review a pull request when a draft goes ready.
+# CodeRabbit skips drafts, and marking one ready doesn't start a review by
+# itself, so it gets the command it would get from a person.
+#
+# pull_request_target, so a pull request from a fork gets a token that can
+# comment. That is safe only because the job checks out and runs no code from
+# the pull request. Keep it that way.
+
+on:
+  # Safe as the comment above says; zizmor can't see that no job checks out.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types: [ready_for_review]
+
+permissions: {}
+
+jobs:
+  review:
+    name: Ask CodeRabbit to review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment the review command
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        # CodeRabbit reads the command only when it is alone on its line.
+        run: gh pr comment "$PR" --body "@coderabbitai review"

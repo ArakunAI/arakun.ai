@@ -191,7 +191,8 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   check them as you write them, turn on the [Git hooks](#git-hooks).
 - **Open it as a draft** (`gh pr create --draft`) while CI runs, and mark it ready with
   `gh pr ready` once the checks pass. Nobody is asked to review a draft, and cubic (the
-  review bot) skips it. Marking it ready starts cubic's review. When it finishes, a
+  review bot) skips it. Marking it ready starts cubic's review, and a workflow asks
+  CodeRabbit to review too, since it skips drafts as well. When cubic finishes, a
   maintainer is asked to review unless cubic approved and every review thread is
   resolved. cubic approves only a pull request with no open finding that touches none of
   the paths `cubic.yaml` keeps for a person. A pull request from outside the team always
