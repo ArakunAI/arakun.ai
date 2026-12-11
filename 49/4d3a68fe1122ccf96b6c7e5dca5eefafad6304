@@ -1,0 +1,25 @@
+src/routes/pro.tsx
+  s_6d83d0afe20952::t_480f8f194896f6 210
+messages/nl.json
+  s_6d83d0afe20952::t_480f8f194896f6 261
+messages/en.json
+  s_6d83d0afe20952::t_480f8f194896f6 261
+messages/es.json
+  s_6d83d0afe20952::t_480f8f194896f6 261
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "494d3a68fe1122ccf96b6c7e5dca5eefafad6304",
+  "prompts": {},
+  "sessions": {
+    "s_6d83d0afe20952": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2cbece0-ceae-4037-aa2e-4e6401aa029c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
