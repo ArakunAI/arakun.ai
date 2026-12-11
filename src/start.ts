@@ -1,9 +1,9 @@
-import {
-  posthogFunctionErrors,
-  posthogRequestErrors,
-} from '@rivi-software/posthog-tanstack-start/start'
+import { posthogRequestErrors } from '@rivi-software/posthog-tanstack-start/start'
+import { isNotFound, isRedirect } from '@tanstack/react-router'
 import { createMiddleware, createStart } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
 import { DOCS_PATH } from '#/docs-data'
+import { InputError } from '#/input-error'
 import { languageRedirect } from '#/language-choice'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
 import { site } from '#/site'
@@ -112,6 +112,24 @@ const visitorLanguage = createMiddleware().server(({ next, pathname, request }) 
   })
 })
 
+/**
+ * Like the library's posthogFunctionErrors, but a form answer the server turns down
+ * (InputError) is the visitor's typo, not a fault, so it doesn't reach PostHog.
+ */
+const functionErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
+  try {
+    return await next()
+  } catch (error) {
+    if (!(error instanceof InputError || isRedirect(error) || isNotFound(error))) {
+      const { captureServerException } = await import(
+        '@rivi-software/posthog-tanstack-start/server'
+      )
+      captureServerException(error, { request: getRequest() })
+    }
+    throw error
+  }
+})
+
 // Server functions and server routes turn a thrown error into a response before the
 // Worker sees it, so these report it to PostHog. No cookie is set on the server.
 export const startInstance = createStart(() => ({
@@ -122,5 +140,5 @@ export const startInstance = createStart(() => ({
     visitorLanguage,
     markdownForAgents,
   ],
-  functionMiddleware: [posthogFunctionErrors],
+  functionMiddleware: [functionErrors],
 }))

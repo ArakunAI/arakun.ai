@@ -22,6 +22,7 @@ import {
   titleOf,
   topics,
 } from './contact.ts'
+import { InputError } from './input-error.ts'
 import { site } from './site.ts'
 
 // A data request's answers ride along on every topic; only the privacy topic reads them.
@@ -446,4 +447,8 @@ test('a message from an English page reads as it always did', () => {
     assert.equal(input.language, 'en', String(language))
     assert.ok(!mailOf(input).text.includes('Site language'), mailOf(input).text)
   }
+})
+
+test('a turned-down message is an InputError, so PostHog skips it', () => {
+  assert.throws(() => parseContact({ topic: 'nope' }), InputError)
 })

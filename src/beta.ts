@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { findInvite, parseBetaInput } from '#/beta-invites'
+import { InputError } from '#/input-error'
 
 /**
  * Puts a community member on the beta list as a PostHog person, keyed by the address,
@@ -15,7 +16,7 @@ export const joinBeta = createServerFn({ method: 'POST' })
     }
     const community = await findInvite(data.code)
     if (!community) {
-      throw new Error('This invite link does not work anymore.')
+      throw new InputError('This invite link does not work anymore.')
     }
     const { captureServerEvent } = await import('@rivi-software/posthog-tanstack-start/server')
     captureServerEvent('beta signup', data.email, {
