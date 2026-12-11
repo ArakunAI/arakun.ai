@@ -1,0 +1,26 @@
+src/routes/privacy.tsx
+  s_1fb0081979df7c::t_95f1b88f613152 8,14,36-41,58-59,75
+  s_1fb0081979df7c::t_e1cde388f03d8d 76-80
+messages/en.json
+  s_1fb0081979df7c::t_95f1b88f613152 426
+messages/es.json
+  s_1fb0081979df7c::t_95f1b88f613152 426
+messages/nl.json
+  s_1fb0081979df7c::t_95f1b88f613152 426
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8cd91cf79ffc2b9e03722143588e0d9aff7158e5",
+  "prompts": {},
+  "sessions": {
+    "s_1fb0081979df7c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "733a4e3d-6b6e-450c-993a-6940259c804c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
