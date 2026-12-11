@@ -55,6 +55,12 @@ The Commit changes dialog takes the staged changes, or every change when nothing
 
 Only the agent of the environment's latest session gets the diff. When that agent isn't set up, no other agent is asked, and the dialog says why.
 
+When a push or pull fails for want of a sign-in, the Changes panel shows the fix under the error:
+
+- **GitHub over HTTPS:** **Fix in terminal** runs `gh auth setup-git`.
+- **SSH:** when the server turned down your key, or git doesn't know the host yet, **Fix in terminal** runs `ssh -T git@<host>`. On Windows, a turned-down key also says to start the OpenSSH Authentication Agent service.
+- **Another HTTPS remote:** **How to fix** opens the git documentation on credential helpers.
+
 ## Open the pull request
 
 The pull request chip of the Changes panel opens the branch's pull request, or a dialog that creates one. It fills in:

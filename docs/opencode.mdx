@@ -14,9 +14,9 @@ The `opencode` CLI, from [opencode.ai](https://opencode.ai). Arakun looks for it
 OpenCode signs in to providers, and Arakun uses the keys it saves. Open Settings › OpenCode:
 
 - **OpenCode Go:** click **Get API key** to open the OpenCode console and copy your key. Then click **Connect**. A terminal runs `opencode auth login -p opencode-go` and asks only for the key.
-- **Another provider:** click **Sign in**, or **Add provider** once one is signed in. A terminal runs `opencode auth login`; pick a provider and paste its API key.
+- **Another provider:** click **Sign in** on the OpenCode row in Settings › Connections, or **Add provider** in Settings › OpenCode once one is signed in. A terminal runs `opencode auth login`; pick a provider and paste its API key.
 
-You can also press <kbd>Ctrl+K</kbd> and pick **Sign in to OpenCode**, or run `opencode auth login` in any terminal. You don't need a project open. **Sign out** runs `opencode auth logout`.
+You can also press <kbd>Ctrl+K</kbd> and pick **Sign in to OpenCode**, or run `opencode auth login` in any terminal. You don't need a project open. **Sign out** on its row in Settings › Connections runs `opencode auth logout`.
 
 Arakun has no account of its own. It reads only which providers are in OpenCode's `auth.json`, never changes the keys, and sends the Go key only to opencode.ai.
 

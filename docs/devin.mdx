@@ -16,10 +16,10 @@ The [Devin CLI](https://docs.devin.ai/work-with-devin/devin-cli). Arakun looks f
 
 Devin runs on one of these:
 
-- **Your Devin account.** Open Settings › Devin and click **Sign in**, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Devin**. A terminal runs `devin auth login`; approve the sign-in in the browser. If you signed in to `devin` in a terminal before, you're done.
+- **Your Devin account.** Open Settings › Connections and click **Sign in** on the Devin row, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Devin**. A terminal runs `devin auth login`; approve the sign-in in the browser. If you signed in to `devin` in a terminal before, you're done.
 - **A Windsurf API key.** Set `WINDSURF_API_KEY` in the environment Arakun starts in. Settings › Devin then names the variable.
 
-**Sign out** in Settings › Devin runs `devin auth logout`.
+**Sign out** on its row in Settings › Connections runs `devin auth logout`.
 
 Arakun has no account of its own. It checks that Devin's sign-in file is there, `~/.local/share/devin/credentials.toml` (under `$XDG_DATA_HOME` when that is set). It reads the key only to show your plan's quota, sends it only to server.codeium.com, and never changes it.
 

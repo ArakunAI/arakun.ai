@@ -97,6 +97,22 @@ It checks what Arakun and its agents need on this computer: each agent and its s
 - `--json` prints the result for scripts: `{"ok": …, "checks": [{"name", "status", "detail", "fix"}]}`.
 - It reads no secret, only whether a sign-in is there.
 
+## See every connection
+
+Settings › Connections lists everything Arakun signs in to or sets up, in three groups:
+
+- **Agents:** each agent.
+- **Code:** git, the GitHub CLI and your Arakun account.
+- **Services:** Linear, PostHog, Doop, Cloudflare, 1Password, MCP servers and arakun-pilot.
+
+Each row says how it stands, such as Ready, Not signed in, Not installed or The sign-in expired, and has the one button that fixes it: **Sign in**, **Install** or **Set up**. A row that is ready has **Sign out** where Arakun can sign it out.
+
+A sign-in you finish in a terminal or the browser is waited for. The row turns Ready by itself, or says the sign-in did not finish within 5 minutes and offers **Try again**. Connections you don't use, and agents Arakun can't check and offers nothing for, fold under the groups.
+
+When git has no name or email, its row asks for them. **Set up** saves them in your global git config, and your commits are made with them.
+
+The GitHub CLI row names the GitHub user `gh` is signed in as. It says so when that user is not the one your Arakun account signed in with.
+
 ## What Linux needs
 
 glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), a Vulkan driver and the usual desktop libraries: libxkbcommon, Wayland or X11, fontconfig and freetype.
