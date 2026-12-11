@@ -1,14 +1,14 @@
 ---
 name: lfg
-description: Use when the user wants a site task taken all the way, from issue to a ready pull request, without check-ins ("lfg", "end to end", "just do it", "ship it").
+description: Use when the user wants a site task taken all the way, from issue to a pull request, without check-ins ("lfg", "end to end", "just do it", "ship it").
 ---
 
-# lfg: issue to ready pull request
+# lfg: issue to pull request
 
 Go the whole way without asking for a go-ahead at each step. Stop only for what
-AGENTS.md reserves for a person: merging, a GPL, LGPL or AGPL package, a secret or a
-setting only someone with the Cloudflare or GitHub account can change, and a choice
-only the user can make (then ask one question, with your pick).
+AGENTS.md reserves for a person: opening the pull request, merging, a GPL, LGPL or AGPL
+package, a secret or a setting only someone with the Cloudflare or GitHub account can
+change, and a choice only the user can make (then ask one question, with your pick).
 
 ## Steps
 
@@ -47,12 +47,22 @@ only the user can make (then ask one question, with your pick).
 6. **Commit** one logical change per commit, Conventional Commits, with the scope of the
    page or folder (`home`, `docs`, `blog`, `changelog`, `ui`...).
 
-7. **Open the draft.**
+7. **Push and ask.** Never open a draft, and never open the pull request before the
+   user asks for it or approves it. If the user already asked for one in this task,
+   skip the question.
 
    ```sh
    tools/conventional-commits.sh title "<type>(<scope>): <description>"
    git push -u origin HEAD
-   gh pr create --draft --title "<title>" --body-file - <<'BODY'
+   ```
+
+   Tell the user what the branch does, what you checked, and the title you would use,
+   then ask whether to open the pull request. Stop until they answer.
+
+8. **Open the pull request**, ready for review, once the user says yes:
+
+   ```sh
+   gh pr create --title "<title>" --body-file - <<'BODY'
    ...the filled-in .github/pull_request_template.md...
    BODY
    ```
@@ -64,20 +74,20 @@ only the user can make (then ask one question, with your pick).
    **Agent context** with the model and every skill that ran. Run it through
    `slop-check.sh --text -` before you send it.
 
-8. **Wait, then mark ready.** CI's checks and the preview:
+9. **Wait for CI's checks and the preview:**
 
    ```sh
-   gh pr checks --watch --fail-fast && gh pr ready
+   gh pr checks --watch --fail-fast
    ```
 
    Don't wait for **Human approval**: it resolves after a person reviews. A red check:
    invoke `ci-red`, then come back. Once the preview build passes, the preview comment links to the
    preview deploy; for a visible change, look at it (the `preview` skill).
 
-9. **Review comments.** Marking it ready starts the bot's review. Invoke
-   `pr-feedback`. Pull before you push: the bot may push fixes to your branch.
+10. **Review comments.** Opening the pull request starts the bot's review. Invoke
+    `pr-feedback`. Pull before you push: the bot may push fixes to your branch.
 
-10. **Report** to the user: the pull request and preview links, what it does, what you
+11. **Report** to the user: the pull request and preview links, what it does, what you
     could not check, and anything a person still has to do (merge, a secret, a DNS
     record). Done.
 
@@ -90,4 +100,4 @@ only the user can make (then ask one question, with your pick).
 
 ## Running out of room
 
-If the session must end before step 10, invoke `handoff`.
+If the session must end before step 11, invoke `handoff`.

@@ -9,7 +9,8 @@ No fix before you can say what causes it and show it. A skill pack of your own f
 systematic debugging still applies; this one adds where to look on this site.
 
 Outside `lfg`, AGENTS.md still applies: find or open the issue in Linear's Website team and
-claim it, branch from `origin/main`, and open a draft at the end.
+claim it, branch from `origin/main`, and at the end ask the user
+before you open a pull request (never a draft).
 
 ## Steps
 

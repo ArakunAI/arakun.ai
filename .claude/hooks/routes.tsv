@@ -4,7 +4,7 @@
 # expression matched case-insensitively against the user's message, as a whole word.
 # The first route whose phrase matches wins, so the narrow ones come first. A name is
 # a skill in .claude/skills.
-lfg	Take a task from issue to a ready pull request without stopping	lfg|let'?s go|end[- ]to[- ]end|all the way|ship it|just do it|take it from here|autonomously|fully autonomous
+lfg	Take a task from issue to a pull request, asking only before opening it	lfg|let'?s go|end[- ]to[- ]end|all the way|ship it|just do it|take it from here|autonomously|fully autonomous
 ci-red	A failed check on a pull request or a failed deploy	ci[a-z ]{0,20}(fail[a-z]*|red|broke[a-z]*)|(red|failed|failing|broken) (check|checks|ci|job|workflow|build|deploy)|checks? (is |are )?(red|failing|failed)|(fix|rerun|re-run) (the )?(ci|check|checks)|deploy (failed|broke)
 pr-feedback	Answer cubic's or a person's review comments	cubic|review comments?|review threads?|pr comments?|reviewer (said|asked|wants|left)|address (the )?(feedback|comments|review)
 handoff	Stop before the work is done and leave it for the next person	stop for (today|now|the day)|hand ?off|hand (this|it) (off|over)|pick (this|it) up (later|tomorrow)|(i|we) need to stop|half[- ]done|wrap up for (today|now)|park (this|it)

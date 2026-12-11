@@ -23,9 +23,9 @@ reviews:
   # Fewer, surer findings than high. Every comment still has to be answered
   # (AGENTS.md).
   sensitivity: medium
-  # Pull requests open as drafts while CI runs (AGENTS.md). cubic reviews one
-  # once it is marked ready, and that check run starts the Reviewers workflow.
-  # Skipping drafts also saves the review quota: agents push often to a draft.
+  # Agents open pull requests ready for review, never as drafts (AGENTS.md).
+  # cubic reviews a draft once it is marked ready, and that check run starts
+  # the Reviewers workflow. Skipping drafts also saves the review quota.
   check_drafts: false
   incremental_commits: true
   # cubic resolves its own threads when a later commit fixes them. Authors
