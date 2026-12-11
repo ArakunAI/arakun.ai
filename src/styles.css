@@ -913,6 +913,7 @@ html:has(.sm[data-open='true']) {
 }
 .sf .legal {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-4);
   align-items: center;
   justify-content: space-between;
@@ -935,6 +936,7 @@ html:has(.sm[data-open='true']) {
 
 .sf .legal .end {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-4);
   align-items: center;
 }
@@ -946,6 +948,7 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text);
 }
 .sf .legal button {
+  padding: 0;
   font-size: inherit;
   color: inherit;
   text-transform: inherit;
