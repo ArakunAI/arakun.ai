@@ -45,6 +45,7 @@ import {
   topicLabel,
 } from '#/contact-text'
 import { docPath } from '#/docs-data'
+import { useSiteLanguage } from '#/i18n'
 import { m as t } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
@@ -402,6 +403,7 @@ export function ContactForm({
   version = '',
 }: ContactFormProps) {
   const send = useServerFn(sendContact)
+  const language = useSiteLanguage()
   const analyticsId = useAnalyticsId()
   const [initial] = useState<Draft>(() => ({
     ...EMPTY,
@@ -525,7 +527,7 @@ export function ContactForm({
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
     setStatus({ kind: 'sending' })
     try {
-      await send({ data: { ...draft, analyticsId: analyticsId ?? '', website } })
+      await send({ data: { ...draft, analyticsId: analyticsId ?? '', language, website } })
       track('contact sent', { topic: draft.topic })
       aim(1)
       setStatus({ kind: 'sent' })

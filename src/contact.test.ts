@@ -426,3 +426,24 @@ test('a help ticket fits what PostHog takes', () => {
   assert.ok(ticket.note.length <= 5000, `${ticket.note.length}`)
   assert.ok(ticket.note.endsWith(SOURCE), ticket.note.slice(-200))
 })
+
+test('a message from a translated page notes its language for the team', () => {
+  const dutch = parseContact({ ...base, topic: 'sales', name: 'Ann', language: 'nl' })
+  assert.equal(dutch.language, 'nl')
+  assert.ok(mailOf(dutch).text.includes('Site language: Dutch (nl)'), mailOf(dutch).text)
+  const bug = parseContact({ ...base, topic: 'bug', platform: 'linux', language: 'nl' })
+  assert.equal(detailsOf(bug), 'Platform: Linux\nSite language: Dutch (nl)\n')
+  assert.ok(
+    supportTicketOf(parseContact({ ...base, topic: 'help', language: 'nl' })).note.includes(
+      'Site language: Dutch (nl)'
+    )
+  )
+})
+
+test('a message from an English page reads as it always did', () => {
+  for (const language of [undefined, 'en', 'xx', 'nl\nBcc: x@y.z']) {
+    const input = parseContact({ ...base, topic: 'sales', name: 'Ann', language })
+    assert.equal(input.language, 'en', String(language))
+    assert.ok(!mailOf(input).text.includes('Site language'), mailOf(input).text)
+  }
+})
