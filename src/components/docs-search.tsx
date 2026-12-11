@@ -157,7 +157,21 @@ function AnswerView({ answer, onOpen }: { answer?: Answer; onOpen: (path: string
   return (
     <>
       <p className="dx-k-question">{answer.question}</p>
-      {answer.text ? <Markdown source={answer.text} /> : null}
+      {answer.text ? (
+        <Markdown
+          onLocalLink={(event, path) => {
+            // A modified click opens the page in a new tab, as a link does.
+            if (
+              event.button === 0 &&
+              !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            ) {
+              event.preventDefault()
+              onOpen(path)
+            }
+          }}
+          source={answer.text}
+        />
+      ) : null}
       {waiting ? <p className="dx-k-empty">Reading the docs…</p> : null}
       {answer.error ? <p className="dx-k-empty">{answer.error}</p> : null}
       {answer.done && answer.sources.length > 0 ? (

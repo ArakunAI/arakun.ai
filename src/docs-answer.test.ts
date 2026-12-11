@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Answer, ToSource } from './docs-answer.ts'
-import { applyEvent, askAssistant, sourcePage } from './docs-answer.ts'
+import { applyEvent, askAssistant, sourcePage, tidyAnswer } from './docs-answer.ts'
 
 const toSource: ToSource = (url, title) => {
   const page = sourcePage(url)
@@ -86,4 +86,36 @@ test('a refusal ends the answer with the server error', async () => {
   })
   assert.equal(result.answer.error, 'Too many requests.')
   assert.equal(result.answer.done, true)
+})
+
+test('links to docs pages point here, and suggested pages join the sources', () => {
+  const answer = tidyAnswer(
+    {
+      ...empty,
+      text: [
+        '1. [Install Arakun](/install) first.',
+        '2. See [GitHub](https://github.com/ArakunAI/arakun).',
+        '',
+        '```suggestions',
+        '(Install Arakun)[/install]',
+        '(Start a session)[/start-a-session#worktrees]',
+        '```',
+      ].join('\n'),
+      sources: [{ path: '/docs/install', title: 'Install' }],
+    },
+    toSource
+  )
+  assert.equal(
+    answer.text,
+    '1. [Install Arakun](/docs/install) first.\n2. See [GitHub](https://github.com/ArakunAI/arakun).'
+  )
+  assert.deepEqual(answer.sources, [
+    { path: '/docs/install', title: 'Install' },
+    { path: '/docs/start-a-session#worktrees', title: 'Start a session' },
+  ])
+})
+
+test('a suggestions block that is still streaming in stays hidden', () => {
+  const text = 'Run `arakun`.\n\n```suggestions\n(Install Arakun)[/ins'
+  assert.equal(tidyAnswer({ ...empty, text }, toSource).text, 'Run `arakun`.')
 })
