@@ -103,7 +103,23 @@ Accounts › Agents adds Doop's MCP server to Claude Code or Droid, so sessions 
 
 ## Marketplace
 
-Plugins, MCP servers and skills to add (**Browse**), and what the agents load now (**Installed**). The Marketplace's pages show as tabs across the top of the view. The page has one layout for every agent: **Show for** in its header (All agents, Claude Code, Droid) changes only what the cells say.
+A switch under the title picks one of three pages:
+
+- **Discover:** plugins, MCP servers, skills and widgets to add.
+- **Installed:** the MCP servers, plugins, skills and permission rules the agents load now.
+- **Community:** widgets from the community.
+
+The search box sits beside the switch. <kbd>Ctrl+F</kbd> goes to it. The page has one layout for every agent: the agent picker at the top right (All agents, Claude Code, Droid) changes only what the cells say.
+
+Discover opens on Home:
+
+- a carousel of a few picked widgets and plugins
+- a strip of what you installed, where a dot marks one that waits on you, such as for a sign-in
+- the most installed plugins
+- widgets with live previews
+- the categories and the publishers
+
+A search, a category or a publisher opens the **Browse** lists, with Plugins, MCP servers, Skills and Widgets as tabs over them.
 
 - **Installed** lists each item once. Its Agents column shows which agents have it, such as "Off for Droid" or "Claude Code only". With one agent picked, an item that agent can't use stays in the list as "Not for Droid", with the reason.
 - An item's details have an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
@@ -124,6 +140,15 @@ When a plugin or MCP server you installed still needs you to sign in before Clau
 A sign-in runs in a terminal and opens your browser. Its card in the details fills in three steps: the page opened, waiting for you in the browser, and Claude Code gets the sign-in. **Open the page again** and **Cancel** sit beside them. It ends as Ready, or says why it failed, with **Try again**.
 
 An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in.
+
+### Update and remove
+
+A plugin, skill or widget you installed has **Remove**, and a plugin or widget also has **Update**. Plugins that come with Claude Code have neither.
+
+- **Update** gets a plugin's latest version from its marketplace. Claude Code uses it from its next session. For a widget, it gets the version from the index. When a widget's new version asks for more than the one you have, it lists what it asks and waits for **Allow and update**. The version you have keeps running until then.
+- **Remove** asks for a second click. It uninstalls a plugin from the scope it was installed in, and removes a widget with its files and tokens. For a skill, it deletes the skill's folder, or only the link when the skill links to a folder elsewhere.
+
+An agent can ask to remove a plugin, skill, MCP server or widget with [`arakun marketplace remove`](/the-arakun-command#every-command). A dialog in the window names the environment the command ran in, and nothing is removed until you click **Remove**.
 
 ### Where an item installs
 
@@ -170,7 +195,7 @@ arakun artifact unshare <id or link>     # take a link down
 
 They use the Arakun account you signed in to in Settings › Account. With a keyring that keeps the sign-in, they work while Arakun is closed. Without one, Arakun keeps the sign-in only while it runs.
 
-The phone page and the iOS and Android apps list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
+The phone page and the iOS and Android app list the artifacts you shared. See [Phone remote](/phone-remote#artifacts).
 
 ### The artifact kit
 

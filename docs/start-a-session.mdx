@@ -20,6 +20,8 @@ Before you have a project, Arakun checks the machine for agents and GitHub. Then
 
 You can sign in to an agent before you add a project. The sign-in runs in a terminal of your home folder.
 
+On the GitHub step, **Sign in** runs `gh auth login` in a terminal under the step and checks again when it ends. When GitHub doesn't answer, the step says so instead of asking you to sign in again.
+
 ## Your first session
 
 <Steps>
@@ -144,7 +146,7 @@ Only Arakun's own tool `run_with_secrets` redeems a handle. It sets the value as
 
 For a command that must read the value itself, such as `sudo -S` or a pairing CLI, the agent asks for a file instead. The card then says the agent's commands can read it. The value goes to a file only you can read, in `secret-files` in Arakun's data folder (`~/.local/share/arakun`), and the file is deleted after 24 hours. `secret_to_file` moves a secret you pasted in a message to such a file.
 
-Claude Code, Codex and Droid sessions have it through Arakun's MCP server, `arakun mcp`, which Arakun starts for each session. The phone page, the iOS and Android apps and sessions on a [server](/server) show the card too.
+Claude Code, Codex and Droid sessions have it through Arakun's MCP server, `arakun mcp`, which Arakun starts for each session. The phone page, the iOS and Android app and sessions on a [server](/server) show the card too.
 
 A password field in an agent's question is masked the same way, with **Show** to see it. Once you answer, the question shows "Answered" instead of what you typed.
 

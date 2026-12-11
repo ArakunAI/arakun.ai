@@ -79,6 +79,12 @@ Set `DO_NOT_TRACK=1` or `ARAKUN_TELEMETRY=0` in the environment Arakun starts in
 
 Once an hour, and a few seconds after it starts, Arakun reads a feature flag from its PostHog project that can ask you to update, or require it, when a version has a serious problem. It does this whatever you answered. The request carries only the version, the update channel, the OS and the processor type. It carries your random id only if you agreed to usage counts, and a new id each start otherwise.
 
+## The phone app
+
+The Arakun app for iOS and Android asks once, after you sign in, whether to send crash reports to the same PostHog project. Settings in the app changes the answer, which stays on the phone.
+
+A report holds the crash's type, its message without links, paths, emails or tokens, the stack trace, the app's version, the system and its version, and the device model. The app sends no usage counts, screens, taps or sessions, and never a prompt, a message or code. PostHog makes no person profile and no location from it.
+
 ## The crash log
 
 Whatever you answer, Arakun writes each crash to `crash.log` in its data folder: when it happened, the version, the thread, the message (cleaned the same way) and the stack trace. That file stays on your machine. Attach it when you report a crash. It keeps the most recent crashes, up to about 256 KB.

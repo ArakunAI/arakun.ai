@@ -7,12 +7,13 @@ Run Cloudflare Workers AI models in Arakun with a Cloudflare API token. There is
 
 ## Sign in
 
-You need a Cloudflare API token with Workers AI access, and your account id. Give them to Arakun in one of two ways:
+You need a Cloudflare API token with Workers AI access, and your account id. Give them to Arakun in one of three ways. Arakun uses the first it finds:
 
 - Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment Arakun starts in.
+- Or open Settings › Connections and click **Set up** on the Workers AI row. Type the account ID and the API token, and Arakun keeps them in the system keyring. **Sign out** there forgets them.
 - Or run `opencode auth login`, pick Cloudflare Workers AI and paste the token. This needs the [OpenCode](/opencode) CLI. If the account id is not saved with it, put it in `~/.config/opencode/cf-account-id`.
 
-Workers AI has no section in Settings. When a session is not signed in, the error has a **Sign in in a terminal** button that runs `opencode auth login`. The token goes only to api.cloudflare.com.
+Arakun doesn't check the token until a session uses it. When a session is not signed in, the error has a **Sign in in a terminal** button that runs `opencode auth login`. The token goes only to api.cloudflare.com.
 
 ## Pick a model
 
@@ -78,7 +79,7 @@ Arakun keeps to 20 requests a minute per model, across all sessions; GPT-OSS 120
 
 <Accordion title="Workers AI is not signed in">
 
-Arakun found no token, or Cloudflare refused it. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, or run `opencode auth login` and paste a token with Workers AI access. Then retry.
+Arakun found no token, or Cloudflare refused it. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, set up Workers AI in Settings › Connections, or run `opencode auth login` and paste a token with Workers AI access. Then retry.
 
 </Accordion>
 

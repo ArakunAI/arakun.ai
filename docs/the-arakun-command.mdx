@@ -166,6 +166,20 @@ arakun github pilot connect <url> --token -
 `github draft` saves a review draft and sends nothing. See [Leave a review draft](/leave-a-review-draft). `github pilot` connects arakun-pilot, the pull request agent; `arakun github pilot help` lists its commands.
 
 </Accordion>
+<Accordion title="Marketplace">
+
+```sh
+arakun marketplace remove plugin <name>               # a Claude Code plugin
+arakun marketplace remove skill <name> --scope user   # a skill, in one scope
+arakun marketplace remove server <name>               # an MCP server
+arakun marketplace remove widget <name>               # a widget
+```
+
+`arakun marketplace remove` removes what it names once a person allows it in the window. Run it in the folder of an environment open in Arakun. The dialog names the environment the command ran in. When the item is installed in more than one scope, `--scope` picks `user`, `project` or `local`. A sandboxed agent can run it too.
+
+It exits with 3 when the person keeps the item or doesn't answer within 5 minutes. See [Update and remove](/more-tabs#update-and-remove).
+
+</Accordion>
 <Accordion title="The island and notices">
 
 ```sh

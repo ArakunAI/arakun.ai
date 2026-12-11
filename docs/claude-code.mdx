@@ -17,10 +17,10 @@ The adapter runs the Claude Code binary that comes with it, so its version can d
 
 Claude Code runs on one of these:
 
-- **Your claude.ai plan.** Open Settings › Claude Code and click **Sign in**, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Claude Code**. A terminal runs `claude /login`; approve the sign-in in the browser. If you already signed in to `claude` in a terminal, Arakun finds it in `~/.claude` and you're done. You don't need a project open to sign in.
+- **Your claude.ai plan.** Open Settings › Connections and click **Sign in** on the Claude Code row, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Claude Code**. A terminal runs `claude /login`; approve the sign-in in the browser. If you already signed in to `claude` in a terminal, Arakun finds it in `~/.claude` and you're done. You don't need a project open to sign in.
 - **An API key or another endpoint.** Set `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_BASE_URL` in `~/.claude/settings.json` or the environment. That covers a gateway or CLIProxyAPI too. Amazon Bedrock, Google Vertex AI and Microsoft Foundry work through Claude Code's own settings.
 
-Settings › Claude Code shows which one is in use, and your plan's limits. **Sign out** there signs Claude Code out. Arakun has no account of its own. It reads what Claude Code saves, sends it only to api.anthropic.com, and never changes it.
+Settings › Claude Code shows which one is in use, and your plan's limits. **Sign out** on its row in Settings › Connections signs Claude Code out. Arakun has no account of its own. It reads what Claude Code saves, sends it only to api.anthropic.com, and never changes it.
 
 ## Your settings carry over
 
