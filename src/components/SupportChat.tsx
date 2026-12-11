@@ -618,7 +618,7 @@ function AssistantTurn({ turn }: { turn: Turn }) {
       <li className="sc-msg" data-from="ai">
         <span className="sc-who">{m.chat_ai_name()}</span>
         <div className="sc-answer">
-          {answer.text ? <Markdown source={answer.text} /> : null}
+          {answer.text ? <Markdown onLocalLink={open} source={answer.text} /> : null}
           {answer.text || answer.error ? null : <p>{m.chat_ai_reading()}…</p>}
           {/* The server's reason is in English; the chat says it in the visitor's language. */}
           {answer.error && !answer.text ? <p>{m.chat_ai_failed()}</p> : null}

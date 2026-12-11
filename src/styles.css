@@ -1977,7 +1977,8 @@ html:has(.sm[data-open='true']) {
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
 }
-.md ul {
+.md ul,
+.md ol {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
