@@ -12,9 +12,8 @@ import {
 import { docsPages } from '#/docs'
 import { docPath } from '#/docs-data'
 import { getReleases } from '#/releases'
-import { pageUrl } from '#/seo'
 import { pages, site } from '#/site'
-import { isTranslatedPage, liveLanguages, localizePath, sourceLanguage } from '#/site-language'
+import { sitemapXml } from '#/sitemap'
 
 /** The newer of two dates written as YYYY-MM-DD; ISO dates sort as text. */
 const newer = (a: string, b: string | undefined) => (b && b > a ? b : a)
@@ -59,30 +58,8 @@ async function sitemapEntries() {
   ]
 }
 
-/** Each translated page once more for every live language besides English. */
-function withTranslations(entries: { path: string; updated: string | undefined }[]) {
-  const translations = liveLanguages
-    .filter((language) => language !== sourceLanguage)
-    .flatMap((language) =>
-      entries
-        .filter((entry) => isTranslatedPage(entry.path))
-        .map((entry) => ({ ...entry, path: localizePath(entry.path, language) }))
-    )
-  return [...entries, ...translations]
-}
-
 async function sitemap() {
-  const urls = withTranslations(await sitemapEntries())
-    .map(
-      ({ path, updated }: { path: string; updated: string | undefined }) =>
-        `  <url><loc>${pageUrl(path)}</loc>${updated ? `<lastmod>${updated}</lastmod>` : ''}</url>`
-    )
-    .join('\n')
-  const body = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls}
-</urlset>
-`
+  const body = sitemapXml(await sitemapEntries())
   return new Response(body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
