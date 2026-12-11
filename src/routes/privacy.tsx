@@ -5,13 +5,13 @@ import { InlineContact } from '#/components/contact'
 import { SiteLink } from '#/components/site-link'
 import { PageHeader } from '#/components/ui'
 import { docPath } from '#/docs-data'
-import { useSiteLanguage } from '#/i18n'
+import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { innerPageHead } from '#/seo'
 import { site } from '#/site'
-import { intlLocales } from '#/site-language'
+import { intlLocales, sourceLanguage } from '#/site-language'
 
 export const Route = createFileRoute('/privacy')({
   head: () => innerPageHead(localPage('privacy')),
@@ -33,6 +33,12 @@ const tags = {
   pro: (text: string) => <Link to="/pro">{text}</Link>,
   contact: (text: string) => <Link to="/contact">{text}</Link>,
   cookies: (text: string) => <ConsentLink label={text} />,
+  // As the language switcher does, so the Worker doesn't send the visitor back here.
+  english: (text: string) => (
+    <a href="/privacy" hrefLang="en" onClick={() => rememberLanguage(sourceLanguage)}>
+      {text}
+    </a>
+  ),
 }
 
 const t = (text: string) => rich(text, tags)
@@ -49,7 +55,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Privacy() {
   const page = localPage('privacy')
   // The day the policy last changed in substance: pages.privacy.updated, shown at the top and bottom.
-  const date = new Intl.DateTimeFormat(intlLocales[useSiteLanguage()], {
+  const language = useSiteLanguage()
+  const date = new Intl.DateTimeFormat(intlLocales[language], {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(page.updated))
@@ -65,6 +72,12 @@ function Privacy() {
       />
       <div className="wrap">
         <article className="prose privacy">
+          {/* The policy is legal text: the English is the one we stand by. */}
+          {language !== sourceLanguage && (
+            <aside className="callout">
+              <p>{t(m.privacy_translation())}</p>
+            </aside>
+          )}
           <Section title={m.privacy_who_title()}>
             <p>
               {t(
