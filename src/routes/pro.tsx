@@ -207,7 +207,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
           autoComplete="email"
           id={`${id}-email`}
           name="email"
-          placeholder="you@example.com"
+          placeholder={m.pro_email_placeholder()}
           required
           type="email"
         />

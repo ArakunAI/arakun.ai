@@ -258,6 +258,7 @@
   "pro_talk_lead": "A team, a commercial license or something else: write to us, and a person answers.",
   "pro_talk_action": "Talk to sales",
   "pro_email": "Email address",
+  "pro_email_placeholder": "you@example.com",
   "pro_joining": "Joining…",
   "pro_join": "Join the waitlist",
   "pro_interests": "What do you want most? (optional)",
