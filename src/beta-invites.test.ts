@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { betaInvites, findInvite, parseBetaInput } from './beta-invites.ts'
+import { InputError } from './input-error.ts'
 
 test('a code we never handed out finds no community', async () => {
   assert.equal(await findInvite(''), null)
@@ -48,4 +49,8 @@ test('a signup needs an email and a computer', () => {
   assert.throws(() => parseBetaInput({ ...valid, email: 'nope' }), EMAIL)
   assert.throws(() => parseBetaInput({ ...valid, platforms: [] }), COMPUTER)
   assert.throws(() => parseBetaInput({ ...valid, github: 'not a name' }), GITHUB)
+})
+
+test('a turned-down answer is an InputError, so PostHog skips it', () => {
+  assert.throws(() => parseBetaInput({ email: 'nope' }), InputError)
 })

@@ -1,3 +1,5 @@
+import { InputError } from './input-error.ts'
+
 /**
  * Communities we invite to try betas first. Each gets its own link, /beta/<code>,
  * shared only inside that community. The repository is public, so it holds the SHA-256
@@ -81,15 +83,15 @@ export function parseBetaInput(data: unknown): BetaInput {
   const input = (data ?? {}) as Record<string, unknown>
   const email = text(input.email).toLowerCase()
   if (email.length > MAX_EMAIL || !EMAIL.test(email)) {
-    throw new Error('Enter a valid email address.')
+    throw new InputError('Enter a valid email address.')
   }
   const github = text(input.github).replace(AT, '')
   if (github && !GITHUB.test(github)) {
-    throw new Error('Enter your GitHub username, or leave it empty.')
+    throw new InputError('Enter your GitHub username, or leave it empty.')
   }
   const platforms = pick(input.platforms, betaPlatforms)
   if (platforms.length === 0) {
-    throw new Error('Enter at least one computer you would test on.')
+    throw new InputError('Enter at least one computer you would test on.')
   }
   return {
     code: text(input.code),

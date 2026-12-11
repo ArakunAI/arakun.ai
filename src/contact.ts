@@ -1,3 +1,4 @@
+import { InputError } from './input-error.ts'
 import { site } from './site.ts'
 import type { SiteLanguage } from './site-language.ts'
 import { isSiteLanguage, sourceLanguage } from './site-language.ts'
@@ -317,24 +318,24 @@ export const areaIdsFor = (kind: RequestKind | null): DataAreaId[] =>
 export function parseContact(data: unknown): ContactInput {
   const input = (data ?? {}) as Record<string, unknown>
   if (!isTopicId(input.topic)) {
-    throw new Error(contactErrors.topic)
+    throw new InputError(contactErrors.topic)
   }
   const topic = topicOf(input.topic)
   const founder = topic.to === 'founder' ? input.founder : null
   if (topic.to === 'founder' && !isFounderId(founder)) {
-    throw new Error(contactErrors.founder)
+    throw new InputError(contactErrors.founder)
   }
   const request = topic.id === 'privacy' ? parseRequest(input) : null
   const message = text(input.message)
   if (!message && messageRequired(topic.id, request?.kind ?? null)) {
-    throw new Error(contactErrors.message)
+    throw new InputError(contactErrors.message)
   }
   if (message.length > MAX_MESSAGE) {
-    throw new Error(contactErrors.long)
+    throw new InputError(contactErrors.long)
   }
   const email = text(input.email).toLowerCase()
   if ((email || topic.email === 'required') && !isEmail(email)) {
-    throw new Error(contactErrors.email)
+    throw new InputError(contactErrors.email)
   }
   const platform =
     topic.platform && platforms.some((p) => p.id === input.platform)
@@ -369,12 +370,12 @@ function matching(value: unknown, shape: RegExp): string {
 function parseRequest(input: Record<string, unknown>): DataRequest {
   const { kind } = input
   if (!isRequestKind(kind)) {
-    throw new Error(contactErrors.kind)
+    throw new InputError(contactErrors.kind)
   }
   const allowed: string[] = areaIdsFor(kind)
   const picked = Array.isArray(input.areas) ? input.areas : []
   if (picked.length === 0 || !picked.every((area) => allowed.includes(area))) {
-    throw new Error(contactErrors.areas)
+    throw new InputError(contactErrors.areas)
   }
   const areas = dataAreas.map((area) => area.id).filter((id) => picked.includes(id))
   return {
@@ -396,7 +397,7 @@ export const isDataId = (value: string) => ID.test(value)
 function idOf(value: unknown): string {
   const id = text(value)
   if (id && !isDataId(id)) {
-    throw new Error(contactErrors.id)
+    throw new InputError(contactErrors.id)
   }
   return id
 }

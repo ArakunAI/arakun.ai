@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { InputError } from '#/input-error'
 import { m } from '#/paraglide/messages'
 
 /**
@@ -50,7 +51,7 @@ function parseInput(data: unknown): WaitlistInput {
   const input = (data ?? {}) as Record<string, unknown>
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   if (email.length > MAX_EMAIL || !EMAIL.test(email)) {
-    throw new Error('Enter a valid email address.')
+    throw new InputError('Enter a valid email address.')
   }
   const interests = Array.isArray(input.interests)
     ? input.interests.filter((id): id is ProFeatureId => FEATURE_IDS.has(id as string))
@@ -93,11 +94,11 @@ function parseUseCase(data: unknown): UseCaseInput {
   const input = (data ?? {}) as Record<string, unknown>
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   if (email.length > MAX_EMAIL || !EMAIL.test(email)) {
-    throw new Error('Enter a valid email address.')
+    throw new InputError('Enter a valid email address.')
   }
   const useCase = typeof input.useCase === 'string' ? input.useCase.trim() : ''
   if (!useCase) {
-    throw new Error('Enter an answer, or skip the question.')
+    throw new InputError('Enter an answer, or skip the question.')
   }
   const website = typeof input.website === 'string' ? input.website : ''
   return { email, useCase: useCase.slice(0, MAX_USE_CASE), website }
