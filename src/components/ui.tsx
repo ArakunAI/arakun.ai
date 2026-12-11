@@ -8,7 +8,7 @@ import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
-import { localizePath } from '#/site-language'
+import { intlLocales, localizePath } from '#/site-language'
 import { useCelebrate } from './celebrate-context'
 import { RaccoonSpot } from './raccoon-art'
 import { SiteLink } from './site-link'
@@ -70,10 +70,12 @@ const COUNT_FOR = 1100
  * A number that counts up from zero the first time it scrolls into view. The server
  * renders the final number, so it reads right without JavaScript, and tabular figures keep
  * its width, so nothing shifts. It does not count when it is already on screen at load,
- * or when the visitor asks for reduced motion.
+ * or when the visitor asks for reduced motion. Digits are grouped the page's way: 1,200
+ * in English, 1.200 in Dutch.
  */
 export function CountUp({ value, className }: { value: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
+  const locale = intlLocales[useSiteLanguage()]
   useEffect(() => {
     const el = ref.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -85,6 +87,7 @@ export function CountUp({ value, className }: { value: number; className?: strin
     }
     // Off screen, so nobody sees it drop to zero before it counts.
     el.textContent = '0'
+    const number = new Intl.NumberFormat(locale)
     let frame = 0
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -96,7 +99,7 @@ export function CountUp({ value, className }: { value: number; className?: strin
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / COUNT_FOR)
           // Ease out, so it slows into the final number.
-          el.textContent = String(Math.round(value * (1 - (1 - t) ** 3)))
+          el.textContent = number.format(Math.round(value * (1 - (1 - t) ** 3)))
           if (t < 1) {
             frame = requestAnimationFrame(tick)
           }
@@ -109,12 +112,12 @@ export function CountUp({ value, className }: { value: number; className?: strin
     return () => {
       seen.disconnect()
       cancelAnimationFrame(frame)
-      el.textContent = String(value)
+      el.textContent = number.format(value)
     }
-  }, [value])
+  }, [value, locale])
   return (
     <span className={className ? `count ${className}` : 'count'} ref={ref}>
-      {value}
+      {new Intl.NumberFormat(locale).format(value)}
     </span>
   )
 }
