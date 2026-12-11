@@ -26,6 +26,10 @@ name: Reviewers
 # pull request. Someone already requested, or who has already reviewed, is not
 # asked again, so a push doesn't notify everyone again.
 #
+# A pull request that changes a translation also goes to someone who reads that
+# language (LANGUAGE_REVIEWERS), even when cubic approved it: cubic can't tell
+# whether a translation reads well.
+#
 # When it runs:
 # - check_run: cubic's "cubic · AI code reviewer" check run on the head
 #   commit completed, so its review is done. cubic completes it also when it
@@ -129,6 +133,8 @@ jobs:
           # Every pull request: from the team, the first of these who is not
           # the author; from outside, the one with the fewest open requests.
           DEFAULT_REVIEWERS: KarloAldrete rikvisser-dev
+          # A file, "=", and who reads its language; space between pairs.
+          LANGUAGE_REVIEWERS: messages/es.json=KarloAldrete
         run: |
           set -euo pipefail
 
@@ -228,6 +234,14 @@ jobs:
               dismiss_approvals "$pr" \
                 "A pull request from outside the team needs a person's approval. cubic's comments still apply."
             fi
+            local files rule language=() language_only=false
+            files=$(gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[].filename')
+            for rule in $LANGUAGE_REVIEWERS; do
+              if grep -qxF "${rule%%=*}" <<<"$files"; then
+                language+=("${rule#*=}")
+              fi
+            done
+
             # Any approval, not only the head's: a newer head may get no
             # verdict at all (cubic skipped or cancelled it), and an older approval
             # can still count. Taken before the threads are read, so only
@@ -257,9 +271,13 @@ jobs:
                   "Review threads are still open; a person resolves them and approves. cubic's comments still apply." \
                   "${approvals[@]}"
               elif [ "$(bot_verdict "$pr")" = APPROVED ]; then
-                echo "cubic approved $HEAD and every thread is resolved; no reviewer needed."
-                echo "::endgroup::"
-                return
+                if [ ${#language[@]} -eq 0 ]; then
+                  echo "cubic approved $HEAD and every thread is resolved; no reviewer needed."
+                  echo "::endgroup::"
+                  return
+                fi
+                echo "cubic approved $HEAD; a translation changed, so its language's reviewer is asked."
+                language_only=true
               else
                 # Only an older commit's approval: it would still count.
                 dismiss_approvals "$pr" \
@@ -273,8 +291,10 @@ jobs:
             reviewed=$(gh api "repos/$GH_REPO/pulls/$pr/reviews" --paginate --jq '.[].user.login')
             asked="$requested"$'\n'"$reviewed"
 
-            local want=() user
-            if in_team "$author"; then
+            local want=("${language[@]}") user
+            if [ "$language_only" = true ]; then
+              : # cubic approved: only the language's reviewer is asked.
+            elif in_team "$author"; then
               for user in $DEFAULT_REVIEWERS; do
                 if [ "$user" != "$author" ]; then
                   want+=("$user")
