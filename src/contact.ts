@@ -1,4 +1,6 @@
 import { site } from './site.ts'
+import type { SiteLanguage } from './site-language.ts'
+import { isSiteLanguage, sourceLanguage } from './site-language.ts'
 
 /**
  * The contact form (src/routes/contact.tsx): what a visitor can write to us about, and
@@ -12,7 +14,7 @@ import { site } from './site.ts'
  *
  * src/contact-send.ts is the server function, and src/contact-delivery.ts sends the
  * message. This file is shared with the page, so it holds no secret and reads no binding.
- * It imports nothing else, so its test runs in plain Node.
+ * It imports only plain modules, so its test runs in plain Node.
  */
 
 /** Where a message goes. */
@@ -284,6 +286,8 @@ export interface ContactInput {
   /** Lower case. Empty where it is optional and was left out. */
   email: string
   founder: FounderId | null
+  /** The language of the page it was sent from. English when the form sent none. */
+  language: SiteLanguage
   message: string
   name: string
   /** The docs page a docs report was sent from, such as /docs/crash-reports. Else empty. */
@@ -339,6 +343,7 @@ export function parseContact(data: unknown): ContactInput {
   return {
     topic: topic.id,
     founder: isFounderId(founder) ? founder : null,
+    language: languageOf(input.language),
     message,
     email,
     name: topic.name ? oneLine(text(input.name), MAX_NAME) : '',
@@ -350,6 +355,10 @@ export function parseContact(data: unknown): ContactInput {
     website: text(input.website),
   }
 }
+
+/** A site language, or English: never a refusal, so the message still reaches us. */
+const languageOf = (value: unknown): SiteLanguage =>
+  typeof value === 'string' && isSiteLanguage(value) ? value : sourceLanguage
 
 /** The value when it has the shape, or empty: a page or a version is never worth a refusal. */
 function matching(value: unknown, shape: RegExp): string {
@@ -465,6 +474,17 @@ function idFact(request: DataRequest, area: DataAreaId, id: string): string {
   return area === 'analytics' ? 'none, this browser had not accepted analytics' : 'not given'
 }
 
+// In English, for the team: src/site-language.ts names each language in its own words.
+const languageInEnglish: Record<SiteLanguage, string> = {
+  en: 'English',
+  nl: 'Dutch',
+  es: 'Spanish',
+}
+
+/** The page's language when it is not English, so whoever answers can answer in it. */
+const languageFact = (language: SiteLanguage) =>
+  language === sourceLanguage ? '' : `${languageInEnglish[language]} (${language})`
+
 /** What a data request asks, as lines for the person who handles it. */
 function requestFacts(request: DataRequest | null): [string, string][] {
   if (!request) {
@@ -494,6 +514,7 @@ export function mailOf(input: ContactInput): { subject: string; text: string } {
     ['Name', input.name],
     ['Email', input.email],
     ['Company', input.company],
+    ['Site language', languageFact(input.language)],
   ]
     .filter(([, value]) => value !== '')
     .map(([label, value]) => `${label}: ${value}`)
@@ -514,6 +535,7 @@ export function detailsOf(input: ContactInput): string {
     input.platform ? `Platform: ${platformLabel(input.platform)}` : '',
     input.version ? `Version: v${input.version}` : '',
     input.page ? `Page: ${site.url}${input.page}` : '',
+    input.language === sourceLanguage ? '' : `Site language: ${languageFact(input.language)}`,
   ]
     .filter(Boolean)
     .map((line) => `${line}\n`)

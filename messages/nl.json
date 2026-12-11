@@ -423,6 +423,7 @@
   "page_contact_description": "Krijg hulp met Arakun, meld een bug, stel een functie voor, praat met sales, stel een vraag over privacy of schrijf een van de oprichters.",
   "privacy_updated": "Bijgewerkt op {date}",
   "privacy_last_updated": "Laatst bijgewerkt op {date}.",
+  "privacy_translation": "Dit is een vertaling. Waar die afwijkt van de <english>Engelse versie</english>, geldt de Engelse versie.",
   "privacy_who_title": "Wie deze site beheert",
   "privacy_who_body": "{domain} wordt beheerd door {operator}, {address}. {operator} is ook verantwoordelijk voor de rapporten die de Arakun-app verstuurt. Vragen over je gegevens stuur je naar <mail>{email}</mail>. Wil je zien, verwijderen of corrigeren wat we over je bewaren, <request>doe dan een gegevensverzoek</request>.",
   "privacy_without_title": "Zonder je toestemming",

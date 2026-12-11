@@ -48,7 +48,7 @@ export function isTranslatedPage(path: string): boolean {
   return translatedPaths.has(page) || translatedPrefixes.some((prefix) => page.startsWith(prefix))
 }
 
-const isSiteLanguage = (value: string): value is SiteLanguage =>
+export const isSiteLanguage = (value: string): value is SiteLanguage =>
   (siteLanguages as readonly string[]).includes(value)
 
 /**

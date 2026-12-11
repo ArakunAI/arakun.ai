@@ -423,6 +423,7 @@
   "page_contact_description": "Get help with Arakun, report a bug, suggest a feature, talk to sales, ask about privacy or write to one of the founders.",
   "privacy_updated": "Updated {date}",
   "privacy_last_updated": "Last updated {date}.",
+  "privacy_translation": "This is a translation. Where it differs from the <english>English version</english>, the English version counts.",
   "privacy_who_title": "Who runs this site",
   "privacy_who_body": "{domain} is run by {operator}, {address}. {operator} is also responsible for the reports the Arakun app sends. Questions about your data go to <mail>{email}</mail>. To see, delete or correct what we hold about you, <request>make a data request</request>.",
   "privacy_without_title": "Without your consent",

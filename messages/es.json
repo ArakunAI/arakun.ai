@@ -423,6 +423,7 @@
   "page_contact_description": "Pide ayuda con Arakun, informa de un bug, sugiere una función, habla con ventas, pregunta por la privacidad o escribe a uno de los fundadores.",
   "privacy_updated": "Actualizado el {date}",
   "privacy_last_updated": "Última actualización: {date}.",
+  "privacy_translation": "Esta es una traducción. Si difiere de la <english>versión en inglés</english>, prevalece la versión en inglés.",
   "privacy_who_title": "Quién gestiona este sitio",
   "privacy_who_body": "{domain} lo gestiona {operator}, {address}. {operator} también es responsable de los informes que envía la app de Arakun. Las preguntas sobre tus datos van a <mail>{email}</mail>. Para ver, borrar o corregir lo que guardamos sobre ti, <request>haz una solicitud de datos</request>.",
   "privacy_without_title": "Sin tu consentimiento",
