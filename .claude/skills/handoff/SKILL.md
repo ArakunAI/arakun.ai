@@ -17,9 +17,9 @@ they need there, not in this chat. With no issue yet, open one in the Website te
    git push -u origin HEAD
    ```
 
-2. **A draft** if there is none, so the branch has a home and a preview:
-   `tools/conventional-commits.sh title "<title>"`, then `gh pr create --draft` with the
-   template as far as it goes. Never mark it ready.
+2. **No new pull request.** Don't open a draft. Open a pull request only if the user
+   asks for one or approves it; the pushed branch and the Linear comment are enough to
+   pick it up.
 3. **Comment on the Linear issue** (`save_comment`):
 
    ```markdown
@@ -27,7 +27,7 @@ they need there, not in this chat. With no issue yet, open one in the Website te
    Left: <the remaining steps, in order>
    Open questions: <what needs a decision, and from whom>
    Gotchas: <what cost time>
-   Branch: <branch>, draft #<number>, preview <link if any>
+   Branch: <branch>, pull request #<number> if there is one, preview <link if any>
    ```
 
 4. **Release the issue:** `assignee: null`, `state: "Todo"`.

@@ -189,13 +189,14 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
 
   Commits inside the pull request are not checked, because they do not reach `main`. To
   check them as you write them, turn on the [Git hooks](#git-hooks).
-- **Open it as a draft** (`gh pr create --draft`) while CI runs, and mark it ready with
-  `gh pr ready` once the checks pass. Nobody is asked to review a draft, and cubic (the
-  review bot) skips it. Marking it ready starts cubic's review. When it finishes, a
-  maintainer is asked to review unless cubic approved and every review thread is
-  resolved. cubic approves only a pull request with no open finding that touches none of
-  the paths `cubic.yaml` keeps for a person. A pull request from outside the team always
-  needs a maintainer's approval: a workflow dismisses cubic's, and the **Human
+- **Open it once the checks pass locally**, ready for review. A coding agent doesn't
+  open drafts, and opens a pull request only when the user asks for one or approves it.
+  Nobody is asked to review a draft, and cubic (the review bot) skips it. Opening a pull
+  request, or marking a draft ready with `gh pr ready`, starts cubic's review. When it
+  finishes, a maintainer is asked to review unless cubic approved and every review
+  thread is resolved. cubic approves only a pull request with no open finding that
+  touches none of the paths `cubic.yaml` keeps for a person. A pull request from outside
+  the team always needs a maintainer's approval: a workflow dismisses cubic's, and the **Human
   approval** status waits for a person.
 - **Answer every cubic comment.** Fix it and push, or reply with the reason you won't.
   cubic reviews each push and resolves the comments it sees fixed. Don't resolve its

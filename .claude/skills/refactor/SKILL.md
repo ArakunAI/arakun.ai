@@ -9,7 +9,8 @@ A refactor changes nothing a visitor sees: the pages, their HTML, the Markdown c
 and the link preview cards stay the same. Its commits use the `refactor` type.
 
 Outside `lfg`, AGENTS.md still applies: find or open the issue in Linear's Website team and
-claim it, branch from `origin/main`, and open a draft at the end.
+claim it, branch from `origin/main`, and at the end ask the user
+before you open a pull request (never a draft).
 
 ## Steps
 

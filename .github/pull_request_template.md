@@ -76,7 +76,7 @@
   ❌ Fixed some changelog bugs.
 - Voice: the subject of each sentence is the change, not its author. No "I" in the body; authorship is stated once, under Agent context.
 - Body: describe the rationale, not a replay of the session. Pass it straight to `gh pr create --body-file -` on stdin so markdown and newlines survive.
-- Draft first: open with `--draft`, get the typecheck and build green locally and CI passing, then mark it ready with `gh pr ready`.
+- Ask first: open a pull request only when the user asks for one or approves it, and never as a draft. Get the typecheck and build green locally before you open it, then wait for CI to pass.
 - Split instead of stuffing: if the diff holds separable steps, open them as separate pull requests.
 - Never write an @mention you have not verified this session (`gh api user`, `gh pr view --json author,assignees`); never guess a handle from a display name.
 - This repository is public (AGPL-3.0): no secrets, private logs or other people's data in code, commits or this description.

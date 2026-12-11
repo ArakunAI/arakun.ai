@@ -51,9 +51,10 @@ Every commit message and pull request title follows
   to attach an image, so upload them with `tools/pr-assets.sh <file>...` and paste the
   Markdown it prints. Name each file; don't use a glob. The images are public: no real
   accounts, tokens, email addresses or home-directory paths in them.
-- Always open a pull request as a draft: `gh pr create --draft --body-file -`. Run the
-  checks below, wait for CI to pass, then mark it ready with `gh pr ready`. Marking it
-  ready starts the review by cubic, the review bot; a workflow then asks a maintainer to
+- Don't open draft pull requests. Open a pull request only when the user asks for one or
+  approves it: run the checks below, push the branch, then ask. Once they say yes, open
+  it ready for review with `gh pr create --body-file -` and wait for CI to pass. Opening
+  it starts the review by cubic, the review bot; a workflow then asks a maintainer to
   review unless cubic approved. Merging is a person's job, not yours.
 - Answer every cubic comment: fix it and push, or reply with the reason. Never resolve
   its threads yourself; that dismisses its approval. cubic may push its own fixes to
@@ -71,7 +72,7 @@ changing the rules or adding a skill, run `.claude/hooks/route-mode.test.sh`.
 
 | The task                                                                  | Mode                     |
 | ------------------------------------------------------------------------- | ------------------------ |
-| From issue to ready pull request, without check-ins                       | `lfg`                    |
+| From issue to pull request, asking only before opening it                 | `lfg`                    |
 | A docs page, or the docs after an app change                              | `docs-page`, `docs-sync` |
 | A blog post                                                               | `blog-post`              |
 | A new page, its head, card and sitemap entry                              | `new-page`               |

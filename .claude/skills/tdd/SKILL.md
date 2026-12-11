@@ -10,7 +10,8 @@ code to pass it. A skill pack of your own for test-first discipline still applie
 adds where tests live here and how to run them.
 
 Outside `lfg`, AGENTS.md still applies: find or open the issue in Linear's Website team and
-claim it, branch from `origin/main`, and open a draft at the end.
+claim it, branch from `origin/main`, and at the end ask the user
+before you open a pull request (never a draft).
 
 ## Where tests live
 

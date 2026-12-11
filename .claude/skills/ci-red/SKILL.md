@@ -35,8 +35,7 @@ global `recover-ci` skill does the same job; here, use this one.
 4. **Reproduce locally** before pushing a fix: `sh .claude/skills/lfg/checks.sh --run`.
    CI uses Node 24 and the pnpm in `packageManager`; a different local version can hide
    or cause a failure.
-5. **Fix, push, wait:** `gh pr checks --watch --fail-fast`. Done when it passes; a
-   draft then gets `gh pr ready`.
+5. **Fix, push, wait:** `gh pr checks --watch --fail-fast`. Done when it passes.
 
 ## Out of budget
 

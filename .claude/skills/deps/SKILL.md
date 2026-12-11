@@ -9,7 +9,8 @@ Keep them few (AGENTS.md): every package must run on Cloudflare Workers and adds
 bundle the Worker ships.
 
 Outside `lfg`, AGENTS.md still applies: find or open the issue in Linear's Website team and
-claim it, branch from `origin/main`, and open a draft at the end.
+claim it, branch from `origin/main`, and at the end ask the user
+before you open a pull request (never a draft).
 
 ## Before adding one
 
