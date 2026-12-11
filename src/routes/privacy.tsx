@@ -169,6 +169,7 @@ function Privacy() {
           </Section>
 
           <Section title={m.privacy_chat_title()}>
+            <p>{m.privacy_chat_assistant()}</p>
             <p>{m.privacy_chat_sends()}</p>
             <p>{t(m.privacy_chat_keeps())}</p>
           </Section>

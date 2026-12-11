@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router'
-import type { FormEvent, KeyboardEvent } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import type { FormEvent, KeyboardEvent, MouseEvent } from 'react'
 import {
   useCallback,
   useEffect,
@@ -9,7 +9,12 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { track } from '#/analytics'
+import { Markdown } from '#/components/Markdown'
 import { RaccoonSpot } from '#/components/raccoon-art'
+import type { Answer, AnswerSource } from '#/docs-answer'
+import { askAssistant, sourcePage } from '#/docs-answer'
+import { docPath } from '#/docs-data'
 import { isLocalHost } from '#/download-links'
 import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
@@ -45,6 +50,27 @@ const POLL_CLOSED_MS = 15_000
 const POLL_MAX_MS = 60_000
 
 const noSubscribe = () => () => undefined
+
+// What /api/docs/ask takes (src/docs-search.ts).
+const MAX_QUESTION = 1000
+
+/**
+ * A source of an answer as a docs page here. The chat is on every page, so it does not
+ * load the docs' page list to check the page exists; the assistant only cites our docs.
+ */
+function sourceOf(url: string, title?: string): AnswerSource | undefined {
+  const page = sourcePage(url)
+  return page
+    ? { path: docPath(page.slug, page.hash.slice(1)), title: title || page.slug }
+    : undefined
+}
+
+/** One question to the assistant and its answer. */
+interface Turn {
+  answer: Answer
+  at: string
+  id: string
+}
 
 /** The chat's API, or null before hydration and when the Worker has no support token. */
 function useSupportApi(): SupportApi | null {
@@ -146,9 +172,16 @@ function useConversation(api: SupportApi, open: boolean) {
   const [failed, setFailed] = useState(false)
   const [byEmail, setByEmail] = useState(false)
   const online = useOnline(api, open)
+  const assistant = useAssistant()
+  // The assistant answers first; the visitor hands over to a person when they want one.
+  const [withPerson, setWithPerson] = useState(false)
 
-  // A conversation from an earlier page or visit carries on.
-  useEffect(() => setSaved(loadSaved()), [])
+  // A conversation from an earlier page or visit carries on, with the person it was with.
+  useEffect(() => {
+    const kept = loadSaved()
+    setSaved(kept)
+    setWithPerson(Boolean(kept?.ticket))
+  }, [])
 
   usePolling(api, saved, open, messages.at(-1)?.created_at, (page) => {
     setMessages((list) => merge(list, page.messages))
@@ -211,6 +244,13 @@ function useConversation(api: SupportApi, open: boolean) {
     setStatus(null)
     setUnread(0)
     setByEmail(false)
+    assistant.reset()
+    setWithPerson(false)
+  }
+
+  const toPerson = () => {
+    track('chat handed to a person', { questions: String(assistant.turns.length) })
+    setWithPerson(true)
   }
 
   return {
@@ -222,6 +262,9 @@ function useConversation(api: SupportApi, open: boolean) {
     byEmail,
     online,
     inbox: api.inbox,
+    assistant,
+    withPerson,
+    toPerson,
     hasTicket: Boolean(saved?.ticket),
     // A conversation needs a name and an email, so we can answer by mail. One that
     // started before we asked for them carries on without.
@@ -229,6 +272,45 @@ function useConversation(api: SupportApi, open: boolean) {
     send,
     startOver,
   }
+}
+
+/** The assistant's side of the chat: the questions, the answers, and asking a new one. */
+function useAssistant() {
+  const [turns, setTurns] = useState<Turn[]>([])
+  const thread = useRef<string | undefined>(undefined)
+  const controller = useRef<AbortController | undefined>(undefined)
+
+  useEffect(() => () => controller.current?.abort(), [])
+
+  const ask = async (question: string) => {
+    controller.current?.abort()
+    const abort = new AbortController()
+    controller.current = abort
+    const id = crypto.randomUUID()
+    const at = new Date().toISOString()
+    track('chat question asked', { follow_up: thread.current ? 'yes' : 'no' })
+    const result = await askAssistant({
+      question,
+      threadId: thread.current,
+      signal: abort.signal,
+      toSource: sourceOf,
+      onUpdate: (answer) =>
+        setTurns((list) => [...list.filter((turn) => turn.id !== id), { id, at, answer }]),
+    })
+    // A new conversation replaced this one: its thread is no longer ours.
+    if (!abort.signal.aborted) {
+      thread.current = result.threadId
+    }
+  }
+
+  const reset = () => {
+    controller.current?.abort()
+    thread.current = undefined
+    setTurns([])
+  }
+
+  const last = turns.at(-1)
+  return { turns, ask, reset, answering: Boolean(last && !last.answer.done) }
 }
 
 /**
@@ -343,12 +425,18 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
     if (list) {
       list.scrollTop = list.scrollHeight
     }
-  }, [chat.messages, chat.status, chat.byEmail])
+  }, [chat.messages, chat.status, chat.byEmail, chat.assistant.turns, chat.withPerson])
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
     const text = draft.trim()
-    if (!text || chat.sending) {
+    if (!text || chat.sending || chat.assistant.answering) {
+      return
+    }
+    if (!chat.withPerson) {
+      setDraft('')
+      composer.current?.focus()
+      await chat.assistant.ask(text)
       return
     }
     // Enter in the composer skips the browser's own check, so run it here: it shows what
@@ -378,15 +466,28 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
     composer.current?.focus()
   }
 
+  // The last question goes along, ready to send or change.
+  const toPerson = () => {
+    chat.toPerson()
+    const last = chat.assistant.turns.at(-1)?.answer.question
+    if (last && !draft.trim()) {
+      setDraft(last)
+    }
+    composer.current?.focus()
+  }
+
+  const busy = chat.sending || chat.assistant.answering
+  const asked = chat.assistant.turns.length > 0
+
   return (
     <section aria-label={m.chat_panel_label()} className="sc-panel" id={id}>
       <header className="sc-head">
-        <RaccoonSpot className="sc-rk" mood={chat.sending ? 'happy' : 'awake'} size={36} />
+        <RaccoonSpot className="sc-rk" mood={busy ? 'happy' : 'awake'} size={36} />
         <div className="sc-title">
           <strong>{m.chat_title()}</strong>
-          <span>{subtitleOf(chat.online)}</span>
+          <span>{chat.withPerson ? subtitleOf(chat.online) : m.chat_ai_subtitle()}</span>
         </div>
-        {chat.hasTicket ? (
+        {chat.hasTicket || asked ? (
           <button className="sc-icon" onClick={startOver} title={m.chat_new()} type="button">
             <PlusIcon />
             <span className="sr-only">{m.chat_new()}</span>
@@ -400,8 +501,19 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
 
       <ol aria-live="polite" className="sc-log" ref={log}>
         <li className="sc-msg" data-from="team">
-          <p>{m.chat_greeting()}</p>
+          <p>{chat.withPerson && !asked ? m.chat_greeting() : m.chat_ai_greeting()}</p>
         </li>
+        {chat.assistant.turns.map((turn) => (
+          <AssistantTurn key={turn.id} turn={turn} />
+        ))}
+        {chat.withPerson ? null : (
+          <li>
+            <button className="sc-handoff" onClick={toPerson} type="button">
+              {m.chat_ai_person()}
+            </button>
+          </li>
+        )}
+        {chat.withPerson && asked ? <li className="sc-note">{m.chat_ai_handoff()}</li> : null}
         {chat.messages.map((message) => (
           <Bubble key={message.id} message={message} />
         ))}
@@ -410,7 +522,7 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
       </ol>
 
       <form className="sc-form" onSubmit={submit} ref={form}>
-        {chat.asksContact ? (
+        {chat.withPerson && chat.asksContact ? (
           <div className="sc-contact">
             <label className="sc-field">
               <span className="sr-only">{m.chat_name_label()}</span>
@@ -446,15 +558,15 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
           </label>
           <textarea
             id={`${id}-message`}
-            maxLength={5000}
+            maxLength={chat.withPerson ? 5000 : MAX_QUESTION}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onComposerKey}
-            placeholder={m.chat_message_placeholder()}
+            placeholder={chat.withPerson ? m.chat_message_placeholder() : m.chat_ai_placeholder()}
             ref={composer}
             rows={1}
             value={draft}
           />
-          <button className="sc-send" disabled={!draft.trim() || chat.sending} type="submit">
+          <button className="sc-send" disabled={!draft.trim() || busy} type="submit">
             <SendIcon />
             <span className="sr-only">{m.chat_send()}</span>
           </button>
@@ -467,13 +579,63 @@ function Panel({ chat, id, onClose }: { chat: Conversation; id: string; onClose:
           </p>
         ) : (
           <p className="sc-foot">
-            {rich(chat.inbox === 'own' ? m.chat_footer_own() : m.chat_footer(), {
+            {rich(footerOf(chat), {
               privacy: (text) => <Link to="/privacy">{text}</Link>,
             })}
           </p>
         )}
       </form>
     </section>
+  )
+}
+
+function footerOf(chat: Conversation): string {
+  if (!chat.withPerson) {
+    return m.chat_ai_footer()
+  }
+  return chat.inbox === 'own' ? m.chat_footer_own() : m.chat_footer()
+}
+
+/** A question to the assistant, and its answer as it streams in. */
+function AssistantTurn({ turn }: { turn: Turn }) {
+  const { answer } = turn
+  const locale = intlLocales[useSiteLanguage()]
+  const navigate = useNavigate()
+  // In the app's router, so the chat and its answers stay open on the next page.
+  const open = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    event.preventDefault()
+    navigate({ href: path })
+  }
+  return (
+    <>
+      <li className="sc-msg" data-from="me">
+        <p>{answer.question}</p>
+        <time dateTime={turn.at}>{timeOf(turn.at, locale)}</time>
+      </li>
+      <li className="sc-msg" data-from="ai">
+        <span className="sc-who">{m.chat_ai_name()}</span>
+        <div className="sc-answer">
+          {answer.text ? <Markdown source={answer.text} /> : null}
+          {answer.text || answer.error ? null : <p>{m.chat_ai_reading()}…</p>}
+          {/* The server's reason is in English; the chat says it in the visitor's language. */}
+          {answer.error && !answer.text ? <p>{m.chat_ai_failed()}</p> : null}
+        </div>
+        {answer.done && answer.sources.length > 0 ? (
+          <ul aria-label={m.chat_ai_sources()} className="sc-sources">
+            {answer.sources.map((source) => (
+              <li key={source.path}>
+                <a href={source.path} onClick={(event) => open(event, source.path)}>
+                  {source.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </li>
+    </>
   )
 }
 
