@@ -1,0 +1,19 @@
+.github/workflows/reviewers.yml
+  s_8503820cf61222::t_d0f5bf1c242626 29-32,136-137,237-244,274-280,294-297
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "211c2566882f51e52625440a31f534a25c99cc2c",
+  "prompts": {},
+  "sessions": {
+    "s_8503820cf61222": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6fab08c0-710f-4ebb-8723-e98170e03437",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
