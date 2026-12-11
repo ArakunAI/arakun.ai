@@ -3,39 +3,25 @@ import { ChevronRight, CornerDownLeft, FileText, Search, Sparkles } from 'lucide
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { track } from '#/analytics'
 import { docsPages, groupOf } from '#/docs'
-import { DOCS_PATH, docPath } from '#/docs-data'
+import type { Answer, AnswerSource } from '#/docs-answer'
+import { askAssistant, sourcePage } from '#/docs-answer'
+import { docPath } from '#/docs-data'
 import type { DocsHit } from '#/docs-search'
 import { Icon } from './docs-mdx'
 import { Markdown } from './Markdown'
 
 const DEBOUNCE_MS = 200
 const START_HERE = ['install', 'start-a-session', 'the-arakun-command', 'keyboard-shortcuts']
-const SSE_DATA = /^data: ?/u
-const EDGE_SLASHES = /^\/+|\/+$/gu
-const SITE = 'https://arakun.ai'
 
 type Mode = 'search' | 'ask'
-interface Source {
-  path: string
-  title: string
-}
-interface Answer {
-  done: boolean
-  error?: string
-  question: string
-  sources: Source[]
-  text: string
-}
 
-/** A source's URL from Mintlify, on any of its hosts, as the page here. */
-function sourceOf(url: string, title?: string): Source | undefined {
-  if (!URL.canParse(url, SITE)) {
-    return
-  }
-  const { pathname, hash } = new URL(url, SITE)
-  const slug = pathname.replace(DOCS_PATH, '').replace(EDGE_SLASHES, '') || 'index'
-  const page = docsPages[slug]
-  return page ? { path: `${docPath(slug)}${hash}`, title: title || page.title } : undefined
+/** A source's URL from Mintlify as the page here, if this site has it. */
+function sourceOf(url: string, title?: string): AnswerSource | undefined {
+  const found = sourcePage(url)
+  const page = found && docsPages[found.slug]
+  return found && page
+    ? { path: `${docPath(found.slug)}${found.hash}`, title: title || page.title }
+    : undefined
 }
 
 async function errorOf(response: Response) {
@@ -96,38 +82,6 @@ function useSearch(query: string) {
   return { hits, state, error }
 }
 
-/** One event of the assistant's stream: text arrives in deltas, sources as their own events. */
-function applyEvent(answer: Answer, line: string): Answer {
-  const data = line.replace(SSE_DATA, '').trim()
-  if (!data || data === '[DONE]') {
-    return answer
-  }
-  try {
-    const event = JSON.parse(data) as {
-      delta?: string
-      title?: string
-      type?: string
-      url?: string
-      errorText?: string
-    }
-    if (event.type === 'text-delta' && event.delta) {
-      return { ...answer, text: answer.text + event.delta }
-    }
-    if (event.type === 'source-url' && event.url) {
-      const source = sourceOf(event.url, event.title)
-      return source && !answer.sources.some((s) => s.path === source.path)
-        ? { ...answer, sources: [...answer.sources, source] }
-        : answer
-    }
-    if (event.type === 'error') {
-      return { ...answer, error: event.errorText ?? 'The assistant stopped. Try again.' }
-    }
-  } catch {
-    // A line that isn't JSON carries nothing to show.
-  }
-  return answer
-}
-
 /** Asks the assistant and streams its answer in. Follow-ups stay in the same thread. */
 function useAsk() {
   const [answer, setAnswer] = useState<Answer>()
@@ -137,38 +91,17 @@ function useAsk() {
     controller.current?.abort()
     const abort = new AbortController()
     controller.current = abort
-    let current: Answer = { question, text: '', sources: [], done: false }
     track('docs question asked', { follow_up: thread.current ? 'yes' : 'no' })
-    setAnswer(current)
-    try {
-      const response = await fetch('/api/docs/ask', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, threadId: thread.current }),
-        signal: abort.signal,
-      })
-      if (!(response.ok && response.body)) {
-        setAnswer({ ...current, done: true, error: await errorOf(response) })
-        return
-      }
-      thread.current = response.headers.get('X-Thread-Id') ?? thread.current
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
-      let buffer = ''
-      // biome-ignore lint/performance/noAwaitInLoops: a stream is read one chunk after another.
-      for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-        buffer += chunk.value
-        const lines = buffer.split('\n')
-        buffer = lines.pop() ?? ''
-        for (const line of lines) {
-          current = applyEvent(current, line)
-        }
-        setAnswer(current)
-      }
-      setAnswer({ ...applyEvent(current, buffer), done: true })
-    } catch {
-      if (!abort.signal.aborted) {
-        setAnswer({ ...current, done: true, error: 'The assistant stopped. Try again.' })
-      }
+    const result = await askAssistant({
+      question,
+      threadId: thread.current,
+      signal: abort.signal,
+      toSource: sourceOf,
+      onUpdate: setAnswer,
+    })
+    // A reset or a newer question replaced this one: its thread is no longer ours.
+    if (!abort.signal.aborted) {
+      thread.current = result.threadId
     }
   }
   const reset = useCallback(() => {

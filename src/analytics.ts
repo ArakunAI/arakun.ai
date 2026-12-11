@@ -165,6 +165,9 @@ export type SiteEvent =
   | 'docs searched'
   | 'docs search empty'
   | 'docs question asked'
+  // The support chat's assistant, never with what was asked.
+  | 'chat question asked'
+  | 'chat handed to a person'
   // The contact form: which topic, never what was written.
   | 'contact topic chosen'
   | 'contact sent'

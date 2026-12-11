@@ -299,6 +299,8 @@ Before a message leaves the site, anything that looks like a key or a token is t
 
 ## The support chat
 
+Until you choose to talk to a person, the chat's assistant answers. Your questions go through our server to Mintlify, Inc. in the United States, which answers them from the docs. Your name, email address and IP address do not go with them.
+
 The chat in the corner of each page sends your messages, and the email address if you give one, to our support inbox in PostHog, with the page you started on. It works without the cookie banner: nothing is sent until you write, and nothing about your visit goes with it. Your browser keeps two random ids and the conversation's id in local storage (\`support-chat\`), so you find the conversation on the next page. They are not your analytics id.
 
 ## Legal basis, storage and retention

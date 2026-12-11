@@ -1203,6 +1203,62 @@ html:has(.sm[data-open='true']) {
 .sc-msg[data-pending] {
   opacity: 0.6;
 }
+/* The assistant's answer is Markdown: one bubble around it, not one per paragraph. */
+.sc-msg[data-from='ai'] {
+  align-self: flex-start;
+  & .sc-answer {
+    padding: var(--spacing-2) var(--spacing-3);
+    color: var(--color-text);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    border-bottom-left-radius: var(--radius-sm);
+  }
+  & .md {
+    gap: var(--spacing-2);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+  & .sc-answer p {
+    padding: 0;
+    white-space: normal;
+    border-radius: 0;
+  }
+  & .md pre {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+}
+.sc-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-3);
+  padding: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+  & a {
+    color: var(--color-text-muted);
+  }
+}
+.sc-handoff {
+  align-self: flex-start;
+  padding: var(--spacing-1) var(--spacing-3);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition: border-color 0.2s;
+}
+.sc-handoff:hover {
+  border-color: var(--color-accent-ink);
+}
+.sc-handoff:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
 .sc-note {
   align-self: center;
   font-size: var(--text-md);
