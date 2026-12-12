@@ -12,7 +12,7 @@ name: Reviewers
 # CODEOWNERS, which asked everyone on every pull request, drafts included.
 #
 # cubic may not approve a pull request from outside the team: this workflow
-# dismisses such an approval and asks a person. cubic.yaml tells cubic not to
+# dismisses such an approval and asks a person. cubic's settings tell it not to
 # approve external contributors too, but that is cubic's idea of who is
 # outside; the rule that counts lives here, with the TEAM list. The dismissal
 # comes after the approval, so it can't stop a merge in between. For an
@@ -40,7 +40,7 @@ name: Reviewers
 #   workflow dismisses don't start it again: GitHub starts no workflow for
 #   events of its own token.
 # - pull_request_target ready_for_review: a draft went ready. cubic skips
-#   drafts (check_drafts in cubic.yaml), so it usually starts its review now
+#   drafts (check_drafts in its settings), so it usually starts its review now
 #   and its check run starts this workflow when it is done. This event covers
 #   a review that finished while the pull request was a draft (one asked for
 #   by hand), which this workflow skipped then.
