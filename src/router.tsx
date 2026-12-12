@@ -51,7 +51,7 @@ export function getRouter() {
       setupAnalytics(posthog)
       setSupportConfig(support)
     },
-    // A missing chunk that reloads the page is not worth a report. Without consent, nothing is sent.
+    // A missing chunk that reloads the page is not worth a report.
     defaultOnCatch: (error) => {
       void recoverFromChunkError(error).then(
         (reloading) => reloading || captureClientException(error)
