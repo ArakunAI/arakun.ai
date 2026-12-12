@@ -253,11 +253,11 @@ arakun.ai is run by ${site.operator.name}, ${site.operator.address}. ${site.oper
 
 ## Without your consent
 
-Until you accept the cookie banner, the site loads no analytics. It keeps two things in local storage that never leave your browser: your banner choice and your light or dark theme. If you pick a language at the bottom of a page, a cookie (\`lang\`) remembers it for a year, so the site opens in that language next time. Cloudflare runs the site and sees each request, including your IP address, to deliver the page and prevent abuse. Cloudflare also tells the site which country a request comes from, so a first visit opens in that country's language; the site does not keep it.
+Until you accept the cookie banner, the site sets no analytics cookie; PostHog counts your visit without one (see Analytics). The site keeps two things in local storage that never leave your browser: your banner choice and your light or dark theme. If you pick a language at the bottom of a page, a cookie (\`lang\`) remembers it for a year, so the site opens in that language next time. Cloudflare runs the site and sees each request, including your IP address, to deliver the page and prevent abuse. Cloudflare also tells the site which country a request comes from, so a first visit opens in that country's language; the site does not keep it.
 
-## If you accept: analytics
+## Analytics
 
-PostHog collects pages visited and referrer, clicked links and buttons (never what you type), how far down a page you scroll and which parts you reach, browser, OS, screen size, rough location (country and city), page load speed, and page errors. PostHog stores a cookie with a random id, uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
+With or without consent, PostHog collects pages visited and referrer, clicked links and buttons (never what you type), how far down a page you scroll and which parts you reach, browser, OS, screen size, rough location (country and city), page load speed, and page errors. Without consent, PostHog stores nothing in your browser: its servers tell visits apart by a hash of your IP and browser with a key that changes daily, keeping only the hash, so a visit can't be tied to you or your other days. If you say no, PostHog keeps only that answer in local storage. If you accept, PostHog stores a cookie with a random id instead. Either way it uses your IP to estimate location without keeping it, does not record your screen, and builds no name/email profile. Data is never sold or used for ads.
 
 ## Error reports from the server
 
@@ -305,11 +305,11 @@ The chat in the corner of each page sends your messages, and the email address i
 
 ## Legal basis, storage and retention
 
-Site analytics, app crash reports, usage counts, feedback, surveys, the waitlist, the contact form and the support chat rely on consent (GDPR Art. 6(1)(a)); server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
+Site analytics with PostHog's cookie, app crash reports, usage counts, feedback, surveys, the waitlist, the contact form and the support chat rely on consent (GDPR Art. 6(1)(a)); analytics without a cookie, server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
 
 ## Your choices
 
-- Change site consent at any time via Cookies in the footer.
+- Change site consent at any time via Cookies in the footer. Saying no deletes PostHog's cookie; your visits are then counted without one.
 - Toggle Crash reports and Usage counts in Settings > Privacy in the app, or set \`DO_NOT_TRACK=1\` or \`ARAKUN_TELEMETRY=0\`.
 - Delete \`telemetry-id\` to reset your id, or email ${site.privacyEmail} to inspect or delete data. EU/UK visitors may also complain to their data protection authority.
 

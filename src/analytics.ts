@@ -1,12 +1,14 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
+import type { PostHog } from 'posthog-js'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { currentLanguage } from '#/i18n'
 
 /**
- * PostHog runs only after the visitor accepts the cookie banner. Until then posthog-js
- * is not even loaded, so nothing is stored or sent from the browser. The choice itself
- * is kept in localStorage, like the theme.
+ * PostHog counts every visitor, but only one who accepts the cookie banner gets its
+ * cookie. Until then, and after "No thanks", it runs cookieless: it stores nothing in the
+ * browser, and PostHog's servers tell visits apart with a hash that changes every day.
+ * The choice itself is kept in localStorage, like the theme.
  */
 
 export type Consent = 'granted' | 'denied' | 'unset'
@@ -57,6 +59,12 @@ function start() {
     return
   }
   initPostHog(state.config, {
+    // Opted out means cookieless, not silent. The project must allow cookieless events
+    // (Settings > Web analytics), or PostHog drops them.
+    cookieless_mode: 'on_reject',
+    // A visitor who has not answered counts as opted out, so is counted cookieless.
+    // One who accepted sends nothing until sync opts them in, if posthog-js forgot it.
+    opt_out_capturing_by_default: state.consent !== 'granted',
     // Opting out also deletes PostHog's cookie and storage, and keeps them off.
     opt_out_persistence_by_default: true,
     // The site never identifies visitors, so no person profiles.
@@ -69,34 +77,32 @@ function start() {
     ui_host: 'https://us.posthog.com',
     // The site uses no feature flags, so it skips the request that fetches them.
     advanced_disable_flags: true,
-    // Consent can be withdrawn in another tab while posthog-js is still loading here.
-    // Every event checks the answer as it leaves, so none slips out in between.
     // site_language tells Dutch visits from English ones, on every event.
     before_send: (event) =>
-      state.consent === 'granted' && event
-        ? { ...event, properties: { ...event.properties, site_language: currentLanguage() } }
-        : null,
+      event && { ...event, properties: { ...event.properties, site_language: currentLanguage() } },
   })
-  withPostHog((posthog) => {
-    // Withdrawn while the SDK loaded: stop now, before the opt-in below can send anything.
-    if (state.consent !== 'granted') {
-      posthog.opt_out_capturing()
-    }
-    // A visitor who declined and then accepts on the same page: posthog-js remembers the opt-out.
-    else if (posthog.has_opted_out_capturing()) {
-      posthog.opt_in_capturing()
-    }
-  })
+  withPostHog(sync)
+}
+
+// Brings posthog-js in line with the banner. The answer can change in another tab while
+// the SDK loads, so this runs again once it has.
+function sync(posthog: PostHog) {
+  const cookies = posthog.get_explicit_consent_status() === 'granted'
+  if (state.consent === 'granted' && !cookies) {
+    posthog.opt_in_capturing()
+  }
+  // Not for a visitor with no answer: opting out stores the choice, and they made none.
+  else if (state.consent !== 'granted' && cookies) {
+    posthog.opt_out_capturing()
+  }
 }
 
 /** Called once in the browser, from the router's hydrate. */
 export function setupAnalytics(config: PostHogBrowserConfig | null) {
   update({ config, consent: readConsent() })
-  if (state.consent === 'granted') {
-    start()
-  }
+  start()
   // A choice made in another tab of the site applies here too, so a "No thanks" there
-  // stops PostHog in a tab that accepted earlier.
+  // deletes the cookie in a tab that accepted earlier.
   addEventListener('storage', (event) => {
     if (event.key !== KEY && event.key !== null) {
       return
@@ -106,37 +112,25 @@ export function setupAnalytics(config: PostHogBrowserConfig | null) {
       return
     }
     update({ consent, reopened: false })
-    if (consent === 'granted') {
-      start()
-    } else {
-      stop()
-    }
+    withPostHog(sync)
   })
 }
 
-// Only does something when PostHog runs in this tab: it stops and deletes its cookie and storage.
-function stop() {
-  withPostHog((posthog) => posthog.opt_out_capturing())
-}
-
-/** Sends an event only when the visitor said yes; otherwise nothing leaves the browser. */
+/** Sends an event: with PostHog's cookie if the visitor accepted, cookieless if not. */
 export function captureEvent(name: string, properties: Record<string, unknown>) {
-  if (state.consent !== 'granted') {
-    return
-  }
   withPostHog((posthog) => posthog.capture(name, properties))
 }
 
 export function acceptAnalytics() {
   saveConsent('granted')
   update({ consent: 'granted', reopened: false })
-  start()
+  withPostHog(sync)
 }
 
 export function declineAnalytics() {
   saveConsent('denied')
   update({ consent: 'denied', reopened: false })
-  stop()
+  withPostHog(sync)
 }
 
 export function reopenConsent() {
@@ -146,10 +140,10 @@ export function reopenConsent() {
 /**
  * Events the site names itself. Autocapture already sees these clicks, but a name keeps
  * the numbers steady when the markup changes in a redesign. Some are counted by the
- * server, so they count every visitor, not only those who accepted analytics:
+ * server, which also sees visitors who block PostHog:
  * - "download started" and "install script fetched" (`src/download-counts.ts`)
  * - "pro waitlist joined" (`src/waitlist.ts`); "waitlist joined" here ties a signup to
- *   the visit, for those who accepted analytics.
+ *   the visit.
  */
 export type SiteEvent =
   | 'install command copied'
@@ -173,11 +167,8 @@ export type SiteEvent =
   | 'contact sent'
   | 'contact inline opened'
 
-/** Sends an event, only after the visitor accepted analytics. */
+/** Sends an event: with PostHog's cookie if the visitor accepted, cookieless if not. */
 export function track(event: SiteEvent, properties: Record<string, string | null> = {}) {
-  if (state.consent !== 'granted') {
-    return
-  }
   withPostHog((posthog) => posthog.capture(event, properties))
 }
 
@@ -204,9 +195,7 @@ export function useSectionViews() {
     const seen = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          // Before consent nothing is sent, so the section stays watched and counts on a
-          // later view once the visitor accepts.
-          if (!entry.isIntersecting || state.consent !== 'granted') {
+          if (!entry.isIntersecting) {
             continue
           }
           track('section viewed', { section: entry.target.getAttribute('data-section') })
@@ -256,8 +245,7 @@ export function usePostRead(slug: string, end: { current: Element | null }) {
       return
     }
     const seen = new IntersectionObserver((entries) => {
-      // Like "section viewed": before consent it keeps watching, so it can count later.
-      if (entries.some((entry) => entry.isIntersecting) && state.consent === 'granted') {
+      if (entries.some((entry) => entry.isIntersecting)) {
         track('post read', { post: slug })
         seen.disconnect()
       }
