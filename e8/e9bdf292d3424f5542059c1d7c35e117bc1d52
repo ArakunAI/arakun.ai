@@ -1,0 +1,19 @@
+.claude/skills/pr-feedback/SKILL.md
+  s_91f4aa9261798c::t_48f156e287d681 3,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e8e9bdf292d3424f5542059c1d7c35e117bc1d52",
+  "prompts": {},
+  "sessions": {
+    "s_91f4aa9261798c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7418ec8-4e3d-4bc3-ba4f-a6ec61455657",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
