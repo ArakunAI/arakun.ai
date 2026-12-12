@@ -58,8 +58,7 @@ Every commit message and pull request title follows
   review unless cubic approved. Merging is a person's job, not yours.
 - Answer every cubic comment: fix it and push, or reply with the reason. Never resolve
   its threads yourself; that dismisses its approval. cubic may push its own fixes to
-  your branch, so pull before you push. If you change a rule here or in CONTRIBUTING.md,
-  check the rules in `cubic.yaml` too.
+  your branch, so pull before you push.
 
 ## Work modes
 

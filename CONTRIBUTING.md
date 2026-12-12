@@ -195,17 +195,15 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   request, or marking a draft ready with `gh pr ready`, starts cubic's review. When it
   finishes, a maintainer is asked to review unless cubic approved and every review
   thread is resolved. cubic approves only a pull request with no open finding that
-  touches none of the paths `cubic.yaml` keeps for a person. A pull request from outside
+  touches none of the paths its settings keep for a person. A pull request from outside
   the team always needs a maintainer's approval: a workflow dismisses cubic's, and the **Human
   approval** status waits for a person.
 - **Answer every cubic comment.** Fix it and push, or reply with the reason you won't.
   cubic reviews each push and resolves the comments it sees fixed. Don't resolve its
   comments yourself: if you do, a workflow dismisses its approval and asks a person.
   cubic can also fix its own comments and push the fix to your branch, so pull before
-  you push. To have it review again, comment `@cubic-dev-ai review`. Its review rules
-  are in [cubic.yaml](cubic.yaml); cubic reads that file from `main`, so a change to it
-  takes effect once merged. If you change a rule in this guide, check the rules there
-  too.
+  you push. To have it review again, comment `@cubic-dev-ai review`. Its review
+  settings are in the cubic dashboard, not in this repository.
 - **Keep the branch up to date** with `main`, and make sure CI passes before you ask for
   a review. If a check fails and you think it is not your change, say so in the pull
   request.
