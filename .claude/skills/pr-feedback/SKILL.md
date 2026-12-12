@@ -1,6 +1,6 @@
 ---
 name: pr-feedback
-description: Use when a site pull request has review comments to answer - from the review bot (cubic or CodeRabbit) or a person - or the user asks to address feedback.
+description: Use when a site pull request has review comments to answer - from the review bot (cubic) or a person - or the user asks to address feedback.
 ---
 
 # pr-feedback: answer every comment
@@ -8,9 +8,6 @@ description: Use when a site pull request has review comments to answer - from t
 Every comment gets an answer: a pushed fix, or a reply with the reason you won't.
 **Never resolve the review bot's threads yourself** (AGENTS.md): the bot resolves what
 it sees fixed, and an author resolving them dismisses its approval and asks a person.
-
-cubic is the review bot that approves; CodeRabbit (`.coderabbit.yaml`) reviews too.
-Both get the same treatment.
 
 ## Steps
 
@@ -42,6 +39,6 @@ Both get the same treatment.
 
    A person's thread you fixed: say which commit fixed it; let them resolve it.
 6. **Another review:** the bot reviews each push of a ready pull request. To ask
-   cubic again: comment `@cubic-dev-ai review`; CodeRabbit: `@coderabbitai review`.
+   cubic again: comment `@cubic-dev-ai review`.
 
 Done when every comment has a fix or a reply, and the checks pass.
