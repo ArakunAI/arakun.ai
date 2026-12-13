@@ -2976,6 +2976,10 @@ html:has(.sm[data-open='true']) {
   padding: 0;
   list-style: none;
 }
+/* An odd count would leave a hole beside the last card, so that card takes the row. */
+.ref-items li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .ref-items a {
   display: flex;
   flex-direction: column;
