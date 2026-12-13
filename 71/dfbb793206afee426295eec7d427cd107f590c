@@ -1,0 +1,21 @@
+src/styles.css
+  s_7e55c56f7a24fe::t_8f132c0d5bd730 2979-2982
+messages/en.json
+  s_7e55c56f7a24fe::t_8f132c0d5bd730 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71dfbb793206afee426295eec7d427cd107f590c",
+  "prompts": {},
+  "sessions": {
+    "s_7e55c56f7a24fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "81970eb6-8f9f-48d1-a9d5-8d4c6a50da4c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Rik Visser <rik@arakun.ai>"
+    }
+  }
+}
