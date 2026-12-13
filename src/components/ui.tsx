@@ -367,6 +367,47 @@ export function Principle({ num, title, body }: { num: string; title: string; bo
   )
 }
 
+/** A message with no placeholders, such as a question. */
+type PlainMessage = typeof m.nav_docs
+
+/** Questions that fold open, beside their heading. */
+export function Questions({
+  eyebrow,
+  title,
+  items,
+  section,
+}: {
+  eyebrow: string
+  title: string
+  items: readonly { q: PlainMessage; a: () => string }[]
+  section: string
+}) {
+  return (
+    <section className="wrap section split faq" data-reveal="" data-section={section}>
+      <div className="stack">
+        <span className="mono-label eyebrow">{eyebrow}</span>
+        <h2 className="h2">{title}</h2>
+      </div>
+      <div className="faq-list">
+        {items.map((item) => (
+          <details
+            key={item.q()}
+            onToggle={(event) => {
+              if (event.currentTarget.open) {
+                // In English on every page, so one question is one value in PostHog.
+                track('faq opened', { question: item.q({}, { locale: 'en' }) })
+              }
+            }}
+          >
+            <summary>{item.q()}</summary>
+            <p>{item.a()}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function SessionRow({
   text,
   time,

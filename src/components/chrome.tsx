@@ -344,12 +344,13 @@ export function SiteFooter() {
             <Link to="/changelog">{m.nav_changelog()}</Link>
             <Link to="/about">{m.nav_about()}</Link>
             <Link to="/contact">{m.nav_contact()}</Link>
-            <Link to="/help">{m.nav_help()}</Link>
           </div>
           <div className="col">
             <span>{m.footer_learn()}</span>
+            <SiteLink href={docPath('index')}>{m.nav_docs()}</SiteLink>
             <SiteLink href={docPath('the-arakun-command')}>{m.footer_arakun_command()}</SiteLink>
             <SiteLink href={docPath('keyboard-shortcuts')}>{m.footer_shortcuts()}</SiteLink>
+            <Link to="/help">{m.nav_help()}</Link>
           </div>
           <div className="col">
             <span>{m.footer_source()}</span>
