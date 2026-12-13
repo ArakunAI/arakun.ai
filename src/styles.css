@@ -242,7 +242,7 @@ svg {
    further down can't reach this pseudo-element, so the media query guards it here. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (interpolate-size: allow-keywords) {
-    .pro-faq details,
+    .faq details,
     .re-patch,
     .toc-fold {
       interpolate-size: allow-keywords;
@@ -2100,15 +2100,18 @@ html:has(.sm[data-open='true']) {
 }
 .ib .t {
   display: flex;
+  flex: 1 1 320px;
   flex-direction: column;
   gap: var(--spacing-3);
 }
+/* Narrow enough that the button sits above the install line, so the card is two columns
+   and its right half is not empty. */
 .ib .a {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
-  align-items: flex-end;
-  max-width: 100%;
+  align-items: flex-start;
+  max-width: min(100%, 460px);
 }
 .ib .go {
   align-self: auto;
@@ -2118,12 +2121,6 @@ html:has(.sm[data-open='true']) {
   font-size: var(--text-sm);
   color: var(--color-text-faint);
 }
-@media (max-width: 720px) {
-  .ib .a {
-    align-items: flex-start;
-  }
-}
-
 /* Home hero */
 .hero {
   position: relative;
@@ -7138,21 +7135,21 @@ html:has(.sm[data-open='true']) {
   content: '✓';
 }
 
-/* FAQ */
-.pro-faq {
+/* Questions (ui.tsx), on the home page too */
+.faq {
   align-items: start;
 }
-.pro-faq-list {
+.faq-list {
   display: flex;
   flex-direction: column;
 }
-.pro-faq details {
+.faq details {
   border-bottom: 1px solid var(--color-line);
 }
-.pro-faq details:first-child {
+.faq details:first-child {
   border-top: 1px solid var(--color-line);
 }
-.pro-faq summary {
+.faq summary {
   display: flex;
   gap: var(--spacing-4);
   align-items: center;
@@ -7163,10 +7160,10 @@ html:has(.sm[data-open='true']) {
   cursor: pointer;
   list-style: none;
 }
-.pro-faq summary::-webkit-details-marker {
+.faq summary::-webkit-details-marker {
   display: none;
 }
-.pro-faq summary::after {
+.faq summary::after {
   font-family: var(--font-mono);
   color: var(--color-text-faint);
   content: '+';
@@ -7174,11 +7171,11 @@ html:has(.sm[data-open='true']) {
     color 0.2s var(--ease),
     transform 0.3s var(--ease);
 }
-.pro-faq details[open] summary::after {
+.faq details[open] summary::after {
   color: var(--color-accent-ink);
   transform: rotate(45deg);
 }
-.pro-faq details p {
+.faq details p {
   max-width: 600px;
   padding-bottom: var(--spacing-6);
   font-size: var(--text-xl);

@@ -7,6 +7,8 @@ import {
   AppShot,
   GetArakun,
   InstallBand,
+  Principle,
+  Questions,
   SessionRow,
   step,
   useLatest,
@@ -18,7 +20,7 @@ import { docPath } from '#/docs-data'
 import { siteDescription } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
-import { agents, benchmark, sessions, site } from '#/site'
+import { agentList, agents, benchmark, sessions, site } from '#/site'
 
 export const Route = createFileRoute('/')({
   head: () =>
@@ -31,6 +33,15 @@ export const Route = createFileRoute('/')({
     }),
   component: Home,
 })
+
+// Message functions, called at render in the page's language.
+const questions = [
+  { q: m.home_faq_cost_q, a: () => m.home_faq_cost_a({ license: site.license }) },
+  { q: m.home_faq_account_q, a: m.home_faq_account_a },
+  { q: m.home_faq_agents_q, a: () => m.home_faq_agents_a({ agents: agentList }) },
+  { q: m.home_faq_code_q, a: m.home_faq_code_a },
+  { q: m.home_faq_systems_q, a: m.home_faq_systems_a },
+]
 
 // The crop shows the diff at about twice its size, so it needs the full-size capture.
 const ZOOM_SIZES = '(min-width: 1440px) 2624px, 200vw'
@@ -120,6 +131,34 @@ function Home() {
         </div>
       </section>
 
+      <section className="wrap section" data-reveal="" data-section="phone">
+        <div className="stack" style={{ maxWidth: 720 }}>
+          <span className="mono-label eyebrow">{m.home_phone_eyebrow()}</span>
+          <h2 className="h2">{m.home_phone_title()}</h2>
+          <p className="lead">{m.home_phone_lead()}</p>
+          <SiteLink className="go" href={docPath('phone-remote')}>
+            {m.home_phone_link()}
+          </SiteLink>
+        </div>
+        <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>
+          <Principle
+            body={m.home_phone_local_body()}
+            num={m.home_phone_local_num()}
+            title={m.home_phone_local_title()}
+          />
+          <Principle
+            body={m.home_phone_tailscale_body()}
+            num={m.home_phone_tailscale_num()}
+            title={m.home_phone_tailscale_title()}
+          />
+          <Principle
+            body={m.home_phone_relay_body()}
+            num={m.home_phone_relay_num()}
+            title={m.home_phone_relay_title()}
+          />
+        </div>
+      </section>
+
       <section className="wrap section split" data-reveal="" data-section="speed">
         <div className="stack">
           <span className="mono-label eyebrow">{m.home_native_eyebrow()}</span>
@@ -141,6 +180,13 @@ function Home() {
           </p>
         </div>
       </section>
+
+      <Questions
+        eyebrow={m.home_faq_eyebrow()}
+        items={questions}
+        section="faq"
+        title={m.home_faq_title()}
+      />
 
       <InstallBand note={m.home_install_note()} />
     </>

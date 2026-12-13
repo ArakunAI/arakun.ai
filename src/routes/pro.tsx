@@ -5,7 +5,7 @@ import { useId, useState } from 'react'
 import { track } from '#/analytics'
 import { InlineContact } from '#/components/contact'
 import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
-import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
+import { GetArakun, Questions, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
@@ -101,28 +101,12 @@ function Pro() {
         </ul>
       </section>
 
-      <section className="wrap section split pro-faq" data-reveal="" data-section="pro-faq">
-        <div className="stack">
-          <span className="mono-label eyebrow">{m.pro_faq_eyebrow()}</span>
-          <h2 className="h2">{m.pro_faq_title()}</h2>
-        </div>
-        <div className="pro-faq-list">
-          {faq.map((item) => (
-            <details
-              key={item.q()}
-              onToggle={(event) => {
-                if (event.currentTarget.open) {
-                  // In English on every page, so one question is one value in PostHog.
-                  track('faq opened', { question: item.q({}, { locale: 'en' }) })
-                }
-              }}
-            >
-              <summary>{item.q()}</summary>
-              <p>{item.a()}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Questions
+        eyebrow={m.pro_faq_eyebrow()}
+        items={faq}
+        section="pro-faq"
+        title={m.pro_faq_title()}
+      />
 
       <section className="wrap section pro-end" data-reveal="" data-section="pro-join">
         <div className="stack">
