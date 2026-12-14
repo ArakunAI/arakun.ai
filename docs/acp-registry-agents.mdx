@@ -1,7 +1,7 @@
 ---
 title: Agents from the ACP registry
 sidebarTitle: ACP registry
-description: Run Gemini CLI, GitHub Copilot, Qwen Code, Cline and the other npx agents from the ACP registry in Arakun. Install one from the agent menu and sign it in.
+description: Run Gemini CLI, GitHub Copilot, Qwen Code, Cline and the other npx agents from the ACP registry in Arakun. Pick one from a searchable list and sign it in.
 ---
 
 Besides its built-in agents, Arakun runs the agents in the [ACP registry](https://agentclientprotocol.com/registry) that install with `npx`, such as Gemini CLI, GitHub Copilot, Qwen Code and Cline. Agents that ship as a download or a Python package aren't offered yet.
@@ -12,9 +12,11 @@ Node.js with `npm`. Arakun installs each agent's package with npm.
 
 ## Pick a registry agent
 
-The agent menu lists the registry agents after the built-in ones. Arakun leaves out the registry's entries for agents it has built in, such as Claude Code or Codex.
+The agent strip in the model menu shows the built-in agents and the four registry agents you used last. Arakun leaves out the registry's entries for agents it has built in, such as Claude Code or Codex.
 
-Arakun fetches the registry's list once a day and keeps it in `agents/registry.json` in its data folder. Offline, with no list kept, the menu has no registry agents.
+The **…** button at the end of the strip, or **More agents…** in the palette, opens the whole list. Search it by name or description, and see each agent's icon, license and the package it installs. <kbd>Enter</kbd> or a click moves the composer to that agent.
+
+Arakun fetches the registry's list once a day and keeps it in `agents/registry.json` in its data folder, with each agent's icon in `agents/registry/<id>/icon.svg`. Offline, with no list kept, there are no registry agents to pick.
 
 ## Install one
 
@@ -30,4 +32,4 @@ Each registry agent runs with a home folder of its own, `agent-homes/<id>` in Ar
 
 ## What Arakun sends
 
-Fetching the list is a plain download from `cdn.agentclientprotocol.com`. It sends nothing about you beyond what any download does: your IP address and Arakun's version in the user agent. When you start a session with a registry agent, npm downloads its package from the npm registry.
+Arakun downloads the list from `cdn.agentclientprotocol.com`, and the icon of each agent in it once. These are plain downloads. They send nothing about you beyond what any download does: your IP address and Arakun's version in the user agent. When you start a session with a registry agent, npm downloads its package from the npm registry.

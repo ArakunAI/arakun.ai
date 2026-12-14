@@ -1,13 +1,18 @@
 ---
 title: Fetch web pages
-description: Read a web page or a whole site as Markdown with arakun fetch and arakun crawl, loaded in a real browser on Cloudflare Browser Run.
+description: Read a web page or a whole site as Markdown with arakun fetch and arakun crawl, on your computer or in a real browser on Cloudflare Browser Run.
 ---
 
-Some pages need JavaScript to show anything. `arakun fetch` and `arakun crawl` load them in Cloudflare Browser Run, a real browser on Cloudflare's network, and give back Markdown an agent can read.
+`arakun fetch` and `arakun crawl` give back Markdown an agent can read.
+
+- `arakun fetch` loads a page in Cloudflare Browser Run, a real browser on Cloudflare's network, so pages that need JavaScript show too.
+- `arakun crawl` reads a site's pages on your computer, with no token. For a site that needs JavaScript, `--render` crawls it in Browser Run instead.
 
 They work without a running Arakun.
 
 ## Set up a token
+
+`arakun fetch`, `arakun crawl --render` and `arakun crawl --remote` need a Cloudflare API token.
 
 <Steps>
 <Step title="Create a Cloudflare API token">
@@ -42,10 +47,10 @@ arakun fetch --links https://example.com  # the links on the page
 arakun crawl --limit 50 --depth 2 https://example.com/docs
 ```
 
-This prints the site's pages as Markdown, one after another, as they are read.
+This prints the site's pages as Markdown, one after another. It reads only pages on the same site, 4 at a time and at least 100 ms apart, and gives up on a page after 15 seconds or 2 MB. It refuses addresses on your own computer and private networks.
 
 <ParamField path="--limit N">
-  The maximum number of pages to read. The default is 20.
+  The maximum number of pages to read. The default is 20, and a crawl on your computer reads at most 500.
 </ParamField>
 
 <ParamField path="--depth N">
@@ -53,7 +58,11 @@ This prints the site's pages as Markdown, one after another, as they are read.
 </ParamField>
 
 <ParamField path="--render">
-  Run each page's JavaScript before reading it.
+  Crawl in Browser Run and run each page's JavaScript before reading it.
+</ParamField>
+
+<ParamField path="--remote">
+  Crawl in Browser Run without running the pages' JavaScript, as `arakun crawl` did before v0.44.0.
 </ParamField>
 
 <ParamField path="--include <glob>">
@@ -64,10 +73,10 @@ This prints the site's pages as Markdown, one after another, as they are read.
   Skip pages whose address matches. Repeat it for more patterns.
 </ParamField>
 
-A crawl gives up after 30 minutes.
+A crawl in Browser Run gives up after 30 minutes.
 
 ## Limits
 
-- What you can fetch depends on your Workers plan. On a rate limit, Arakun waits and tries again a few times.
+- What you can fetch in Browser Run depends on your Workers plan. On a rate limit, Arakun waits and tries again a few times.
 - It does not get past captchas.
-- `arakun crawl` honors `robots.txt` and Content Signals.
+- `arakun crawl` honors `robots.txt` and Content Signals. It doesn't crawl a site that says `Content-Signal: ai-input=no`, or that asks for more than 60 seconds between requests.

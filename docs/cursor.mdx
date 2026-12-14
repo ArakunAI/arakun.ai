@@ -1,62 +1,66 @@
 ---
-title: Cursor
-description: Use the Cursor CLI as an agent in Arakun. Install cursor-agent, sign in or use a Cursor API key, and pick a mode and a model.
+title: Grok Build
+description: Use the Grok Build CLI from xAI, formerly the Cursor CLI, as an agent in Arakun. Install grok, sign in or use an xAI API key, and pick a mode and a model.
 ---
 
-Run Cursor's agent in Arakun with your Cursor account or a Cursor API key, in Agent, Plan or Ask mode. Arakun runs it through the Cursor CLI, `cursor-agent`. It starts `cursor-agent acp`, the CLI's own agent protocol server, so there is no adapter to install.
+Run Grok Build from xAI in Arakun with your Grok Build account or an xAI API key. Grok Build is the agent that was called Cursor: the Cursor CLI became the Grok Build CLI, `grok`. Arakun starts `grok agent stdio`, the CLI's own agent protocol server, so there is no adapter to install.
+
+The agent menu and the first-run setup show "Formerly Cursor" under its name. Sessions you started with Cursor show as Grok Build.
 
 ## What you need
 
-The [Cursor CLI](https://cursor.com/docs/cli/installation). Arakun looks for `cursor-agent` on your `PATH` and in `~/.local/bin`. The installer also links it as `agent`, but Arakun doesn't look for that name. Arakun does not install the CLI: Cursor's installer keeps it up to date.
+The [Grok Build CLI](https://docs.grok.com/build/overview). Arakun looks for `grok` on your `PATH` and in `~/.local/bin`, and on Windows in `~\.grok\bin` too. Arakun does not install the CLI: its installer keeps it up to date.
 
-- `ARAKUN_CURSOR_BIN` picks another `cursor-agent`.
-- `ARAKUN_CURSOR_ACP` runs another command instead of `cursor-agent acp`.
+With only the old Cursor CLI installed, Arakun starts `cursor-agent acp` instead.
+
+- `ARAKUN_GROK_BIN` picks another `grok`.
+- `ARAKUN_GROK_ACP` runs another command instead of `grok agent stdio`.
 
 ## Sign in
 
-Cursor runs on one of these:
+Grok Build runs on one of these:
 
-- **Your Cursor account.** Open Settings › Connections and click **Sign in** on the Cursor row, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Cursor**. A terminal runs `cursor-agent login`; approve the sign-in in the browser. If you signed in to `cursor-agent` in a terminal before, you're done.
-- **A Cursor API key.** Set `CURSOR_API_KEY` in the environment Arakun starts in. Settings › Cursor then names the variable.
+- **Your Grok Build account.** Open Settings › Connections and click **Sign in** on the Grok Build row, or press <kbd>Ctrl+K</kbd> and pick **Sign in to Grok Build**. A terminal runs `grok login`; approve the sign-in in the browser. If you signed in to `grok` in a terminal before, you're done. A sign-in from the old `cursor-agent login` still counts.
+- **An xAI API key.** Set `XAI_API_KEY` in the environment Arakun starts in. Settings › Grok Build then names the variable. `CURSOR_API_KEY` from the Cursor CLI still works.
 
-**Sign out** on its row in Settings › Connections runs `cursor-agent logout`.
+**Sign out** on its row in Settings › Connections runs `grok logout`.
 
-Arakun has no account of its own. It only checks that Cursor has a sign-in, and never reads the tokens.
+Arakun has no account of its own. It only checks that Grok Build has a sign-in, and never reads the tokens.
 
 ## Pick a mode and a model
 
-The menu next to the composer lists the models Cursor offers. The chip next to it sets Cursor's mode: Agent, Plan or Ask. None of them skips asking. The environment remembers your picks for its next session.
+The menu next to the composer lists the models Grok Build offers. The chip next to it sets Grok Build's mode. The environment remembers your picks for its next session.
 
-Arakun reads the options once Cursor is signed in, with a session that never gets a prompt, so it costs no tokens.
+Arakun reads the options once Grok Build is signed in, with a session that never gets a prompt, so it costs no tokens. It asks again after 12 hours, so new models show up without an update.
 
 ## Your MCP servers
 
-Cursor sessions use the MCP servers in `~/.cursor/mcp.json` and in the project's `.cursor/mcp.json`. Arakun doesn't change them.
+Grok Build sessions use the MCP servers in `~/.grok/config.toml` and in the project's `.grok/config.toml`, and Cursor's `~/.cursor/mcp.json` and the project's `.cursor/mcp.json`. Arakun doesn't change them.
 
 ## Good to know
 
-- Cursor reads the project's `AGENTS.md` itself. Arakun can't add its note about the [`arakun` command](/the-arakun-command) to Cursor's prompt.
-- With **Sandbox agents** on in Settings › Project, Cursor runs in a sandbox.
-- Cursor can write commit messages and pull request descriptions. It runs in ask mode for that, so it only reads.
-- Removing a session from Arakun leaves Cursor's own copy of it.
+- Grok Build reads the project's `AGENTS.md` itself. Arakun can't add its note about the [`arakun` command](/the-arakun-command) to Grok Build's prompt.
+- With **Sandbox agents** on in Settings › Project, Grok Build runs in a sandbox.
+- Grok Build can write commit messages and pull request descriptions. It runs in ask mode for that, so it only reads.
+- Removing a session from Arakun leaves Grok Build's own copy of it.
 
 ## What does not work yet
 
-- The Usage tab shows no tokens, cost or plan limits for Cursor. When your plan runs out, Cursor says so in the session.
+- The Usage tab shows no tokens, cost or plan limits for Grok Build. When your plan runs out, Grok Build says so in the session.
 
 ## Common errors
 
 <AccordionGroup>
 
-<Accordion title="cursor-agent was not found on PATH or in ~/.local/bin">
+<Accordion title="grok was not found on PATH or in ~/.local/bin">
 
-Install the [Cursor CLI](https://cursor.com/docs/cli/installation), or point `ARAKUN_CURSOR_BIN` at the binary.
+Install the [Grok Build CLI](https://docs.grok.com/build/overview), or point `ARAKUN_GROK_BIN` at the binary.
 
 </Accordion>
 
-<Accordion title="Cursor is not signed in">
+<Accordion title="Grok Build is not signed in">
 
-Click **Sign in in a terminal** under the error, or run `cursor-agent login` in a terminal and sign in in the browser. Or set `CURSOR_API_KEY`. Then retry.
+Click **Sign in in a terminal** under the error, or run `grok login` in a terminal and sign in in the browser. Or set `XAI_API_KEY`. Then retry.
 
 </Accordion>
 
