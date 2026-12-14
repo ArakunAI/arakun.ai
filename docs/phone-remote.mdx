@@ -3,7 +3,7 @@ title: Phone remote
 description: Follow your Arakun sessions from a phone, send prompts and answer the agent, over your local network, Tailscale or an encrypted relay you sign in to.
 ---
 
-Arakun serves a web page that lets a phone follow sessions, read them live, send prompts, stop a turn and answer the agent. The Arakun app for iOS and Android, in beta, does the same.
+Arakun serves a web page that lets a phone follow sessions, read them live, send prompts, stop a turn and answer the agent. The Arakun app for iOS and Android, in beta, does the same. The page is that same app, running in the browser.
 
 Turn on **Phone** in Settings › Tabs. It is already on if you chose to pair a phone in the first-run setup. Then pick how the phone reaches this computer in the Phone tab.
 
@@ -152,10 +152,7 @@ The page follows the device's high contrast setting and text size. To allow a pe
 
 ### On a tablet or a computer
 
-On a wider screen, the page keeps the open screen in a pane and puts a column beside it:
-
-- **Tablet (768 px or more):** a rail with the tabs, **+**, a tile per live session and the computer.
-- **Desktop browser (1,200 px or more):** a sidebar that lists your sessions by state.
+In a window 1,200 px wide or more, such as a laptop's browser or a tablet held sideways, the page has a sidebar. It holds the computer, Sessions, Plan limits and Settings, **New session**, and the live sessions grouped as Needs you, Working and Done. The open screen sits in the pane beside it, and the page opens on the first session that needs you. Narrower windows keep the phone layout.
 
 The page is dark, and light when the device is set to a light appearance.
 
@@ -164,6 +161,8 @@ The page is dark, and light when the device is set to a light appearance.
 While the agent works, a prompt you send waits for the turn to end, listed over the box. **Take back** puts one back in the box. With something written, **Stop** becomes **Stop and send**. **Stop** pauses what waits, and **Resume** lets it go. The app does the same.
 
 On the page, when a prompt for a [server](/server)'s session never reaches the server, its bubble dims and says why. **Retry** sends it again, with its photos. **Take back** puts the text and photos back in the box, after what you wrote there.
+
+When the computer is a sleeping [cloud environment](/server#cloud-environments), sending a prompt or starting a session wakes it. The page and the app say it is waking, and send the prompt once it is back. When the wake is refused, such as by a limit, they say why and give the prompt back.
 
 You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them. In the app, **Add photos** in the composer opens the phone's photo picker, up to four per message. The photos are scaled down and sent as JPEG.
 

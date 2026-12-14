@@ -166,6 +166,19 @@ arakun github pilot connect <url> --token -
 `github draft` saves a review draft and sends nothing. See [Leave a review draft](/leave-a-review-draft). `github pilot` connects arakun-pilot, the pull request agent; `arakun github pilot help` lists its commands.
 
 </Accordion>
+<Accordion title="Linear">
+
+```sh
+arakun linear show ARAKUN-32                      # id, state, assignee and title, then open children and attachments
+arakun linear list --assignee me --state "In Progress"
+arakun linear state ARAKUN-32 done                # move it to a state of its team's workflow
+arakun linear assign ARAKUN-32 me                 # or none, or a user's name
+arakun linear comment ARAKUN-32 - < note.md       # - reads the comment from stdin
+```
+
+`arakun linear` reads and moves [Linear](https://linear.app) issues in short lines, so an agent needs no MCP server or browser for them. It uses the key you added in the [Linear tab](/more-tabs#linear) and never prints it. `show` and `list` take `--json`. `list` shows the issues updated last first, 30 unless `-n` says otherwise, and also takes `--team <KEY>`. `state` takes a state name in any case; an unknown one lists the valid ones.
+
+</Accordion>
 <Accordion title="Marketplace">
 
 ```sh
@@ -222,7 +235,7 @@ A running Arakun installs the update when it quits. Nightly builds can break. Se
 
 ## Without a running Arakun
 
-These work with the app closed: `arakun --version`, `arakun shrink`, `arakun fetch`, `arakun crawl`, `arakun mem`, `arakun island` and [headless agents](/headless-agents).
+These work with the app closed: `arakun --version`, `arakun shrink`, `arakun fetch`, `arakun crawl`, `arakun mem`, `arakun linear`, `arakun island` and [headless agents](/headless-agents).
 
 ## Open the palette from anywhere
 

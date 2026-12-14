@@ -86,7 +86,7 @@ Uses the `cf` CLI's sign-in. Its pages show as tabs across the top of the view.
 
 The open [Linear](https://linear.app) issues assigned to you, grouped by state (in progress, todo, backlog) with their identifier, title, team and priority, and a search box over them. The tab opens without a project.
 
-Sign in here or in Settings › Linear, with a personal API key, from Linear › Settings › Security & access › Personal API keys. Read access is enough. Add one sign-in per workspace; the header switches between them. The keys are kept in the system keyring and go to Linear's API. Who signed in is kept in `~/.local/share/arakun/linear/sessions.json` (`%LOCALAPPDATA%\arakun\linear\sessions.json` on Windows).
+Sign in here or in Settings › Linear, with a personal API key, from Linear › Settings › Security & access › Personal API keys. Read access is enough for the tab. [`arakun linear`](/the-arakun-command#every-command) uses the same key, and its `state`, `assign` and `comment` change issues, so they need a key that can write. Add one sign-in per workspace; the header switches between them. The keys are kept in the system keyring and go to Linear's API. Who signed in is kept in `~/.local/share/arakun/linear/sessions.json` (`%LOCALAPPDATA%\arakun\linear\sessions.json` on Windows).
 
 The tab reads the list again when it is 5 minutes old or you refresh, at most every 30 seconds. When Linear's request limit is hit, it waits as long as Linear asks and says how many minutes are left.
 
@@ -119,25 +119,44 @@ Discover opens on Home:
 - widgets with live previews
 - the categories and the publishers
 
-A search, a category or a publisher opens the **Browse** lists, with Plugins, MCP servers, Skills and Widgets as tabs over them.
+A category or a search opens one list with plugins, MCP servers, skills and widgets together. Chips over it filter by type: All, Plugins, MCP servers, Skills and Widgets, each with how many it holds. **Back** returns to Home.
+
+Home's categories hold every type of item. An item that fits no category is on no category page, but a search finds it. A search lists what you installed first, then the best title match, then the most installed. A publisher opens the **Browse** lists, with Plugins, MCP servers, Skills and Widgets as tabs over them.
 
 - **Installed** lists each item once. Its Agents column shows which agents have it, such as "Off for Droid" or "Claude Code only". With one agent picked, an item that agent can't use stays in the list as "Not for Droid", with the reason.
-- An item's details have an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
-- **Browse** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Sign-in expired, Signing in…, Waiting for your OK, Off, or Broken with the reason. The details pane says the same and holds the fix. A server turned off in the folder has **Turn back on**.
-- With paired Computers, an MCP server's details list **Where your agents run**: This computer and each paired Computer, with the server's state there from its last check. Arakun asks only the Computers that are connected. The others say Not connected.
+- An item's page has an Agents card: one row per agent with the file it reads and, where Arakun can change it, a switch that turns the item off for that agent only.
+- **Browse** installs for Claude Code. Each item has one card, which ends with **Install** or the item's state: Ready, Needs sign-in, Sign-in expired, Signing in…, Waiting for your OK, Off, or Broken with the reason. The item's page says the same and holds the fix. A server turned off in the folder has **Turn back on**.
+- With paired Computers, an MCP server's page lists **Where your agents run**: This computer and each paired Computer, with the server's state there from its last check. Arakun asks only the Computers that are connected. The others say Not connected.
 - Browse › MCP servers also lists Arakun's own picks, such as Linear, Notion and Sentry. A server found both there and in the MCP Registry, or added under another name for the same URL, shows once.
+
+An item opens on its own page: click its card in Home, Browse or Community, or **Details** on its row in Installed. **Back** returns to where you were. The page shows the item's type, publisher, version and installs, and what matters for its type:
+
+- **MCP server:** where it installs, its sign-in, the Agents card, where your agents run, and its tools.
+- **Widget:** a preview, what it can use, where it shows and its size.
+- **Plugin or skill:** where it installs, the Agents card, what it includes and where it comes from.
 
 ### Skills
 
 Browse › Skills searches [skills.sh](https://skills.sh). **Install** copies the skill into `~/.claude/skills`, where Claude Code and Workers AI find it.
 
-A repository with several skills is a package. A skill's details list the other skills in its repository, with **Install all**. Type `owner/repo` or a GitHub link in the search box to list the skills of that repository, also one skills.sh does not know. Skills you already have stay as they are.
+A repository with several skills is a package. A skill's page lists the other skills in its repository, with **Install all**. Type `owner/repo` or a GitHub link in the search box to list the skills of that repository, also one skills.sh does not know. Skills you already have stay as they are.
+
+### Widgets
+
+Widgets are small live views anyone can make. Arakun draws them with its own theme and runs them inside what you allowed. Add one from the Marketplace after reading what it can use.
+
+An installed widget shows in the **Widgets** tab of the Workspace panel, the grid icon after Changes, wide or small. It shows its name, when it last refreshed and a **⋯** menu with **Refresh**, **Show small** or **Show wide**, **Move to its own tab** and **Remove**. A widget in its own tab opens from that menu, or from its row under **In their own tabs** in the Widgets tab.
+
+- A widget refreshes only while it is on screen, and at most every 30 seconds. When a refresh fails, it keeps its last state and shows the error under it.
+- A button in a widget can start a session or open an address, and a link opens its address. Arakun asks first and shows exactly what will happen.
+
+To try a widget you are making, choose **Load a widget from a folder…** in the Widgets tab's **⋯** menu, or **Load from a folder…** on the Widgets page of the Marketplace's Discover. Give it the folder with `widget.toml`, `main.rhai` and `sample.json`, 512 KB in all. Arakun checks it, shows what it can use, and adds it as Local, never Verified. It loads the widget again when you save one of its files, and asks first when the new files need more. Two examples are in [examples/widgets](https://github.com/ArakunAI/arakun/tree/main/examples/widgets).
 
 ### Sign-ins
 
-When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card and its details in Browse show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
+When a plugin or MCP server you installed still needs you to sign in before Claude can use it, its card in Browse and its page show **Sign in**. It opens your browser once, and Claude keeps the sign-in fresh after that.
 
-A sign-in runs in a terminal and opens your browser. Its card in the details fills in three steps: the page opened, waiting for you in the browser, and Claude Code gets the sign-in. **Open the page again** and **Cancel** sit beside them. It ends as Ready, or says why it failed, with **Try again**.
+A sign-in runs in a terminal and opens your browser. Its card on the item's page fills in three steps: the page opened, waiting for you in the browser, and Claude Code gets the sign-in. **Open the page again** and **Cancel** sit beside them. It ends as Ready, or says why it failed, with **Try again**.
 
 An MCP server that signs in gets the repo in its name when you install it in a repo, such as `github-acme-web` in acme/web, so each repo has its own sign-in.
 
@@ -152,13 +171,13 @@ An agent can ask to remove a plugin, skill, MCP server or widget with [`arakun m
 
 ### Where an item installs
 
-**Where**, in an item's details, picks who Install sets it up for on this computer. Each choice shows the file it writes:
+**Where**, on an item's page, picks who Install sets it up for on this computer. Each choice shows the file it writes:
 
 - **Everyone in &lt;project&gt;:** the repo's committed `.mcp.json`, `.claude/settings.json` or `.claude/skills`, for everyone who clones it.
 - **Just me, in &lt;project&gt;:** Claude Code's `local` scope: `~/.claude.json` for an MCP server, `.claude/settings.local.json` for a plugin. A skill has no such choice.
 - **Me, in every project:** your user, in `~/.claude.json`, `~/.claude/settings.json` or `~/.claude/skills`.
 
-The Install button, its tooltip and the notice after it name the same place. With a paired server picked under **Install on**, the item goes on that server for every project there, and a skill can't be installed.
+The Install button, its tooltip and the notice after it name the same place. With a paired server picked under **Install on**, the item goes on that server for every project there. A skill goes in `~/.claude/skills` of the server's user; the server downloads it from GitHub itself.
 
 Paired servers get what you install here too. See [Server](/server).
 
