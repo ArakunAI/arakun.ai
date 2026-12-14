@@ -1,0 +1,118 @@
+---
+title: "Arakun Cloud: agents die doorwerken als je laptop stopt"
+seoTitle: "Arakun Cloud: agents die zonder jou doorwerken"
+cardTitle: "Arakun Cloud"
+description: "Cloudomgevingen geven je coding agents een eigen machine die doorwerkt als je laptop dicht is. Wat je krijgt, hoe het werkt en wat er nog komt."
+---
+
+## Je laptop is een slecht thuis voor agents
+
+Coding agents zijn goed geworden in lang werk. Een framework upgraden, een testsuite repareren of een stapel kleine issues afwerken kan een agent een uur of langer kosten. Maar ze draaien nog steeds op de laptop voor je neus.
+
+Dat geeft twee problemen. De agents delen CPU en geheugen met je editor, je browser en elkaar, dus drie agents die builds draaien maken alles traag. En als je de klep dichtdoet, stoppen ze.
+
+Arakun had al een antwoord voor wie een machine over heeft: draai `arakun-server` erop, en de app stuurt daar sessies aan alsof ze lokaal zijn. Dat werkt, maar je hebt een server nodig, en je moet hem bijhouden.
+
+Arakun Cloud is hetzelfde, zonder server om te beheren. Een cloudomgeving is een machine die Arakun voor je draait. Je agents werken daar, met haar CPU en geheugen, en gaan door als je laptop slaapt.
+
+## Wat je krijgt
+
+Met het gratis plan krijg je drie cloudomgevingen, met de namen Cloud, Cloud 2 en Cloud 3. Ze delen 20 uur looptijd per maand. Een cloudomgeving gebruikt die uren alleen als ze wakker is, en ze gaat slapen als er niets gebeurt.
+
+<StatGrid>
+  <Stat value="3" label="Cloudomgevingen" note="met het gratis plan" />
+  <Stat value="20 uur" label="Looptijd per maand" note="gedeeld door alle drie" />
+  <Stat value="30 dagen" label="Bestanden bewaard tijdens slaap" note="elke keer wakker worden begint opnieuw" />
+</StatGrid>
+
+Je maakt er een in het tabblad Computers met **New cloud environment**. De eerste start duurt een paar minuten. De kaart toont elke stap: de omgeving starten, Arakun en de agents installeren, verbinden en een agent laten inloggen. Daarna is het een computer in de lijst zoals elke andere.
+
+Sessies daar zien eruit als sessies op je laptop. Ze openen in dezelfde tabs, met dezelfde composer. De terminal, het Changes-paneel en de Explorer werken allemaal op de bestanden van de omgeving.
+
+<AppMock
+  title="Upgrade to Vite 7"
+  agent="Claude Code"
+  worktree="env/quiet-heron"
+  ask="Upgrade the project to Vite 7 and fix what breaks. Run the full test suite before you stop."
+  steps={[
+    { verb: "Read", what: "package.json" },
+    { verb: "Edit", what: "package.json", add: 3, del: 3 },
+    { verb: "Ran", what: "pnpm install" },
+    { verb: "Edit", what: "vite.config.ts", add: 6, del: 9 },
+    { verb: "Ran", what: "pnpm build" },
+    { verb: "Ran", what: "pnpm test", note: "212 passed" },
+  ]}
+  sessions={[
+    { title: "Fix the flaky upload test", agent: "Codex", state: "work" },
+    { title: "Move the docs to MDX", agent: "Claude Code", state: "done" },
+  ]}
+  notify="Done. Vite 7 builds, and all 212 tests pass."
+  caption="Een sessie in een cloudomgeving ziet er hetzelfde uit als een op je laptop. De build en de tests draaien op de cloudmachine."
+/>
+
+Je hebt de laptop niet nodig om mee te kijken. De telefoon-remote toont dezelfde sessies, en het Computers-scherm erop kan cloudomgevingen wekken, stoppen en verwijderen.
+
+## Hoe het werkt
+
+Een cloudomgeving draait `arakun-server`, hetzelfde programma dat je op je eigen server zou draaien. De app en de telefoon verbinden ermee zoals met elke server op je account.
+
+<Layers
+  title="Waar een cloudsessie draait"
+  caption="Je apparaten sturen alleen berichten en tonen wat terugkomt. De agents, hun bestanden en git staan allemaal op de cloudomgeving."
+  rows={[
+    { label: "Je apparaten", items: ["Arakun op je laptop", "de telefoon-remote"] },
+    { label: "Cloudomgeving", items: ["arakun-server", "Claude Code", "Codex", "sandbox", "/work"], highlight: true },
+    { label: "GitHub", items: ["Arakun Cloud-app", "een token per verzoek", "je repositories"] },
+  ]}
+/>
+
+### Ze slaapt als ze klaar is
+
+De looptijd is beperkt, dus een cloudomgeving hoort niet te draaien als er niets gebeurt. Ze gaat slapen 2 minuten nadat haar sessies stoppen met werken en jij haar voor het laatst gebruikte. Een sessie die op jouw antwoord wacht, houdt haar 15 minuten wakker.
+
+<Flow
+  title="Een dag van een cloudomgeving"
+  steps={[
+    { label: "Agents aan het werk", note: "de uren tellen" },
+    { label: "2 minuten stil", note: "niets aan het werk, niemand gebruikt haar" },
+    { label: "Slapend", note: "bestanden bewaard, geen uren gebruikt" },
+    { label: "Een bericht wekt haar", note: "en gaat zodra ze terug is", highlight: true },
+  ]}
+/>
+
+Een sessie starten of een bericht sturen maakt haar wakker, en het bericht komt aan zodra ze terug is. Je bestanden blijven staan terwijl ze slaapt. Clones, commits die je nog niet gepusht hebt en de logins van agents zijn er nog.
+
+Twee grenzen beschermen je uren. Een agent die 20 minuten geen voortgang maakt, lijkt vast te zitten. Als er dan geen apparaat verbonden is en geen andere sessie werkt, gaat de omgeving meteen slapen. **Sleep after** stopt een omgeving na 1, 2, 4 of 8 uur looptijd. Met het gratis plan is dat 2 uur, tenzij je een andere grens kiest of **No limit**. In beide gevallen krijg je een melding die zegt waarom ze stopte.
+
+Een slapende omgeving bewaart haar schijf 30 dagen, zo lang als Cloudflare hem bewaart. Elke keer dat ze wakker wordt, beginnen de 30 dagen opnieuw. Een week voordat de schijf verdwijnt, en nog eens op de dag zelf, krijg je een melding met de naam van de omgeving.
+
+### Agents draaien in een sandbox
+
+Agents in een cloudomgeving draaien in de sandbox van Arakun. Ze kunnen de map veranderen waarin hun sessie werkt, hun eigen instellingen en caches, en verder niets op de schijf. Zo kun je ze makkelijker laten werken zonder elke stap te volgen.
+
+De omgeving heeft wat de meeste projecten nodig hebben om te bouwen: git, ripgrep, een C-compiler en buildtools, Python 3 met `pip` en `venv`, `jq` en de gebruikelijke archieftools. Agents kunnen geen systeempakketten installeren, dus een Python-pakket gaat in een virtual environment en andere tools in de thuismap.
+
+Elke keer dat ze wakker wordt, werkt ze haar server en de command-line tools van de agents bij naar de nieuwste release van Arakun, zodat jij dat niet hoeft te doen.
+
+### Geen GitHub-token op de machine
+
+Om een cloudomgeving je privérepositories te laten clonen en branches te laten pushen, installeer je de Arakun Cloud GitHub App op de repositories die je kiest. Je eigen GitHub-account moet een repository kunnen lezen, en erin kunnen schrijven voor een push.
+
+Er staat geen GitHub-token in de omgeving. Bij elk `git`-verzoek voegt Arakun een kortlevend token toe voor die ene repository. Als git geweigerd wordt, zegt het waarom, met een link om de app te installeren waar hij ontbreekt. Publieke repositories clonen zonder de app.
+
+Logins van agents werken op dezelfde manier: je logt in bij Claude of Codex in een terminal op de omgeving, en de login blijft op haar schijf. Er wordt niets van je laptop gekopieerd.
+
+## Wat er nog komt
+
+Cloudomgevingen zijn het eerste deel van Arakun Cloud. Dit is wat we hierna bouwen. Niets ervan heeft al een datum, en we schrijven over elk deel als het uitkomt.
+
+- **Betaalde plannen.** Meer omgevingen en meer uren dan het gratis plan, voor wie de hele dag agents laat draaien.
+- **Meer agents.** Claude Code en Codex komen eerst. Andere agents die Arakun op je laptop ondersteunt, volgen.
+- **Meer manieren om haar te wekken.** Nu wekken jij, je apparaten of Linear een cloudomgeving. We willen dat GitHub-events en schema's ook werk kunnen starten, zonder dat iemand achter een computer zit.
+- **Teams.** Cloudomgevingen die een team deelt, zodat de agent van de een verder kan waar die van een ander stopte.
+
+## Probeer het
+
+Cloudomgevingen komen in een volgende release. Als die uit is, werk je Arakun bij en open je het tabblad Computers: **Cloud** staat onder je servers. Toegang wordt eerst met de hand gegeven, dus druk op **Ask for access** en vertel ons waarvoor je het zou gebruiken. Je hebt een GitHub-account nodig dat aan je Arakun-account gekoppeld is.
+
+De [serverdocs](/docs/server#cloud-environments) leggen elk deel uitgebreid uit.

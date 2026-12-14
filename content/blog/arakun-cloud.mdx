@@ -1,0 +1,123 @@
+---
+title: "Arakun Cloud: agents that keep working when your laptop doesn't"
+seoTitle: "Arakun Cloud: agents that keep working without you"
+cardTitle: "Arakun Cloud"
+description: "Cloud environments give your coding agents a machine of their own that keeps running with your laptop closed. What you get, how it works, and what comes next."
+published: 2026-12-14
+authors: [rik-visser]
+categories: [product]
+cover: cloud
+draft: true
+---
+
+## Your laptop is a bad home for agents
+
+Coding agents got good at long work. Upgrading a framework, fixing a test suite, or going through a backlog of small issues can take an agent an hour or more. But they still run on the laptop in front of you.
+
+That causes two problems. The agents share CPU and memory with your editor, your browser and each other, so three of them running builds slow everything down. And when you close the lid, they stop.
+
+Arakun already had an answer for people with a spare machine: run `arakun-server` on it, and the app drives sessions there as if they were local. That works, but you need a server, and you need to keep it up to date.
+
+Arakun Cloud is the same thing with no server to run. A cloud environment is a machine Arakun runs for you. Your agents work there, with its CPU and memory, and keep going when your laptop sleeps.
+
+## What you get
+
+On the free plan you get three cloud environments, named Cloud, Cloud 2 and Cloud 3. They share 20 hours of running time a month. A cloud environment uses those hours only while it's awake, and it sleeps when nothing is happening.
+
+<StatGrid>
+  <Stat value="3" label="Cloud environments" note="on the free plan" />
+  <Stat value="20 hours" label="Running time a month" note="shared by all three" />
+  <Stat value="30 days" label="Files kept while asleep" note="every wake starts it again" />
+</StatGrid>
+
+You make one from the Computers tab with **New cloud environment**. The first start takes a few minutes. The card shows each step: start the environment, install Arakun and the agents, connect, and sign an agent in. After that, it's a computer in the list like any other.
+
+Sessions there look like sessions on your laptop. They open in the same tabs, with the same composer. The terminal, the Changes panel and the Explorer all work on the environment's files.
+
+<AppMock
+  title="Upgrade to Vite 7"
+  agent="Claude Code"
+  worktree="env/quiet-heron"
+  ask="Upgrade the project to Vite 7 and fix what breaks. Run the full test suite before you stop."
+  steps={[
+    { verb: "Read", what: "package.json" },
+    { verb: "Edit", what: "package.json", add: 3, del: 3 },
+    { verb: "Ran", what: "pnpm install" },
+    { verb: "Edit", what: "vite.config.ts", add: 6, del: 9 },
+    { verb: "Ran", what: "pnpm build" },
+    { verb: "Ran", what: "pnpm test", note: "212 passed" },
+  ]}
+  sessions={[
+    { title: "Fix the flaky upload test", agent: "Codex", state: "work" },
+    { title: "Move the docs to MDX", agent: "Claude Code", state: "done" },
+  ]}
+  notify="Done. Vite 7 builds, and all 212 tests pass."
+  caption="A session in a cloud environment looks the same as one on your laptop. The build and the tests run on the cloud machine."
+/>
+
+You don't need the laptop to follow along. The phone remote shows the same sessions, and its Computers screen can wake, stop and remove cloud environments.
+
+## How it works
+
+A cloud environment runs `arakun-server`, the same program you would run on your own server. The app and the phone connect to it the way they connect to any server on your account.
+
+<Layers
+  title="Where a cloud session runs"
+  caption="Your devices only send messages and show what comes back. The agents, their files and git all live on the cloud environment."
+  rows={[
+    { label: "Your devices", items: ["Arakun on your laptop", "the phone remote"] },
+    { label: "Cloud environment", items: ["arakun-server", "Claude Code", "Codex", "sandbox", "/work"], highlight: true },
+    { label: "GitHub", items: ["Arakun Cloud app", "a token per request", "your repositories"] },
+  ]}
+/>
+
+### It sleeps when it's done
+
+Running time is limited, so a cloud environment shouldn't run when nothing is happening. It goes to sleep 2 minutes after its sessions stop working and you last used it. A session that is waiting for your answer keeps it awake for 15 minutes.
+
+<Flow
+  title="One day of a cloud environment"
+  steps={[
+    { label: "Agents at work", note: "the hours count" },
+    { label: "Idle for 2 minutes", note: "nothing working, nobody using it" },
+    { label: "Asleep", note: "files kept, no hours used" },
+    { label: "A message wakes it", note: "and goes once it's back", highlight: true },
+  ]}
+/>
+
+Starting a session or sending a message wakes it up, and the message is delivered once it's back. Your files stay while it sleeps. Clones, commits you haven't pushed and agent sign-ins are still there.
+
+Two limits protect your hours. An agent with no progress for 20 minutes looks stuck. If no device is connected and no other session is working, the environment goes to sleep right away. **Sleep after** stops an environment after 1, 2, 4 or 8 hours of running. It's 2 hours on the free plan unless you pick another limit or **No limit**. In both cases you get a notice that says why it stopped.
+
+A sleeping environment keeps its disk for 30 days, the time Cloudflare keeps it. Any wake starts the 30 days again. A week before the disk goes, and again on the day, you get a notice that names the environment.
+
+### Agents run in a sandbox
+
+Agents in a cloud environment run in Arakun's sandbox. They can change the folder their session works in, their own settings and caches, and nothing else on the disk. That makes it easier to let them work without watching every step.
+
+The environment comes with what most projects need to build: git, ripgrep, a C compiler and build tools, Python 3 with `pip` and `venv`, `jq` and the usual archive tools. Agents can't install system packages, so a Python package goes in a virtual environment and other tools in the home folder.
+
+Each time it wakes, it updates its server and the agents' command-line tools to the latest Arakun release, so you don't have to.
+
+### No GitHub token on the machine
+
+To let a cloud environment clone your private repositories and push branches, you install the Arakun Cloud GitHub App on the repositories you choose. Your own GitHub account must be able to read a repository, and write to it for a push.
+
+No GitHub token is stored in the environment. On each `git` request, Arakun adds a short-lived token for that one repository. When git is refused, it prints why, with a link to install the app where it's missing. Public repositories clone without the app.
+
+Agent sign-ins work the same way: you sign in to Claude or Codex in a terminal on the environment, and the sign-in stays on its disk. Nothing is copied from your laptop.
+
+## What comes next
+
+Cloud environments are the first part of Arakun Cloud. Here is what we're building next. None of it has a date yet, and we'll write about each part when it ships.
+
+- **Paid plans.** More environments and more hours than the free plan, for people who keep agents running all day.
+- **More agents.** Claude Code and Codex come first. Other agents Arakun supports on your laptop will follow.
+- **More ways to wake it.** Today you, your devices or Linear wake a cloud environment. We want GitHub events and schedules to start work too, with nobody at a computer.
+- **Teams.** Cloud environments a team shares, so one person's agent can pick up where another's stopped.
+
+## Try it
+
+Cloud environments come in an upcoming release. Once it's out, update Arakun and open the Computers tab: **Cloud** is under your servers. Access is given by hand at first, so press **Ask for access** and tell us what you would use it for. You need a GitHub account linked to your Arakun account.
+
+The [server docs](/docs/server#cloud-environments) explain each part in detail.

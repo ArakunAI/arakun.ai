@@ -71,6 +71,15 @@ export const covers = {
       { label: 'Child processes', items: ['agents', 'shells', 'git', 'Chromium'] },
     ],
   },
+  /** "Arakun Cloud": your devices, the cloud environment lit, and GitHub under it. */
+  cloud: {
+    template: 'layers',
+    layers: [
+      { label: 'Your devices', items: ['laptop', 'phone'] },
+      { label: 'Cloud environment', items: ['server', 'agents', 'sandbox', '/work'], accent: true },
+      { label: 'GitHub', items: ['app', 'short-lived token', 'repos'] },
+    ],
+  },
   /** "Arakun vs T3 Code vs Orca": the numbers in the post's summary table, rounded the way its stats print them. */
   benchmark: {
     template: 'bars',

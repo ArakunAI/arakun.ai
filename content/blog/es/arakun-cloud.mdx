@@ -1,0 +1,118 @@
+---
+title: "Arakun Cloud: agentes que siguen trabajando cuando tu portátil se detiene"
+seoTitle: "Arakun Cloud: agentes que trabajan sin ti"
+cardTitle: "Arakun Cloud"
+description: "Los entornos en la nube dan a tus agentes de código una máquina propia que sigue funcionando con el portátil cerrado. Qué obtienes, cómo funciona y qué viene después."
+---
+
+## Tu portátil es un mal hogar para los agentes
+
+Los agentes de código ya hacen bien el trabajo largo. Actualizar un framework, arreglar una suite de tests o resolver una pila de issues pequeños puede llevarle a un agente una hora o más. Pero siguen funcionando en el portátil que tienes delante.
+
+Eso trae dos problemas. Los agentes comparten CPU y memoria con tu editor, tu navegador y entre ellos, así que tres agentes compilando lo ralentizan todo. Y cuando cierras la tapa, se detienen.
+
+Arakun ya tenía una respuesta para quien tiene una máquina de sobra: ejecutas `arakun-server` en ella y la app maneja allí las sesiones como si fueran locales. Funciona, pero necesitas un servidor y tienes que mantenerlo al día.
+
+Arakun Cloud es lo mismo sin servidor que mantener. Un entorno en la nube es una máquina que Arakun ejecuta por ti. Tus agentes trabajan allí, con su CPU y su memoria, y siguen cuando tu portátil duerme.
+
+## Qué obtienes
+
+Con el plan gratuito tienes tres entornos en la nube, llamados Cloud, Cloud 2 y Cloud 3. Comparten 20 horas de funcionamiento al mes. Un entorno en la nube solo gasta esas horas mientras está despierto, y se duerme cuando no pasa nada.
+
+<StatGrid>
+  <Stat value="3" label="Entornos en la nube" note="con el plan gratuito" />
+  <Stat value="20 horas" label="De funcionamiento al mes" note="compartidas entre los tres" />
+  <Stat value="30 días" label="Archivos guardados mientras duerme" note="cada vez que despierta, vuelve a empezar" />
+</StatGrid>
+
+Creas uno en la pestaña Computers con **New cloud environment**. El primer arranque tarda unos minutos. La tarjeta muestra cada paso: iniciar el entorno, instalar Arakun y los agentes, conectarse e iniciar sesión en un agente. Después, es un ordenador más en la lista.
+
+Las sesiones allí se ven como las de tu portátil. Se abren en las mismas pestañas, con el mismo compositor. La terminal, el panel Changes y el Explorer trabajan con los archivos del entorno.
+
+<AppMock
+  title="Upgrade to Vite 7"
+  agent="Claude Code"
+  worktree="env/quiet-heron"
+  ask="Upgrade the project to Vite 7 and fix what breaks. Run the full test suite before you stop."
+  steps={[
+    { verb: "Read", what: "package.json" },
+    { verb: "Edit", what: "package.json", add: 3, del: 3 },
+    { verb: "Ran", what: "pnpm install" },
+    { verb: "Edit", what: "vite.config.ts", add: 6, del: 9 },
+    { verb: "Ran", what: "pnpm build" },
+    { verb: "Ran", what: "pnpm test", note: "212 passed" },
+  ]}
+  sessions={[
+    { title: "Fix the flaky upload test", agent: "Codex", state: "work" },
+    { title: "Move the docs to MDX", agent: "Claude Code", state: "done" },
+  ]}
+  notify="Done. Vite 7 builds, and all 212 tests pass."
+  caption="Una sesión en un entorno en la nube se ve igual que una en tu portátil. La compilación y los tests se ejecutan en la máquina en la nube."
+/>
+
+No necesitas el portátil para seguirla. El control remoto del móvil muestra las mismas sesiones, y su pantalla Computers puede despertar, detener y eliminar entornos en la nube.
+
+## Cómo funciona
+
+Un entorno en la nube ejecuta `arakun-server`, el mismo programa que ejecutarías en tu propio servidor. La app y el móvil se conectan a él como a cualquier servidor de tu cuenta.
+
+<Layers
+  title="Dónde se ejecuta una sesión en la nube"
+  caption="Tus dispositivos solo envían mensajes y muestran lo que vuelve. Los agentes, sus archivos y git viven en el entorno en la nube."
+  rows={[
+    { label: "Tus dispositivos", items: ["Arakun en tu portátil", "el control remoto del móvil"] },
+    { label: "Entorno en la nube", items: ["arakun-server", "Claude Code", "Codex", "sandbox", "/work"], highlight: true },
+    { label: "GitHub", items: ["app Arakun Cloud", "un token por petición", "tus repositorios"] },
+  ]}
+/>
+
+### Se duerme cuando termina
+
+El tiempo de funcionamiento es limitado, así que un entorno en la nube no debería estar encendido sin hacer nada. Se duerme 2 minutos después de que sus sesiones dejen de trabajar y de que lo usaras por última vez. Una sesión que espera tu respuesta lo mantiene despierto 15 minutos.
+
+<Flow
+  title="Un día de un entorno en la nube"
+  steps={[
+    { label: "Agentes trabajando", note: "las horas cuentan" },
+    { label: "2 minutos inactivo", note: "nada trabaja, nadie lo usa" },
+    { label: "Dormido", note: "archivos guardados, sin gastar horas" },
+    { label: "Un mensaje lo despierta", note: "y se entrega al volver", highlight: true },
+  ]}
+/>
+
+Iniciar una sesión o enviar un mensaje lo despierta, y el mensaje se entrega cuando vuelve. Tus archivos se quedan mientras duerme. Los clones, los commits que no has subido y las sesiones de los agentes siguen ahí.
+
+Dos límites protegen tus horas. Un agente que lleva 20 minutos sin avanzar parece atascado. Si no hay ningún dispositivo conectado y ninguna otra sesión trabaja, el entorno se duerme enseguida. **Sleep after** detiene un entorno tras 1, 2, 4 u 8 horas de funcionamiento. En el plan gratuito son 2 horas, salvo que elijas otro límite o **No limit**. En ambos casos recibes un aviso que dice por qué se detuvo.
+
+Un entorno dormido guarda su disco 30 días, el tiempo que Cloudflare lo conserva. Cada vez que despierta, los 30 días vuelven a empezar. Una semana antes de que el disco desaparezca, y otra vez ese mismo día, recibes un aviso con el nombre del entorno.
+
+### Los agentes trabajan en un sandbox
+
+Los agentes de un entorno en la nube trabajan en el sandbox de Arakun. Pueden cambiar la carpeta en la que trabaja su sesión, sus propios ajustes y cachés, y nada más del disco. Así es más fácil dejarlos trabajar sin vigilar cada paso.
+
+El entorno trae lo que la mayoría de los proyectos necesitan para compilar: git, ripgrep, un compilador de C y herramientas de compilación, Python 3 con `pip` y `venv`, `jq` y las herramientas de archivos comprimidos habituales. Los agentes no pueden instalar paquetes del sistema, así que un paquete de Python va en un entorno virtual y otras herramientas en la carpeta personal.
+
+Cada vez que despierta, actualiza su servidor y las herramientas de línea de comandos de los agentes a la última versión de Arakun, para que tú no tengas que hacerlo.
+
+### Ningún token de GitHub en la máquina
+
+Para que un entorno en la nube clone tus repositorios privados y suba ramas, instalas la GitHub App Arakun Cloud en los repositorios que elijas. Tu propia cuenta de GitHub tiene que poder leer el repositorio, y escribir en él para subir cambios.
+
+No se guarda ningún token de GitHub en el entorno. En cada petición de `git`, Arakun añade un token de corta duración para ese único repositorio. Cuando git es rechazado, dice por qué, con un enlace para instalar la app donde falta. Los repositorios públicos se clonan sin la app.
+
+Las sesiones de los agentes funcionan igual: inicias sesión en Claude o Codex en una terminal del entorno, y la sesión se queda en su disco. No se copia nada de tu portátil.
+
+## Qué viene después
+
+Los entornos en la nube son la primera parte de Arakun Cloud. Esto es lo que construimos ahora. Nada tiene fecha todavía, y escribiremos sobre cada parte cuando salga.
+
+- **Planes de pago.** Más entornos y más horas que el plan gratuito, para quien tiene agentes funcionando todo el día.
+- **Más agentes.** Primero Claude Code y Codex. Después, otros agentes que Arakun admite en tu portátil.
+- **Más formas de despertarlo.** Hoy tú, tus dispositivos o Linear despiertan un entorno en la nube. Queremos que los eventos de GitHub y los horarios también inicien trabajo, sin nadie delante de un ordenador.
+- **Equipos.** Entornos en la nube que comparte un equipo, para que el agente de una persona siga donde paró el de otra.
+
+## Pruébalo
+
+Los entornos en la nube llegan en una próxima versión. Cuando salga, actualiza Arakun y abre la pestaña Computers: **Cloud** está bajo tus servidores. Al principio el acceso se da a mano, así que pulsa **Ask for access** y cuéntanos para qué lo usarías. Necesitas una cuenta de GitHub vinculada a tu cuenta de Arakun.
+
+La [documentación del servidor](/docs/server#cloud-environments) explica cada parte en detalle.
