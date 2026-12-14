@@ -8,7 +8,13 @@ test('coverOf finds a cover by name and nothing else', () => {
   assert.equal(coverOf('nope'), undefined)
   // A name from frontmatter must not reach the object's prototype.
   assert.equal(coverOf('toString'), undefined)
-  assert.deepEqual(coverNames.sort(), ['architecture', 'benchmark', 'demo-day', 'telemetry'])
+  assert.deepEqual(coverNames.sort(), [
+    'architecture',
+    'benchmark',
+    'cloud',
+    'demo-day',
+    'telemetry',
+  ])
 })
 
 test('barShare scales bars to the longest, with a floor so a tiny one still shows', () => {
