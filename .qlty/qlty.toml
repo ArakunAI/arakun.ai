@@ -100,7 +100,7 @@ file_patterns = [".depot/workflows/ci.yml"]
 # The notes for agents and maintainers use words it doesn't know.
 [[exclude]]
 plugins = ["vale"]
-file_patterns = ["agents/**", "live/**", ".github/**"]
+file_patterns = ["agents/**", ".github/**"]
 
 # Download the Vale styles first, so a fresh checkout (such as Qlty Cloud's)
 # needs no `vale sync` by hand.

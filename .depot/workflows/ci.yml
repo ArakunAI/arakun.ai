@@ -65,14 +65,6 @@ jobs:
             exit 1
           fi
 
-      # arakun-live (live/) is a project of its own: check that it builds in
-      # both modes. Its production deploy is in the deploy job below.
-      - run: pnpm --dir live install --frozen-lockfile
-      - run: pnpm exec cf deploy --dry-run
-        working-directory: live
-      - run: pnpm exec cf deploy --dry-run --mode production
-        working-directory: live
-
   deploy:
     name: Deploy to arakun.ai
     needs: build
@@ -143,28 +135,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec cf deploy --prebuilt --message "$GITHUB_SHA"
-
-      # The arakun-live Worker (live/): the /vote poll and the Demo Day talk at
-      # demo.arakun.dev. Production only, so its routes and custom domain stay on.
-      # DEMO_TOKEN (a production secret) opens the talk's deck and presenter
-      # controls. It goes up with the version, so code and token always match.
-      - if: steps.latest.outputs.deploy == 'true'
-        run: pnpm --dir live install --frozen-lockfile
-
-      - name: Deploy arakun-live
-        if: steps.latest.outputs.deploy == 'true'
-        working-directory: live
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
-        run: |
-          if [ -z "$DEMO_TOKEN" ]; then
-            echo "::error::Set DEMO_TOKEN in the GitHub production environment, then run the Sync Depot CI secrets workflow."
-            exit 1
-          fi
-          secrets="$RUNNER_TEMP/live-secrets.json"
-          jq -n --arg token "$DEMO_TOKEN" '{DEMO_TOKEN: $token}' > "$secrets"
-          pnpm exec cf deploy --mode production \
-            --secrets-file "$secrets" --message "$GITHUB_SHA"
-          rm -f "$secrets"

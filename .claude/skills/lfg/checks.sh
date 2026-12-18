@@ -39,11 +39,6 @@ elif has '\.(ts|tsx|js|json|jsonc|css)$'; then
   add "pnpm check"
 fi
 has '^package\.json$' && note "package.json changed: commit pnpm-lock.yaml, and say in the pull request why each new package is needed (no GPL, LGPL or AGPL; it must run on Workers)."
-# arakun-live: its own project with its own lockfile.
-if has '^live/'; then
-  add "pnpm --dir live install --frozen-lockfile"
-  add "(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)"
-fi
 
 # Prose: the docs, the blog and Markdown files.
 if has '^(docs|content)/.*\.mdx?$|\.md$'; then
@@ -77,7 +72,7 @@ else
 fi
 
 # A visible change needs screenshots in both themes.
-has '^(src/(routes|components)/|src/styles\.css|src/vote\.css|public/)' && note "a visible change: before and after screenshots in both themes and on a narrow screen (the design-review skill), uploaded with tools/pr-assets.sh."
+has '^(src/(routes|components)/|src/styles\.css|public/)' && note "a visible change: before and after screenshots in both themes and on a narrow screen (the design-review skill), uploaded with tools/pr-assets.sh."
 
 if [ -z "$cmds" ]; then
   echo "No local checks for these files; CI covers them."

@@ -111,9 +111,6 @@ pnpm check       # lint and format; `pnpm fix` fixes most findings
 pnpm test        # unit tests (src/*.test.ts)
 pnpm build
 pnpm exec cf deploy --prebuilt --dry-run
-# live/ changed: arakun-live is a project of its own
-pnpm --dir live install --frozen-lockfile
-(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
 # .github/ or .depot/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github .depot/workflows/*.yml
 # docs, blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
@@ -149,8 +146,8 @@ hooks.
 - Comments say why, not what. Comments and text on the site use plain, short sentences.
 - Never commit a token. `GITHUB_TOKEN` is a Worker secret
   (`pnpm exec cf workers secrets update`), and `.dev.vars` is ignored by git.
-- Cloudflare commands use the `cf` CLI, not Wrangler. The Workers are configured in
-  `cloudflare.config.ts` (the site) and `live/cloudflare.config.ts` (arakun-live).
+- Cloudflare commands use the `cf` CLI, not Wrangler. The Worker is configured in
+  `cloudflare.config.ts`.
 
 ## Issues and decisions
 

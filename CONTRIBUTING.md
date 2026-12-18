@@ -65,10 +65,6 @@ pnpm test        # unit tests (src/*.test.ts)
 pnpm build
 pnpm exec cf deploy --prebuilt --dry-run   # checks the build; uploads nothing
 
-# live/ changed: arakun-live is a project of its own
-pnpm --dir live install --frozen-lockfile
-(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
-
 # .github/ or .depot/ changed (brew install zizmor, or pipx install zizmor)
 zizmor .github .depot/workflows/*.yml
 

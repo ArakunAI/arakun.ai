@@ -1,7 +1,6 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
-  // live/ installs Wrangler in its own project, which the site's typecheck doesn't install.
-  "exclude": ["**/node_modules", "live/wrangler.config.ts"],
+  "exclude": ["**/node_modules"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

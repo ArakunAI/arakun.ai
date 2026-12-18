@@ -35,8 +35,6 @@ import { Route as DocsLlmsDottxtRouteImport } from './routes/docs.llms[.]txt'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
 import { Route as HelpSlugRouteImport } from './routes/help.$slug'
 import { Route as HelpTicketsRouteImport } from './routes/help.tickets'
-import { Route as VoteIndexRouteImport } from './routes/vote.index'
-import { Route as VoteAdminRouteImport } from './routes/vote.admin'
 import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
 import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
@@ -173,16 +171,6 @@ const HelpTicketsRoute = HelpTicketsRouteImport.update({
   path: '/help/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VoteIndexRoute = VoteIndexRouteImport.update({
-  id: '/vote/',
-  path: '/vote/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VoteAdminRoute = VoteAdminRouteImport.update({
-  id: '/vote/admin',
-  path: '/vote/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiDocsAskRoute = ApiDocsAskRouteImport.update({
   id: '/api/docs/ask',
   path: '/api/docs/ask',
@@ -233,11 +221,9 @@ export interface FileRoutesByFullPath {
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
-  '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/help/': typeof HelpIndexRoute
-  '/vote/': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -268,11 +254,9 @@ export interface FileRoutesByTo {
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
-  '/vote/admin': typeof VoteAdminRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
   '/help': typeof HelpIndexRoute
-  '/vote': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -304,11 +288,9 @@ export interface FileRoutesById {
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
-  '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/help/': typeof HelpIndexRoute
-  '/vote/': typeof VoteIndexRoute
   '/api/docs/ask': typeof ApiDocsAskRoute
   '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
@@ -341,11 +323,9 @@ export interface FileRouteTypes {
     | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
-    | '/vote/admin'
     | '/blog/'
     | '/docs/'
     | '/help/'
-    | '/vote/'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -376,11 +356,9 @@ export interface FileRouteTypes {
     | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
-    | '/vote/admin'
     | '/blog'
     | '/docs'
     | '/help'
-    | '/vote'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -411,11 +389,9 @@ export interface FileRouteTypes {
     | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
-    | '/vote/admin'
     | '/blog/'
     | '/docs/'
     | '/help/'
-    | '/vote/'
     | '/api/docs/ask'
     | '/api/docs/search'
     | '/blog/author/$author'
@@ -447,11 +423,9 @@ export interface RootRouteChildren {
   DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
   HelpSlugRoute: typeof HelpSlugRoute
   HelpTicketsRoute: typeof HelpTicketsRoute
-  VoteAdminRoute: typeof VoteAdminRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
   HelpIndexRoute: typeof HelpIndexRoute
-  VoteIndexRoute: typeof VoteIndexRoute
   ApiDocsAskRoute: typeof ApiDocsAskRoute
   ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
@@ -643,20 +617,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vote/': {
-      id: '/vote/'
-      path: '/vote'
-      fullPath: '/vote/'
-      preLoaderRoute: typeof VoteIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vote/admin': {
-      id: '/vote/admin'
-      path: '/vote/admin'
-      fullPath: '/vote/admin'
-      preLoaderRoute: typeof VoteAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/docs/ask': {
       id: '/api/docs/ask'
       path: '/api/docs/ask'
@@ -719,11 +679,9 @@ const rootRouteChildren: RootRouteChildren = {
   DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
   HelpSlugRoute: HelpSlugRoute,
   HelpTicketsRoute: HelpTicketsRoute,
-  VoteAdminRoute: VoteAdminRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
   HelpIndexRoute: HelpIndexRoute,
-  VoteIndexRoute: VoteIndexRoute,
   ApiDocsAskRoute: ApiDocsAskRoute,
   ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,

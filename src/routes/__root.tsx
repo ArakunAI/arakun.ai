@@ -1,5 +1,5 @@
 import { BuildMeta } from '@rivi-software/deploy-watch/react'
-import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useSectionViews } from '#/analytics'
 import { CelebrateProvider } from '#/components/Celebrate'
@@ -78,22 +78,19 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   useSectionViews()
-  const pathname = useLocation({ select: (l) => l.pathname })
-  // The live poll is a page for a phone in a talk: no header or footer around it.
-  const bare = pathname === '/vote' || pathname.startsWith('/vote/')
   // A link from a Dutch page to the English changelog changes the language without a reload.
   // Links keep the href they were built with, so the page renders afresh in its language.
   const language = useSiteLanguage()
   return (
     <CelebrateProvider key={language}>
-      {!bare && <SiteNav />}
+      <SiteNav />
       <main>
         <Outlet />
       </main>
-      {!bare && <SiteFooter />}
+      <SiteFooter />
       {/* One corner for both: the chat's button sits above the banner, not under it. */}
       <div className="dock">
-        {!bare && <SupportChat />}
+        <SupportChat />
         <ConsentBanner />
       </div>
     </CelebrateProvider>
