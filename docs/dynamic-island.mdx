@@ -74,9 +74,15 @@ arakun island session <id> <working|waiting|done|error|ended> [project] [doing]
 
 **View** on such a card only puts it away, since Arakun has nothing to open for it.
 
-## Turn it off
+## Show it only when something needs you
 
-Turn off **Dynamic Island** in Settings. The island runs as its own process, `arakun island-host`, and turning it off ends that process.
+Settings › General › Dynamic Island shows the island **Always** (the default), **When something needs you** or **Off**.
+
+With **When something needs you**, the island tucks into the top edge and lets clicks through while agents are idle or work without trouble. It comes out for a card, for a session that waits on you or failed, or for a voice call. It stays out while the pointer is on it, and tucks away a couple of seconds after the last of these. Cards keep going to the island while it hides.
+
+**Show the island** in the palette, or `arakun island show`, brings it out for a few seconds without changing the setting.
+
+The island runs as its own process, `arakun island-host`. **Off** ends that process.
 
 ## From a terminal
 

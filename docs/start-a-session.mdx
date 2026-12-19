@@ -115,11 +115,40 @@ The title bar holds the sessions you pin to it. Drag a row up to the bar, or pre
 - <kbd>Enter</kbd> queues your next message. <kbd>Ctrl+Enter</kbd> stops the turn and sends it now.
 - <kbd>Esc</kbd> stops the turn.
 - A running command shows its time so far, and a subagent how long it has run.
-- When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed. A click opens it fit whole in the window, never larger than its own size.
+- Each subagent and background task that still runs has its name and how long it has run in a line above the input. One that ends leaves the line. A command left running in the background, such as a dev server, shows a still ring and no time.
+- When the agent asks a question, its card sits above the input, where the turns that follow can't push it out of view. Its turn keeps an "Asked you a question" line with how long it has waited, and once you answer, what you picked.
+- When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed.
 
-A session of two screens or more shows an outline on its right edge: a long line for each prompt and short lines for what follows it, with a box over the part on screen. The lines fade away from the box toward both ends. Drag the box to scroll, or drag it to the end to follow new output again. Click a turn outside the box to bring its prompt to the top. Point at a turn to see its prompt, number, time, steps and errors.
+A session of two screens or more shows an outline on its right edge: a long, bright line for each of your prompts and short, dimmer lines for what the agent did after it, with a box over the part on screen. The lines fade away from the box toward both ends. Drag the box to scroll, or drag it to the end to follow new output again. Click a turn outside the box to bring its prompt to the top. Point at a turn to see its prompt, number, time, steps and errors.
 
 To hand a running session to another agent, open the model menu, pick that agent in the strip and click **Continue with**.
+
+### Images in a session
+
+A click on an image in a session opens it in the image viewer over the window: one you attached, one a tool returned, or one a reply shows. It opens whole, never larger than its own size.
+
+- <kbd>Ctrl</kbd>+wheel, a pinch, or <kbd>+</kbd> and <kbd>-</kbd> zoom it, and <kbd>0</kbd> fits it again. Once it is zoomed, the wheel and dragging move it.
+- <kbd>Left</kbd> and <kbd>Right</kbd> step through the session's images in order. <kbd>Esc</kbd>, or a click beside the image, closes the viewer.
+- Under the image are its caption and, for a file, its name and size. The toolbar copies the file, saves a copy, opens it beside the chat or shows it in its folder. A web image shows its name and site, and opens in a browser tab instead.
+
+<kbd>Ctrl</kbd>+click (<kbd>Cmd</kbd>+click on macOS) opens the image beside the chat as a tab instead. Settings › General › Open images swaps the two: with **Beside, as a tab**, a plain click opens the tab and <kbd>Ctrl</kbd>+click the viewer.
+
+### When a usage limit stops a turn
+
+When a plan's usage limit stops a turn and the agent says when the limit resets, Arakun continues the turn by itself shortly after that time. Claude Code says it. Another agent does when it fails with the ACP error Quota exceeded (`-32003`) and a reset time.
+
+- The chat says when the turn will continue, and the card above the composer shows the time with **Continue now** and **Don't continue**.
+- At the reset, Arakun sends the agent a short message, shown in the chat, to go on where it stopped. Your first message is not sent again.
+- Queued messages, the project check, notifications and sessions chained after it with `--after` wait for it too.
+- **Stop**, **Retry**, a rewind or a new message ends the wait.
+
+Arakun has to stay open, since the wait is not kept across a restart. It doesn't wait for a reset more than a day away. After three automatic continuations in a row, it stops until you send a message. On [`arakun server`](/server), the wait runs on the server.
+
+### When you come back
+
+When the agent finishes or asks something while you are in another session or app, a divider marks the first turn you haven't seen, such as "3 updates since you left · 1 needs you". It goes away once you write again.
+
+When you come back to two or more long turns, an agent writes two or three sentences under the divider on what they did. The turns stay as they are. The agent that names branches in Settings › Branches writes the recap. With naming off, or set to follow the session, only the session's own agent writes it, when that is Claude Code or Droid. Secrets are taken out of the turns first. Turn it off in Settings › General › Recap when you come back.
 
 ## Plans in the chat
 
