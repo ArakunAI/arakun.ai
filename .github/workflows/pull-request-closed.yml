@@ -1,0 +1,26 @@
+name: Pull request closed
+
+# Only a trigger. When a pull request closes, its completion starts the
+# Preview workflow (workflow_run), which removes the previews of pull requests
+# that are no longer open.
+#
+# The work can't happen here: this run has no secret on a pull request from a
+# fork. It can't be a pull_request_target event in preview.yml either: GitHub
+# blocks that event in public repositories by default, and such a run never
+# starts. The Preview workflow runs from the default branch and asks GitHub
+# itself which pull requests are closed, so it trusts nothing from this run.
+# If a fork deletes this file, the Preview workflow's daily run removes the
+# preview.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  trigger:
+    name: Trigger the Preview workflow
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Preview removes the previews of closed pull requests."

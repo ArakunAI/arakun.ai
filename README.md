@@ -337,6 +337,11 @@ removes it (`.github/workflows/preview.yml`).
   first: the preview serves that code from our Cloudflare account.
 - Each build is kept for 30 days. If an approval comes later, the comment links to
   the build's run; re-running it deploys the preview.
+- Closing a pull request starts the "Pull request closed" workflow
+  (`.github/workflows/pull-request-closed.yml`), which is only a trigger. The Preview
+  workflow then removes the preview of every closed pull request. It does the same once
+  a day and when you run it by hand (Actions, Preview, "Run workflow"), so a preview
+  that a failed run left behind is removed too.
 - A preview is a Worker of its own, `arakun-website-pr-<number>`, with no route and no
   custom domain. It can't change arakun.ai.
 - Analytics are off in a preview, and it has no `GITHUB_TOKEN`, so it asks GitHub for
