@@ -5934,6 +5934,11 @@ html:has(.sm[data-open='true']) {
 .nf-rk {
   margin-bottom: var(--spacing-2);
 }
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

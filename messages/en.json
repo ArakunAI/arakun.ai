@@ -40,6 +40,7 @@
   "consent_accept": "Accept",
   "not_found_title": "This page is not here.",
   "not_found_text": "The link is wrong or the page moved. The home page is a good place to start again.",
+  "not_found_home": "Go to the home page",
   "download_for": "Download for {platform}",
   "download_toast": "Arakun {version} for {platform} is downloading.",
   "download_toast_label": "Downloading",
