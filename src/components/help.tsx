@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useHasSupportChat } from '#/components/SupportChat'
 import { SiteLink } from '#/components/site-link'
+import { ButtonLink } from '#/components/ui'
 import { docsGroups, docsPages } from '#/docs'
 import { DOCS_PATH, docPath } from '#/docs-data'
 import { m } from '#/paraglide/messages'
@@ -65,7 +66,8 @@ export function HelpTalk() {
             <h3>{m.help_chat_title()}</h3>
             <p>{m.help_chat_body()}</p>
             <button
-              className="hc-action"
+              className="btn"
+              data-tone="primary"
               onClick={() => window.dispatchEvent(new Event(OPEN_SUPPORT_CHAT))}
               type="button"
             >
@@ -76,16 +78,23 @@ export function HelpTalk() {
         <li className="hc-way">
           <h3>{m.help_contact_title()}</h3>
           <p>{m.help_contact_body()}</p>
-          <Link className="hc-action" search={{ topic: 'help' }} to="/contact">
+          {/* One primary action on the page: the chat, or the form where there is no chat.
+              A Link, not ButtonLink, whose props lose the route's search type. */}
+          <Link
+            className="btn"
+            data-tone={hasChat ? 'secondary' : 'primary'}
+            search={{ topic: 'help' }}
+            to="/contact"
+          >
             {m.help_contact_action()}
           </Link>
         </li>
         <li className="hc-way">
           <h3>{m.help_tickets_title()}</h3>
           <p>{m.help_tickets_body()}</p>
-          <Link className="hc-action" to="/help/tickets">
+          <ButtonLink to="/help/tickets" tone="secondary">
             {m.help_tickets_action()}
-          </Link>
+          </ButtonLink>
         </li>
       </ul>
       <p className="hc-mail">

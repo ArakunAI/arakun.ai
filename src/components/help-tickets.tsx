@@ -64,7 +64,7 @@ function LinkNotice({ api, link }: { api: PortalApi; link: NonNullable<TicketsSe
       <p>{sent ? m.tickets_link_sent() : m.tickets_link_expired()}</p>
       {sent === false ? <p role="alert">{m.tickets_failed()}</p> : null}
       {sent ? null : (
-        <button className="hc-action" onClick={resend} type="button">
+        <button className="btn" data-tone="primary" onClick={resend} type="button">
           {m.tickets_link_resend()}
         </button>
       )}
@@ -146,7 +146,12 @@ function Rating({ api, preset, ticket }: { api: PortalApi; preset?: number; tick
         />
       </label>
       {state === 'failed' ? <p role="alert">{m.tickets_failed()}</p> : null}
-      <button className="hc-action" disabled={state === 'sending' || score === 0} type="submit">
+      <button
+        className="btn"
+        data-tone="primary"
+        disabled={state === 'sending' || score === 0}
+        type="submit"
+      >
         {m.tickets_rate_send()}
       </button>
     </form>
@@ -228,7 +233,8 @@ function TicketView({
           </label>
           {state === 'failed' ? <p role="alert">{m.tickets_failed()}</p> : null}
           <button
-            className="hc-action"
+            className="btn"
+            data-tone="primary"
             disabled={state === 'sending' || !text.trim()}
             type="submit"
           >

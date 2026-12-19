@@ -1,7 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { SiteLink } from '#/components/site-link'
-import { InstallBand, PageHeader, SessionRow, ShotCrop, useGlideToHash } from '#/components/ui'
+import {
+  CommandLines,
+  InstallBand,
+  PageHeader,
+  SessionRow,
+  ShotCrop,
+  useGlideToHash,
+} from '#/components/ui'
 import { docPath } from '#/docs-data'
 import type { FeatureGroup } from '#/features'
 import { featureGroups, featureLink } from '#/features'
@@ -29,24 +36,7 @@ const visuals: Record<string, ReactNode> = {
     </div>
   ),
   palette: <ShotCrop h={0.668} name="palette" w={0.692} x={0.154} y={0.161} />,
-  command: (
-    <div className="term ref-term">
-      <i>$ </i>
-      <b>arakun run</b> --port 5173 npm run dev
-      {'\n'}
-      <i>$ </i>
-      <b>arakun browse</b> -s <u>localhost:5173</u>
-      {'\n'}
-      <i>$ </i>
-      <b>arakun logs</b> 2 --until compiled
-      {'\n'}
-      <i>$ </i>
-      <b>arakun shrink</b> -- npm test
-      {'\n'}
-      <i>$ </i>
-      <b>arakun fetch</b> <u>https://example.com</u>
-    </div>
-  ),
+  command: <CommandLines />,
   customize: <ShotCrop h={0.6} maxWidth={440} name="customize" w={0.228} x={0.772} y={0.01} />,
 }
 
