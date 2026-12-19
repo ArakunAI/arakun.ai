@@ -10027,6 +10027,15 @@ li[data-state='now'] > .aw-task-mark {
   padding: 0;
   list-style: none;
 }
+/* The groups wrap and grow, so a last row with fewer of them fills the width instead of
+   leaving holes. */
+.hc-groups {
+  display: flex;
+  flex-wrap: wrap;
+}
+.hc-group {
+  flex: 1 1 280px;
+}
 .hc-way,
 .hc-group {
   display: flex;
@@ -10041,7 +10050,7 @@ li[data-state='now'] > .aw-task-mark {
 .hc-group h3 {
   display: flex;
   gap: var(--spacing-2);
-  align-items: center;
+  align-items: baseline;
   font-size: var(--text-xl);
   font-weight: 600;
 }
@@ -10049,6 +10058,8 @@ li[data-state='now'] > .aw-task-mark {
   width: 16px;
   height: 16px;
   color: var(--color-accent-ink);
+  /* On the first line's baseline, also when the title wraps. */
+  translate: 0 2px;
 }
 .hc-way p,
 .hc-mail {
@@ -10074,22 +10085,9 @@ li[data-state='now'] > .aw-task-mark {
   font-size: var(--text-md);
   color: var(--color-text-faint);
 }
-.hc-action {
+.hc-way .btn {
   align-self: flex-start;
-  padding: var(--spacing-2) var(--spacing-4);
   margin-top: auto;
-  font: inherit;
-  font-size: var(--text-lg);
-  font-weight: 500;
-  color: var(--color-on-accent);
-  cursor: pointer;
-  background: var(--color-accent);
-  border: 0;
-  border-radius: var(--radius-full);
-  transition: filter 0.2s var(--ease);
-}
-.hc-action:hover {
-  filter: brightness(1.06);
 }
 
 /* Your tickets (components/help-tickets.tsx) */
@@ -10125,6 +10123,14 @@ li[data-state='now'] > .aw-task-mark {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
+}
+.tk-notice .btn {
+  justify-self: start;
+}
+/* Send stays off until there is something to send. */
+.tk .btn:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 .tk-list {
   display: grid;
