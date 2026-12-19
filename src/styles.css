@@ -135,6 +135,7 @@ a {
 .cl-count a,
 .consent a,
 .privacy button.inline,
+.privacy > section a,
 .pro-join a:not(.btn),
 .pf .x a,
 .sf .legal a,
@@ -959,29 +960,98 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text);
 }
 
-/* Privacy page */
+/* Privacy page: the policy reads like a blog post, with its sections listed beside it
+   (.ref and .ftoc, as on the features page). */
 .privacy {
   max-width: 720px;
   padding-bottom: var(--section);
 }
-.privacy section h2:not(.ct-inline h2) {
+.privacy > section {
+  scroll-margin-top: calc(72px + var(--spacing-8));
+}
+.privacy > section + section {
   margin-top: var(--spacing-12);
 }
+.privacy > section > h2 {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+/* Direct children only: the data request form inside "Your choices" keeps its own styles. */
+.privacy > section > p,
+.privacy > section > ul > li,
+.privacy > .callout p {
+  font-size: var(--text-xl);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.privacy > section > p,
+.privacy > section > ul {
+  margin-top: var(--spacing-4);
+}
+.privacy > section > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding-left: var(--spacing-6);
+}
+.privacy > section > ul > li::marker {
+  color: var(--color-text-faint);
+}
+.privacy > section > ul strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.privacy > section > :is(p, ul) code {
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+.privacy > section > :is(p, ul) a,
+.privacy > .callout a,
 .privacy button.inline {
-  padding: 0;
-  font-size: inherit;
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-color: var(--color-line-strong);
   text-underline-offset: 3px;
 }
+.privacy button.inline {
+  padding: 0;
+  font-size: inherit;
+}
+.privacy > section > :is(p, ul) a:hover,
+.privacy > .callout a:hover,
 .privacy button.inline:hover {
   text-decoration-color: var(--color-accent-ink);
+}
+.privacy > .callout {
+  margin-top: 0;
+  margin-bottom: var(--spacing-12);
 }
 .privacy .updated {
   margin-top: var(--spacing-12);
   font-size: var(--text-md);
   color: var(--color-text-faint);
+}
+/* Sixteen sections would fill a phone's first screen as chips, so there they scroll in one row. */
+@media (max-width: 960px) {
+  .ftoc.privacy-toc {
+    flex-wrap: nowrap;
+    padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    overflow-x: auto;
+  }
+  .privacy-toc .mono-label {
+    display: none;
+  }
+  .privacy-toc a {
+    flex: none;
+  }
 }
 
 /* The bottom-right corner: the support chat, and the cookie banner under it. */

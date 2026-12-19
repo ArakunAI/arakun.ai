@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { InlineContact } from '#/components/contact'
 import { SiteLink } from '#/components/site-link'
-import { PageHeader } from '#/components/ui'
+import { PageHeader, useGlideToHash } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
@@ -43,10 +43,30 @@ const tags = {
 
 const t = (text: string) => rich(text, tags)
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+// Each section's anchor and title, in page order: the list beside the policy reads it too.
+const sections = {
+  who: m.privacy_who_title,
+  'without-consent': m.privacy_without_title,
+  analytics: m.privacy_analytics_title,
+  'server-errors': m.privacy_server_title,
+  downloads: m.privacy_downloads_title,
+  app: m.privacy_app_title,
+  feedback: m.privacy_feedback_title,
+  waitlist: m.privacy_waitlist_title,
+  beta: m.privacy_beta_title,
+  'contact-form': m.privacy_contact_title,
+  chat: m.privacy_chat_title,
+  x: m.privacy_x_title,
+  basis: m.privacy_basis_title,
+  where: m.privacy_where_title,
+  'how-long': m.privacy_keep_title,
+  choices: m.privacy_choices_title,
+}
+
+function Section({ id, children }: { id: keyof typeof sections; children: ReactNode }) {
   return (
-    <section>
-      <h2>{title}</h2>
+    <section id={id}>
+      <h2>{sections[id]()}</h2>
       {children}
     </section>
   )
@@ -61,6 +81,7 @@ function Privacy() {
     timeZone: 'UTC',
   }).format(new Date(page.updated))
   const privacyEmail = { email: site.privacyEmail }
+  const glideToHash = useGlideToHash()
 
   return (
     <>
@@ -70,15 +91,23 @@ function Privacy() {
         lead={page.lead}
         title={page.title}
       />
-      <div className="wrap">
-        <article className="prose privacy">
+      <div className="wrap ref">
+        <nav aria-label={m.features_toc()} className="ftoc privacy-toc">
+          <span className="mono-label">{m.features_toc()}</span>
+          {Object.entries(sections).map(([id, title]) => (
+            <a href={`#${id}`} key={id} onClick={glideToHash}>
+              {title()}
+            </a>
+          ))}
+        </nav>
+        <article className="privacy">
           {/* The policy is legal text: the English is the one we stand by. */}
           {language !== sourceLanguage && (
             <aside className="callout">
               <p>{t(m.privacy_translation())}</p>
             </aside>
           )}
-          <Section title={m.privacy_who_title()}>
+          <Section id="who">
             <p>
               {t(
                 m.privacy_who_body({
@@ -91,7 +120,7 @@ function Privacy() {
             </p>
           </Section>
 
-          <Section title={m.privacy_without_title()}>
+          <Section id="without-consent">
             <p>{m.privacy_without_intro()}</p>
             <ul>
               <li>{m.privacy_without_banner()}</li>
@@ -101,7 +130,7 @@ function Privacy() {
             <p>{m.privacy_without_cloudflare()}</p>
           </Section>
 
-          <Section title={m.privacy_analytics_title()}>
+          <Section id="analytics">
             <p>{m.privacy_analytics_intro()}</p>
             <ul>
               <li>{m.privacy_analytics_pages()}</li>
@@ -115,15 +144,15 @@ function Privacy() {
             <p>{m.privacy_analytics_use()}</p>
           </Section>
 
-          <Section title={m.privacy_server_title()}>
+          <Section id="server-errors">
             <p>{m.privacy_server_body()}</p>
           </Section>
 
-          <Section title={m.privacy_downloads_title()}>
+          <Section id="downloads">
             <p>{m.privacy_downloads_body()}</p>
           </Section>
 
-          <Section title={m.privacy_app_title()}>
+          <Section id="app">
             <p>{m.privacy_app_intro()}</p>
             <p>{m.privacy_app_choose()}</p>
             <ul>
@@ -134,7 +163,7 @@ function Privacy() {
             <p>{t(m.privacy_app_id())}</p>
           </Section>
 
-          <Section title={m.privacy_feedback_title()}>
+          <Section id="feedback">
             <p>{m.privacy_feedback_intro()}</p>
             <ul>
               <li>{t(m.privacy_feedback_forms())}</li>
@@ -148,15 +177,15 @@ function Privacy() {
             <p>{m.privacy_feedback_linear()}</p>
           </Section>
 
-          <Section title={m.privacy_waitlist_title()}>
+          <Section id="waitlist">
             <p>{t(m.privacy_waitlist_body())}</p>
           </Section>
 
-          <Section title={m.privacy_beta_title()}>
+          <Section id="beta">
             <p>{m.privacy_beta_body()}</p>
           </Section>
 
-          <Section title={m.privacy_contact_title()}>
+          <Section id="contact-form">
             <p>{t(m.privacy_contact_intro())}</p>
             <ul>
               <li>{t(m.privacy_contact_help())}</li>
@@ -168,32 +197,32 @@ function Privacy() {
             <p>{m.privacy_contact_filter()}</p>
           </Section>
 
-          <Section title={m.privacy_chat_title()}>
+          <Section id="chat">
             <p>{m.privacy_chat_assistant()}</p>
             <p>{m.privacy_chat_sends()}</p>
             <p>{t(m.privacy_chat_keeps())}</p>
           </Section>
 
-          <Section title={m.privacy_x_title()}>
+          <Section id="x">
             <p>{m.privacy_x_body()}</p>
           </Section>
 
-          <Section title={m.privacy_basis_title()}>
+          <Section id="basis">
             <p>{m.privacy_basis_body()}</p>
           </Section>
 
-          <Section title={m.privacy_where_title()}>
+          <Section id="where">
             <p>{m.privacy_where_posthog()}</p>
             <p>{m.privacy_where_github()}</p>
             <p>{m.privacy_where_linear()}</p>
             <p>{m.privacy_where_cloudflare()}</p>
           </Section>
 
-          <Section title={m.privacy_keep_title()}>
+          <Section id="how-long">
             <p>{m.privacy_keep_body()}</p>
           </Section>
 
-          <Section title={m.privacy_choices_title()}>
+          <Section id="choices">
             <ul>
               <li>{t(m.privacy_choices_consent())}</li>
               <li>{m.privacy_choices_app()}</li>
