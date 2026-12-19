@@ -242,7 +242,7 @@
   "download_native_body": "Arakun is rendered on the GPU. It opens fast and stays fast with many sessions running.",
   "download_agents_num": "Agents",
   "download_agents_title": "Bring your own agents",
-  "download_agents_body": "Arakun does not bundle Claude Code, Droid, OpenCode or Codex. Install the ones you want to use.",
+  "download_agents_body": "Arakun does not bundle the agents it runs. Install the ones you want to use.",
   "page_pro_label": "Pro",
   "page_pro_tab": "Arakun Pro: cloud machines, teams and more · Waitlist",
   "page_pro_title": "Arakun Pro is coming",
