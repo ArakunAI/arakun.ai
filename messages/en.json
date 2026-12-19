@@ -631,7 +631,7 @@
   "contact_ask_help_placeholder": "When I start a Codex session, the pane stays empty…",
   "contact_ask_bug_question": "What went wrong?",
   "contact_ask_bug_hint": "What did you do, what happened, and what did you expect? Leave out keys and passwords.",
-  "contact_ask_bug_placeholder": "I opened a second worktree, and the diff showed the first one…",
+  "contact_ask_bug_placeholder": "I opened a second environment, and the diff showed the first one…",
   "contact_ask_bug_version": "In v{version}.",
   "contact_ask_feature_question": "What should Arakun do?",
   "contact_ask_feature_hint": "Tell us what it would help you with. A real example helps us most.",
