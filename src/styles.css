@@ -6087,7 +6087,9 @@ html:has(.sm[data-open='true']) {
 .ship {
   display: grid;
   grid-template-rows: auto auto auto;
-  grid-template-columns: minmax(72px, 1.6fr) repeat(var(--days), minmax(0, 1fr));
+  /* The first column holds "We meet": wide enough that the first release's label, centered
+     on the next column, stays clear of it. */
+  grid-template-columns: minmax(128px, 1.6fr) repeat(var(--days), minmax(0, 1fr));
   margin-top: var(--spacing-12);
 }
 .ship-day {
