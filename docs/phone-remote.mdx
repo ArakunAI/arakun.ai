@@ -1,6 +1,6 @@
 ---
 title: Phone remote
-description: Follow your Arakun sessions from a phone, send prompts and answer the agent, over your local network, Tailscale or an encrypted relay you sign in to.
+description: Follow your Arakun sessions from a phone or watch, send prompts and answer the agent, over your local network, Tailscale or an encrypted relay you sign in to.
 ---
 
 Arakun serves a web page that lets a phone follow sessions, read them live, send prompts, stop a turn and answer the agent. The Arakun app for iOS and Android, in beta, does the same. The page is that same app, running in the browser.
@@ -162,7 +162,7 @@ While the agent works, a prompt you send waits for the turn to end, listed over 
 
 On the page, when a prompt for a [server](/server)'s session never reaches the server, its bubble dims and says why. **Retry** sends it again, with its photos. **Take back** puts the text and photos back in the box, after what you wrote there.
 
-When the computer is a sleeping [cloud environment](/server#cloud-environments), sending a prompt or starting a session wakes it. The page and the app say it is waking, and send the prompt once it is back. When the wake is refused, such as by a limit, they say why and give the prompt back.
+When the computer is a sleeping [cloud environment](/server#cloud-environments), sending a prompt or starting a session wakes it. Having the app open doesn't wake it or keep it awake. The page and the app say it is waking, and send the prompt once it is back. When the wake is refused, such as by a limit, they say why and give the prompt back.
 
 You can attach photos when you start a new session, as with any prompt. A computer on an older version starts the session without them. In the app, **Add photos** in the composer opens the phone's photo picker, up to four per message. The photos are scaled down and sent as JPEG.
 
@@ -203,6 +203,21 @@ On the page's Computers screen, and under the computers in the app, **Shared art
 - **Stop sharing** asks first, then ends the link for everyone.
 
 The list hides while you have shared nothing.
+
+## On your watch
+
+The Arakun apps for Apple Watch and Wear OS list your sessions, show what an agent said, and let you reply, answer it or stop it from your wrist. The iPhone app's update includes the Apple Watch app. The Wear OS app works with the Android app.
+
+The watch gets everything from the Arakun app on the phone it is paired with, never from the relay or the computer. It uses the computer the phone picked, so sign in and pick a computer on the phone first. The phone has to be within reach: over Bluetooth, or on the same Wi-Fi for an Apple Watch.
+
+- **Sessions** lists up to 30 sessions, the ones that need you first, then the most recent, each with its state: Working, Needs you, Failed or Done.
+- A session shows its last 30 entries as plain text. Your prompts and the agent's replies show in full, and tool calls and thoughts as one line each.
+- A permission or a question with choices has a button per option. **Reply** answers a question in words, or sends the agent a new prompt.
+- While the agent works, **Stop** stops the turn. Tap it twice: the first tap asks **Stop?**.
+- A secret or several questions at once say "Answer this on your phone."
+- On Apple Watch, a complication on the watch face shows how many sessions need you. On Wear OS, a Tile does.
+
+No secret, push key or sign-in reaches the watch. It keeps only the last list and the session it has open, and forgets both when the phone signs out.
 
 ## Servers
 

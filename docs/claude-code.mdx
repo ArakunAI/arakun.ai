@@ -36,7 +36,15 @@ The chip next to it sets the permission mode, Plan mode among them. In Plan mode
 
 ## Usage
 
-The Usage tab reads token use and cost from Claude Code's own logs, so sessions you run in a terminal count too. Signed in with a plan, it shows the 5-hour and weekly limits with their reset times. The session footer shows a limit as it fills up, and Arakun sends a desktop notification at 80% and when it is used up.
+The Usage tab reads token use and cost from Claude Code's own logs, so sessions you run in a terminal count too. Signed in with a plan, it shows the 5-hour and weekly limits with their reset times. The session footer shows a limit as it fills up, and Arakun sends a desktop notification at 80% and when it is used up. A turn the limit stops [continues by itself](/start-a-session#when-a-usage-limit-stops-a-turn) once the limit resets.
+
+### Resume a session that sat idle
+
+On a claude.ai plan, the provider keeps a session's prompt cache for an hour after the session last used the model. After that, the next message sends the whole session again. When that would take 5% or more of your 5-hour limit, or the context is 200k tokens or more while the share isn't known yet, the composer holds the message. It says how long the session was idle and what sending costs, with **Cancel**, **Compact, then send** and **Send anyway**.
+
+Arakun measures the share from the seat's own turns in the 5-hour window. When those turns explain too little of the window, because most of it was used on claude.ai, in the CLI or in Claude Desktop, the notice gives the tokens only. Sessions on an API key get no notice.
+
+Settings › Claude Code › Compact idle sessions, off by default, lets Claude Code compact a session over 200k tokens that sat idle for almost an hour, before its cache expires. The session then says it was compacted while idle. An `idleCompaction` value in Claude Code's own settings (`~/.claude/settings.json`, or the project's `.claude/settings.json` or `.claude/settings.local.json`) wins over the switch. Sessions already running keep the setting they started with.
 
 When Claude Code runs on CLIProxyAPI, add the proxy's management key in the Usage tab. It then shows the 5-hour and weekly limits of every Claude and Codex account behind the proxy, and which ones the proxy holds back. The key goes only to that proxy, over https or on this machine.
 
@@ -72,6 +80,7 @@ From then on, each new Claude Code session starts on the seat with the most room
 - With **Sandbox agents** on in Settings › Project, Claude Code runs in a sandbox. On Linux it then keeps its settings in `~/.claude/.claude.json`, a copy of `~/.claude.json` at first.
 - `arakun agent new --model claude/<model> <prompt>` starts a Claude Code session from a terminal. It shows in the app and asks for permissions there.
 - Claude Code (with `haiku`) can name new branches after the task. See [Start a session](/start-a-session).
+- A rewind to before a message stays in the same session: the message goes back to the composer, and the session drops it and everything after it. When Claude Code can't take the session back, such as for the first prompt, before its latest compaction or while subagents or background tasks run, the rewind opens as a new session instead.
 
 ## What does not work yet
 
@@ -104,7 +113,7 @@ An antivirus may have removed it. Allow the folder `~/.local/share/arakun/agents
 
 <Accordion title="Claude Code's 5-hour limit is used up">
 
-The composer says when it resets, and offers to switch a new session to Droid. Or sign in with a plan that has room, add a [seat](#spread-sessions-over-several-plans), or use an API key.
+The composer says when it resets, and offers to switch a new session to Droid. A turn the limit stopped continues by itself after the reset while Arakun stays open. Or sign in with a plan that has room, add a [seat](#spread-sessions-over-several-plans), or use an API key.
 
 </Accordion>
 
