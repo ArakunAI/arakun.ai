@@ -28,7 +28,7 @@ export const site = {
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-11-30',
+  updated: '2026-12-19',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).
