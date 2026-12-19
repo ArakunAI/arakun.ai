@@ -2,9 +2,11 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { HeroDemo } from '#/components/HeroDemo'
 import { ProofBand, SpeedBars } from '#/components/home'
+import { PhoneScene } from '#/components/PhoneScene'
 import { SiteLink } from '#/components/site-link'
 import {
   AppShot,
+  CommandLines,
   GetArakun,
   InstallBand,
   Principle,
@@ -113,6 +115,18 @@ function Home() {
         </div>
       </section>
 
+      <section className="wrap section split flip" data-reveal="" data-section="command">
+        <div className="stack">
+          <span className="mono-label eyebrow">{m.home_command_eyebrow()}</span>
+          <h2 className="h2">{m.home_command_title()}</h2>
+          <p className="lead">{m.home_command_lead()}</p>
+          <SiteLink className="go" href={docPath('the-arakun-command')}>
+            {m.home_command_link()}
+          </SiteLink>
+        </div>
+        <CommandLines />
+      </section>
+
       <section className="wrap section split" data-reveal="" data-section="away">
         <div className="stack">
           <span className="mono-label eyebrow">{m.home_away_eyebrow()}</span>
@@ -132,13 +146,16 @@ function Home() {
       </section>
 
       <section className="wrap section" data-reveal="" data-section="phone">
-        <div className="stack" style={{ maxWidth: 720 }}>
-          <span className="mono-label eyebrow">{m.home_phone_eyebrow()}</span>
-          <h2 className="h2">{m.home_phone_title()}</h2>
-          <p className="lead">{m.home_phone_lead()}</p>
-          <SiteLink className="go" href={docPath('phone-remote')}>
-            {m.home_phone_link()}
-          </SiteLink>
+        <div className="split flip">
+          <div className="stack">
+            <span className="mono-label eyebrow">{m.home_phone_eyebrow()}</span>
+            <h2 className="h2">{m.home_phone_title()}</h2>
+            <p className="lead">{m.home_phone_lead()}</p>
+            <SiteLink className="go" href={docPath('phone-remote')}>
+              {m.home_phone_link()}
+            </SiteLink>
+          </div>
+          <PhoneScene />
         </div>
         <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>
           <Principle

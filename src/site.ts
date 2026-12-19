@@ -9,7 +9,8 @@ export const agents = [
   { name: 'Claude Code', slug: 'claude-code' },
   { name: 'Codex', slug: 'codex' },
   { name: 'Devin', slug: 'devin' },
-  { name: 'Cursor', slug: 'cursor' },
+  // Grok Build was the Cursor CLI, and its docs page kept the address.
+  { name: 'Grok Build', slug: 'cursor' },
   { name: 'Droid', slug: 'droid' },
   { name: 'OpenCode', slug: 'opencode' },
   { name: 'Antigravity', slug: 'antigravity' },
@@ -17,7 +18,7 @@ export const agents = [
 ] as const
 
 export const agentList =
-  'Claude Code, Codex, Devin, Cursor, Droid, OpenCode, Antigravity and Workers AI'
+  'Claude Code, Codex, Devin, Grok Build, Droid, OpenCode, Antigravity and Workers AI'
 
 export const site = {
   name: 'Arakun',
@@ -28,7 +29,7 @@ export const site = {
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-11-30',
+  updated: '2026-12-19',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).
@@ -101,7 +102,7 @@ export const pages = {
     title: 'What changed',
     lead: 'Every release, newest first.',
     description:
-      'Every Arakun release, newest first: new features, fixes and changes to the native app for Claude Code, Codex, Devin, Cursor and other coding agents.',
+      'Every Arakun release, newest first: new features, fixes and changes to the native app for Claude Code, Codex, Devin, Grok Build and other coding agents.',
   },
   blog: {
     path: '/blog',

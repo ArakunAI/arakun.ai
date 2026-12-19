@@ -357,6 +357,28 @@ export function InstallLine({ shell = 'sh' }: { shell?: keyof typeof installComm
   )
 }
 
+/** The arakun command at work: a dev server in a terminal, its page, its output. */
+export function CommandLines() {
+  return (
+    <div className="term ref-term">
+      <i>$ </i>
+      <b>arakun run</b> --port 5173 npm run dev
+      {'\n'}
+      <i>$ </i>
+      <b>arakun browse</b> -s <u>localhost:5173</u>
+      {'\n'}
+      <i>$ </i>
+      <b>arakun logs</b> 2 --until compiled
+      {'\n'}
+      <i>$ </i>
+      <b>arakun shrink</b> -- npm test
+      {'\n'}
+      <i>$ </i>
+      <b>arakun fetch</b> <u>https://example.com</u>
+    </div>
+  )
+}
+
 export function Principle({ num, title, body }: { num: string; title: string; body: string }) {
   return (
     <article className="pr">
