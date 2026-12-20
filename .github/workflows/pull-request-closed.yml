@@ -1,16 +1,18 @@
 name: Pull request closed
 
-# Only a trigger. When a pull request closes, its completion starts the
-# Preview workflow (workflow_run), which removes the previews of pull requests
-# that are no longer open.
+# Only a trigger. When a pull request closes, its completion starts two
+# workflows (workflow_run): Preview removes the previews of pull requests that
+# are no longer open, and Human approval works out the status of the closed
+# head again, which another open pull request may share.
 #
-# The work can't happen here: this run has no secret on a pull request from a
-# fork. It can't be a pull_request_target event in preview.yml either: GitHub
-# blocks that event in public repositories by default, and such a run never
-# starts. The Preview workflow runs from the default branch and asks GitHub
-# itself which pull requests are closed, so it trusts nothing from this run.
+# The work can't happen here: this run has no secret and a read-only token on
+# a pull request from a fork. It can't be a pull_request_target event in
+# those workflows either: GitHub blocks that event in public repositories by
+# default, and such a run never starts. Both run from the default branch and
+# ask GitHub itself about the pull requests, so they trust nothing from this
+# run.
 # If a fork deletes this file, the Preview workflow's daily run removes the
-# preview.
+# preview, and the next run of the Human approval workflow sets the status.
 
 on:
   pull_request:
@@ -20,7 +22,7 @@ permissions: {}
 
 jobs:
   trigger:
-    name: Trigger the Preview workflow
+    name: Trigger the Preview and Human approval workflows
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "Preview removes the previews of closed pull requests."
+      - run: echo "Preview removes the preview. Human approval sets the status again."

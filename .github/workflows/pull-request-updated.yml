@@ -1,0 +1,28 @@
+name: Pull request updated
+
+# Only a trigger. When a pull request is opened, reopened or gets a new head
+# commit, its completion starts the Human approval workflow (workflow_run),
+# which sets the "Human approval" status of that commit.
+#
+# The work can't happen here: on a pull request from a fork, this runs the
+# fork's copy of this file with a read-only token. It can't be a
+# pull_request_target event in human-approval.yml either: GitHub blocks that
+# event in public repositories by default, and such a run never starts. The
+# Human approval workflow runs from the default branch and reads the pull
+# requests and reviews from the API itself, so it trusts nothing from this run.
+# If a fork deletes this file, or this run waits for a maintainer to allow it,
+# the status is missing until the Human approval workflow next runs, for any
+# pull request: it sets the status of every open head that has none.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  trigger:
+    name: Trigger the Human approval workflow
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Human approval sets the Human approval status."
