@@ -144,9 +144,14 @@ The notice then says the answer went, or that the request was already answered. 
 The page and the app open on one list of the computer's sessions: what needs you first, then the rest by project, with search above it.
 
 - The computer's name is the title. With more than one computer on the account, tap it to switch.
+- Each row ends with the branch the session runs on and shows the lines it added and removed.
+- A session that waits on a permission shows the request in its row, with **Deny** and **Hold to allow**, so you answer it without opening the session. **Always allow…** is only in the session.
+- In the app, pull the list down to load it again from the computer.
 - The account button at the top right opens a sheet with the account, the computers, Plan limits, Settings and Reconnect.
-- The **+** at the bottom right starts a session. It is off while no computer is connected.
+- The **+** at the bottom right starts a session. It is off while no computer is connected. The sheet opens on the message, with the project, the branch and the agent as chips under it. Tap a chip to change it.
 - A session opens over the list, and Back returns to the list where you left it.
+
+Sheets slide up from the bottom and close when you drag them down. In the app, you feel a tap when a hold to allow completes, when you deny, stop or send, and when something could not be sent. The phone's own setting for touch feedback turns these off.
 
 The page follows the device's high contrast setting and text size. To allow a permission from a keyboard, hold <kbd>Enter</kbd> or <kbd>Space</kbd>, or press it twice within 3 seconds. The menu key or <kbd>Shift+F10</kbd> opens the **+** menu, or on a message you sent, the menu that keeps it as a shortcut.
 
@@ -206,18 +211,34 @@ The list hides while you have shared nothing.
 
 ## On your watch
 
-The Arakun apps for Apple Watch and Wear OS list your sessions, show what an agent said, and let you reply, answer it or stop it from your wrist. The iPhone app's update includes the Apple Watch app. The Wear OS app works with the Android app.
+The Arakun apps for Apple Watch and Wear OS list your sessions, show what an agent said, and let you answer it, reply, stop it or start a session from your wrist. The iPhone app's update includes the Apple Watch app. The Wear OS app works with the Android app.
 
-The watch gets everything from the Arakun app on the phone it is paired with, never from the relay or the computer. It uses the computer the phone picked, so sign in and pick a computer on the phone first. The phone has to be within reach: over Bluetooth, or on the same Wi-Fi for an Apple Watch.
+The watch gets everything from the Arakun app on the phone it is paired with, never from the relay or the computer. It uses the computer the phone picked, so sign in and pick a computer on the phone first. The phone has to be within reach: over Bluetooth, or on the same Wi-Fi for an Apple Watch. When it is not, the list says so.
 
-- **Sessions** lists up to 30 sessions, the ones that need you first, then the most recent, each with its state: Working, Needs you, Failed or Done.
-- A session shows its last 30 entries as plain text. Your prompts and the agent's replies show in full, and tool calls and thoughts as one line each.
-- A permission or a question with choices has a button per option. **Reply** answers a question in words, or sends the agent a new prompt.
-- While the agent works, **Stop** stops the turn. Tap it twice: the first tap asks **Stop?**.
+- **Sessions** lists up to 30 sessions in three groups: Needs you, Working and Done. Each row has its status mark and one line under the title: what the session asks, why it failed, or its project and how long ago it changed.
+- **Swipe a row** that waits on a permission to **Allow** or **Deny** it without opening the session.
+- **The computer's name** at the top of the list opens **Computers**, the account's computers and whether each is online. Picking one there picks it on the phone too, so the phone and the watch always show the same computer.
+- **New session**, the **+** button, lists the projects a session can start in. Pick one, then say or type what the agent should do.
+- **A session** shows its last 30 entries. Your prompts show as bubbles, the agent's replies in full, and tool calls and thoughts as one line each. What the agent asks shows in a card, with a button per option of a permission or a question.
+- **Reply** answers a question in words, or sends the agent a new prompt. It offers the quick replies Continue, Yes, No and Run the tests, and dictation.
+- While the agent works, **Stop** stops the turn after you confirm.
 - A secret or several questions at once say "Answer this on your phone."
-- On Apple Watch, a complication on the watch face shows how many sessions need you. On Wear OS, a Tile does.
+
+### Watch widgets and the Tile
+
+- **Apple Watch:** the Smart Stack widget names the first session that waits and what it asks, and rises in the stack while something waits. The circular, corner and inline complications show how many sessions need you, or how many are working when none waits. A tap opens that session in the watch app.
+- **Wear OS:** the Tile names the first session that waits and what it asks. **Open** starts the app on that session.
 
 No secret, push key or sign-in reaches the watch. It keeps only the last list and the session it has open, and forgets both when the phone signs out.
+
+## Widgets on the phone
+
+Widgets show the sessions that need you and what they ask, and open the session you tap.
+
+- **iPhone:** Home Screen widgets in small and medium, and Lock Screen widgets.
+- **Android:** a home screen widget with the count and the computer's name over two to five sessions, as many as its height fits.
+
+The app keeps what the widgets show on the phone, and a notice updates it, also with the app closed. Nothing is sent anywhere for a widget, and the list is erased when you sign out. On the Lock Screen, iOS hides a session's title and what it asks while the phone is locked if you turned that on for the Lock Screen.
 
 ## Servers
 
