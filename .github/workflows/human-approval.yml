@@ -7,31 +7,33 @@ name: Human approval
 # but only after the approval, so it can't stop a merge in between; this
 # status does.
 #
-# It is its own workflow, not a job in Reviewers, because a pull_request_target
-# run shows on the pull request: a skipped "Request reviewers" job there looks
-# like a check that didn't run.
-#
 # When it runs:
-# - pull_request_target: a new head commit needs its status. The old head, or
-#   the head of a closed pull request, may be shared with another open pull
-#   request, so its status is worked out again.
-# - workflow_run: the "Review submitted" workflow ran, so a review was
-#   submitted or dismissed and the status may change.
+# - workflow_run: one of three trigger-only workflows ran.
+#   - "Pull request updated": a pull request was opened or reopened, or got a
+#     new head commit, which needs its status.
+#   - "Pull request closed": its head may be shared with another open pull
+#     request, so its status is worked out again.
+#   - "Review submitted": a review was submitted or dismissed, and the status
+#     may change.
 # - workflow_dispatch: by hand, for a pull request whose status is missing.
+#
+# Not pull_request_target: GitHub blocks that event in public repositories by
+# default, and such a run never starts. So a push no longer names the head
+# before it. That head may still be the head of another open pull request,
+# which is why every run also looks at each open head that has not passed.
 #
 # These events run this file from the default branch with a write token, even
 # for pull requests from forks. That is safe only because no job checks out or
 # runs code from the pull request: the reviews come from the API. Keep it that
 # way. A change to this file takes effect once it is on main.
 #
-# The same workflow runs in ArakunAI/arakun; keep the two in step.
+# The same workflow runs in ArakunAI/arakun, on Depot CI, where
+# pull_request_target still starts it; keep the script in step.
 
 on:
   # Safe as the comment above says; zizmor can't see that no job checks out.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    types: [opened, reopened, synchronize, closed]
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Review submitted]
+    workflows: [Review submitted, Pull request updated, Pull request closed]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -63,13 +65,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
-          # The commits whose status may change: on workflow_run, the head of
-          # the pull request that was reviewed; on pull_request_target, the
-          # head and, after a push, the head before it.
-          SHAS: >-
-            ${{ github.event.workflow_run.head_sha }}
-            ${{ github.event.pull_request.head.sha }}
-            ${{ github.event.before }}
+          # The head of the pull request that was opened, pushed to, closed
+          # or reviewed.
+          SHA: ${{ github.event.workflow_run.head_sha }}
           PR: ${{ inputs.pr }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -78,9 +76,12 @@ jobs:
           in_team() { grep -qxF "$1" <<<"${TEAM// /$'\n'}"; }
 
           # A status belongs to a commit, not a pull request, so it must hold
-          # for every open pull request with this head.
+          # for every open pull request with this head. With a second
+          # argument, the state the commit has now, nothing is written when
+          # that is still right.
           update() {
             export HEAD=$1
+            local current=${2:-}
             # The workflow_run event lists no pull request when the branch is
             # on a fork, so find them by their head commit.
             local prs
@@ -123,6 +124,10 @@ jobs:
               description="Waiting for a maintainer to approve: the author is outside the team."
             fi
             description=${description:-"Not needed: the author is on the team."}
+            if [ "$state" = "$current" ]; then
+              echo "$HEAD: still $state."
+              return
+            fi
             gh api -X POST "repos/$GH_REPO/statuses/$HEAD" --silent -f state="$state" \
               -f context="Human approval" -f description="$description" -f target_url="$RUN_URL"
             echo "$HEAD: $state, $description"
@@ -133,8 +138,22 @@ jobs:
               echo "::error::Not a pull request number: $PR"
               exit 1
             fi
-            SHAS=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .head.sha)
+            SHA=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .head.sha)
           fi
-          for sha in $(tr ' ' '\n' <<<"$SHAS" | grep -xE '[0-9a-f]{40}' | grep -vx 0000000000000000000000000000000000000000 | sort -u); do
-            update "$sha"
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Not a commit: $SHA"
+            exit 1
+          fi
+          update "$SHA"
+
+          # Every other open head that has not passed: one that waited for a
+          # pull request which has moved to a new head since, and one whose
+          # trigger never ran (a fork's first run waits for a maintainer).
+          heads=$(gh api "repos/$GH_REPO/pulls?state=open&per_page=100" --paginate --jq '.[].head.sha' | sort -u)
+          for sha in $heads; do
+            [ "$sha" != "$SHA" ] || continue
+            # The combined status holds the last status of each context.
+            current=$(gh api "repos/$GH_REPO/commits/$sha/status?per_page=100" \
+              --jq '.statuses[] | select(.context == "Human approval") | .state')
+            [ "$current" = success ] || update "$sha" "$current"
           done

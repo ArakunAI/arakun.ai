@@ -39,11 +39,13 @@ name: Reviewers
 #   check run, and the approval of an outside pull request. Reviews this
 #   workflow dismisses don't start it again: GitHub starts no workflow for
 #   events of its own token.
-# - pull_request_target ready_for_review: a draft went ready. cubic skips
-#   drafts (check_drafts in its settings), so it usually starts its review now
-#   and its check run starts this workflow when it is done. This event covers
-#   a review that finished while the pull request was a draft (one asked for
-#   by hand), which this workflow skipped then.
+# - workflow_run: the "Pull request ready" workflow ran, so a draft went
+#   ready. cubic skips drafts (check_drafts in its settings), so it usually
+#   starts its review now and its check run starts this workflow when it is
+#   done. This event covers a review that finished while the pull request was
+#   a draft (one asked for by hand), which this workflow skipped then. It is
+#   not pull_request_target: GitHub blocks that event in public repositories
+#   by default, and such a run never starts.
 # - workflow_dispatch: by hand, for a pull request cubic never reviewed.
 #   It doesn't wait for cubic.
 # Drafts get no reviewers, and cubic does not review them.
@@ -58,10 +60,8 @@ on:
   check_run:
     types: [completed]
   # Safe as the comment above says; zizmor can't see that no job checks out.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    types: [ready_for_review]
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Review submitted]
+    workflows: [Review submitted, Pull request ready]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -92,13 +92,11 @@ jobs:
         reviewers-${{ inputs.pr ||
         github.event.check_run.pull_requests[0].number ||
         github.event.workflow_run.pull_requests[0].number ||
-        github.event.pull_request.number ||
         github.event.check_run.head_sha || github.event.workflow_run.head_sha }}
       cancel-in-progress: true
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
       github.event_name == 'workflow_run' ||
-      github.event_name == 'pull_request_target' ||
       (github.event_name == 'check_run' &&
       github.event.check_run.app.slug == 'cubic-dev-ai' &&
       github.event.check_run.name == 'cubic · AI code reviewer') }}
@@ -118,8 +116,7 @@ jobs:
           SHA: ${{ github.event.check_run.head_sha || github.event.workflow_run.head_sha }}
           PR: >-
             ${{ inputs.pr || github.event.check_run.pull_requests[0].number ||
-            github.event.workflow_run.pull_requests[0].number ||
-            github.event.pull_request.number }}
+            github.event.workflow_run.pull_requests[0].number }}
           # cubic's bot, and the app and name of its check run. The name is
           # also in the job's `if`; keep the two in step. GraphQL names the
           # author of cubic's threads without "[bot]".

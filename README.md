@@ -289,9 +289,16 @@ CI, Prose, zizmor, the pull request title check and the CLA check run on
 show under "Depot" on a pull request, and their runs are in the Depot dashboard, or
 `depot ci status <run-id>` and `depot ci logs <run-id>`. The rest stays on GitHub
 Actions in `.github/workflows/`: Reviewers needs the `check_run` trigger, which Depot
-lacks, Human approval and Review submitted go with it, CodeQL uploads to GitHub's
-code scanning, and the preview build and deploy hand the build over through GitHub's
-artifacts.
+lacks, Human approval and the workflows that start them go with it, CodeQL uploads to
+GitHub's code scanning, and the preview build and deploy hand the build over through
+GitHub's artifacts.
+
+GitHub blocks the `pull_request_target` event in public repositories, so no workflow
+there uses it. A workflow that needs a write token or a secret when a pull request
+changes runs on `workflow_run` instead, after a workflow that is only a trigger:
+"Pull request updated", "Pull request ready", "Pull request closed" or "Review
+submitted". The trigger runs the pull request's copy of its file, so the workflow it
+starts takes nothing from it and asks GitHub's API.
 
 - `cloudflare.config.ts` attaches arakun.ai, www.arakun.ai, arakun.dev, www.arakun.dev and
   docs.arakun.dev to the Worker as custom domains. A deploy without one of them detaches
