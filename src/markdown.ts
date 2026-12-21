@@ -6,6 +6,8 @@ import { routeLabel, topics } from '#/contact'
 import { docsGroups, docsPages } from '#/docs'
 import { DOCS_PATH, docPath } from '#/docs-data'
 import { featureGroups, featureLink } from '#/features'
+import type { LandingPage, LandingStep } from '#/landing-pages'
+import { landingPages } from '#/landing-pages'
 import { localPage } from '#/page-text'
 import type { Release } from '#/releases'
 import { listReleases } from '#/releases'
@@ -26,6 +28,7 @@ const MARKDOWN_PATHS = new Set([
   '/pro',
   '/contact',
   '/help',
+  ...landingPages.map((page) => pages[page.key].path),
 ])
 
 function parseQuality(params: string[]): number {
@@ -119,7 +122,45 @@ const agentLinks = agents
   .map((agent) => `- [${agent.name}](${site.docsUrl}/${agent.slug}.md)`)
   .join('\n')
 
+/** A landing page (src/landing-pages.ts) as Markdown, with its links written out in full. */
+function landingMarkdown(content: LandingPage) {
+  const page = pages[content.key]
+  const step = (item: LandingStep, i: number) =>
+    `${i + 1}. **${item.title}.** ${item.body}${item.code && item.code !== 'install' ? `\n\n   \`\`\`\n   ${item.code}\n   \`\`\`` : ''}${item.code === 'install' ? `\n\n   \`\`\`\n   ${installCommands.sh}\n   \`\`\`` : ''}`
+  const sections = content.sections.map((section) =>
+    [
+      `## ${section.title}`,
+      ...(section.paragraphs ?? []),
+      section.list?.map((item) => `- ${item}`).join('\n'),
+      section.code ? `\`\`\`\n${section.code}\n\`\`\`` : undefined,
+      section.steps?.map(step).join('\n'),
+      ...(section.after ?? []),
+    ]
+      .filter((part) => part !== undefined)
+      .join('\n\n')
+  )
+  const faq = content.faq.map((item) => `### ${item.q}\n\n${item.a}`).join('\n\n')
+  const body = `# ${page.title}
+
+> ${pageDescription(page)}
+
+${sections.join('\n\n')}
+
+## Questions
+
+${faq}
+
+Arakun is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic or OpenAI.
+
+Install: [download](${pageUrl('/download')}). Docs: [${site.docsUrl}](${site.docsUrl}).
+`
+  return body.replaceAll('](/', `](${site.url}/`)
+}
+
 const staticBodies: Record<string, string> = {
+  ...Object.fromEntries(
+    landingPages.map((content) => [pages[content.key].path, landingMarkdown(content)])
+  ),
   '/': `# ${site.name}
 
 > ${site.description}
