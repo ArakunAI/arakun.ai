@@ -144,6 +144,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec cf deploy --prebuilt --message "$GITHUB_SHA"
 
+      # Tells Bing and the other IndexNow engines about the pages (tools/indexnow.ts).
+      # It only reads the live sitemap and posts public URLs, so it gets no token. The
+      # site is already live here, so a failure must not fail the deploy.
+      - name: Announce pages to IndexNow
+        if: steps.latest.outputs.deploy == 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node tools/indexnow.ts
+
       # The arakun-live Worker (live/): the /vote poll and the Demo Day talk at
       # demo.arakun.dev. Production only, so its routes and custom domain stay on.
       # DEMO_TOKEN (a production secret) opens the talk's deck and presenter

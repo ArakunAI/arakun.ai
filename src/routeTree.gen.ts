@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DownloadRouteImport } from './routes/download'
+import { Route as F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport } from './routes/f038a69eebaf4d35e14e20aa7949daa2[.]txt'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as InstallServerRouteImport } from './routes/install-server'
@@ -68,6 +69,12 @@ const DownloadRoute = DownloadRouteImport.update({
   path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
+const F038a69eebaf4d35e14e20aa7949daa2DottxtRoute =
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport.update({
+    id: '/f038a69eebaf4d35e14e20aa7949daa2.txt',
+    path: '/f038a69eebaf4d35e14e20aa7949daa2.txt',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FeaturesRoute = FeaturesRouteImport.update({
   id: '/features',
   path: '/features',
@@ -215,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -250,6 +258,7 @@ export interface FileRoutesByTo {
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -286,6 +295,7 @@ export interface FileRoutesById {
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -358,6 +369,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -393,6 +405,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -429,6 +442,7 @@ export interface RootRouteChildren {
   ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
   DownloadRoute: typeof DownloadRoute
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRoute: typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   FeaturesRoute: typeof FeaturesRoute
   InstallRoute: typeof InstallRoute
   InstallServerRoute: typeof InstallServerRoute
@@ -494,6 +508,13 @@ declare module '@tanstack/react-router' {
       path: '/download'
       fullPath: '/download'
       preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/f038a69eebaf4d35e14e20aa7949daa2.txt': {
+      id: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      path: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      fullPath: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      preLoaderRoute: typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/features': {
@@ -701,6 +722,8 @@ const rootRouteChildren: RootRouteChildren = {
   ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
   DownloadRoute: DownloadRoute,
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRoute:
+    F038a69eebaf4d35e14e20aa7949daa2DottxtRoute,
   FeaturesRoute: FeaturesRoute,
   InstallRoute: InstallRoute,
   InstallServerRoute: InstallServerRoute,

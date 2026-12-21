@@ -329,6 +329,12 @@ starts takes nothing from it and asks GitHub's API.
   `pnpm exec cf workers deployments create --worker arakun-website`. Then revert the commit on
   `main`, or the next push deploys it again.
 
+IndexNow: after each production deploy, CI announces the sitemap's pages to Bing and the other
+engines that take part, with no webmaster account (`tools/indexnow.ts`; a failure there doesn't
+fail the deploy). The key is public and served at `/<key>.txt` (`src/indexnow.ts`). By hand,
+`node tools/indexnow.ts --dry-run` prints what it would send; without `--dry-run` it sends the
+live site's pages.
+
 ## Previews
 
 Every pull request gets a preview of the site at
