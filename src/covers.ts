@@ -71,6 +71,15 @@ export const covers = {
       { label: 'Child processes', items: ['agents', 'shells', 'git', 'Chromium'] },
     ],
   },
+  /** "How to review parallel coding agents": three tickets, each with its own worktree and branch. */
+  'review-diffs': {
+    template: 'layers',
+    layers: [
+      { label: 'Sessions', items: ['parser crash', 'flaky tests', 'csv export'] },
+      { label: 'Worktrees', items: ['app-parser', 'app-tests', 'app-export'], accent: true },
+      { label: 'Branches', items: ['fix/parser', 'fix/tests', 'feat/csv'] },
+    ],
+  },
   /** "Arakun vs T3 Code vs Orca": the numbers in the post's summary table, rounded the way its stats print them. */
   benchmark: {
     template: 'bars',

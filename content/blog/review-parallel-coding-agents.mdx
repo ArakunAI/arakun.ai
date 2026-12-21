@@ -1,0 +1,176 @@
+---
+title: "How to review parallel coding agents, one diff per session"
+seoTitle: "Review parallel coding agents one diff per session"
+cardTitle: "Review parallel coding agents"
+description: "A review workflow for several coding agents on separate tickets in one repo: a git worktree and a branch per session, one diff each, and what to do when two touch the same file."
+published: 2026-12-21
+authors: [arakun-team]
+categories: [product]
+cover: review-diffs
+---
+
+## The short answer
+
+To review several coding agents that work at the same time, give each agent its own git worktree and its own branch, one per ticket. Review each branch as a separate diff against `main`, ask for changes in the session that wrote it, and merge one branch at a time. This works with plain git and any agent: Claude Code, Codex or another one.
+
+The rest of this post shows the commands, then how Arakun, a native desktop app for coding agents, does the same steps for you. Every git command here was run in a scratch repository with git 2.56.
+
+<Layers
+  title="One ticket, one session, one branch"
+  caption="Each agent works in its own directory. The three directories share one repository."
+  rows={[
+    { label: "Sessions", items: ["parser crash", "flaky tests", "csv export"] },
+    { label: "Worktrees", items: ["app-parser", "app-tests", "app-export"], highlight: true },
+    { label: "Branches", items: ["fix/parser-crash", "fix/flaky-tests", "feat/export-csv"] },
+  ]}
+/>
+
+## Why each session needs its own worktree and branch
+
+When three agents share one checkout, their edits land in the same files on disk. `git diff` shows all three agents' work as one pile, so you cannot tell which change answers which ticket. A commit by one agent can sweep up another agent's half-finished files. A branch switch or rebase by one agent changes the files under the other two.
+
+A git worktree is a second working directory for the same repository. It has its own checked-out branch, index and `HEAD`, and it shares the repository's history, so it is much cheaper than a second clone. Git also refuses to check out one branch in two worktrees, which stops two agents from sharing a branch by accident:
+
+```text
+fatal: 'fix/parser-crash' is already used by worktree at '/tmp/app-parser'
+```
+
+## Set up one worktree per ticket
+
+From the main checkout, make a branch and a directory for each ticket, all starting from the same commit:
+
+```sh
+git fetch origin
+git worktree add -b fix/parser-crash ../app-parser origin/main
+git worktree add -b fix/flaky-tests ../app-tests origin/main
+git worktree add -b feat/export-csv ../app-export origin/main
+git worktree list
+```
+
+Start each agent in its own directory with its ticket as the prompt. Name each branch after its ticket, so a diff is easy to match to its task.
+
+## Review each session's diff on its own
+
+While an agent is still working, its uncommitted changes are in its worktree:
+
+```sh
+git -C ../app-parser status --short
+git -C ../app-parser diff HEAD
+```
+
+`git diff HEAD` includes staged and unstaged edits. `status` also lists new files that git does not track yet.
+
+When the agent has committed, review the branch as a whole from the main checkout:
+
+```sh
+git log --oneline origin/main..fix/parser-crash
+git diff --stat origin/main...fix/parser-crash
+git diff origin/main...fix/parser-crash
+```
+
+The three dots matter. `origin/main...fix/parser-crash` shows only what the branch changed since it left `main`, even if `main` has moved on. Read one branch to the end before you open the next, and run the project's tests inside that worktree, not in the main checkout.
+
+## Ask for changes, then review only what changed
+
+Send feedback to the session that wrote the code, not to a new one: it still has the context, and its branch and worktree are still there. First note the commit you reviewed:
+
+```sh
+REVIEWED=$(git rev-parse fix/parser-crash)
+```
+
+When the agent has answered, read only its new commits:
+
+```sh
+git diff --stat $REVIEWED..fix/parser-crash
+git diff $REVIEWED..fix/parser-crash
+```
+
+## Integrate one branch at a time
+
+Merge the branch you trust most first. For example, from the main checkout:
+
+```sh
+git switch main
+git merge --no-ff fix/parser-crash
+git push origin main
+```
+
+If your team uses pull requests, push each branch and open one pull request per ticket instead. Either way, the other branches are now behind `main`, so rebase each one before you merge it, and run its tests again:
+
+```sh
+git fetch origin
+git -C ../app-tests rebase origin/main
+```
+
+When a branch is merged, remove its worktree and its branch:
+
+```sh
+git worktree remove ../app-parser
+git branch -d fix/parser-crash
+```
+
+## When two sessions touch the same file
+
+The best fix is to avoid it: split tickets so that they touch different files, and do not run two agents on one file at once. When it happens anyway, find out before you merge. This lists the files that two branches both changed:
+
+```sh
+comm -12 \
+  <(git diff --name-only origin/main...fix/parser-crash | sort) \
+  <(git diff --name-only origin/main...fix/flaky-tests | sort)
+```
+
+To see whether the changes conflict, without touching any worktree, use `git merge-tree` (git 2.38 or newer):
+
+```sh
+git merge-tree --write-tree --name-only fix/parser-crash fix/flaky-tests
+```
+
+It exits with 1 and prints `CONFLICT (content): Merge conflict in util.js` when they do. Then:
+
+1. Merge the branch that is smaller or easier to trust first.
+2. Rebase the other branch onto the new `main` in its own worktree. Git stops at the conflict and `git status --short` marks the file `UU`.
+3. Resolve it yourself, or hand the conflict to the agent of that session. It knows what its change was meant to do.
+4. Run `git add` on the file, then `git rebase --continue`, and run the tests again before you merge.
+
+## How Arakun does this
+
+Arakun is open source (AGPL-3.0). It is a native app written in Rust with GPUI, with no Electron, and it runs Claude Code, Codex and other coding agents side by side. Linux and macOS are supported, and Windows is in beta. It is not affiliated with Anthropic or OpenAI.
+
+Each session in a git repository gets its own worktree on its own branch. Arakun makes it when you send the first prompt, and then renames the branch after the task in that prompt. The [projects and worktrees](https://arakun.ai/docs/projects-and-worktrees) page lists the shortcuts.
+
+<Figure
+  src="/img/diff-dark.webp"
+  light="/img/diff-light.webp"
+  alt="A file's diff in a tab, next to the Changes list with the lines added and removed per file"
+  caption="One session's changes: the Changes list on the right, and the diff of the selected file."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
+For each session, you review with these parts of the app:
+
+- **Per-turn diffs.** The transcript shows what each turn changed, including changes made by shell commands.
+- **The Changes tab.** It lists the uncommitted changes of that session's worktree, with the lines added and removed per file. The arrow keys step through the diffs.
+- **The project check.** One command per project, such as `npm test`, runs after each turn that edits files. When it fails, the end of its output goes back to the agent, up to three times in a row.
+- **The pull request chip.** It opens the branch's pull request, or a dialog that creates one, with the title taken from the first commit. The pull request's sheet in the GitHub tab has a tab for its files.
+
+When a branch conflicts or has review comments, the Session tab offers **Fix conflicts** and **Address comments**, which start a session for the agent to do it. The [review the work](https://arakun.ai/docs/review-the-work) page covers each of these.
+
+## FAQ
+
+### Is there a coding agent workspace that keeps each agent's diff separate for review?
+
+Yes. In Arakun, each session runs in its own git worktree on its own branch, so the Changes tab and the per-turn diffs of a session show only that session's work. With plain git you get the same result with `git worktree add`, one worktree per agent, and `git diff origin/main...<branch>` per branch.
+
+### How do I review three agents working on separate tickets in one repo?
+
+Make one worktree and branch per ticket, review each branch's diff on its own, and send change requests to the session that wrote it. Merge one branch at a time, and rebase the rest onto `main` before you merge them.
+
+### What if two agents edit the same file?
+
+Check early with `git diff --name-only origin/main...<branch>` for each branch, or with `git merge-tree --write-tree`. Merge one branch first, rebase the other onto it, and resolve the conflict in the second branch's worktree.
+
+### Do I need Arakun for this?
+
+No. The git commands above work with any agent and any editor. Arakun makes the worktrees, the per-session diffs and the checks part of the window.
