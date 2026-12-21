@@ -109,6 +109,12 @@ git worktree remove ../app-parser
 git branch -d fix/parser-crash
 ```
 
+`git branch -d` deletes only a branch whose commits are all in your current branch. After a squash or rebase merge, which most pull request flows use, the commits on `main` are new ones, so it stops with `error: the branch 'fix/parser-crash' is not fully merged`. Once the pull request shows as merged, delete the branch with `-D` instead:
+
+```sh
+git branch -D fix/parser-crash
+```
+
 ## When two sessions touch the same file
 
 The best fix is to avoid it: split tickets so that they touch different files, and do not run two agents on one file at once. When it happens anyway, find out before you merge. This lists the files that two branches both changed:
@@ -136,7 +142,7 @@ It exits with 1 and prints `CONFLICT (content): Merge conflict in util.js` when 
 
 Arakun is open source (AGPL-3.0). It is a native app written in Rust with GPUI, with no Electron, and it runs Claude Code, Codex and other coding agents side by side. Linux and macOS are supported, and Windows is in beta. It is not affiliated with Anthropic or OpenAI.
 
-Each session in a git repository gets its own worktree on its own branch. Arakun makes it when you send the first prompt, and then renames the branch after the task in that prompt. The [projects and worktrees](https://arakun.ai/docs/projects-and-worktrees) page lists the shortcuts.
+In a project that is a git repository, a new session gets its own git worktree on a random branch, made when you send the first prompt. Arakun then renames the branch after the task in that prompt. Before a repository's first commit there is nothing to branch from, so sessions start in the main checkout. The [projects and worktrees](https://arakun.ai/docs/projects-and-worktrees) page lists the shortcuts.
 
 <Figure
   src="/img/diff-dark.webp"
@@ -151,7 +157,7 @@ Each session in a git repository gets its own worktree on its own branch. Arakun
 For each session, you review with these parts of the app:
 
 - **Per-turn diffs.** The transcript shows what each turn changed, including changes made by shell commands.
-- **The Changes tab.** It lists the uncommitted changes of that session's worktree, with the lines added and removed per file. The arrow keys step through the diffs.
+- **The Changes tab.** It lists the uncommitted changes of the environment, the worktree the session runs in, with the lines added and removed per file. An environment can hold more than one session, and then the list holds the work of all of them. The arrow keys step through the diffs.
 - **The project check.** One command per project, such as `npm test`, runs after each turn that edits files. When it fails, the end of its output goes back to the agent, up to three times in a row.
 - **The pull request chip.** It opens the branch's pull request, or a dialog that creates one, with the title taken from the first commit. The pull request's sheet in the GitHub tab has a tab for its files.
 
@@ -161,7 +167,7 @@ When a branch conflicts or has review comments, the Session tab offers **Fix con
 
 ### Is there a coding agent workspace that keeps each agent's diff separate for review?
 
-Yes. In Arakun, each session runs in its own git worktree on its own branch, so the Changes tab and the per-turn diffs of a session show only that session's work. With plain git you get the same result with `git worktree add`, one worktree per agent, and `git diff origin/main...<branch>` per branch.
+Yes. In Arakun, a new session gets its own git worktree on its own branch, so its environment's Changes tab shows that ticket's work, and the per-turn diffs show what each turn changed. Start each ticket in a new session to keep the diffs apart. With plain git you get the same result with `git worktree add`, one worktree per agent, and `git diff origin/main...<branch>` per branch.
 
 ### How do I review three agents working on separate tickets in one repo?
 
