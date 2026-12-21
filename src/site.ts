@@ -45,6 +45,8 @@ export const site = {
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
   installServerUrl: 'https://arakun.ai/install-server',
   githubUrl: repo,
+  /** Anthropic's own docs for Claude Desktop's Code tab, the source for /claude-code-desktop-app. */
+  claudeDesktopDocsUrl: 'https://code.claude.com/docs/en/desktop',
   githubOrgUrl: org,
   issuesUrl: `${repo}/issues`,
   licenseUrl: `${repo}/blob/main/LICENSE`,
@@ -157,11 +159,11 @@ export const pages = {
     path: '/claude-code-desktop-app',
     updated: '2026-12-21',
     label: 'Claude Code desktop app',
-    tab: 'Claude Code desktop app: an open source alternative',
+    tab: 'Claude Code desktop app: an open source alternative · Arakun',
     title: 'Looking for a Claude Code desktop app?',
-    lead: 'Anthropic has an official one. Arakun is an independent, open source alternative that runs Claude Code next to other agents.',
+    lead: 'Anthropic’s Claude Desktop has a Code tab for it. Arakun is an independent, open source alternative that runs Claude Code next to other agents.',
     description:
-      'Anthropic has its own Claude Code desktop app. Arakun is an independent, open source alternative: native Rust, no Electron, on Linux, macOS and Windows.',
+      'Arakun is an independent, open source desktop app for Claude Code. Run it next to Codex and other agents on Linux, macOS and Windows.',
   },
   claudeGui: {
     path: '/claude-code-gui',

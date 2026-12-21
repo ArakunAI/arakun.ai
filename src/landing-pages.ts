@@ -76,7 +76,7 @@ export const landingPages: LandingPage[] = [
         id: 'what',
         title: 'What Arakun is',
         paragraphs: [
-          'Anthropic has an official desktop app for Claude Code. Arakun is an independent alternative: an open source app made by a separate team, not affiliated with Anthropic.',
+          `Anthropic’s Claude Desktop has a Code tab for Claude Code, described in [Anthropic’s docs](${site.claudeDesktopDocsUrl}). Arakun is an independent alternative: an open source app made by a separate team, not affiliated with Anthropic.`,
           `Arakun is written in Rust with GPUI and drawn on the GPU. It is not built on Electron. It is free under ${site.license}, and [the source is on GitHub](${site.githubUrl}). Linux is the main platform. Windows and macOS are in beta.`,
           `It runs Claude Code, and ${agentList.replace('Claude Code, ', '')}, side by side. Arakun does not bundle the agents, so you install the ones you want.`,
         ],
@@ -128,7 +128,7 @@ export const landingPages: LandingPage[] = [
     faq: [
       {
         q: 'Is there an official desktop app for Claude Code?',
-        a: 'Yes. Anthropic has an official desktop app for Claude Code. Arakun is an independent, open source alternative, and it is not affiliated with Anthropic.',
+        a: `Yes. Anthropic’s Claude Desktop has a Code tab for Claude Code, documented in [Anthropic’s Claude Code docs](${site.claudeDesktopDocsUrl}). Arakun is an independent, open source alternative, and it is not affiliated with Anthropic.`,
       },
       {
         q: 'What is Arakun?',
