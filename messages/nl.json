@@ -291,7 +291,7 @@
   "page_about_label": "Over ons",
   "page_about_tab": "Over Arakun: wie het bouwt en waarom",
   "page_about_title": "Twee mensen, veel agents",
-  "page_about_lead": "Karlo en Rik bouwen Arakun, één native venster voor je coding agents. Hier lees je waarom we begonnen, wie we zijn en hoe vaak we releasen.",
+  "page_about_lead": "Karlo en Rik bouwen Arakun, de native app voor Claude Code. Geen Electron. Hier lees je waarom we begonnen, wie we zijn en hoe vaak we releasen.",
   "about_since": "Sinds {date}",
   "about_why_eyebrow": "Waarom",
   "about_why_title": "Het werd snel een rommeltje.",

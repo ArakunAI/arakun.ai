@@ -322,7 +322,7 @@
   "page_about_label": "About",
   "page_about_tab": "About Arakun: who builds it and why",
   "page_about_title": "Two people, many agents",
-  "page_about_lead": "Karlo and Rik build Arakun, one native window for your coding agents. Here is why we started, who we are and how often we ship.",
+  "page_about_lead": "Karlo and Rik build Arakun, the native app for Claude Code. No Electron. Here is why we started, who we are and how often we ship.",
   "about_since": "Since {date}",
   "about_why_eyebrow": "Why",
   "about_why_title": "It got messy fast.",

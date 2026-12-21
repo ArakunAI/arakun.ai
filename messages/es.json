@@ -291,7 +291,7 @@
   "page_about_label": "Nosotros",
   "page_about_tab": "Sobre Arakun: quién lo hace y por qué",
   "page_about_title": "Dos personas, muchos agentes",
-  "page_about_lead": "Karlo y Rik hacen Arakun, una ventana nativa para tus agentes de código. Aquí te contamos por qué empezamos, quiénes somos y cada cuánto publicamos versiones.",
+  "page_about_lead": "Karlo y Rik hacen Arakun, la app nativa para Claude Code. Sin Electron. Aquí te contamos por qué empezamos, quiénes somos y cada cuánto publicamos versiones.",
   "about_since": "Desde {date}",
   "about_why_eyebrow": "Por qué",
   "about_why_title": "Se volvió un caos muy rápido.",
