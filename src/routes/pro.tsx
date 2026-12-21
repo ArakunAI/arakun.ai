@@ -242,10 +242,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
 }
 
 type Answer =
-  | { kind: 'idle' }
-  | { kind: 'sending' }
-  | { kind: 'sent' }
-  | { kind: 'error'; message: string }
+  { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
 /** After joining: thanks, the free app for today, and one question that can be skipped. */
 function Joined({ email, main }: { email: string; main: boolean }) {
