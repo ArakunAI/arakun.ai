@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
   "name": "Arakun",
-  "description": "Docs for Arakun, one native window for your coding agents.",
+  "description": "Docs for Arakun, the native app for Claude Code. No Electron.",
   "colors": {
     "primary": "#995c00",
     "light": "#ffb547",

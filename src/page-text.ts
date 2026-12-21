@@ -1,6 +1,6 @@
 import { m } from '#/paraglide/messages'
 import { getLocale } from '#/paraglide/runtime'
-import { agents, pages, site } from '#/site'
+import { pages, site } from '#/site'
 import type { SiteLanguage } from '#/site-language'
 import { intlLocales } from '#/site-language'
 
@@ -17,8 +17,7 @@ export function listIn(items: readonly string[], language: SiteLanguage = getLoc
 }
 
 /** The home page's description, and the app's in its structured data. */
-export const siteDescription = () =>
-  m.site_description({ agents: listIn(agents.map((agent) => agent.name)) })
+export const siteDescription = () => m.site_description()
 
 const license = { license: site.license }
 const domain = { domain: new URL(site.url).host }

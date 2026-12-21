@@ -2,7 +2,7 @@
 
 # arakun-website
 
-The website for Arakun: one native window for your coding agents.
+The website for Arakun: the native app for Claude Code. No Electron.
 
 Built with [TanStack Start](https://tanstack.com/start) and deployed to
 [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/).
