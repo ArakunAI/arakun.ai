@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { agents, site } from './site.ts'
 import { siteLanguages, sourceLanguage } from './site-language.ts'
 
 // The message files: the code's text and what each language makes of it. See "Translating
@@ -69,4 +70,27 @@ test('every English key is used in the code', () => {
     .join('\n')
   const unused = Object.keys(english).filter((key) => !new RegExp(`\\b${key}\\b`, 'u').test(code))
   assert.deepEqual(unused, [])
+})
+
+// The home page says how many agents come after Claude Code and Codex in words, which a
+// message parameter can't spell in three languages. This keeps the words and `agents` in step.
+const MORE_AGENTS_WORD: Record<string, Record<number, string>> = {
+  en: { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight' },
+  nl: { 3: 'drie', 4: 'vier', 5: 'vijf', 6: 'zes', 7: 'zeven', 8: 'acht' },
+  es: { 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho' },
+}
+
+test('home_sub counts the agents after Claude Code and Codex', () => {
+  const more = agents.length - 2
+  for (const language of siteLanguages) {
+    const word = MORE_AGENTS_WORD[language]?.[more]
+    assert.ok(word, `add ${more} to MORE_AGENTS_WORD for ${language}`)
+    const text = language === sourceLanguage ? english.home_sub : read(language).home_sub
+    assert.match(text, new RegExp(`\\b${word}\\b`, 'iu'), `home_sub in messages/${language}.json`)
+  }
+})
+
+test('site.line and site.description match the English messages', () => {
+  assert.equal(site.line, english.site_line)
+  assert.equal(site.description, english.site_description)
 })

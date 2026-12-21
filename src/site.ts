@@ -22,7 +22,11 @@ export const agentList =
 
 export const site = {
   name: 'Arakun',
-  /** Pages say `line` and `description` through messages/ (site_line, site_description). Change both. */
+  /**
+   * Pages say `line` and `description` through messages/ (site_line, site_description,
+   * and site_title for the tab). llms.txt and the Markdown copy use these two instead,
+   * so they must match site_line and site_description in messages/en.json (a test checks).
+   */
   line: 'The native app for Claude Code. No Electron.',
   /** The home page's description in search results, and the app's in its structured data. */
   description:
@@ -89,7 +93,7 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-11-30',
+    updated: '2026-12-21',
   },
   download: {
     path: '/download',
@@ -127,7 +131,7 @@ export const pages = {
   },
   about: {
     path: '/about',
-    updated: '2026-11-30',
+    updated: '2026-12-21',
   },
   pro: {
     path: '/pro',
