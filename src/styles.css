@@ -1054,6 +1054,156 @@ html:has(.sm[data-open='true']) {
   }
 }
 
+/* Pages for what people search for about Claude Code (src/components/landing.tsx): like the
+   privacy page, the text beside its list of sections. */
+.lp {
+  max-width: 720px;
+  padding-bottom: var(--section);
+}
+.lp > section {
+  scroll-margin-top: calc(72px + var(--spacing-8));
+}
+.lp > section + section {
+  margin-top: var(--spacing-12);
+}
+.lp h2 {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+.lp > section > :is(p, ul, ol, .il, .lp-code, .lp-shot) {
+  margin-top: var(--spacing-4);
+}
+.lp :is(p, li, summary + p) {
+  font-size: var(--text-xl);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.lp ul,
+.lp ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding-left: var(--spacing-6);
+}
+.lp li::marker {
+  color: var(--color-text-faint);
+}
+.lp strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.lp :is(p, li) code {
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+.lp :is(p, li) a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+.lp :is(p, li) a:hover {
+  text-decoration-color: var(--color-accent-ink);
+}
+.lp-steps {
+  gap: var(--spacing-6);
+}
+.lp-steps li {
+  padding-left: var(--spacing-2);
+}
+.lp-steps h3 {
+  font-size: var(--text-title);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.lp-steps li > :is(p, .il, .lp-code) {
+  margin-top: var(--spacing-2);
+}
+.lp-code {
+  max-width: 100%;
+  padding: var(--spacing-3) var(--spacing-4);
+  overflow-x: auto;
+  background: var(--color-deep);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+}
+.lp-code code {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  white-space: pre;
+}
+.lp-shot {
+  margin-inline: 0;
+}
+.lp-faq details {
+  border-bottom: 1px solid var(--color-line);
+}
+.lp-faq details:first-of-type {
+  margin-top: var(--spacing-4);
+  border-top: 1px solid var(--color-line);
+}
+.lp-faq summary {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-6) 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  list-style: none;
+}
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq summary::after {
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+  content: '+';
+  transition:
+    color 0.2s var(--ease),
+    transform 0.3s var(--ease);
+}
+.lp-faq details[open] summary::after {
+  color: var(--color-accent-ink);
+  transform: rotate(45deg);
+}
+.lp-faq details p {
+  padding-bottom: var(--spacing-6);
+}
+.lp > .lp-note {
+  margin-top: var(--spacing-8);
+  font-size: var(--text-md);
+  color: var(--color-text-faint);
+}
+.lp > .lp-note + .lp-note {
+  margin-top: var(--spacing-2);
+}
+/* As on the privacy page: a row that scrolls, so the list doesn't fill a phone's first screen. */
+@media (max-width: 960px) {
+  .ftoc.lp-toc {
+    flex-wrap: nowrap;
+    padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    overflow-x: auto;
+  }
+  .lp-toc .mono-label {
+    display: none;
+  }
+  .lp-toc a {
+    flex: none;
+  }
+}
+
 /* The bottom-right corner: the support chat, and the cookie banner under it. */
 .dock {
   position: fixed;

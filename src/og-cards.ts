@@ -108,6 +108,10 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
       note: buildName(url),
     })),
   },
+  claudeDesktopApp: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
+  claudeGui: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
+  claudeLinux: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
+  claudeWorktrees: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
   changelog: {
     kind: 'releases',
     areas: ['Agents', 'Sessions & tabs', 'GitHub', 'Fixes'],

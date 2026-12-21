@@ -153,6 +153,46 @@ export const pages = {
     description:
       'Get help with Arakun, report a bug, suggest a feature, talk to sales, ask about privacy or write to one of the founders.',
   },
+  claudeDesktopApp: {
+    path: '/claude-code-desktop-app',
+    updated: '2026-12-21',
+    label: 'Claude Code desktop app',
+    tab: 'Claude Code desktop app: an open source alternative',
+    title: 'Looking for a Claude Code desktop app?',
+    lead: 'Anthropic has an official one. Arakun is an independent, open source alternative that runs Claude Code next to other agents.',
+    description:
+      'Anthropic has its own Claude Code desktop app. Arakun is an independent, open source alternative: native Rust, no Electron, on Linux, macOS and Windows.',
+  },
+  claudeGui: {
+    path: '/claude-code-gui',
+    updated: '2026-12-21',
+    label: 'Claude Code GUI',
+    tab: 'Claude Code GUI: sessions, diffs and notices · Arakun',
+    title: 'Is there a GUI for Claude Code?',
+    lead: 'Yes. Arakun puts Claude Code in a window: every session in a sidebar, each turn’s diff, and a notice when one needs you.',
+    description:
+      'Arakun is a native GUI for Claude Code: a session sidebar, diffs per turn, a commit and pull request flow, and notices when an agent needs an answer.',
+  },
+  claudeLinux: {
+    path: '/claude-code-linux',
+    updated: '2026-12-21',
+    label: 'Claude Code on Linux',
+    tab: 'Claude Code on Linux with a native GUI · Arakun',
+    title: 'Claude Code on Linux, with a window of its own',
+    lead: 'Linux is Arakun’s main platform: Wayland and X11, one install line, and a server build for machines with no display.',
+    description:
+      'Run Claude Code in a native Linux app. Arakun supports Wayland and X11, installs with one line, and has a headless server. x86_64 is supported, arm64 in beta.',
+  },
+  claudeWorktrees: {
+    path: '/claude-code-worktrees',
+    updated: '2026-12-21',
+    label: 'Claude Code worktrees',
+    tab: 'Claude Code worktrees: one session per branch · Arakun',
+    title: 'How to run Claude Code in git worktrees',
+    lead: 'Arakun gives every Claude Code session its own worktree and branch. Review each diff, then open the pull request.',
+    description:
+      'Run one Claude Code session per git worktree with Arakun: create it, review the diff, open the pull request and clean up, with several agents at once.',
+  },
 }
 
 export const installCommands = {
