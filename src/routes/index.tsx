@@ -25,14 +25,16 @@ import { organization, pageHead, softwareApplication, website } from '#/seo'
 import { agentList, agents, benchmark, sessions, site } from '#/site'
 
 export const Route = createFileRoute('/')({
-  head: () =>
-    pageHead({
+  head: () => {
+    const title = `${site.name} · ${m.site_title()}`
+    return pageHead({
       path: '/',
-      tabTitle: `${site.name} · ${m.site_line()}`,
-      title: site.name,
+      tabTitle: title,
+      title,
       description: siteDescription(),
       jsonLd: [softwareApplication(), website, organization],
-    }),
+    })
+  },
   component: Home,
 })
 
@@ -64,7 +66,7 @@ function Home() {
           <div className="copy">
             <span className="mono-label eyebrow rise">{m.home_eyebrow()}</span>
             <h1 className="display">
-              {/* The benefit first: site_line stays the tagline in titles, metadata and the docs. */}
+              {/* The same line as site_line, the tagline in the footer, the link card and llms.txt. */}
               <Words text={m.home_headline()} />
             </h1>
             <p className="sub rise" style={step(0, 480)}>

@@ -23,13 +23,14 @@ export const agentList =
 export const site = {
   name: 'Arakun',
   /** Pages say `line` and `description` through messages/ (site_line, site_description). Change both. */
-  line: 'One native window for your coding agents.',
+  line: 'The native app for Claude Code. No Electron.',
   /** The home page's description in search results, and the app's in its structured data. */
-  description: `Arakun is a native app where ${agentList} work side by side, each on its own git worktree.`,
+  description:
+    'Arakun is the native desktop app for Claude Code. No Electron. Run agents side by side, each in its own git worktree, on Linux, macOS and Windows.',
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-12-19',
+  updated: '2026-12-21',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).

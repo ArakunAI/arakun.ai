@@ -1,7 +1,7 @@
 {
   "name": "Arakun",
   "short_name": "Arakun",
-  "description": "One native window for your coding agents.",
+  "description": "The native app for Claude Code. No Electron.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0b0b0b",
