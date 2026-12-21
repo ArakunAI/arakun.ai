@@ -22,14 +22,19 @@ export const agentList =
 
 export const site = {
   name: 'Arakun',
-  /** Pages say `line` and `description` through messages/ (site_line, site_description). Change both. */
-  line: 'One native window for your coding agents.',
+  /**
+   * Pages say `line` and `description` through messages/ (site_line, site_description,
+   * and site_title for the tab). llms.txt and the Markdown copy use these two instead,
+   * so they must match site_line and site_description in messages/en.json (a test checks).
+   */
+  line: 'The native app for Claude Code. No Electron.',
   /** The home page's description in search results, and the app's in its structured data. */
-  description: `Arakun is a native app where ${agentList} work side by side, each on its own git worktree.`,
+  description:
+    'Arakun is the native desktop app for Claude Code. No Electron. Run agents side by side, each in its own git worktree, on Linux, macOS and Windows.',
   /** Absolute origin, for links that leave the site: og:image, canonical URLs. */
   url: 'https://arakun.ai',
   /** The day the home page last changed in substance, for the sitemap. */
-  updated: '2026-12-19',
+  updated: '2026-12-21',
   /**
    * The fallback release, for when GitHub cannot be reached. Pages show the newest
    * release from GitHub instead (useLatest in src/components/ui.tsx).
@@ -44,6 +49,8 @@ export const site = {
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
   installServerUrl: 'https://arakun.ai/install-server',
   githubUrl: repo,
+  /** Anthropic's own docs for Claude Desktop's Code tab, the source for /claude-code-desktop-app. */
+  claudeDesktopDocsUrl: 'https://code.claude.com/docs/en/desktop',
   githubOrgUrl: org,
   issuesUrl: `${repo}/issues`,
   licenseUrl: `${repo}/blob/main/LICENSE`,
@@ -88,7 +95,7 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-11-30',
+    updated: '2026-12-21',
   },
   download: {
     path: '/download',
@@ -126,7 +133,7 @@ export const pages = {
   },
   about: {
     path: '/about',
-    updated: '2026-11-30',
+    updated: '2026-12-21',
   },
   pro: {
     path: '/pro',
@@ -151,6 +158,46 @@ export const pages = {
     lead: 'Pick what it is about and answer a few short questions. Your message goes straight to whoever can help.',
     description:
       'Get help with Arakun, report a bug, suggest a feature, talk to sales, ask about privacy or write to one of the founders.',
+  },
+  claudeDesktopApp: {
+    path: '/claude-code-desktop-app',
+    updated: '2026-12-21',
+    label: 'Claude Code desktop app',
+    tab: 'Claude Code desktop app: an open source alternative · Arakun',
+    title: 'Looking for a Claude Code desktop app?',
+    lead: 'Anthropic’s Claude Desktop has a Code tab for it. Arakun is an independent, open source alternative that runs Claude Code next to other agents.',
+    description:
+      'Arakun is an independent, open source desktop app for Claude Code. Run it next to Codex and other agents on Linux, macOS and Windows.',
+  },
+  claudeGui: {
+    path: '/claude-code-gui',
+    updated: '2026-12-21',
+    label: 'Claude Code GUI',
+    tab: 'Claude Code GUI: sessions, diffs and notices · Arakun',
+    title: 'Is there a GUI for Claude Code?',
+    lead: 'Yes. Arakun puts Claude Code in a window: every session in a sidebar, each turn’s diff, and a notice when one needs you.',
+    description:
+      'Arakun is a native GUI for Claude Code: a session sidebar, diffs per turn, a commit and pull request flow, and notices when an agent needs an answer.',
+  },
+  claudeLinux: {
+    path: '/claude-code-linux',
+    updated: '2026-12-21',
+    label: 'Claude Code on Linux',
+    tab: 'Claude Code on Linux with a native GUI · Arakun',
+    title: 'Claude Code on Linux, with a window of its own',
+    lead: 'Linux is Arakun’s main platform: Wayland and X11, one install line, and a server build for machines with no display.',
+    description:
+      'Run Claude Code in a native Linux app. Arakun supports Wayland and X11, installs with one line, and has a headless server. x86_64 is supported, arm64 in beta.',
+  },
+  claudeWorktrees: {
+    path: '/claude-code-worktrees',
+    updated: '2026-12-21',
+    label: 'Claude Code worktrees',
+    tab: 'Claude Code worktrees: one session per branch · Arakun',
+    title: 'How to run Claude Code in git worktrees',
+    lead: 'Arakun gives every Claude Code session its own worktree and branch. Review each diff, then open the pull request.',
+    description:
+      'Run one Claude Code session per git worktree with Arakun: create it, review the diff, open the pull request and clean up, with several agents at once.',
   },
 }
 

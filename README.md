@@ -2,7 +2,7 @@
 
 # arakun-website
 
-The website for Arakun: one native window for your coding agents.
+The website for Arakun: the native app for Claude Code. No Electron.
 
 Built with [TanStack Start](https://tanstack.com/start) and deployed to
 [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/).
@@ -328,6 +328,12 @@ starts takes nothing from it and asks GitHub's API.
   arakun-website > Deployments in the Cloudflare dashboard, or deploy it with
   `pnpm exec cf workers deployments create --worker arakun-website`. Then revert the commit on
   `main`, or the next push deploys it again.
+
+IndexNow: after each production deploy, CI announces the sitemap's pages to Bing and the other
+engines that take part, with no webmaster account (`tools/indexnow.ts`; a failure there doesn't
+fail the deploy). The key is public and served at `/<key>.txt` (`src/indexnow.ts`). By hand,
+`node tools/indexnow.ts --dry-run` prints what it would send; without `--dry-run` it sends the
+live site's pages.
 
 ## Previews
 

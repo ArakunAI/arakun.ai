@@ -12,8 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as ClaudeCodeDesktopAppRouteImport } from './routes/claude-code-desktop-app'
+import { Route as ClaudeCodeGuiRouteImport } from './routes/claude-code-gui'
+import { Route as ClaudeCodeLinuxRouteImport } from './routes/claude-code-linux'
+import { Route as ClaudeCodeWorktreesRouteImport } from './routes/claude-code-worktrees'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DownloadRouteImport } from './routes/download'
+import { Route as F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport } from './routes/f038a69eebaf4d35e14e20aa7949daa2[.]txt'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as InstallServerRouteImport } from './routes/install-server'
@@ -58,6 +63,26 @@ const ChangelogRoute = ChangelogRouteImport.update({
   path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClaudeCodeDesktopAppRoute = ClaudeCodeDesktopAppRouteImport.update({
+  id: '/claude-code-desktop-app',
+  path: '/claude-code-desktop-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaudeCodeGuiRoute = ClaudeCodeGuiRouteImport.update({
+  id: '/claude-code-gui',
+  path: '/claude-code-gui',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaudeCodeLinuxRoute = ClaudeCodeLinuxRouteImport.update({
+  id: '/claude-code-linux',
+  path: '/claude-code-linux',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaudeCodeWorktreesRoute = ClaudeCodeWorktreesRouteImport.update({
+  id: '/claude-code-worktrees',
+  path: '/claude-code-worktrees',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -68,6 +93,12 @@ const DownloadRoute = DownloadRouteImport.update({
   path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
+const F038a69eebaf4d35e14e20aa7949daa2DottxtRoute =
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport.update({
+    id: '/f038a69eebaf4d35e14e20aa7949daa2.txt',
+    path: '/f038a69eebaf4d35e14e20aa7949daa2.txt',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FeaturesRoute = FeaturesRouteImport.update({
   id: '/features',
   path: '/features',
@@ -213,8 +244,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/changelog': typeof ChangelogRoute
+  '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
+  '/claude-code-gui': typeof ClaudeCodeGuiRoute
+  '/claude-code-linux': typeof ClaudeCodeLinuxRoute
+  '/claude-code-worktrees': typeof ClaudeCodeWorktreesRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -248,8 +284,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/changelog': typeof ChangelogRoute
+  '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
+  '/claude-code-gui': typeof ClaudeCodeGuiRoute
+  '/claude-code-linux': typeof ClaudeCodeLinuxRoute
+  '/claude-code-worktrees': typeof ClaudeCodeWorktreesRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -284,8 +325,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/changelog': typeof ChangelogRoute
+  '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
+  '/claude-code-gui': typeof ClaudeCodeGuiRoute
+  '/claude-code-linux': typeof ClaudeCodeLinuxRoute
+  '/claude-code-worktrees': typeof ClaudeCodeWorktreesRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
+  '/f038a69eebaf4d35e14e20aa7949daa2.txt': typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   '/features': typeof FeaturesRoute
   '/install': typeof InstallRoute
   '/install-server': typeof InstallServerRoute
@@ -321,8 +367,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/changelog'
+    | '/claude-code-desktop-app'
+    | '/claude-code-gui'
+    | '/claude-code-linux'
+    | '/claude-code-worktrees'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -356,8 +407,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/changelog'
+    | '/claude-code-desktop-app'
+    | '/claude-code-gui'
+    | '/claude-code-linux'
+    | '/claude-code-worktrees'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -391,8 +447,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/changelog'
+    | '/claude-code-desktop-app'
+    | '/claude-code-gui'
+    | '/claude-code-linux'
+    | '/claude-code-worktrees'
     | '/contact'
     | '/download'
+    | '/f038a69eebaf4d35e14e20aa7949daa2.txt'
     | '/features'
     | '/install'
     | '/install-server'
@@ -427,8 +488,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ChangelogRoute: typeof ChangelogRoute
+  ClaudeCodeDesktopAppRoute: typeof ClaudeCodeDesktopAppRoute
+  ClaudeCodeGuiRoute: typeof ClaudeCodeGuiRoute
+  ClaudeCodeLinuxRoute: typeof ClaudeCodeLinuxRoute
+  ClaudeCodeWorktreesRoute: typeof ClaudeCodeWorktreesRoute
   ContactRoute: typeof ContactRoute
   DownloadRoute: typeof DownloadRoute
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRoute: typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRoute
   FeaturesRoute: typeof FeaturesRoute
   InstallRoute: typeof InstallRoute
   InstallServerRoute: typeof InstallServerRoute
@@ -482,6 +548,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/claude-code-desktop-app': {
+      id: '/claude-code-desktop-app'
+      path: '/claude-code-desktop-app'
+      fullPath: '/claude-code-desktop-app'
+      preLoaderRoute: typeof ClaudeCodeDesktopAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/claude-code-gui': {
+      id: '/claude-code-gui'
+      path: '/claude-code-gui'
+      fullPath: '/claude-code-gui'
+      preLoaderRoute: typeof ClaudeCodeGuiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/claude-code-linux': {
+      id: '/claude-code-linux'
+      path: '/claude-code-linux'
+      fullPath: '/claude-code-linux'
+      preLoaderRoute: typeof ClaudeCodeLinuxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/claude-code-worktrees': {
+      id: '/claude-code-worktrees'
+      path: '/claude-code-worktrees'
+      fullPath: '/claude-code-worktrees'
+      preLoaderRoute: typeof ClaudeCodeWorktreesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -494,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/download'
       fullPath: '/download'
       preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/f038a69eebaf4d35e14e20aa7949daa2.txt': {
+      id: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      path: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      fullPath: '/f038a69eebaf4d35e14e20aa7949daa2.txt'
+      preLoaderRoute: typeof F038a69eebaf4d35e14e20aa7949daa2DottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/features': {
@@ -699,8 +800,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ChangelogRoute: ChangelogRoute,
+  ClaudeCodeDesktopAppRoute: ClaudeCodeDesktopAppRoute,
+  ClaudeCodeGuiRoute: ClaudeCodeGuiRoute,
+  ClaudeCodeLinuxRoute: ClaudeCodeLinuxRoute,
+  ClaudeCodeWorktreesRoute: ClaudeCodeWorktreesRoute,
   ContactRoute: ContactRoute,
   DownloadRoute: DownloadRoute,
+  F038a69eebaf4d35e14e20aa7949daa2DottxtRoute:
+    F038a69eebaf4d35e14e20aa7949daa2DottxtRoute,
   FeaturesRoute: FeaturesRoute,
   InstallRoute: InstallRoute,
   InstallServerRoute: InstallServerRoute,

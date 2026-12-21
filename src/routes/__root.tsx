@@ -34,7 +34,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: `${site.name} · ${m.site_line()}` },
+      { title: `${site.name} · ${m.site_title()}` },
       { name: 'description', content: siteDescription() },
       { property: 'og:site_name', content: site.name },
       { property: 'og:type', content: 'website' },
@@ -42,7 +42,11 @@ export const Route = createRootRoute({
       { property: 'og:image:height', content: '630' },
       { name: 'twitter:card', content: 'summary_large_image' },
       // The home card. Pages override these with their own (pageMeta); a page that doesn't keeps this one.
-      ...pageMeta({ path: '/', title: site.name, description: m.site_line() }),
+      ...pageMeta({
+        path: '/',
+        title: `${site.name} · ${m.site_title()}`,
+        description: siteDescription(),
+      }),
       { name: 'theme-color', content: '#0b0b0b' },
     ],
     links: [
