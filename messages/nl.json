@@ -1,7 +1,7 @@
 {
   "site_line": "De native app voor Claude Code. Geen Electron.",
   "site_title": "Native desktopapp voor Claude Code",
-  "site_description": "Arakun is de native desktopapp voor Claude Code. Geen Electron. Agents naast elkaar, elk in een eigen git worktree, op Linux, macOS en Windows.",
+  "site_description": "Arakun is de native desktopapp voor Claude Code. Geen Electron. Draai agents naast elkaar, elk in een eigen git worktree, op Linux, macOS en Windows.",
   "ld_feature_agents": "Parallelle coding agents in afgeschermde git worktrees ({agents})",
   "ld_feature_native": "Native Rust-interface, gerenderd op de GPU en gebouwd met GPUI",
   "ld_feature_tools": "Ingebouwde browser, terminals, projectchecks en GitHub-pull-requests die agents zelf kunnen bedienen",
