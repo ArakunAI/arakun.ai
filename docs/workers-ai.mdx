@@ -23,13 +23,15 @@ Arakun doesn't check the token until a session uses it. When a session is not si
 | GLM 5.3 | $1.40 / $4.40 | 1M |
 | GPT-OSS 120B | $0.35 / $0.75 | 128K |
 | Claude Sonnet 5.5 | $2.00 / $10.00 | 1M |
+| Claude Sonnet 5.6 | $2.00 / $10.00 | 1M |
+| Claude Opus 5.6 | $4.00 / $20.00 | 1M |
 
 Pick the model and the reasoning level in the composer. Switching models sets the reasoning level back to that model's default. The session shows its tokens and cost as it goes, worked out from these prices.
 
 <Note>
-**Claude Sonnet 5.5 is not a Workers AI model**
+**The Claude models are not Workers AI models**
 
-Arakun sends it to Anthropic's API, so it needs an Anthropic API key (pay per use). Put the key in `~/.config/arakun/anthropic-key`, one line, or set `ARAKUN_ANTHROPIC_KEY`. Arakun ignores `ANTHROPIC_API_KEY`.
+Arakun sends them to Anthropic's API, so they need an Anthropic API key (pay per use). Put the key in `~/.config/arakun/anthropic-key`, one line, or set `ARAKUN_ANTHROPIC_KEY`. Arakun ignores `ANTHROPIC_API_KEY`.
 </Note>
 
 ## What it can do
@@ -63,7 +65,7 @@ Shell commands are split by the program they run, such as `bash cargo` and `bash
 ## What does not work yet
 
 - No MCP servers and no plan mode.
-- The Workers AI models can't see images. Arakun has a vision model describe each attached photo and passes the description on. Claude Sonnet 5.5 sees photos itself.
+- The Workers AI models can't see images. Arakun has a vision model describe each attached photo and passes the description on. The Claude models see photos themselves.
 - Sessions are not compacted. When the next request would not fit in the model's context, the session stops; start a new one to go on.
 - The Usage tab doesn't show Workers AI.
 - Workers AI sessions can't be sandboxed yet, and a headless session's sandbox only sees the project's skills.
@@ -85,7 +87,7 @@ Arakun found no token, or Cloudflare refused it. Set `CLOUDFLARE_API_TOKEN` and 
 
 <Accordion title="Anthropic has no API key">
 
-You picked Claude Sonnet 5.5 without an Anthropic key. See the note under "Pick a model".
+You picked a Claude model without an Anthropic key. See the note under "Pick a model".
 
 </Accordion>
 

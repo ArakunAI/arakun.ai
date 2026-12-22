@@ -1,7 +1,7 @@
 /** Facts and links the whole site shares. Checked against github.com/ArakunAI/arakun. */
 const org = 'https://github.com/ArakunAI'
 const repo = `${org}/arakun`
-const version = '0.46.1'
+const version = '0.47.0'
 const release = `${repo}/releases/download/v${version}`
 
 /** Supported coding agents and their Mintlify doc slugs under docs.arakun.dev. */
@@ -40,7 +40,7 @@ export const site = {
    * release from GitHub instead (useLatest in src/components/ui.tsx).
    */
   version,
-  released: 'December 20, 2026',
+  released: 'December 21, 2026',
   license: 'AGPL-3.0',
   installUrl: 'https://arakun.ai/install',
   /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
