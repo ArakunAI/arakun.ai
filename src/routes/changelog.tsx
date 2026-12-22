@@ -32,14 +32,12 @@ const page = pages.changelog
  * of a release's GitHub notes, and `changelog.ts` for how the page groups them.
  */
 export const Route = createFileRoute('/changelog')({
-  // `now` comes from the same place as the releases, so the server and the browser
-  // count the same number of days.
   // `?area=github` filters the page. It is read on the server too, so a filter link works
   // without JavaScript. Anything else in it is ignored.
   validateSearch: (search: Record<string, unknown>): { area?: CategoryId } =>
     // An explicit undefined: the router keeps a raw key the result leaves out.
     ({ area: isCategory(search.area) ? search.area : undefined }),
-  loader: async () => ({ releases: await getReleases(), now: Date.now() }),
+  loader: async () => ({ releases: await getReleases() }),
   head: () => innerPageHead(page),
   component: Changelog,
 })
@@ -411,7 +409,7 @@ function AreaFilter({ releases, area }: { releases: Release[]; area?: CategoryId
 }
 
 function Changelog() {
-  const { releases, now } = Route.useLoaderData()
+  const { releases } = Route.useLoaderData()
   const { area } = Route.useSearch()
   useOpenTarget()
   // A filter shows every matching release on its own, patches too, so none hides in a fold.
@@ -422,7 +420,7 @@ function Changelog() {
     : byWeek(rest)
   const changes = filtered?.reduce((n, release) => n + (release.note?.changes.length ?? 0), 0)
   const label = categories.find((category) => category.id === area)?.label
-  const pace = paceOf(releases, now)
+  const pace = paceOf(releases)
   const first = releases.at(-1)
   const form = useReportForm()
   return (
