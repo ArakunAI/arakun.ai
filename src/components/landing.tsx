@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
-import { InstallBand, InstallLine, PageHeader, ShotCrop, useGlideToHash } from '#/components/ui'
+import { InstallBand, InstallLine, PageHeader, ShotCrop } from '#/components/ui'
 import type { LandingKey, LandingPage, LandingSection, LandingStep } from '#/landing-pages'
 import { landingPage, landingPages, plain } from '#/landing-pages'
 import { installCommands, pages } from '#/site'
@@ -126,7 +127,6 @@ function Related({ current }: { current: LandingKey }) {
 export function LandingPageView({ pageKey }: { pageKey: LandingKey }) {
   const content = landingPage(pageKey)
   const page = pages[pageKey]
-  const glideToHash = useGlideToHash()
   const entries = [
     ...content.sections.map((section) => ({ id: section.id, title: section.title })),
     { id: 'questions', title: 'Questions' },
@@ -135,14 +135,7 @@ export function LandingPageView({ pageKey }: { pageKey: LandingKey }) {
     <>
       <PageHeader label={page.label} lead={page.lead} title={page.title} />
       <div className="wrap ref">
-        <nav aria-label="On this page" className="ftoc lp-toc">
-          <span className="mono-label">On this page</span>
-          {entries.map((entry) => (
-            <a href={`#${entry.id}`} key={entry.id} onClick={glideToHash}>
-              {entry.title}
-            </a>
-          ))}
-        </nav>
+        <PageToc entries={entries} scrolls />
         <article className="lp">
           {content.sections.map((section) => (
             <Section key={section.id} section={section} />

@@ -251,7 +251,7 @@ export const benchmark = {
 
 export const sessions = [
   {
-    text: 'Opus 5.5 needs an answer in env/brave-otter.',
+    text: 'Claude Code needs an answer in env/brave-otter.',
     time: 'now',
     tone: 'accent',
     label: 'Needs you',

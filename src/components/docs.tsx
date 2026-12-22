@@ -10,6 +10,7 @@ import { InlineContact } from './contact'
 import { DocsLink, docsMdxComponents, Icon, useMarker } from './docs-mdx'
 import { DocsSearch } from './docs-search'
 import { useGlideToHash } from './ui'
+import { useActiveHeading } from './use-active-heading'
 
 // One chunk per page (vite/docs.ts), so a page ships only its own text.
 const loaded = new Map<string, MDXContent>()
@@ -83,42 +84,6 @@ function Sidebar({
   )
 }
 
-/**
- * The heading in view: the last one that has passed the top fifth of the screen. At the
- * end of the page it is the last heading, which may never get that high. It is worked out
- * on scroll, not by watching headings cross a line, so a fast scroll can't skip one.
- */
-function useActiveHeading(toc: DocsPageMeta['toc']) {
-  const [active, setActive] = useState(toc[0]?.id)
-  useEffect(() => {
-    const headings = toc
-      .map((entry) => document.querySelector<HTMLElement>(`#${CSS.escape(entry.id)}`))
-      .filter((el): el is HTMLElement => el !== null)
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const atEnd =
-        scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2
-      const line = innerHeight / 5
-      const passed = headings.filter((el) => el.getBoundingClientRect().top <= line)
-      const current = atEnd ? headings.at(-1) : passed.at(-1)
-      setActive(current?.id ?? toc[0]?.id)
-    }
-    const onScroll = () => {
-      frame ||= requestAnimationFrame(update)
-    }
-    update()
-    addEventListener('scroll', onScroll, { passive: true })
-    addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      removeEventListener('scroll', onScroll)
-      removeEventListener('resize', onScroll)
-    }
-  }, [toc])
-  return active
-}
-
 function TocList({ toc, active }: { active?: string; toc: DocsPageMeta['toc'] }) {
   const glide = useGlideToHash()
   const go = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -161,7 +126,7 @@ function flash(id: string) {
 }
 
 function OnThisPage({ toc }: { toc: DocsPageMeta['toc'] }) {
-  const active = useActiveHeading(toc)
+  const active = useActiveHeading(toc.map((entry) => entry.id))
   const ref = useRef<HTMLElement>(null)
   useMarker(ref, '[aria-current="location"]', active)
   return (

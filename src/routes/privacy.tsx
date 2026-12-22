@@ -2,8 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
 import { InlineContact } from '#/components/contact'
+import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
-import { PageHeader, useGlideToHash } from '#/components/ui'
+import { PageHeader } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
@@ -81,7 +82,6 @@ function Privacy() {
     timeZone: 'UTC',
   }).format(new Date(page.updated))
   const privacyEmail = { email: site.privacyEmail }
-  const glideToHash = useGlideToHash()
 
   return (
     <>
@@ -92,14 +92,10 @@ function Privacy() {
         title={page.title}
       />
       <div className="wrap ref">
-        <nav aria-label={m.features_toc()} className="ftoc privacy-toc">
-          <span className="mono-label">{m.features_toc()}</span>
-          {Object.entries(sections).map(([id, title]) => (
-            <a href={`#${id}`} key={id} onClick={glideToHash}>
-              {title()}
-            </a>
-          ))}
-        </nav>
+        <PageToc
+          entries={Object.entries(sections).map(([id, title]) => ({ id, title: title() }))}
+          scrolls
+        />
         <article className="privacy">
           {/* The policy is legal text: the English is the one we stand by. */}
           {language !== sourceLanguage && (

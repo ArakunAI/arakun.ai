@@ -1,6 +1,6 @@
 import type { CategoryId } from '#/areas'
-import { categoryOf } from '#/areas'
 import type { Release } from '#/releases'
+import { categoryOf } from './areas.ts'
 
 /**
  * How the changelog page arranges releases: the newest release on top, the rest by week,
@@ -88,20 +88,21 @@ export function byWeek(groups: ReleaseGroup[]): Week[] {
   return weeks
 }
 
-/** How many stable releases, and over how many days since the first one; null without dates. */
-export function paceOf(
-  releases: Release[],
-  now: number
-): { releases: number; days: number } | null {
+/**
+ * How many stable releases, and over how many UTC calendar days from the first to the
+ * newest, both included; null without dates. The ship log on the about page counts the
+ * same way.
+ */
+export function paceOf(releases: Release[]): { releases: number; days: number } | null {
   const stable = releases.filter((release) => !release.prerelease)
-  const times = stable
+  const days = stable
     .map((release) => (release.publishedAt ? Date.parse(release.publishedAt) : Number.NaN))
     .filter((time) => !Number.isNaN(time))
-  if (times.length === 0) {
+    .map((time) => Math.floor(time / DAY))
+  if (days.length === 0) {
     return null
   }
-  const days = Math.max(1, Math.ceil((now - Math.min(...times)) / DAY))
-  return { releases: stable.length, days }
+  return { releases: stable.length, days: Math.max(...days) - Math.min(...days) + 1 }
 }
 
 /** Every release in a group, newest first. */
