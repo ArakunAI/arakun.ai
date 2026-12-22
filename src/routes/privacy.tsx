@@ -216,6 +216,7 @@ function Privacy() {
             <p>{m.privacy_where_github()}</p>
             <p>{m.privacy_where_linear()}</p>
             <p>{m.privacy_where_cloudflare()}</p>
+            <p>{m.privacy_where_discord()}</p>
           </Section>
 
           <Section id="how-long">
