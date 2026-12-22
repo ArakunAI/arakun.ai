@@ -351,6 +351,9 @@ export function SiteFooter() {
             <SiteLink href={docPath('the-arakun-command')}>{m.footer_arakun_command()}</SiteLink>
             <SiteLink href={docPath('keyboard-shortcuts')}>{m.footer_shortcuts()}</SiteLink>
             <Link to="/help">{m.nav_help()}</Link>
+          </div>
+          <div className="col">
+            <span>{m.footer_guides()}</span>
             <Link to="/claude-code-desktop-app">{m.footer_claude_desktop()}</Link>
             <Link to="/claude-code-gui">{m.footer_claude_gui()}</Link>
             <Link to="/claude-code-linux">{m.footer_claude_linux()}</Link>

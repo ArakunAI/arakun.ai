@@ -17,6 +17,7 @@ import { rich } from '#/rich'
 import { intlLocales } from '#/site-language'
 import { PostCoverArt } from './blog-covers'
 import { useGlideToHash } from './ui'
+import { useActiveHeading } from './use-active-heading'
 
 const initials = (name: string) =>
   name
@@ -174,7 +175,9 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
     <article className="post-featured wrap">
       <Cover post={post} />
       <div className="post-featured-body">
-        <span className="mono-label post-featured-label">{m.blog_latest()}</span>
+        <span className="mono-label post-featured-label">
+          {post === localPosts()[0] ? m.blog_latest() : m.blog_featured()}
+        </span>
         <CategoryChips categories={postCategories(post)} />
         <h2>
           <Link params={{ slug: post.slug }} to="/blog/$slug">
@@ -235,13 +238,10 @@ export function AuthorCard({ author, heading = 'h3' }: { author: Author; heading
   )
 }
 
-/** A post as one row of the list: date, title, description, byline and a small cover. */
+/** A post as one row of the list: title, description, byline and a small cover. */
 function PostRow({ post }: { post: PostMeta }) {
   return (
     <article className="post-row">
-      <time className="mono-label post-row-date" dateTime={post.published}>
-        {formatDay(post.published)}
-      </time>
       <div className="post-row-body">
         <h3>
           <Link params={{ slug: post.slug }} to="/blog/$slug">
@@ -293,30 +293,6 @@ export function PostList({ posts: list }: { posts: PostMeta[] }) {
       ))}
     </div>
   )
-}
-
-/** The id of the heading being read: the last one past the top fifth of the screen. */
-function useActiveHeading(entries: TocEntry[]) {
-  const [active, setActive] = useState(entries[0]?.id)
-  useEffect(() => {
-    const headings = entries
-      .map((entry) => document.querySelector<HTMLElement>(`#${CSS.escape(entry.id)}`))
-      .filter((el): el is HTMLElement => el !== null)
-    const observer = new IntersectionObserver(
-      (seen) => {
-        const visible = seen.filter((entry) => entry.isIntersecting)
-        if (visible[0]) {
-          setActive(visible[0].target.id)
-        }
-      },
-      { rootMargin: '0px 0px -80% 0px' }
-    )
-    for (const heading of headings) {
-      observer.observe(heading)
-    }
-    return () => observer.disconnect()
-  }, [entries])
-  return active
 }
 
 function TocList({ entries, active }: { active?: string; entries: TocEntry[] }) {
@@ -384,7 +360,7 @@ function useClearOfBreakouts() {
  * marked. It reads the headings the build gave ids to, so it lists what the article shows.
  */
 export function Toc({ entries }: { entries: TocEntry[] }) {
-  const active = useActiveHeading(entries)
+  const active = useActiveHeading(entries.map((entry) => entry.id))
   const { ref, covered } = useClearOfBreakouts()
   if (entries.length < 2) {
     return null

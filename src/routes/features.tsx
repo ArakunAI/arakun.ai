@@ -1,14 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
-import {
-  CommandLines,
-  InstallBand,
-  PageHeader,
-  SessionRow,
-  ShotCrop,
-  useGlideToHash,
-} from '#/components/ui'
+import { CommandLines, InstallBand, PageHeader, SessionRow, ShotCrop } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import type { FeatureGroup } from '#/features'
 import { featureGroups, featureLink } from '#/features'
@@ -26,7 +20,7 @@ const featureCount = featureGroups.reduce((sum, group) => sum + group.items.leng
 
 /** What each group shows beside its list: a part of a real capture, or what it prints. */
 const visuals: Record<string, ReactNode> = {
-  run: <ShotCrop eager h={0.6} name="app" w={0.62} x={0.187} y={0.055} />,
+  run: <ShotCrop eager h={0.611} name="app" w={0.62} x={0.187} y={0.055} />,
   review: <ShotCrop h={0.42} name="diff" w={0.62} x={0.187} y={0.055} />,
   notices: (
     <div className="feed">
@@ -41,20 +35,12 @@ const visuals: Record<string, ReactNode> = {
 }
 
 function Features() {
-  const glideToHash = useGlideToHash()
   return (
     <>
       <PageHeader {...localPage('features')} fact={m.features_count({ count: featureCount })} />
 
       <div className="wrap ref">
-        <nav aria-label={m.features_toc()} className="ftoc">
-          <span className="mono-label">{m.features_toc()}</span>
-          {featureGroups.map((group) => (
-            <a href={`#${group.id}`} key={group.id} onClick={glideToHash}>
-              {group.title}
-            </a>
-          ))}
-        </nav>
+        <PageToc entries={featureGroups} />
         <div className="ref-groups">
           {featureGroups.map((group) => (
             <Group group={group} key={group.id} />
