@@ -10,6 +10,7 @@ import {
   StatusPill,
   tagSection,
   useLatest,
+  useVisitorPlatform,
 } from '#/components/ui'
 import { docPath } from '#/docs-data'
 import { downloadPath } from '#/download-links'
@@ -58,6 +59,7 @@ const platforms: {
 
 function Download() {
   const latest = useLatest()
+  const visitor = useVisitorPlatform()
   return (
     <>
       <PageHeader {...localPage('download')} fact={`v${latest.version}`} />
@@ -90,11 +92,11 @@ function Download() {
               style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}
             >
               {platform.downloads.map((download) => (
-                // One amber primary per view: only the main Linux build gets it.
+                // One amber primary per view: the build for the visitor's system.
                 <DownloadButton
                   key={download}
                   platform={download}
-                  tone={download === 'Linux' ? 'primary' : 'secondary'}
+                  tone={download === visitor ? 'primary' : 'secondary'}
                 />
               ))}
             </div>
