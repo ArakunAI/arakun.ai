@@ -119,6 +119,8 @@ glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), a Vulkan driver and
 
 Without a GPU, as in a VM, Mesa's software Vulkan driver works, only slower: `mesa-vulkan-drivers` on Debian, Ubuntu and Fedora, `vulkan-swrast` on Arch. Without a graphics driver or a desktop, `arakun` says what is missing and exits.
 
+Behind a company proxy with its own certificate, add that certificate to the system's store, where git and curl find it. On Linux, Arakun trusts the system's store as well as the certificates built into it.
+
 ## Install your agents
 
 Arakun does not bundle the agents. Install the ones you want to use. The first launch checks which ones are there. Each agent's page says what it needs and how to sign in.

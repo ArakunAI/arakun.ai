@@ -88,6 +88,8 @@ An environment remembers the model and reasoning level you picked last for each 
 
 When you send the first prompt, Arakun gives the session its own git worktree on a new branch, so agents don't step on each other. A prompt written in the main checkout, such as on a project's start screen, starts in a new worktree too.
 
+The session opens as soon as you send. Under your prompt, it says what it waits on while Git makes the worktree and the agent starts, such as "Starting Claude Code". Until then, **Stop** gives the message back to edit. If the worktree can't be made, **Retry** and **Edit message** are under the reason.
+
 - The new branch starts from origin's default branch (usually `main`), fetched first. Set another **Base branch** in Settings › Project.
 - <kbd>Alt</kbd>+click on **New session** asks for the branch first.
 - <kbd>Ctrl+Shift+N</kbd> makes a new worktree at once. <kbd>Ctrl+Alt+N</kbd> asks for the branch and where to start from.

@@ -39,7 +39,13 @@ Set `ARAKUN_ISLAND_EDGE` to `flat`, `notch:<width>x<height>` or `pill:<width>x<h
 
 It sits at the top center of the main screen. Clicks around its shape reach the windows below, and a click on it never takes the focus from the window you type in.
 
-It stays up after Arakun closes. It shows no headless agents, since they don't run on Windows. After you change the display's scale, it keeps its old size until it restarts.
+Drag it along the top edge, or to another screen, and it stays there. Near the middle, it snaps to it. **Back to the top center**, in its menu and in Settings › General › Island position, undoes that.
+
+- While an app is full screen on its screen, the island hides, and shows what came up meanwhile after. Settings › General › **Hide the island in full screen** turns that off.
+- A right click on it opens a menu: **Open Arakun**, **Hide until something needs you** (or **Always show**), **Island settings** and **Turn off the island**. The menu works with Arakun closed too, and the next start keeps what you picked.
+- It closes a few seconds after Arakun does. Settings › General › **Keep the island after Arakun closes** leaves it up, for agents that run in other terminals.
+
+It shows no headless agents, since they don't run on Windows. After you change the display's scale, it keeps its old size until it restarts.
 
 </Tab>
 </Tabs>
@@ -86,7 +92,7 @@ The island runs as its own process, `arakun island-host`. **Off** ends that proc
 
 ## From a terminal
 
-The island works with the app closed, so a script can use it too:
+The island works with the app closed, so a script can use it too. On Windows, that needs **Keep the island after Arakun closes**.
 
 ```sh
 arakun island alert "Backup done" "412 files"   # show a card
