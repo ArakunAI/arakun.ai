@@ -74,9 +74,21 @@ The focus chip beside the agent in the composer says what a new session is for: 
 - Code adds nothing, so a coding session gets what it always did.
 - Sessions on a [server](/server) are Code for now.
 
+## Start new sessions on a default model
+
+An environment remembers the model and reasoning level you picked last for each agent, and its next session starts on them. To start every new session of an agent on the same ones, pick them in the model menu and choose **Set as default**. Or open the agent's page in Settings, such as Settings › Codex, and use **Default model**. The menu marks that model **Default**.
+
+- With a default set, a model or reasoning level you pick counts for that session only. **Reset** in the menu goes back to your default.
+- **Clear default** in the menu, or **Clear** in Settings, removes it. New sessions then start on the model last used in their environment.
+- If the agent stops offering the model, new sessions start on the agent's own default, and Settings says so.
+- Sessions on a [server](/server) keep what that server remembers. Agents from the [ACP registry](/acp-registry-agents) have no default.
+- Arakun keeps each agent's default in `settings.json` in its data folder.
+
 ## Each session gets its own worktree
 
 When you send the first prompt, Arakun gives the session its own git worktree on a new branch, so agents don't step on each other. A prompt written in the main checkout, such as on a project's start screen, starts in a new worktree too.
+
+The session opens as soon as you send. Under your prompt, it says what it waits on while Git makes the worktree and the agent starts, such as "Starting Claude Code". Until then, **Stop** gives the message back to edit. If the worktree can't be made, **Retry** and **Edit message** are under the reason.
 
 - The new branch starts from origin's default branch (usually `main`), fetched first. Set another **Base branch** in Settings › Project.
 - <kbd>Alt</kbd>+click on **New session** asks for the branch first.
