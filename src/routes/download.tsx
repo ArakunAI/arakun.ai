@@ -19,7 +19,6 @@ import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { innerPageHead, softwareApplication } from '#/seo'
 import type { Platform } from '#/site'
-import { site } from '#/site'
 
 export const Route = createFileRoute('/download')({
   head: () => innerPageHead(localPage('download'), [softwareApplication()]),
@@ -180,24 +179,6 @@ function Download() {
           title={m.download_help_title()}
         />
       </div>
-
-      <section className="wrap section grid-3" data-reveal="" data-section="principles">
-        <Principle
-          body={m.download_open_body()}
-          num={m.download_open_num()}
-          title={m.download_open_title({ license: site.license })}
-        />
-        <Principle
-          body={m.download_native_body()}
-          num={m.download_native_num()}
-          title={m.download_native_title()}
-        />
-        <Principle
-          body={m.download_agents_body()}
-          num={m.download_agents_num()}
-          title={m.download_agents_title()}
-        />
-      </section>
     </>
   )
 }
