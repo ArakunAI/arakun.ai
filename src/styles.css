@@ -2318,52 +2318,29 @@ html:has(.sm[data-open='true']) {
   font-size: var(--text-sm);
   color: var(--color-text-faint);
 }
-/* Home hero */
+/* Home hero: the headline beside the lead and the download, then the app at full width. */
 .hero {
-  position: relative;
-  overflow: hidden;
   border-bottom: 1px solid var(--color-line);
 }
-.hero .sky,
-.hero .lit {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-size: 32px 32px;
-}
-.hero .sky {
-  background-image: radial-gradient(circle, var(--color-line-strong) 1px, transparent 1.5px);
-  mask-image: linear-gradient(0deg, #000 0%, transparent 60%);
-}
-.hero .lit {
-  background-image: radial-gradient(circle, var(--color-text-faint) 1.2px, transparent 1.8px);
-  opacity: var(--lit, 0);
-  mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), #000, transparent);
-  transition: opacity 0.4s;
-}
 .hero-in {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--spacing-12);
-  align-items: center;
-  min-height: calc(100svh - 72px);
-  padding-block: var(--spacing-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding-block: var(--spacing-16) var(--spacing-12);
 }
-.hero .copy {
+.hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--spacing-8) var(--spacing-16);
+  align-items: end;
+}
+.hero-side {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-6);
   align-items: flex-start;
 }
-.hero .display {
-  font-size: clamp(44px, 5.4vw, 76px);
-}
-.hero .eyebrow {
-  color: var(--color-accent-ink);
-}
 .hero .sub {
-  max-width: 520px;
   font-size: var(--text-lead);
   line-height: var(--leading-snug);
   color: var(--color-text-muted);
@@ -2375,50 +2352,35 @@ html:has(.sm[data-open='true']) {
   align-items: center;
   max-width: 100%;
 }
-.hero .agents {
+/* The agents the window runs, as its caption. */
+.hero-agents {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-2);
-  max-width: 520px;
+  gap: var(--spacing-2) var(--spacing-6);
+  align-items: baseline;
+  padding-top: var(--spacing-2);
+}
+.hero-agents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-6);
   padding: 0;
   list-style: none;
 }
-.hero .agents a {
-  display: inline-block;
-  padding: 2px var(--spacing-3);
-  font-size: var(--text-md);
+.hero-agents a {
+  font-size: var(--text-lg);
   color: var(--color-text-muted);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  transition:
-    color 0.2s,
-    border-color 0.2s;
+  transition: color 0.2s var(--ease);
 }
-.hero .agents a:hover {
+.hero-agents a:hover {
   color: var(--color-text);
-  border-color: var(--color-text-faint);
 }
-.hero .meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text-faint);
-}
-/* Stacked: the copy centered on top, the demo under it, its top still in the first screen. */
-@media (max-width: 1080px) {
+@media (max-width: 900px) {
   .hero-in {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
     padding-top: var(--spacing-12);
   }
-  .hero .copy {
-    align-items: center;
-    text-align: center;
-  }
-  .hero .agents {
-    justify-content: center;
-  }
-  .hero .cta {
-    justify-content: center;
+  .hero-head {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2458,68 +2420,6 @@ html:has(.sm[data-open='true']) {
   position: relative;
   padding-top: 48px;
 }
-/* An amber glow under the window, as if it lit the desk. */
-.demo-stage::before {
-  position: absolute;
-  inset: auto 10% -30px;
-  height: 90px;
-  content: '';
-  background: var(--color-brand-amber);
-  opacity: 0.4;
-  filter: blur(70px);
-  animation: fade 1.2s ease calc(var(--enter-at) + var(--enter-for)) both;
-}
-:root[data-theme='light'] .demo-stage::before {
-  opacity: 0.25;
-}
-
-/* The ambient light behind the hero: two soft amber glows that drift. HeroDemo sets
-   data-resting while the demo is off screen or the tab is hidden. */
-.aurora {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.aurora i {
-  position: absolute;
-  top: -10%;
-  right: -8%;
-  width: 46vw;
-  height: 46vw;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-amber) 16%, transparent),
-    transparent 65%
-  );
-  border-radius: var(--radius-full);
-  animation: drift 20s ease-in-out infinite alternate;
-}
-.aurora i + i {
-  top: auto;
-  right: 22%;
-  bottom: -30%;
-  width: 34vw;
-  height: 34vw;
-  animation-duration: 26s;
-  animation-direction: alternate-reverse;
-}
-:root[data-theme='light'] .aurora i {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-amber) 22%, transparent),
-    transparent 65%
-  );
-}
-.hero[data-resting] .aurora i {
-  animation-play-state: paused;
-}
-@keyframes drift {
-  to {
-    transform: translate(-8vw, 6vh) scale(1.15);
-  }
-}
-
 /* The raccoon peeking over the window's top edge (48px into the stage). Only the bottom
    edge clips, so it can hop up and out to the island. */
 .peek {
@@ -2707,15 +2607,27 @@ html:has(.sm[data-open='true']) {
   --n: 2;
 }
 
+/* A section: a hairline, the text in the left columns and what backs it up in the right.
+   The same on every page, so headings share one edge and nothing alternates. */
 .split {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 560px);
-  gap: var(--spacing-16);
-  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--spacing-12) var(--spacing-16);
+  align-items: start;
+}
+/* A row of the grid, not a border: the section is also the page's padded wrap, and the
+   line stays inside its gutters. */
+.split::before {
+  grid-column: 1 / -1;
+  content: '';
+  border-top: 1px solid var(--color-line);
+}
+.split > .wide {
+  grid-column: 1 / -1;
 }
 @media (max-width: 900px) {
   .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
 }
@@ -2882,8 +2794,6 @@ html:has(.sm[data-open='true']) {
 /* ProofBand */
 .proof {
   padding-block: var(--spacing-12) var(--spacing-8);
-  background: var(--color-deep);
-  border-bottom: 1px solid var(--color-line);
 }
 .proof-in {
   display: grid;
@@ -2894,8 +2804,8 @@ html:has(.sm[data-open='true']) {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
-  padding-left: var(--spacing-4);
-  border-left: 1px solid var(--color-line-strong);
+  padding-left: var(--spacing-6);
+  border-left: 1px solid var(--color-line);
 }
 .pf .v {
   font-size: var(--text-3xl);
@@ -3050,9 +2960,6 @@ html:has(.sm[data-open='true']) {
 }
 
 /* The review crop: the diff at about twice its size, from the full-size capture. */
-.review-shot {
-  margin-top: var(--spacing-12);
-}
 .shot.zoom {
   aspect-ratio: 1783 / 755;
 }
@@ -3566,10 +3473,6 @@ html:has(.sm[data-open='true']) {
 /* biome-ignore lint/suspicious/noDuplicateSelectors: the entrance animations stay together, so their timing reads as one sequence. */
 .sn {
   animation: drop 0.6s var(--ease) both;
-}
-/* biome-ignore lint/suspicious/noDuplicateSelectors: as above. */
-.hero .sky {
-  animation: fade 1.6s ease 0.3s both;
 }
 .rk[data-mood='enter'] svg {
   animation: rk-enter 1.25s cubic-bezier(0.25, 1.35, 0.4, 1) 0.55s both;
@@ -7506,8 +7409,8 @@ html:has(.sm[data-open='true']) {
 .faq details {
   border-bottom: 1px solid var(--color-line);
 }
-.faq details:first-child {
-  border-top: 1px solid var(--color-line);
+.faq details:first-child summary {
+  padding-top: 0;
 }
 .faq summary {
   display: flex;

@@ -13,7 +13,6 @@ import {
   Questions,
   SessionRow,
   step,
-  useLatest,
   useVisitorPlatform,
   Words,
 } from '#/components/ui'
@@ -52,41 +51,37 @@ const ZOOM_SIZES = '(min-width: 1440px) 2624px, 200vw'
 
 function Home() {
   const platform = useVisitorPlatform()
-  const latest = useLatest()
   return (
     <>
       <section className="hero" data-section="hero">
-        <div className="aurora">
-          <i />
-          <i />
-        </div>
-        <div className="sky" />
-        <div className="lit" />
         <div className="hero-in wrap">
-          <div className="copy">
-            <span className="mono-label eyebrow rise">{m.home_eyebrow()}</span>
+          <div className="hero-head">
             <h1 className="display">
               {/* The same line as site_line, the tagline in the footer, the link card and llms.txt. */}
               <Words text={m.home_headline()} />
             </h1>
-            <p className="sub rise" style={step(0, 480)}>
-              {m.home_sub()}
-            </p>
-            <div className="cta rise" style={step(1, 480)}>
-              <GetArakun platform={platform} />
+            <div className="hero-side">
+              <p className="sub rise" style={step(0, 480)}>
+                {m.home_sub()}
+              </p>
+              <div className="cta rise" style={step(1, 480)}>
+                <GetArakun platform={platform} />
+              </div>
             </div>
-            <ul aria-label={m.home_works_with()} className="agents rise" style={step(2, 480)}>
+          </div>
+          <HeroDemo />
+          <div className="hero-agents rise" style={step(2, 480)}>
+            <span className="mono-label" id="works-with">
+              {m.home_works_with()}
+            </span>
+            <ul aria-labelledby="works-with">
               {agents.map((agent) => (
                 <li key={agent.slug}>
                   <SiteLink href={docPath(agent.slug)}>{agent.name}</SiteLink>
                 </li>
               ))}
             </ul>
-            <span className="meta rise" style={step(3, 480)}>
-              {m.home_meta({ version: latest.version, license: site.license })}
-            </span>
           </div>
-          <HeroDemo />
         </div>
       </section>
 
@@ -103,21 +98,23 @@ function Home() {
         </div>
       </WorktreeSection>
 
-      <section className="wrap section" data-reveal="" data-section="review">
-        <div className="stack" style={{ maxWidth: 720 }}>
+      <section className="wrap section split" data-reveal="" data-section="review">
+        <div className="stack">
           <span className="mono-label eyebrow">{m.home_review_eyebrow()}</span>
           <h2 className="h2">{m.home_review_title()}</h2>
+        </div>
+        <div className="stack">
           <p className="lead">{m.home_review_lead()}</p>
           <SiteLink className="go" href={docPath('review-the-work')}>
             {m.home_review_link()}
           </SiteLink>
         </div>
-        <div className="review-shot">
+        <div className="wide review-shot">
           <AppShot className="zoom" name="diff" sizes={ZOOM_SIZES} />
         </div>
       </section>
 
-      <section className="wrap section split flip" data-reveal="" data-section="command">
+      <section className="wrap section split" data-reveal="" data-section="command">
         <div className="stack">
           <span className="mono-label eyebrow">{m.home_command_eyebrow()}</span>
           <h2 className="h2">{m.home_command_title()}</h2>
@@ -147,19 +144,17 @@ function Home() {
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="" data-section="phone">
-        <div className="split flip">
-          <div className="stack">
-            <span className="mono-label eyebrow">{m.home_phone_eyebrow()}</span>
-            <h2 className="h2">{m.home_phone_title()}</h2>
-            <p className="lead">{m.home_phone_lead()}</p>
-            <SiteLink className="go" href={docPath('phone-remote')}>
-              {m.home_phone_link()}
-            </SiteLink>
-          </div>
-          <PhoneScene />
+      <section className="wrap section split" data-reveal="" data-section="phone">
+        <div className="stack">
+          <span className="mono-label eyebrow">{m.home_phone_eyebrow()}</span>
+          <h2 className="h2">{m.home_phone_title()}</h2>
+          <p className="lead">{m.home_phone_lead()}</p>
+          <SiteLink className="go" href={docPath('phone-remote')}>
+            {m.home_phone_link()}
+          </SiteLink>
         </div>
-        <div className="grid-3" style={{ marginTop: 'var(--spacing-12)' }}>
+        <PhoneScene />
+        <div className="wide grid-3">
           <Principle
             body={m.home_phone_local_body()}
             num={m.home_phone_local_num()}

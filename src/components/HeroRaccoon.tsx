@@ -17,7 +17,6 @@ const ENTER = 2200
  * It rises into the hero on load and opens its eyes, then blinks, ducks and
  * peeks on the first pointer move after that, winks on click,
  * hops when something is celebrated and sleeps after 9 s without movement.
- * The dotted sky behind it lights up around the pointer (see `.hero .lit`).
  * While it is on screen the small raccoon in the top bar steps out (see `SiteNav`).
  */
 export function HeroRaccoon() {
@@ -30,7 +29,6 @@ export function HeroRaccoon() {
     if (!(el && svg)) {
       return
     }
-    const hero = el.closest<HTMLElement>('.hero')
     let target = { x: 0, y: 0 }
     let now = { x: 0, y: 0 }
     let greeted = false
@@ -67,17 +65,10 @@ export function HeroRaccoon() {
       const dist = Math.hypot(dx, dy) || 1
       const pull = Math.min(1, dist / 420)
       target = { x: (dx / dist) * pull, y: (dy / dist) * pull }
-      if (hero) {
-        const area = hero.getBoundingClientRect()
-        hero.style.setProperty('--mx', `${e.clientX - area.left}px`)
-        hero.style.setProperty('--my', `${e.clientY - area.top}px`)
-        hero.style.setProperty('--lit', '1')
-      }
       wake()
     }
     const leave = () => {
       target = { x: 0, y: 0 }
-      hero?.style.setProperty('--lit', '0')
     }
     const click = () => {
       show('wink')
