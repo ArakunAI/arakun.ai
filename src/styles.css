@@ -6768,9 +6768,6 @@ html:has(.sm[data-open='true']) {
   align-items: flex-start;
   min-width: 0;
 }
-.pro-copy .display {
-  font-size: clamp(40px, 4.8vw, 68px);
-}
 .pro-copy .sub {
   max-width: 540px;
   font-size: var(--text-lead);
