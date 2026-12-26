@@ -37,6 +37,15 @@ A line at the top says what comes next and does it on a click: **Open a pull req
 - **Issue** shows the session's Linear or GitHub issue with its title and state. It is the issue the session was started from, one you pick with **Link issue**, or a Linear key in the branch name (`ara-412-…`) for a team your Linear account has. **Link issue** searches Linear and the project's GitHub issues, assigned ones first. An issue you pick stays after a restart, and **Unlink** keeps the branch key from linking it again.
 - **Pull request** shows the session's pull request with its checks and review. It offers **Re-run failed**, **Fix with agent**, **Fix conflicts**, **Address comments**, and **Mark ready** (`gh pr ready`) for a clean draft. The fixes go to the session itself.
 - **Artifacts** lists the pages in `artifacts/` the session made or changed, newest first. A row opens the page beside the chat, and **All artifacts** opens every page.
+- **Subagents** lists the subagents the session started, with a count such as "8 · 1 needs you · 1 working" in its title. The ones that need you come first, then the working, failed, stopped and done ones. A subagent that another one started sits under it.
+
+### Subagents
+
+Each subagent's row says what it asks you, what it does now, or why it failed. A working one with no new step for 3 minutes or more says how long it has been quiet, such as "Quiet for 4m", since it may be stuck. The right of the row shows how long it has run, or how it ended and when, such as "Failed · 3m ago". The finished ones fold into one line, such as "5 done". Click it to list them.
+
+Click a row to read that subagent's transcript in the tab. The bar above it shows the subagent's name, state and run time, with a back arrow. Press <kbd>Esc</kbd>, or click the arrow, to go back to the list.
+
+When you stop a turn, the subagents it left running show as Stopped. A subagent that is resumed keeps its one row.
 
 A github.com link to a pull request or issue opens its sheet over the window, from a chat, the Session tab, the start screen, the palette or a notice. See [Read a pull request](/github#read-a-pull-request).
 

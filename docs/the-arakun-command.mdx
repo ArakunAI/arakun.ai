@@ -138,6 +138,7 @@ arakun agent start --agent claude <prompt>   # a session in the window, listed i
 arakun agent start --headless <prompt>       # a headless agent that goes on with Arakun closed
 arakun agent start --server <prompt>         # a session on the Arakun server on this machine
 arakun agent start --after <id> <prompt>     # start once session <id> finishes
+arakun agent start --report <prompt>         # send its last message back after each turn
 arakun agent ls                              # the sessions and their status
 arakun agent ls --working -n 10              # only working sessions, the 10 newest
 arakun agent status <id>                     # working, waiting, idle or error
@@ -150,6 +151,8 @@ arakun agent approve <id> [req_id]           # or deny
 `arakun agent start` starts an agent and prints its id. Without a flag it starts in the window, and `--agent` is `claude`, `opencode` or `workers-ai`. `--headless` is the same as `arakun agent run`, and `--server` the same as `arakun server new`, with any agent the server runs. `arakun agent new` still starts a session in the window, with the agent picked by its model.
 
 In the window, `--worktree` gives the new session a fresh git worktree, so several agents started in one repository don't share files. `--after <id>` queues the session at no token cost until session `<id>` finishes, then starts it with that session's final summary. A session that still asks for input is not finished. If `<id>` ends in an error, the queued session is cancelled and a notice says so. A queued Claude Code session waits while Claude's 5-hour limit is at 90% or more, and starts once it drops below 85%.
+
+Run from a session, `--report` sends the new session's last message, up to 4,000 bytes, to that session as a prompt each time one of its turns ends, so there is no need to wait for it. A turn that failed sends its error, and a turn that was stopped sends nothing. Reports that come while the session works, asks something or waits for its usage limit reach it together in its next turn. `--lean` starts a Claude Code session without its tools for subagents, workflows, wake-ups and question cards, which saves about 9,500 tokens in each request. That session can't start subagents and asks its questions in its reply. It stays lean when its agent starts again. `arakun agent new` takes both flags too.
 
 `arakun agent wait` takes several ids and waits until all of them stop working, at most 3600 seconds. With `--any` it returns as soon as the first one stops. `arakun agent pending` lists what headless agents and sessions in the window wait on you for. For a session in the window, `approve` and `deny` need no `req_id`.
 
