@@ -3219,11 +3219,11 @@ html:has(.sm[data-open='true']) {
 .ref-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-3);
+  column-gap: var(--spacing-12);
   padding: 0;
   list-style: none;
 }
-/* An odd count would leave a hole beside the last card, so that card takes the row. */
+/* An odd count would leave a hole beside the last row, so that one takes both columns. */
 .ref-items li:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
@@ -3232,25 +3232,29 @@ html:has(.sm[data-open='true']) {
   flex-direction: column;
   gap: var(--spacing-1);
   height: 100%;
-  padding: var(--spacing-4) var(--spacing-6);
-  background: var(--color-raised);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-lg);
-  transition:
-    border-color 0.2s,
-    transform 0.3s var(--ease);
+  padding-block: var(--spacing-4);
+  border-top: 1px solid var(--color-line);
+  transition: border-color 0.2s var(--ease);
 }
 .ref-items a:hover {
   border-color: var(--color-text-faint);
-  transform: translateY(-2px);
 }
 .ref-items h3 {
   font-size: var(--text-xl);
   font-weight: 600;
 }
 .ref-items h3::after {
-  color: var(--color-accent-ink);
-  content: ' →';
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--color-text-faint);
+  content: '→';
+  transition:
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.ref-items a:hover h3::after {
+  color: var(--color-text);
+  transform: translateX(3px);
 }
 .ref-items p {
   font-size: var(--text-lg);
