@@ -310,6 +310,13 @@ starts takes nothing from it and asks GitHub's API.
   on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has
   moved on, it skips, and the newer commit's run deploys.
+- After a change to the Worker in the Cloudflare dashboard (a secret, a setting, a
+  rollback), the next `cf deploy` compares `cloudflare.config.ts` with the Worker and
+  stops on a difference: "Aborting the upload operation because of conflicts". It counts
+  the order of the domains and a sampling rate the file leaves out, so the file lists
+  both as Cloudflare returns them (`pnpm exec cf workers get arakun-website`). When it
+  stops, make the file match what should be live and push; don't add `--force`, which
+  overwrites the dashboard's change unseen.
 - The secrets live in the `production` environment of the GitHub repository:
   - `CLOUDFLARE_API_TOKEN`, an environment secret: a Cloudflare API token with
     "Edit Cloudflare Workers" on the account and the zones that hold arakun.ai and arakun.dev.
