@@ -1912,15 +1912,17 @@ html:has(.sm[data-open='true']) {
   height: 9px;
   content: '';
   background: var(--color-ground);
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-line-strong);
   border-radius: var(--radius-full);
   transition:
     background 0.2s,
+    border-color 0.2s,
     transform 0.3s var(--spring);
 }
 .re:hover::before,
 .re:target::before {
   background: var(--color-accent);
+  border-color: var(--color-accent);
   transform: scale(1.3);
 }
 .re h3 {
@@ -4166,7 +4168,7 @@ html:has(.sm[data-open='true']) {
 .blog-post blockquote {
   padding-left: var(--spacing-4);
   margin: var(--spacing-6) 0;
-  border-left: 2px solid var(--color-accent);
+  border-left: 2px solid var(--color-line-strong);
 }
 .blog-post blockquote p {
   color: var(--color-text);
@@ -4254,7 +4256,6 @@ html:has(.sm[data-open='true']) {
   font-weight: 600;
   /* Equal-width digits, so a counting number keeps its width. */
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent-ink);
   letter-spacing: var(--tracking-tight);
 }
 .stat-label {
@@ -6555,7 +6556,6 @@ html:has(.sm[data-open='true']) {
   padding: var(--spacing-6);
   background: var(--color-raised);
   border: 1px solid var(--color-line);
-  border-top: 2px solid var(--color-accent);
   border-radius: var(--radius-xl);
 }
 .pro-join h2 {
@@ -6696,7 +6696,7 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text);
 }
 .pro-join .pro-perk::before {
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
   content: '★ ';
 }
 .pro-join[data-done] {
@@ -8196,10 +8196,13 @@ a.dx-card:hover .dx-card-arrow {
   flex: 1;
 }
 .dx-card-icon {
-  color: var(--color-accent-ink);
-  transition: transform 0.35s var(--spring);
+  color: var(--color-text-muted);
+  transition:
+    color 0.2s var(--ease),
+    transform 0.35s var(--spring);
 }
 a.dx-card:hover .dx-card-icon {
+  color: var(--color-text);
   transform: scale(1.12) rotate(-6deg);
 }
 .dx-body kbd {
@@ -8801,7 +8804,7 @@ a.dx-card:hover .dx-card-icon {
   transition: color 0.2s var(--ease);
 }
 .ct-back::before {
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
   content: '←';
 }
 .ct-back:hover {
@@ -10159,7 +10162,7 @@ li[data-state='now'] > .aw-task-mark {
 .hc-group h3 svg {
   width: 16px;
   height: 16px;
-  color: var(--color-accent-ink);
+  color: var(--color-text-muted);
   /* On the first line's baseline, also when the title wraps. */
   translate: 0 2px;
 }
