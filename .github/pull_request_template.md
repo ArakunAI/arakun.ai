@@ -4,8 +4,8 @@
 
 <!-- First line: who is affected and what is wrong for them today. A fix says what breaks (and on which page or browser); a feature names what a visitor can't find or do; a chore says who is blocked. It should stay true under a different solution. The code path goes under Changes. -->
 
-<!-- Fixes an issue? Uncomment the line below so merging closes it. Use "Refs #ISSUE_ID" instead when it only does part of the work. -->
-<!-- Closes #ISSUE_ID -->
+<!-- Fixes an issue? Uncomment the line below and fill in the number, so merging closes it: WEBSITE-<n> for a Linear issue, #<n> for a GitHub one. Keep the word: Linear doesn't link an id without it. Use "Refs" instead of "Closes" when it only does part of the work. -->
+<!-- Closes WEBSITE-<n> -->
 
 ## Changes
 

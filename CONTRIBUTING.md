@@ -163,6 +163,10 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
 - **One fix or feature per pull request.** Split unrelated cleanups into their own.
 - **Fill in the template:** what changed and why, the issue it fixes, and how you
   checked it (the commands you ran and what you tried by hand).
+- **Link the issue** on a line of its own under "Problem": `Closes #<n>` for a GitHub
+  issue, `Closes WEBSITE-<n>` for one in Linear, where the team keeps its issues. Write
+  `Refs` instead of `Closes` when the pull request does only part of the work, and then
+  keep a Linear id out of the branch name: Linear reads it there as `Closes`.
 - **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/):
 
   ```
