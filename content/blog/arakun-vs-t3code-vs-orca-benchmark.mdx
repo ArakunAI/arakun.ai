@@ -128,7 +128,7 @@ After the 10 terminals and three 14.8 MB floods, we opened 1, 2 and 3 determinis
 
 Running this benchmark in the open immediately paid off:
 
-- Idle CPU bug caught and fixed in v0.18.1: our first pass on Arakun v0.17.0 burned 12.98% idle CPU on the project start view (and 3.09% with 3 browser tabs) because the start-screen ASCII face and idle/sleeping mascots kept requesting frames forever. Fixing those animation timers in v0.18.1 cut idle CPU 21× to 0.62% on the start view (essentially tied with Orca at 0.50% and 3× below T3 Code at 1.90%) and 0.90% with 3 browser tabs (8.7× below Orca at 7.85%).
+- Idle CPU bug caught and fixed in v0.18.1: our first pass on Arakun v0.17.0 burned 12.98% idle CPU on the project start view (and 3.09% with 3 browser tabs) because the start-screen ASCII face and idle/sleeping mascots kept requesting frames forever. Fixing those animation timers in v0.18.1 cut idle CPU 21× to 0.62% on the start view (close to Orca at 0.50% and 3× below T3 Code at 1.90%) and 0.90% with 3 browser tabs (8.7× below Orca at 7.85%).
 - T3 Code background codex process: on startup, T3 Code auto-spawned 1 codex process (78.4 MiB) alongside 7 t3code Electron processes (761.9 MiB) and 1 node process (10.2 MiB). Excluding codex, T3 Code still uses ~776 MiB idle (6.9× Arakun).
 - Orca run 1 spike and GC dip: Orca hit 1,084.2 MiB PSS and 57.69% CPU on run 1 during CLI discovery before settling to 932–940 MiB and 0.40–0.50% CPU on runs 2–5. During the browser test, Orca peaked at 1,210.3 MiB on tab 1 before Chromium GC brought it to 932.9–962.9 MiB on tabs 2–3.
 - Active agent CLIs: these numbers measure the workspace apps themselves. Running Claude Code, Codex or Devin sessions adds each CLI process on top of whichever app hosts it.
