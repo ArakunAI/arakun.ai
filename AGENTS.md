@@ -47,6 +47,13 @@ Every commit message and pull request title follows
   cleanups in their own commit or pull request.
 - Fill in `.github/pull_request_template.md`. Under "How did you test this?", list the
   commands you actually ran. Leave a checklist item unchecked if you did not run it.
+- Link the Linear issue with a line of its own under "Problem". Linear then shows the
+  pull request on the issue and moves its state. An id or URL without `Closes` or `Refs`
+  before it links nothing, and the issue stays open after the merge.
+  - The pull request finishes the issue: `Closes WEBSITE-<n>`, and end the branch name
+    with the id (`fix/menu-focus-website-<n>`). Several: `Closes WEBSITE-<n>, WEBSITE-<n>`.
+  - It does part of the work: `Refs WEBSITE-<n>`, and keep the id out of the branch name.
+    Linear reads an id there as `Closes`, whatever the text says.
 - A visible change needs before and after screenshots in both themes. GitHub has no API
   to attach an image, so upload them with `tools/pr-assets.sh <file>...` and paste the
   Markdown it prints. Name each file; don't use a glob. The images are public: no real

@@ -22,9 +22,12 @@ change, and a choice only the user can make (then ask one question, with your pi
    ```sh
    git fetch origin main
    git log --oneline origin/main..HEAD     # someone's work? don't build on it
-   git switch -c <type>/<topic> origin/main
+   git switch -c <type>/<topic>-website-<n> origin/main
    pnpm install --frozen-lockfile
    ```
+
+   Leave `-website-<n>` off when the pull request will do only part of the issue: with
+   the id in the branch name, the merge closes the issue.
 
 3. **Do the work in the mode that fits**, and invoke its skill: `docs-page` or
    `docs-sync` for the docs, `blog-post`, `new-page`, `site-release`, `worker` for the
@@ -67,12 +70,21 @@ change, and a choice only the user can make (then ask one question, with your pi
    BODY
    ```
 
-   The body: Problem with the Linear identifier (`WEBSITE-<n>`); Changes in what a
-   visitor notices, with screenshots in both themes for anything visible
-   (`tools/pr-assets.sh`); "Checked in" with the browsers and sizes you looked
-   at; the Checks list with only what you ran ticked and what doesn't apply deleted;
-   **Agent context** with the model and every skill that ran. Run it through
-   `slop-check.sh --text -` before you send it.
+   The body: Problem, with `Closes WEBSITE-<n>` or `Refs WEBSITE-<n>` on a line of its
+   own (AGENTS.md says which); Changes in what a visitor notices, with screenshots in
+   both themes for anything visible (`tools/pr-assets.sh`); "Checked in" with the
+   browsers and sizes you looked at; the Checks list with only what you ran ticked and
+   what doesn't apply deleted; **Agent context** with the model and every skill that ran.
+   Run it through `slop-check.sh --text -` before you send it.
+
+   Then check that Linear linked the issue: within a minute it comments with each one.
+
+   ```sh
+   gh pr view --json comments --jq '.comments[].body | select(contains("linear-linkback"))'
+   ```
+
+   Your issue isn't in it: correct the line with `gh pr edit --body-file -`; Linear reads
+   the body again after an edit.
 
 9. **Wait for CI's checks and the preview:**
 
