@@ -79,6 +79,7 @@ The focus chip beside the agent in the composer says what a new session is for: 
 An environment remembers the model and reasoning level you picked last for each agent, and its next session starts on them. To start every new session of an agent on the same ones, pick them in the model menu and choose **Set as default**. Or open the agent's page in Settings, such as Settings › Codex, and use **Default model**. The menu marks that model **Default**.
 
 - With a default set, a model or reasoning level you pick counts for that session only. **Reset** in the menu goes back to your default.
+- A session keeps the model, reasoning level, fast mode and mode it was set to, whatever the default is. When its agent starts again, such as after a restart, Arakun sets them again before your next message goes.
 - **Clear default** in the menu, or **Clear** in Settings, removes it. New sessions then start on the model last used in their environment.
 - If the agent stops offering the model, new sessions start on the agent's own default, and Settings says so.
 - Sessions on a [server](/server) keep what that server remembers. Agents from the [ACP registry](/acp-registry-agents) have no default.
@@ -127,11 +128,14 @@ The title bar holds the sessions you pin to it. Drag a row up to the bar, or pre
 - <kbd>Enter</kbd> queues your next message. <kbd>Ctrl+Enter</kbd> stops the turn and sends it now.
 - <kbd>Esc</kbd> stops the turn.
 - A running command shows its time so far, and a subagent how long it has run.
-- Each subagent and background task that still runs has its name and how long it has run in a line above the input. One that ends leaves the line. A command left running in the background, such as a dev server, shows a still ring and no time.
+- Each subagent and background task that still runs has its name and how long it has run in a line above the input. A subagent that needs you comes first, marked "needs you". After three names, "N more" counts the rest. Click a subagent's name to open its transcript in the [Session tab](/review-the-work#subagents), or "N more" to open the list. One that ends leaves the line. A command left running in the background, such as a dev server, shows a still ring and no time.
+- When the agent asks for permission, the card's title says which agent asks and what, such as "Claude Code wants to run a command". The command, the address or the diff shows under it. The answers that deny are on the left and the ones that allow on the right, ending with the one <kbd>Enter</kbd> picks. <kbd>Esc</kbd> denies. Each button shows the digit that picks it.
 - When the agent asks a question, its card sits above the input, where the turns that follow can't push it out of view. Its turn keeps an "Asked you a question" line with how long it has waited, and once you answer, what you picked.
 - When a tool returns an image, such as a browser screenshot from an MCP server, it shows as a thumbnail under the tool row, also while the row is closed.
 
 A session of two screens or more shows an outline on its right edge: a long, bright line for each of your prompts and short, dimmer lines for what the agent did after it, with a box over the part on screen. The lines fade away from the box toward both ends. Drag the box to scroll, or drag it to the end to follow new output again. Click a turn outside the box to bring its prompt to the top. Point at a turn to see its prompt, number, time, steps and errors.
+
+<kbd>PageUp</kbd> and <kbd>PageDown</kbd> scroll the session by a page. <kbd>Shift+PageUp</kbd> and <kbd>Shift+PageDown</kbd> go to the prompt before or after. While you are scrolled up, a round button over the transcript goes back to the end, as <kbd>Ctrl+End</kbd> does. It says **New below** when the agent wrote more, and **Needs you** when a permission or secret request waits further down.
 
 To hand a running session to another agent, open the model menu, pick that agent in the strip and click **Continue with**.
 
@@ -159,6 +163,8 @@ Arakun has to stay open, since the wait is not kept across a restart. It doesn't
 ### When you come back
 
 When the agent finishes or asks something while you are in another session or app, a divider marks the first turn you haven't seen, such as "3 updates since you left · 1 needs you". It goes away once you write again.
+
+An agent in a tab you left, with nothing to do, stops after 15 minutes off screen, to give back its memory. Showing the tab starts it again on the same session. An agent keeps running while it works, waits on you, has a message queued, set itself a wake-up or can't resume its session, and while the project check runs or a phone watches the session.
 
 When you come back to two or more long turns, an agent writes two or three sentences under the divider on what they did. The turns stay as they are. The agent that names branches in Settings › Branches writes the recap. With naming off, or set to follow the session, only the session's own agent writes it, when that is Claude Code or Droid. Secrets are taken out of the turns first. Turn it off in Settings › General › Recap when you come back.
 

@@ -141,15 +141,18 @@ The notice then says the answer went, or that the request was already answered. 
 
 ## Work from the phone
 
-The page and the app open on one list of the computer's sessions: what needs you first, then the rest by project, with search above it.
+The page and the app open on one list of the computer's sessions, with search above it. Sessions that need you come first, then the working ones, then the finished ones under the day they ended: Done today, Done yesterday, Done this week, then their month. Sessions that ended more than a week ago are behind **Show older**.
 
 - The computer's name is the title. With more than one computer on the account, tap it to switch.
-- Each row ends with the branch the session runs on and shows the lines it added and removed.
+- A session that needs you or works shows as a card with its project and branch and the lines it added and removed. A finished one is a single line with its project, branch and age.
+- A row of filters under the search stays in place while the list scrolls: the project, then **All**, **Needs you**, **Working** and **Done**, each with how many it lists. The picks stay for each computer. Needs you is never narrowed by project, and a search looks through every session and says how many it found.
+- Hold a row to pin it to the top on this phone, under Needs you, or to mute its notifications. For a session on a [server](/server), the same sheet archives it, with **Undo** in the notice that follows. A working session can't be archived.
+- Sessions archived on the computer are left out of the list, the watch and the widgets. The **Show N archived** button at the end of the list shows them, and a search finds them.
 - A session that waits on a permission shows the request in its row, with **Deny** and **Hold to allow**, so you answer it without opening the session. **Always allow…** is only in the session.
 - In the app, pull the list down to load it again from the computer.
 - The account button at the top right opens a sheet with the account, the computers, Plan limits, Settings and Reconnect.
-- The **+** at the bottom right starts a session. It is off while no computer is connected. The sheet opens on the message, with the project, the branch and the agent as chips under it. Tap a chip to change it.
-- A session opens over the list, and Back returns to the list where you left it.
+- The **+** at the bottom right starts a session. It is off while no computer is connected. The sheet opens on the message, with the project, the branch and the agent as chips under it. Tap a chip to change it. With eight projects or more, the list of projects has a search box.
+- A session opens over the list, and Back returns to the list where you left it. Hold the Back button to list the other sessions that need you and the pinned ones, and go straight to one.
 
 Sheets slide up from the bottom and close when you drag them down. In the app, you feel a tap when a hold to allow completes, when you deny, stop or send, and when something could not be sent. The phone's own setting for touch feedback turns these off.
 
@@ -157,7 +160,18 @@ The page follows the device's high contrast setting and text size. To allow a pe
 
 ### On a tablet or a computer
 
-In a window 1,200 px wide or more, such as a laptop's browser or a tablet held sideways, the page has a sidebar. It holds the computer, Sessions, Plan limits and Settings, **New session**, and the live sessions grouped as Needs you, Working and Done. The open screen sits in the pane beside it, and the page opens on the first session that needs you. Narrower windows keep the phone layout.
+In a window 900 px wide or more, such as a laptop's browser or a tablet held sideways, the page has a sidebar instead of the list. It holds the computer's name, **New session**, the search, the project filter and every session, grouped as Needs you, Working and Done, with Plan limits, Settings and the account at the bottom. The open screen sits in the pane beside it. With no session open, the pane is a new session's message box, and the page opens on the first session that needs you. Narrower windows keep the phone layout.
+
+In a window 1,280 px wide or more, a session's changes open next to it and stay open as you move from one session to the next. A narrower window shows them in a sheet.
+
+In a browser on a computer, the keys are the desktop's:
+
+- <kbd>Enter</kbd> sends, or queues the message while the agent works. <kbd>Shift+Enter</kbd> adds a line, and <kbd>Ctrl+Enter</kbd> (<kbd>Cmd+Enter</kbd> on macOS) stops the turn and sends now.
+- In the list of commands or files, <kbd>↑</kbd> and <kbd>↓</kbd> move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, and <kbd>Esc</kbd> hides it.
+- <kbd>Ctrl+K</kbd> (<kbd>Cmd+K</kbd> on macOS) goes to Search sessions, and <kbd>↓</kbd> goes from there into the list.
+- A picture you paste, or drop on the session, joins the message.
+
+What the pointer is over lights up, the keyboard's focus has an amber ring, and a button with only an icon shows its name after a moment. The browser tab is named after the session, with how many sessions need you, such as "(2) Fix the relay reconnect". Where you type with a finger, the return key adds a line and only the button sends.
 
 The page is dark, and light when the device is set to a light appearance.
 
@@ -187,7 +201,7 @@ Shortcuts stay on that phone. For the page, they stay in its browser.
 
 ### Subagents
 
-On the page and in the app, a subagent the agent started shows as a card with its name, task, state, run time and latest step. Tap it to read the subagent's transcript, read-only. Back returns to the session. A line over the box says how many subagents run on in the background.
+On the page and in the app, a subagent the agent started shows as a card with its name, task, state, run time and latest step. A subagent that waits for an answer says **Needs you** and what it asks, such as a command it wants to run. Tap it to read the subagent's transcript, read-only. Back returns to the session. A line over the box says how many subagents run on in the background.
 
 ### Pictures and formatting
 
