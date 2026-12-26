@@ -71,7 +71,7 @@ function Pro() {
         <TeamScene />
       </section>
 
-      <section className="wrap section split flip" data-reveal="" data-section="pro-linear">
+      <section className="wrap section split" data-reveal="" data-section="pro-linear">
         <div className="stack">
           <span className="mono-label eyebrow">{linear.name}</span>
           <h2 className="h2">{linear.title}.</h2>
@@ -85,7 +85,7 @@ function Pro() {
         <p>{m.pro_limits_text()}</p>
       </section>
 
-      <section className="wrap section pro-free" data-reveal="" data-section="pro-free">
+      <section className="wrap section split" data-reveal="" data-section="pro-free">
         <div className="stack">
           <span className="mono-label eyebrow">{m.pro_free_eyebrow()}</span>
           <h2 className="h2">{m.pro_free_title()}</h2>
@@ -108,7 +108,7 @@ function Pro() {
         title={m.pro_faq_title()}
       />
 
-      <section className="wrap section pro-end" data-reveal="" data-section="pro-join">
+      <section className="wrap section split pro-end" data-reveal="" data-section="pro-join">
         <div className="stack">
           <span className="mono-label eyebrow">{m.pro_join_eyebrow()}</span>
           <h2 className="h2">{m.pro_join_title()}</h2>

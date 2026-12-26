@@ -66,7 +66,7 @@ function About() {
         fact={since ? m.about_since({ date: since }) : undefined}
       />
 
-      <section className="wrap section about-story" data-reveal="" data-section="story">
+      <section className="wrap section split" data-reveal="" data-section="story">
         <div className="stack">
           <span className="mono-label eyebrow">{m.about_why_eyebrow()}</span>
           <h2 className="h2">{m.about_why_title()}</h2>
@@ -78,13 +78,13 @@ function About() {
         </div>
       </section>
 
-      <section className="wrap section" data-reveal="" data-section="team">
+      <section className="wrap section split" data-reveal="" data-section="team">
         <div className="stack">
           <span className="mono-label eyebrow">{m.about_team_eyebrow()}</span>
           <h2 className="h2">{m.about_team_title()}</h2>
           <p className="lead">{m.about_team_lead()}</p>
         </div>
-        <div className="about-team">
+        <div className="about-team wide">
           {team.map(({ author, role, place, timeZone, email, bio }) => (
             <article className="about-person" key={author.id}>
               <div className="top">
@@ -111,16 +111,18 @@ function About() {
         </div>
       </section>
 
-      <section className="wrap section about-ship" data-reveal="" data-section="ship-log">
+      <section className="wrap section split" data-reveal="" data-section="ship-log">
         <div className="stack">
           <span className="mono-label eyebrow">{m.about_ship_eyebrow()}</span>
           <h2 className="h2">{m.about_ship_title()}</h2>
           <p className="lead">{m.about_ship_lead()}</p>
         </div>
-        <ShipLog releases={releases} />
+        <div className="wide">
+          <ShipLog releases={releases} />
+        </div>
       </section>
 
-      <section className="wrap section about-build" data-reveal="" data-section="build">
+      <section className="wrap section split about-build" data-reveal="" data-section="build">
         <div className="stack">
           <span className="mono-label eyebrow">{m.about_build_eyebrow()}</span>
           <h2 className="h2">{m.about_build_title()}</h2>

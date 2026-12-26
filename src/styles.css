@@ -6144,14 +6144,7 @@ html:has(.sm[data-open='true']) {
   }
 }
 
-/* About. `.about-split` is also used by the pro page. */
-.about-story,
-.about-split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--spacing-12);
-  align-items: start;
-}
+/* About */
 .about-prose {
   display: flex;
   flex-direction: column;
@@ -6173,7 +6166,6 @@ html:has(.sm[data-open='true']) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-6);
-  margin-top: var(--spacing-12);
 }
 .about-person {
   display: flex;
@@ -6260,11 +6252,7 @@ html:has(.sm[data-open='true']) {
 }
 
 /* Ship log: one column per day, one dot per release, oldest left. */
-.about-ship .stack {
-  max-width: 720px;
-}
 .ship-count {
-  margin-top: var(--spacing-12);
   font-size: var(--text-display);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -6544,12 +6532,6 @@ html:has(.sm[data-open='true']) {
   text-decoration-color: var(--color-accent);
 }
 
-.about-build {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--spacing-12);
-  align-items: end;
-}
 .about-build .links {
   padding-top: var(--spacing-2);
 }
@@ -6573,14 +6555,8 @@ html:has(.sm[data-open='true']) {
 }
 
 @media (max-width: 900px) {
-  .about-story,
-  .about-split,
-  .about-team,
-  .about-build {
+  .about-team {
     grid-template-columns: 1fr;
-  }
-  .about-split .stack {
-    margin-bottom: var(--spacing-2);
   }
 }
 @media (max-width: 560px) {
@@ -6894,16 +6870,6 @@ html:has(.sm[data-open='true']) {
     justify-self: center;
     width: 100%;
     max-width: 560px;
-  }
-}
-
-/* The second band puts its picture on the left. */
-@media (min-width: 901px) {
-  .split.flip {
-    grid-template-columns: minmax(0, 560px) 1fr;
-  }
-  .split.flip > .stack {
-    order: 2;
   }
 }
 
@@ -7373,12 +7339,6 @@ html:has(.sm[data-open='true']) {
 }
 
 /* The app stays free */
-.pro-free {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 520px);
-  gap: var(--spacing-16);
-  align-items: center;
-}
 .pro-free-list {
   display: flex;
   flex-direction: column;
@@ -7451,19 +7411,7 @@ html:has(.sm[data-open='true']) {
 
 /* The second form closes the page. */
 .pro-end {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 560px);
-  gap: var(--spacing-16);
-  align-items: center;
   padding-bottom: var(--section);
-}
-
-@media (max-width: 900px) {
-  .pro-free,
-  .pro-end {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-8);
-  }
 }
 @media (max-width: 560px) {
   .pro-join {
