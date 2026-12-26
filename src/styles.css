@@ -76,9 +76,9 @@
   --text-2xl: 28px;
   --text-lead: clamp(17px, 1.3vw, 19px);
   /* A heading in a half-width column, where the full size would wrap to three lines. */
-  --text-h3: clamp(28px, 3.2vw, 40px);
-  --text-3xl: clamp(32px, 4.4vw, 56px);
-  --text-display: clamp(44px, 7.4vw, 84px);
+  --text-h3: clamp(24px, 2.4vw, 28px);
+  --text-3xl: clamp(28px, 3.4vw, 40px);
+  --text-display: clamp(40px, 6vw, 72px);
 
   --leading-tight: 1.05;
   --leading-snug: 1.3;
@@ -91,7 +91,7 @@
   --measure: 680px;
   --measure-wide: 1080px;
   --gutter: clamp(20px, 5vw, 64px);
-  --section: clamp(72px, 10vw, 136px);
+  --section: clamp(56px, 7vw, 96px);
   /* The light theme sets its own shadows below: the geometry and alpha differ from dark. */
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --shadow-shot: 0 32px 80px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
@@ -184,9 +184,6 @@ svg {
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
 }
-.split .h2 {
-  font-size: var(--text-h3);
-}
 /* Headings wrap into lines of about the same length, so none ends on a single word. */
 @supports (text-wrap: balance) {
   h1,
@@ -214,7 +211,7 @@ svg {
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(40px) scale(0.985);
+    transform: translateY(16px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -222,7 +219,7 @@ svg {
     [data-reveal] {
       animation: reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 320px;
+      animation-range: entry 0% entry 240px;
     }
   }
 }
@@ -400,7 +397,7 @@ svg {
   gap: var(--spacing-3);
 }
 .eb .f {
-  color: var(--color-accent-ink);
+  color: var(--color-text-muted);
 }
 
 /* Button */
@@ -1612,7 +1609,7 @@ html:has(.sm[data-open='true']) {
   font-size: var(--text-display);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--tracking-tight);
 }
 .ph p {
   max-width: 640px;
@@ -1633,7 +1630,7 @@ html:has(.sm[data-open='true']) {
   margin-bottom: var(--spacing-2);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
 }
 .pr h3 {
   font-size: var(--text-title);
@@ -1748,7 +1745,7 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text-faint);
 }
 .term u {
-  color: var(--color-accent-ink);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -1762,7 +1759,6 @@ html:has(.sm[data-open='true']) {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   transition:
     transform 0.35s var(--ease),
     border-color 0.25s;
@@ -1810,7 +1806,6 @@ html:has(.sm[data-open='true']) {
   background: var(--color-raised);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
 }
 .cl-latest h2 {
   max-width: 820px;
@@ -1945,7 +1940,7 @@ html:has(.sm[data-open='true']) {
 }
 .re-meta .ver {
   font-size: var(--text-lg);
-  color: var(--color-accent-ink);
+  color: var(--color-text);
 }
 .re-meta .ver:hover {
   text-decoration: underline;
@@ -2129,7 +2124,7 @@ html:has(.sm[data-open='true']) {
 .re-patch summary .ver {
   font-family: var(--font-mono);
   font-size: var(--text-md);
-  color: var(--color-accent-ink);
+  color: var(--color-text);
 }
 .re-patch summary .t {
   flex: 1;
@@ -2290,31 +2285,30 @@ html:has(.sm[data-open='true']) {
 
 /* InstallBand */
 .ib {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-8) var(--spacing-12);
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(24px, 5vw, 64px);
-  background: var(--color-raised);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--spacing-8) var(--spacing-16);
+  align-items: start;
+  padding-top: var(--spacing-12);
+  border-top: 1px solid var(--color-line);
 }
 .ib .t {
   display: flex;
-  flex: 1 1 320px;
   flex-direction: column;
   gap: var(--spacing-3);
 }
-/* Narrow enough that the button sits above the install line, so the card is two columns
-   and its right half is not empty. */
 .ib .a {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
   align-items: flex-start;
-  max-width: min(100%, 460px);
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .ib {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .ib .go {
   align-self: auto;
@@ -2732,9 +2726,6 @@ html:has(.sm[data-open='true']) {
 }
 
 /* Home sections */
-.mono-label.eyebrow {
-  color: var(--color-accent-ink);
-}
 .go {
   align-self: flex-start;
   font-size: var(--text-lg);
@@ -2744,11 +2735,20 @@ html:has(.sm[data-open='true']) {
   transition: border-color 0.2s;
 }
 .go::after {
-  color: var(--color-accent-ink);
-  content: ' →';
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--color-text-faint);
+  content: '→';
+  transition:
+    color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 .go:hover {
-  border-color: var(--color-accent-ink);
+  border-color: var(--color-text);
+}
+.go:hover::after {
+  color: var(--color-text);
+  transform: translateX(3px);
 }
 
 /* PhoneScene: the phone remote's session page, in the app's own colors. */
@@ -2947,7 +2947,6 @@ html:has(.sm[data-open='true']) {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 .wt-repo {
   font-weight: 600;
@@ -2955,7 +2954,7 @@ html:has(.sm[data-open='true']) {
 .wt code {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-accent-ink);
+  color: var(--color-text-muted);
 }
 .wt-lines {
   width: 100%;
@@ -2964,7 +2963,7 @@ html:has(.sm[data-open='true']) {
 }
 .wt-lines path {
   fill: none;
-  stroke: var(--color-accent-ink);
+  stroke: var(--color-text-faint);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
@@ -2986,7 +2985,6 @@ html:has(.sm[data-open='true']) {
   background: var(--color-raised);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 .wt-trees .t {
   grid-column: 1 / -1;
@@ -3821,7 +3819,7 @@ html:has(.sm[data-open='true']) {
   align-items: flex-start;
 }
 .post-featured-label {
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
 }
 .post-featured h2 {
   font-size: var(--text-2xl);
@@ -4838,7 +4836,6 @@ html:has(.sm[data-open='true']) {
   background: var(--color-raised);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
 }
 .x-post-head {
   display: flex;
@@ -6027,7 +6024,7 @@ html:has(.sm[data-open='true']) {
   color: var(--color-text);
 }
 .tty-prompt {
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
 }
 /* A clip, not a width, reveals the command, so typing never moves the text after it. */
 .tty-typed {
@@ -6204,9 +6201,6 @@ html:has(.sm[data-open='true']) {
 }
 
 /* Raccoons: one peeks over the install band at the end of a post, one sleeps on the 404 */
-.ib[data-peek='true'] {
-  position: relative;
-}
 .ib-peek {
   position: absolute;
   top: 0;
@@ -6618,7 +6612,7 @@ html:has(.sm[data-open='true']) {
 .ship-list time {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-accent-ink);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
 }
@@ -7656,7 +7650,7 @@ html:has(.sm[data-open='true']) {
   font-size: var(--text-xs);
 }
 .dx-group-num {
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
 }
 .dx-group ul {
   padding: 0;
@@ -7771,7 +7765,7 @@ html:has(.sm[data-open='true']) {
 .dx-eyebrow {
   margin-bottom: var(--spacing-3);
   font-size: var(--text-xs);
-  color: var(--color-accent-ink);
+  color: var(--color-text-faint);
 }
 .dx-head h1 {
   font-size: var(--text-3xl);
