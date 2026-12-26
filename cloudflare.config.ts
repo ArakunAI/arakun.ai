@@ -12,7 +12,16 @@ export default defineConfig({
     entrypoint: '@tanstack/react-start/server-entry',
     // Only the domains below serve the site; no workers.dev address.
     workersDev: false,
-    observability: { enabled: true, headSamplingRate: 0.1 },
+    // One request in ten is logged. Cloudflare copies a rate that is set once to logs
+    // and traces, and `cf deploy` assumes 1 for a rate this file leaves out. After a
+    // change in the dashboard it then sees a conflict and stops (see "Deploys" in
+    // README.md), so each rate is set here. Traces stay off.
+    observability: {
+      enabled: true,
+      headSamplingRate: 0.1,
+      logs: { headSamplingRate: 0.1 },
+      traces: { enabled: false, headSamplingRate: 0.1 },
+    },
     // The site's domains. Deploying without them detaches them from this Worker,
     // which takes the site down. The site is arakun.ai; the other names redirect to it
     // (src/start.ts). Email is on arakun.ai too; the old arakun.dev addresses still
@@ -21,7 +30,9 @@ export default defineConfig({
     // Worker), and *.arakun.dev/* is the phone relay. docs.arakun.dev was the Mintlify
     // docs; the Worker sends it on to /docs (src/start.ts). A custom domain can't sit on
     // a DNS record it doesn't own, so the deploy fails while the docs CNAME exists.
-    domains: ['arakun.ai', 'www.arakun.ai', 'arakun.dev', 'www.arakun.dev', 'docs.arakun.dev'],
+    // Keep the order Cloudflare returns them in: `cf deploy` counts another order as a
+    // conflict, like the rates above.
+    domains: ['arakun.dev', 'docs.arakun.dev', 'www.arakun.dev', 'arakun.ai', 'www.arakun.ai'],
     // Secrets (GITHUB_TOKEN, MINTLIFY_ASSISTANT_KEY, LINEAR_API_KEY, POSTHOG_SUPPORT_KEY,
     // SUPSYS_FORMS_TOKEN) are set on the Worker with `cf workers secrets update`, and are
     // all optional, so none is declared here.
