@@ -95,7 +95,7 @@ export type Platform = keyof typeof site.downloads
 export const pages = {
   features: {
     path: '/features',
-    updated: '2026-12-21',
+    updated: '2026-12-26',
   },
   download: {
     path: '/download',
