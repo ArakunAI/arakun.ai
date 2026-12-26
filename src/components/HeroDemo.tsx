@@ -225,11 +225,6 @@ export function HeroDemo() {
     }
   }, [])
 
-  // The hero's ambient light rests while the demo does.
-  useEffect(() => {
-    root.current?.closest('.hero')?.toggleAttribute('data-resting', !running)
-  }, [running])
-
   useEffect(() => {
     if (!running) {
       return
