@@ -13,6 +13,7 @@ test('coverOf finds a cover by name and nothing else', () => {
     'benchmark',
     'demo-day',
     'review-diffs',
+    'swarm',
     'telemetry',
   ])
 })
