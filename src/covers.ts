@@ -80,6 +80,15 @@ export const covers = {
       { label: 'Branches', items: ['fix/parser', 'fix/tests', 'feat/csv'] },
     ],
   },
+  /** "How and when to use a swarm": you, the captain, and the workers it starts. */
+  swarm: {
+    template: 'layers',
+    layers: [
+      { label: 'You', items: ['the goal', 'answers', 'review'] },
+      { label: 'Captain', items: ['splits', 'starts', 'checks'], accent: true },
+      { label: 'Workers', items: ['endpoint', 'button', 'help page'] },
+    ],
+  },
   /** "Arakun vs T3 Code vs Orca": the numbers in the post's summary table, rounded the way its stats print them. */
   benchmark: {
     template: 'bars',

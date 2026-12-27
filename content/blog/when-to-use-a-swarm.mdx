@@ -1,0 +1,286 @@
+---
+title: "How and when to use a swarm of coding agents"
+cardTitle: "How and when to use a swarm"
+description: "One session splits a big task and hands the parts to other agents. When that helps, when one session is better, and how to run your first swarm in Arakun."
+published: 2026-12-28
+authors: [rik-visser]
+categories: [product]
+cover: swarm
+---
+
+## The short answer
+
+Use a swarm when a task has several parts that can be done at the same time and don't need each other's results. Use one session for everything else.
+
+In Arakun, a swarm is one session that leads and several that work. You give the goal to the leading session, the **captain**. It splits the goal, starts a **worker** for each part, reads what they report, and tells you what was done. You talk to one session instead of five.
+
+Swarms are in <Release version="v0.51.0" />. To try one, open the setup menu in the composer, turn on **Lead a swarm**, and send your goal. The rest of this post is about picking the right goal, writing it well, and what to do while the workers are busy.
+
+<Layers
+  title="Who does what in a swarm"
+  caption="You write to the captain. You can also open any worker and write to it directly."
+  rows={[
+    { label: "You", items: ["the goal", "answers", "the final review"] },
+    { label: "Captain", items: ["splits the goal", "starts workers", "checks their work"], highlight: true },
+    { label: "Workers", items: ["one part each", "own session", "a report at the end"] },
+  ]}
+/>
+
+## What you get over opening five sessions yourself
+
+You could always run several agents side by side in Arakun, each in its own environment. That still works, and for unrelated tasks it is the better choice. But when the sessions belong to one goal, you become the coordinator. You write five prompts, watch five sessions, carry answers from one to another, and put the branches together at the end.
+
+A swarm hands that job to the captain. It writes the prompts, hears from each worker when it is done, and gives a worker more to do when something is missing.
+
+It also differs from the subagents that some agents start on their own. A subagent lives inside one session. A worker is a full session: it has its own transcript, it can have its own branch, and you can open it, read along, correct it or stop it.
+
+<DataTable>
+
+| | You have | Use |
+| --- | --- | --- |
+| One task | A bug, a small feature, a question | One session |
+| Several unrelated tasks | Three tickets for the same repository | One session per task |
+| One goal with separate parts | A migration, a feature with an API, a page and docs | A swarm |
+
+</DataTable>
+
+## When a swarm helps
+
+### The same change in many places
+
+You are replacing a logging library, moving tests to a new framework, or updating every page to a new component. The work is clear, there is a lot of it, and each folder can be done without the others. A swarm fits this well, because the parts look alike and are easy to check.
+
+### A feature with clear borders
+
+An export feature needs an endpoint, a button and a page in the docs. Once the shape of the data is agreed, three workers can build those at the same time. Put that shape in the goal, or ask the captain to settle it first and start the workers after.
+
+### A question with several branches
+
+"Why did the build get slower?" can have a cause in the dependencies, the configuration, the tests or the CI machine. Four workers can each follow one lead and report what they found. Nobody changes a file, so there is nothing to merge.
+
+This is also the best **first** swarm. You see how it works, and the worst outcome is a report you don't need.
+
+### A second look from several sides
+
+Before a release, ask for one worker on security, one on performance, one on accessibility and one on missing tests. Each reads the same changes with one question in mind. The captain removes the duplicates and gives you one list.
+
+## When one session is better
+
+A swarm costs more than a session. Every worker reads the code it needs from the start, and the captain spends time on explaining and checking. These tasks don't earn that back:
+
+- **Small tasks.** If one agent finishes in a few minutes, splitting takes longer than doing.
+- **Steps that build on each other.** When part two needs the result of part one, the second worker only waits.
+- **Everything in the same files.** Five workers in one file give you five versions of it to merge.
+- **A goal that is still vague.** Five workers will read it in five ways. Work it out with one session first, and start the swarm when you know what you want.
+- **When you are close to a usage limit.** Four workers use up your plan about as fast as four sessions do, because that is what they are.
+
+<Callout tone="tip" title="A quick test">
+
+Imagine you give the parts to a few colleagues who can't talk to each other. If they could all start right now and finish without asking what the others did, a swarm fits. If you hear yourself say "wait for Anna to finish first", use one session.
+
+</Callout>
+
+## Start your first swarm
+
+Pick a project you know well, so you can judge the answer. Then:
+
+1. Start a new session and open the setup menu in the composer, where you also pick the model.
+2. Under **Swarm**, turn on **Lead a swarm**. The composer now shows a helm and the word "Swarm".
+3. Type the goal and send it.
+
+You can also run **Lead a swarm** from [the palette](https://arakun.ai/docs/the-palette), and turn it on halfway through a session. That is handy when a task turns out bigger than you thought: the captain already knows what you discussed.
+
+Here is a goal that works for a first try. It only reads, so nothing in your project changes:
+
+```text
+Explain this repository to a new contributor.
+
+Start one worker for each of the main folders. They only read and change
+nothing. Each one reports what its folder does, which file to read first,
+and one thing that surprised it.
+
+Combine the reports into one page that I can send to a new colleague.
+```
+
+The captain starts its workers, and each one appears under its row in the sidebar. When the last report is in, the captain writes the page.
+
+If you prefer the terminal, this starts a captain too:
+
+```sh
+arakun agent start --agent claude --captain "Explain this repository to a new contributor…"
+```
+
+## Write a goal the captain can split
+
+The captain decides the split by itself, and it doesn't ask you to approve it first. So the goal is where you steer. A worker knows only what the captain passes on, and the captain knows only what you wrote. Four things make the difference:
+
+- **What the parts are**, if you already know. "One worker per package" beats leaving it open.
+- **Where the borders are.** Say which files nobody should touch, or which part you want to keep for yourself.
+- **When a part is done.** "The tests of that package pass" is something a worker can check without you.
+- **What you want back.** One branch with everything, a branch per part, or only a list.
+
+This goal leaves everything open:
+
+```text
+Move our tests to Vitest.
+```
+
+This one is easy to split:
+
+```text
+Move our tests from Jest to Vitest, one worker per folder in packages/.
+
+First set up Vitest in the root yourself and commit that. Then start the
+workers, each on a branch of its own.
+
+A worker changes only the tests in its own package, not the code they
+test. If a test fails because of a real bug, leave it failing and report
+it. A package is done when its tests pass under Vitest.
+
+Bring the branches together in this one, run all tests, and give me a
+list of the packages, what changed and what is left.
+```
+
+The second one does the shared step first, and that is worth copying. When two workers both need something that isn't there yet, they both make it, and you get two versions.
+
+### Pick the agent and the model
+
+Not every part needs your best model. You can say so in the goal: "use a smaller model for the workers that only rename things". A captain in any agent can lead, and its workers can be Claude Code, OpenCode or Workers AI. If you care which one does the work, name it in the goal.
+
+## While it runs
+
+You don't have to watch a swarm. But it helps to know where to look when you want to.
+
+<Flow
+  title="What happens after you send the goal"
+  caption="The captain doesn't sit and wait. A report wakes it up."
+  steps={[
+    { label: "Split", note: "the captain makes the parts" },
+    { label: "Work", note: "up to 4 workers at once", highlight: true },
+    { label: "Report", note: "each worker sums up its part" },
+    { label: "Check", note: "the captain reads and combines" },
+  ]}
+/>
+
+**The Session tab lists the workers.** The Swarm section in the captain's Session tab shows each worker and what it is doing now. The ones that need you are at the top, and finished ones fold into one line. Click a worker to open its session.
+
+**Some workers wait in line.** Four run at once by default. If the captain starts a fifth, its row says "Queued: starts when one finishes". That is normal, and it starts by itself.
+
+**Workers ask permission, as any agent does.** The captain can answer first, for up to 3 minutes. After that the question comes to you. You can also answer right away with **Allow** or **Deny** under the worker's row, without leaving the captain.
+
+**Reports come in as cards.** When a worker finishes, its report appears in the captain's session. Read these. They are the fastest way to see whether the split made sense.
+
+**You can step in at any time.** To change the plan, write to the captain. To correct one part, open that worker and write to it. For a small correction, going to the worker is quicker.
+
+**On the phone, a swarm is one row.** It shows how many workers are busy and whether one needs you, and you can [answer from there](https://arakun.ai/docs/phone-remote). Good for a long run while you get lunch.
+
+### Stopping
+
+There are two ways to stop, and they do different things:
+
+- **Stop** in the captain's session stops only the captain. The workers finish their parts, and their reports wait until you write to the captain again.
+- **Stop all** in the Swarm section stops the captain, every worker and everything still in line.
+
+Nothing is thrown away either way. Each session keeps its transcript and its files, and you can go on with any of them.
+
+## How many workers should run at once?
+
+Start with the default of four. More workers finish sooner only if there is enough separate work, and somebody has to read the result. In my view that last part is the real limit: ten branches that arrive together are not faster if you review them one by one.
+
+Raise it when the parts are many, small and alike, such as the same edit in twenty packages. You find the setting under **Settings › General › Agents**:
+
+<DataTable>
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Workers at once | 4 | How many work at the same time. The rest wait in line. |
+| Workers in a swarm | 24 | How many one swarm can have. Archive finished ones to make room. |
+
+</DataTable>
+
+There is one more brake. When you have used 90% of Claude's 5-hour limit, new Claude Code workers wait until there is room again, so that a swarm doesn't use up the last of it.
+
+## Is it safe to let agents start agents?
+
+A worker is never allowed more than its captain. If your captain asks before it runs commands, its workers ask too, and it can't start one that doesn't. If you let the captain work without asking, it can give its workers the same freedom. So choose the captain's permissions as if you chose them for the whole swarm.
+
+For a first swarm, keep the captain on a level that asks. You will see what the workers want to do, and you can loosen it later.
+
+## Get the work back
+
+Workers that change files should each have an environment of their own, with its own branch. The captain is told to do that, so workers don't get in each other's way while they are busy. At the end there are several branches, and somebody has to bring them together.
+
+You can leave that to the captain. It can see which files would conflict before it merges anything, and it merges the branches without conflicts first. When it hits a conflict it stops there and resolves it with both changes in view. If you don't like the result, you can undo the merge from the Changes tab.
+
+Then it is your turn. The captain is told to read the changes and run the checks before it says it is done, but it is still an agent that checks other agents. Look at the combined diff as you would at a colleague's pull request. If you would rather review each part on its own, ask for a branch per part and follow [our guide to reviewing parallel agents](https://arakun.ai/blog/review-parallel-coding-agents).
+
+## Goals to copy
+
+Change the names to fit your project.
+
+**Find out why something is slow.** Reads only.
+
+```text
+Our build takes twice as long as it did a month ago. Find out why.
+
+Start one worker for each lead: dependencies, build configuration, the
+tests, and the CI setup. They change nothing. Each one measures before
+it concludes, and reports the numbers.
+
+Tell me the most likely cause and the smallest fix.
+```
+
+**Review a branch before a release.** Reads only.
+
+```text
+Review the changes on this branch before we release.
+
+Start four workers: security, performance, accessibility and missing
+tests. Each reads the full diff with only its own question in mind and
+reports findings with the file and line.
+
+Remove the duplicates and give me one list, worst first.
+```
+
+**Build a feature with three parts.** Changes files.
+
+```text
+Add CSV export to the orders page.
+
+First write down the endpoint and the columns in docs/export.md and
+commit it. Then start three workers, each on its own branch: the
+endpoint with tests, the button and its loading state, and the help
+page. They all follow docs/export.md and don't change it.
+
+Merge the three branches here, run the checks and tell me what to try
+by hand.
+```
+
+## What a swarm can't do yet
+
+- **It has no budget.** You can limit the number of workers, but not the tokens or the money they use.
+- **The line doesn't survive a restart.** If you close Arakun, workers that were still waiting to start are gone. Ask the captain to start them again.
+- **It runs on your computer.** A session on a server or in a cloud environment can't lead a swarm yet.
+- **The phone can't start one.** It can follow a swarm and answer its workers.
+
+## FAQ
+
+### Does a swarm cost more than one session?
+
+Usually yes. Each worker is a session that reads its own part of the code, and the captain reads the reports on top of that. You pay that to get the answer sooner. For a small task it isn't worth it.
+
+### Can workers talk to each other?
+
+No. A worker reports to the session that started it, and the captain passes on what others need to know. That is why parts that don't depend on each other work best.
+
+### Do I need git?
+
+Not for a swarm that only reads. For workers that change files you want a git repository, because that is what gives each of them its own branch. See [projects and worktrees](https://arakun.ai/docs/projects-and-worktrees).
+
+### Can I turn a running session into a captain?
+
+Yes. Turn on **Lead a swarm** in that session, and it applies from your next message. You can turn it off the same way. Workers that already run finish their part and still report.
+
+### What should I try first?
+
+A question about a project you know well, with three or four workers that only read. If the reports are useful, give the next swarm something to build.
