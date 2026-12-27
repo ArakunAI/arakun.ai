@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, support chat, docs search, redirects, bindings, secrets, rate limits or analytics.
+description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, docs search, redirects, bindings, secrets, rate limits or analytics.
 ---
 
 # worker: the server side of the site

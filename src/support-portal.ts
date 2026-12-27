@@ -5,6 +5,18 @@
  * which the browser sends with this page's origin: the one Supsys accepts.
  */
 
+let current: string | null = null
+
+/** Called once in the browser, from the router's hydrate. */
+export function setSupportUrl(url: string | null) {
+  current = url
+}
+
+/** The support system's origin; null before hydration and where the Worker names none. */
+export function supportUrl(): string | null {
+  return current
+}
+
 export type TicketStatus = 'received' | 'open' | 'waiting' | 'on_hold' | 'resolved' | 'closed'
 
 export interface TicketSummary {

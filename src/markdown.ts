@@ -338,15 +338,13 @@ The form at ${pageUrl('/contact')} sends your message, and the name, email addre
 
 Before a message leaves the site, anything that looks like a key or a token is taken out. To stop floods, the site counts the messages from each IP address over a minute. That count is not stored.
 
-## The support chat
+## The docs search and assistant
 
-Until you choose to talk to a person, the chat's assistant answers. Your questions go through our server to Mintlify, Inc. in the United States, which answers them from the docs. Your name, email address and IP address do not go with them.
-
-The chat in the corner of each page sends your messages, and the email address if you give one, to our support inbox in PostHog, with the page you started on. It works without the cookie banner: nothing is sent until you write, and nothing about your visit goes with it. Your browser keeps two random ids and the conversation's id in local storage (\`support-chat\`), so you find the conversation on the next page. They are not your analytics id.
+What you type in the docs search, and the questions you ask its assistant, go through our server to Mintlify, Inc. in the United States, which answers them from the docs. Your IP address does not go with them, and the answers are not kept in your browser.
 
 ## Legal basis, storage and retention
 
-Site analytics with PostHog's cookie, app crash reports, usage counts, feedback, surveys, the waitlist, the contact form and the support chat rely on consent (GDPR Art. 6(1)(a)); analytics without a cookie, server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
+Site analytics with PostHog's cookie, app crash reports, usage counts, feedback, surveys, the waitlist and the contact form rely on consent (GDPR Art. 6(1)(a)); analytics without a cookie, server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
 
 ## Your choices
 
@@ -368,7 +366,6 @@ All docs: ${pageUrl(DOCS_PATH)}
 
 ## Talk to a person
 
-- Chat with the team on any page of ${site.url}. A person answers while one of us is online. When nobody is, your message becomes a ticket and we answer by email.
 - Send a message with the form at ${pageUrl('/contact')}.
 - Read your tickets and answer them at ${pageUrl('/help/tickets')}. The link in any of our emails about a ticket opens it.
 - Or write to ${site.supportEmail}.

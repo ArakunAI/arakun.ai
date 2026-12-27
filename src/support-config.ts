@@ -1,17 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { createServerOnlyFn } from '@tanstack/react-start'
-import type { SupportConfig } from '#/support-chat'
 
 /**
- * The chat's settings are Worker vars (cloudflare.config.ts), read during SSR like PostHog's and
- * handed to the browser by the router. Our own support system when the Worker names it,
- * else PostHog Support. Null turns the chat off, as on a preview Worker.
+ * The origin of our support system (Supsys), a Worker var (cloudflare.config.ts) that the
+ * router hands to the browser for /help/tickets. Null where the Worker names none.
  */
-export const getSupportConfig = createServerOnlyFn((): SupportConfig | null => {
-  if (env.SUPSYS_URL) {
-    return { kind: 'supsys', url: env.SUPSYS_URL }
-  }
-  const host = env.POSTHOG_HOST
-  const token = env.POSTHOG_SUPPORT_TOKEN
-  return host && token ? { kind: 'posthog', host, token } : null
-})
+export const getSupportUrl = createServerOnlyFn((): string | null => env.SUPSYS_URL || null)

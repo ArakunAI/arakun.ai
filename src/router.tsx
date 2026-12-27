@@ -12,8 +12,8 @@ import { setupAnalytics } from './analytics'
 import { currentLanguage, rememberedLanguage } from './i18n'
 import { routeTree } from './routeTree.gen'
 import { localizePath, parsePath, sourceLanguage } from './site-language'
-import { setSupportConfig } from './support-chat'
-import { getSupportConfig } from './support-config'
+import { getSupportUrl } from './support-config'
+import { setSupportUrl } from './support-portal'
 import { pageTransition } from './view-transition'
 
 export function getRouter() {
@@ -44,12 +44,13 @@ export function getRouter() {
         return url
       },
     },
-    // PostHog's and the support chat's settings are Worker vars: read during SSR, handed to
-    // the browser here.
-    dehydrate: () => ({ posthog: getPostHogBrowserConfig(), support: getSupportConfig() }),
-    hydrate: ({ posthog, support }) => {
+    // PostHog's settings and our support system's address are Worker vars: read during SSR,
+    // handed to the browser here.
+    dehydrate: () => ({ posthog: getPostHogBrowserConfig(), supportUrl: getSupportUrl() }),
+    hydrate: ({ posthog, supportUrl }) => {
       setupAnalytics(posthog)
-      setSupportConfig(support)
+      setSupportUrl(supportUrl)
+      forgetSupportChat()
     },
     // A missing chunk that reloads the page is not worth a report.
     defaultOnCatch: (error) => {
@@ -63,6 +64,16 @@ export function getRouter() {
   startDeployWatch()
   followNewBuild(router)
   return router
+}
+
+// The support chat is gone, but it kept a visitor's name and email in their browser.
+function forgetSupportChat() {
+  try {
+    localStorage.removeItem('support-chat')
+    localStorage.removeItem('support-chat-read')
+  } catch {
+    // Storage blocked: the chat could not keep anything either.
+  }
 }
 
 // A page chunk that failed to load after a deploy reloads the page instead of showing an error.

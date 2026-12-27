@@ -1,8 +1,7 @@
 /**
  * The docs' assistant in the browser: it asks /api/docs/ask (src/docs-search.ts) and reads
- * Mintlify's answer as it streams in. The ⌘K dialog in the docs and the support chat both
- * use it. It does not load the docs' page list, so the chat on every page stays small: the
- * caller turns a source's URL into a link.
+ * Mintlify's answer as it streams in, for the ⌘K dialog in the docs. The caller turns a
+ * source's URL into a link.
  */
 
 export interface AnswerSource {

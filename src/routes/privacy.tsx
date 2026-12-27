@@ -56,7 +56,7 @@ const sections = {
   waitlist: m.privacy_waitlist_title,
   beta: m.privacy_beta_title,
   'contact-form': m.privacy_contact_title,
-  chat: m.privacy_chat_title,
+  'docs-search': m.privacy_docs_title,
   x: m.privacy_x_title,
   basis: m.privacy_basis_title,
   where: m.privacy_where_title,
@@ -193,10 +193,8 @@ function Privacy() {
             <p>{m.privacy_contact_filter()}</p>
           </Section>
 
-          <Section id="chat">
-            <p>{m.privacy_chat_assistant()}</p>
-            <p>{m.privacy_chat_sends()}</p>
-            <p>{t(m.privacy_chat_keeps())}</p>
+          <Section id="docs-search">
+            <p>{m.privacy_docs_body()}</p>
           </Section>
 
           <Section id="x">
