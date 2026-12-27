@@ -29,8 +29,8 @@ change, and a choice only the user can make (then ask one question, with your pi
    Leave `-website-<n>` off when the pull request will do only part of the issue: with
    the id in the branch name, the merge closes the issue.
 
-3. **Do the work in the mode that fits**, and invoke its skill: `docs-page` or
-   `docs-sync` for the docs, `blog-post`, `new-page`, `site-release`, `worker` for the
+3. **Do the work in the mode that fits**, and invoke its skill: `docs` for the
+   docs (another repository), `blog-post`, `new-page`, `site-release`, `worker` for the
    server side, `design-ui` / `design-system` for a new look, `site-copy` for words,
    `debug`, `tdd`, `refactor`, `deps`, `web-perf`. lfg resumes at step 4 when that mode
    is done.
@@ -48,7 +48,7 @@ change, and a choice only the user can make (then ask one question, with your pi
    `sh .claude/skills/anti-slop/slop-check.sh`, then read the diff for what it can't see.
 
 6. **Commit** one logical change per commit, Conventional Commits, with the scope of the
-   page or folder (`home`, `docs`, `blog`, `changelog`, `ui`...).
+   page or folder (`home`, `blog`, `changelog`, `ui`...).
 
 7. **Push and ask.** Never open a draft, and never open the pull request before the
    user asks for it or approves it. If the user already asked for one in this task,

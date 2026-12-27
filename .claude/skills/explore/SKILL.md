@@ -15,7 +15,8 @@ Read only: no edits, no issue, no branch.
 - **The live site:** `curl -s https://arakun.ai/<path>.md` or `/docs/llms.txt` for the
   Markdown copies.
 - **The history:** `git log --oneline -S '<symbol>'`, `gh pr view <number>`.
-- **The app** is another repository (ArakunAI/arakun); the docs follow its README.
+- **The app** is another repository (ArakunAI/arakun), and so are the docs (ArakunAI/docs),
+  which follow the app's README.
 
 ## Answer
 

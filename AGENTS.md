@@ -4,8 +4,9 @@ These rules come from [CONTRIBUTING.md](CONTRIBUTING.md). If the two disagree,
 CONTRIBUTING.md is right; update this file to match.
 
 This repository is the website at arakun.ai: TanStack Start on Cloudflare Workers,
-managed with pnpm. The app is a separate repository, ArakunAI/arakun. The README says
-where each part of the site lives.
+managed with pnpm. The app is a separate repository, ArakunAI/arakun, and so are the
+docs at arakun.ai/docs, ArakunAI/docs. The README says where each part of the site
+lives.
 
 ## Setting up
 
@@ -33,7 +34,7 @@ Every commit message and pull request title follows
   (`revert: <the title of the change you undo>`). Pick the one that matches the
   effect for the visitor: a bug fix that needs a refactor is still `fix`.
 - **scope** (optional): the page or folder it touches, such as `home`, `features`,
-  `download`, `changelog`, `docs`, `ui` or `theme`. Leave it out if the change spans
+  `download`, `changelog`, `ui` or `theme`. Leave it out if the change spans
   many parts.
 - **description:** imperative, lower case, no period at the end, under about 70
   characters. `fix(changelog): show pre-releases after stable ones`, not
@@ -79,7 +80,7 @@ changing the rules or adding a skill, run `.claude/hooks/route-mode.test.sh`.
 | The task                                                                  | Mode                     |
 | ------------------------------------------------------------------------- | ------------------------ |
 | From issue to pull request, asking only before opening it                 | `lfg`                    |
-| A docs page, or the docs after an app change                              | `docs-page`, `docs-sync` |
+| The docs, which are in ArakunAI/docs                                      | `docs`                   |
 | A blog post                                                               | `blog-post`              |
 | A new page, its head, card and sitemap entry                              | `new-page`               |
 | A new app release on the site                                             | `site-release`           |
@@ -123,8 +124,8 @@ pnpm --dir live install --frozen-lockfile
 (cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)
 # .github/ or .depot/ changed: pin actions by SHA, see "Checks" in CONTRIBUTING.md
 zizmor .github .depot/workflows/*.yml
-# docs, blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
-vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
+# blog or Markdown changed: spelling, see "Checks" in CONTRIBUTING.md
+vale sync && PATH="$PWD/node_modules/.bin:$PATH" vale content *.md
 ```
 
 Then run `qlty check` (see "Qlty" in CONTRIBUTING.md): it runs most of the linters in
@@ -148,11 +149,8 @@ hooks.
 - Styles use the CSS variables in `src/styles.css` (colors, fonts, text sizes, radii),
   never hand-written values. Check both themes: dark is the default, light is
   `data-theme="light"` on `<html>`.
-- Docs pages are Mintlify-format MDX in `docs/`, rendered by this site at `/docs`, and
-  follow the README of ArakunAI/arakun. Keep them in step when the app changes. Write
-  `{{version}}` and the like for facts from `variables` in `docs/docs.json`; they must
-  match `src/site.ts`. "Writing docs" in the README lists the components; the build
-  fails on any other. Run `npx mint validate` and `npx mint broken-links` in `docs/`.
+- The docs are not here. A link to one uses `docPath` and is a full page load, since
+  `/docs` is another Worker; open the link, because no build checks it.
 - Comments say why, not what. Comments and text on the site use plain, short sentences.
 - Never commit a token. `GITHUB_TOKEN` is a Worker secret
   (`pnpm exec cf workers secrets update`), and `.dev.vars` is ignored by git.
@@ -165,4 +163,3 @@ Issues live in Linear, in the Website team (`WEBSITE`), not in GitHub Issues. Pu
 requests stay on GitHub. The app's issues go in the Arakun team.
 
 Domain terms are in `GLOSSARY.md` at the root, and decisions are ADRs in `agents/adr/`.
-Neither goes in `docs/`: the site publishes that folder.

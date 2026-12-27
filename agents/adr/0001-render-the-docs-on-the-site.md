@@ -1,6 +1,6 @@
 # 1. Render the docs on the site, and keep Mintlify for writing
 
-Date: 2026-11-30. Status: accepted.
+Date: 2026-11-30. Status: replaced by ADR 0005.
 
 ## Context
 

@@ -21,6 +21,7 @@ env
 Esc
 fontconfig
 freetype
+Fumadocs
 gh
 Hyprland
 Karlo
@@ -30,7 +31,6 @@ lefthook
 libxkbcommon
 Linear
 Makefile
-Mintlify
 openwindow
 Paraglide
 POEditor

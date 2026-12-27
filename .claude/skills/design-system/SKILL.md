@@ -35,8 +35,8 @@ and `chrome.tsx`. A change here changes every page.
    passed in by the caller.
 3. Every state: hover, focus, active, disabled, and loading if it does work. Motion
    through the `motion` package, honoring reduced motion.
-4. If docs or blog content can use it, it also needs its Markdown form and its place
-   in the allowed component list (`docs-page`, `blog-post`).
+4. If blog content can use it, it also needs its Markdown form and its place
+   in the allowed component list (`blog-post`).
 
 ## Check
 

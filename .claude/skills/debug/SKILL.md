@@ -18,7 +18,7 @@ before you open a pull request (never a draft).
    an earlier fix: `git log --oneline -S '<symbol>'`.
 2. **Reproduce.** The cheapest that shows it:
    - live: `curl -sI https://arakun.ai/<path>`, or the page as Markdown
-     (`/docs/<slug>.md`, `Accept: text/markdown`);
+     (`/blog/<slug>.md`, `Accept: text/markdown`);
    - locally: `pnpm dev` (http://localhost:3000), with `.dev.vars` for the secrets a
      feature needs;
    - the built Worker: `pnpm preview`;
@@ -26,8 +26,7 @@ before you open a pull request (never a draft).
      Note where it happens and where it doesn't: a bug only on arakun.ai and not in a
      preview often comes from a secret, a binding, a custom domain or the cache.
 3. **Find which part it is**, using the README's "Where things are": a page in
-   `src/routes/`, a shared fact in `src/site.ts`, the docs pipeline (`vite/docs.ts`,
-   `src/docs.ts`), the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
+   `src/routes/`, a shared fact in `src/site.ts`, the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
    falls back to `src/release-notes.ts`), the contact form, the Worker entry
    (`src/start.ts`).
 4. **Collect evidence.** The browser console and network tab; `pnpm exec cf observability tail --worker arakun-website` for the
@@ -44,7 +43,7 @@ before you open a pull request (never a draft).
 
 - **Caches.** The changelog and downloads are cached for ten minutes; the shared cache
   works only on a custom domain. Wait or bypass before you call a fix broken.
-- **Two renderers.** A docs page that works on arakun.ai may break in Mintlify's
-  preview, and the other way round (`docs-page`).
+- **`/docs` is another Worker.** A broken docs page is fixed in ArakunAI/docs (`docs`).
+  Here only the links to it can be wrong.
 - **Three failed fixes** mean the model of the code is wrong: stop and tell the user
   what you ruled out.
