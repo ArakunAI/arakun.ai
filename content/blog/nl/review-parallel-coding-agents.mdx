@@ -1,0 +1,178 @@
+---
+title: "Parallelle coding agents reviewen, één diff per sessie"
+seoTitle: "Parallelle agents reviewen, één diff per sessie"
+cardTitle: "Parallelle coding agents reviewen"
+description: "Zo review je meerdere coding agents die aan aparte tickets in één repository werken: een git worktree en een branch per sessie, elk een eigen diff, en wat je doet als twee sessies hetzelfde bestand wijzigen."
+---
+
+## Het korte antwoord
+
+Wil je meerdere coding agents reviewen die tegelijk werken, geef dan elke agent een eigen git worktree en een eigen branch, één per ticket. Review elke branch als een aparte diff tegen `main`, vraag om wijzigingen in de sessie die de code schreef, en merge één branch tegelijk. Dit werkt met gewone git en elke agent: Claude Code, Codex of een andere.
+
+De rest van deze post laat de commando's zien, en daarna hoe Arakun, een native desktop-app voor coding agents, dezelfde stappen voor je doet. Elk git-commando hier is uitgevoerd in een testrepository met git 2.56.
+
+<Layers
+  title="Eén ticket, één sessie, één branch"
+  caption="Elke agent werkt in zijn eigen map. De drie mappen delen één repository."
+  rows={[
+    { label: "Sessies", items: ["parser-crash", "wisselvallige tests", "csv-export"] },
+    { label: "Worktrees", items: ["app-parser", "app-tests", "app-export"], highlight: true },
+    { label: "Branches", items: ["fix/parser-crash", "fix/flaky-tests", "feat/export-csv"] },
+  ]}
+/>
+
+## Waarom elke sessie een eigen worktree en branch nodig heeft
+
+Als drie agents één checkout delen, komen hun wijzigingen in dezelfde bestanden op de schijf terecht. `git diff` toont het werk van alle drie op één hoop, dus je kunt niet zien welke wijziging bij welk ticket hoort. Een commit van de ene agent kan de halve bestanden van een andere meenemen. Wisselt een agent van branch of doet hij een rebase, dan veranderen de bestanden waar de andere twee mee bezig zijn.
+
+Een git worktree is een tweede werkmap voor dezelfde repository. Hij heeft een eigen uitgecheckte branch, index en `HEAD`, en deelt de geschiedenis van de repository, dus hij kost veel minder dan een tweede clone. Git weigert ook om één branch in twee worktrees uit te checken, zodat twee agents niet per ongeluk een branch delen:
+
+```text
+fatal: 'fix/parser-crash' is already used by worktree at '/tmp/app-parser'
+```
+
+## Maak één worktree per ticket
+
+Maak vanuit de hoofdcheckout een branch en een map voor elk ticket, allemaal vanaf dezelfde commit:
+
+```sh
+git fetch origin
+git worktree add -b fix/parser-crash ../app-parser origin/main
+git worktree add -b fix/flaky-tests ../app-tests origin/main
+git worktree add -b feat/export-csv ../app-export origin/main
+git worktree list
+```
+
+Start elke agent in zijn eigen map, met zijn ticket als prompt. Noem elke branch naar het ticket, dan zie je makkelijk welke diff bij welke taak hoort.
+
+## Review de diff van elke sessie apart
+
+Zolang een agent nog werkt, staan zijn wijzigingen zonder commit in zijn worktree:
+
+```sh
+git -C ../app-parser status --short
+git -C ../app-parser diff HEAD
+```
+
+`git diff HEAD` toont zowel staged als unstaged wijzigingen. `status` toont ook nieuwe bestanden die git nog niet volgt.
+
+Heeft de agent gecommit, review dan de hele branch vanuit de hoofdcheckout:
+
+```sh
+git log --oneline origin/main..fix/parser-crash
+git diff --stat origin/main...fix/parser-crash
+git diff origin/main...fix/parser-crash
+```
+
+De drie puntjes zijn belangrijk. `origin/main...fix/parser-crash` toont alleen wat de branch heeft gewijzigd sinds hij van `main` aftakte, ook als `main` intussen verder is. Lees één branch helemaal uit voordat je de volgende opent, en draai de tests van het project in die worktree, niet in de hoofdcheckout.
+
+## Vraag om wijzigingen en review alleen wat er veranderde
+
+Stuur je feedback naar de sessie die de code schreef, niet naar een nieuwe: die heeft de context nog, en de branch en worktree zijn er ook nog. Noteer eerst welke commit je hebt gereviewd:
+
+```sh
+REVIEWED=$(git rev-parse fix/parser-crash)
+```
+
+Heeft de agent geantwoord, lees dan alleen de nieuwe commits:
+
+```sh
+git diff --stat $REVIEWED..fix/parser-crash
+git diff $REVIEWED..fix/parser-crash
+```
+
+## Voeg één branch tegelijk samen
+
+Merge eerst de branch die je het meest vertrouwt. Bijvoorbeeld vanuit de hoofdcheckout:
+
+```sh
+git switch main
+git merge --no-ff fix/parser-crash
+git push origin main
+```
+
+Werkt je team met pull requests, push dan elke branch en open één pull request per ticket. In beide gevallen lopen de andere branches nu achter op `main`. Rebase ze dus stuk voor stuk voordat je ze merget, en draai hun tests opnieuw:
+
+```sh
+git fetch origin
+git -C ../app-tests rebase origin/main
+```
+
+Is een branch gemerged, verwijder dan de worktree en de branch:
+
+```sh
+git worktree remove ../app-parser
+git branch -d fix/parser-crash
+```
+
+`git branch -d` verwijdert een branch alleen als al zijn commits in je huidige branch zitten. Na een squash merge of rebase merge, zoals de meeste teams met pull requests doen, zijn de commits op `main` nieuw. Het commando stopt dan met `error: the branch 'fix/parser-crash' is not fully merged`. Staat de pull request op merged, verwijder de branch dan met `-D`:
+
+```sh
+git branch -D fix/parser-crash
+```
+
+## Als twee sessies hetzelfde bestand wijzigen
+
+Je kunt dit het best voorkomen: verdeel de tickets zo dat ze verschillende bestanden raken, en laat geen twee agents tegelijk aan één bestand werken. Gebeurt het toch, zorg dan dat je het weet voordat je merget. Dit toont de bestanden die beide branches hebben gewijzigd:
+
+```sh
+comm -12 \
+  <(git diff --name-only origin/main...fix/parser-crash | sort) \
+  <(git diff --name-only origin/main...fix/flaky-tests | sort)
+```
+
+Wil je weten of de wijzigingen botsen, zonder een worktree aan te raken, gebruik dan `git merge-tree` (git 2.38 of nieuwer):
+
+```sh
+git merge-tree --write-tree --name-only fix/parser-crash fix/flaky-tests
+```
+
+Als ze botsen, stopt het met exitcode 1 en toont het `CONFLICT (content): Merge conflict in util.js`. Doe dan dit:
+
+1. Merge eerst de branch die kleiner is of makkelijker te vertrouwen.
+2. Rebase de andere branch op de nieuwe `main`, in zijn eigen worktree. Git stopt bij het conflict en `git status --short` markeert het bestand met `UU`.
+3. Los het zelf op, of geef het conflict aan de agent van die sessie. Die weet wat zijn wijziging moest doen.
+4. Voer `git add` uit op het bestand, daarna `git rebase --continue`, en draai de tests opnieuw voordat je merget.
+
+## Zo doet Arakun dit
+
+Arakun is open source (AGPL-3.0). Het is een native app, geschreven in Rust met GPUI, zonder Electron, en het draait Claude Code, Codex en andere coding agents naast elkaar. Linux en macOS worden ondersteund, en Windows is in bèta. Het is niet verbonden aan Anthropic of OpenAI.
+
+In een project dat een git-repository is, krijgt een nieuwe sessie een eigen git worktree op een branch met een willekeurige naam, gemaakt zodra je de eerste prompt stuurt. Daarna hernoemt Arakun de branch naar de taak in die prompt. Voor de eerste commit van een repository is er niets om van af te takken, dus dan starten sessies in de hoofdcheckout. Op de pagina [projecten en worktrees](https://arakun.ai/docs/projects-and-worktrees) staan de sneltoetsen.
+
+<Figure
+  src="/img/diff-dark.webp"
+  light="/img/diff-light.webp"
+  alt="De diff van een bestand in een tab, naast de lijst Changes met per bestand de toegevoegde en verwijderde regels"
+  caption="De wijzigingen van één sessie: rechts de lijst Changes, en de diff van het gekozen bestand."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
+Per sessie review je met deze onderdelen van de app:
+
+- **Diffs per beurt.** Het transcript toont wat elke beurt heeft gewijzigd, ook als een shellcommando dat deed.
+- **De tab Changes.** Die toont de wijzigingen zonder commit in de omgeving, de worktree waarin de sessie draait, met per bestand de toegevoegde en verwijderde regels. Een omgeving kan meer dan één sessie hebben, en dan staat het werk van al die sessies in de lijst. Met de pijltjestoetsen loop je door de diffs.
+- **De projectcheck.** Eén commando per project, zoals `npm test`, draait na elke beurt die bestanden wijzigt. Mislukt het, dan gaat het einde van de output terug naar de agent, tot drie keer achter elkaar.
+- **De pull request-chip.** Die opent de pull request van de branch, of een venster om er een te maken, met de titel van de eerste commit. In de GitHub-tab heeft de pull request een eigen tab voor zijn bestanden.
+
+Heeft een branch conflicten of reviewopmerkingen, dan biedt de tab Session **Fix conflicts** en **Address comments** aan. Die starten een sessie waarin de agent het oplost. De pagina [het werk reviewen](https://arakun.ai/docs/review-the-work) legt elk onderdeel uit.
+
+## Veelgestelde vragen
+
+### Is er een werkruimte voor coding agents die de diff van elke agent apart houdt voor review?
+
+Ja. In Arakun krijgt een nieuwe sessie een eigen git worktree op een eigen branch. De tab Changes van die omgeving toont dus het werk aan dat ticket, en de diffs per beurt tonen wat elke beurt heeft gewijzigd. Start elk ticket in een nieuwe sessie om de diffs uit elkaar te houden. Met gewone git bereik je hetzelfde met `git worktree add`, één worktree per agent, en `git diff origin/main...<branch>` per branch.
+
+### Hoe review ik drie agents die aan aparte tickets in één repository werken?
+
+Maak één worktree en branch per ticket, review de diff van elke branch apart, en vraag om wijzigingen in de sessie die de code schreef. Merge één branch tegelijk, en rebase de rest op `main` voordat je ze merget.
+
+### Wat als twee agents hetzelfde bestand wijzigen?
+
+Controleer het vroeg met `git diff --name-only origin/main...<branch>` voor elke branch, of met `git merge-tree --write-tree`. Merge eerst één branch, rebase de andere daarop, en los het conflict op in de worktree van de tweede branch.
+
+### Heb ik Arakun hiervoor nodig?
+
+Nee. De git-commando's hierboven werken met elke agent en elke editor. In Arakun zitten de worktrees, de diffs per sessie en de checks in het venster zelf.
