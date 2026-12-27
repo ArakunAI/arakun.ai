@@ -1,0 +1,286 @@
+---
+title: "Hoe en wanneer je een swarm van coding agents gebruikt"
+seoTitle: "Hoe en wanneer je een swarm van agents gebruikt"
+cardTitle: "Hoe en wanneer je een swarm gebruikt"
+description: "Eén sessie splitst een grote taak en verdeelt de delen over andere agents. Wanneer dat helpt, wanneer één sessie beter is, en hoe je je eerste swarm start in Arakun."
+---
+
+## Het korte antwoord
+
+Gebruik een swarm (een zwerm agents) als een taak meerdere delen heeft die tegelijk kunnen en elkaars resultaat niet nodig hebben. Gebruik voor al het andere één sessie.
+
+In Arakun is een swarm één sessie die leidt en meerdere die werken. Je geeft het doel aan de leidende sessie, de **captain**. Die splitst het doel, start een **worker** voor elk deel, leest hun rapporten en vertelt je wat er is gedaan. Je praat met één sessie in plaats van vijf.
+
+Swarms zitten in <Release version="v0.51.0" />. Wil je er een proberen, open dan het instelmenu in de composer, zet **Lead a swarm** aan en stuur je doel. De rest van deze post gaat over het juiste doel kiezen, het goed opschrijven, en wat je doet terwijl de workers bezig zijn.
+
+<Layers
+  title="Wie doet wat in een swarm"
+  caption="Je schrijft naar de captain. Je kunt ook elke worker openen en er rechtstreeks naar schrijven."
+  rows={[
+    { label: "Jij", items: ["het doel", "antwoorden", "de laatste review"] },
+    { label: "Captain", items: ["splitst het doel", "start workers", "controleert hun werk"], highlight: true },
+    { label: "Workers", items: ["elk één deel", "eigen sessie", "een rapport aan het eind"] },
+  ]}
+/>
+
+## Wat je wint ten opzichte van zelf vijf sessies openen
+
+Je kon in Arakun altijd al meerdere agents naast elkaar draaien, elk in een eigen omgeving. Dat werkt nog steeds, en voor taken die niets met elkaar te maken hebben is het de betere keuze. Maar horen de sessies bij één doel, dan word jij de coördinator. Je schrijft vijf prompts, houdt vijf sessies in de gaten, brengt antwoorden van de ene naar de andere en voegt aan het eind de branches samen.
+
+Een swarm geeft dat werk aan de captain. Die schrijft de prompts, hoort het als een worker klaar is, en geeft een worker meer te doen als er iets ontbreekt.
+
+Het is ook iets anders dan de subagents die sommige agents zelf starten. Een subagent leeft binnen één sessie. Een worker is een volledige sessie: hij heeft een eigen transcript, hij kan een eigen branch hebben, en je kunt hem openen, meelezen, bijsturen of stoppen.
+
+<DataTable>
+
+| | Je hebt | Gebruik |
+| --- | --- | --- |
+| Eén taak | Een bug, een kleine feature, een vraag | Eén sessie |
+| Meerdere losse taken | Drie tickets voor dezelfde repository | Eén sessie per taak |
+| Eén doel met aparte delen | Een migratie, of een feature met een API, een pagina en docs | Een swarm |
+
+</DataTable>
+
+## Wanneer een swarm helpt
+
+### Dezelfde wijziging op veel plekken
+
+Je vervangt een logginglibrary, zet tests over naar een nieuw framework, of werkt elke pagina bij naar een nieuw component. Het werk is duidelijk, het is veel, en elke map kan zonder de andere. Een swarm past hier goed bij, omdat de delen op elkaar lijken en makkelijk te controleren zijn.
+
+### Een feature met duidelijke grenzen
+
+Een exportfeature heeft een endpoint, een knop en een pagina in de docs nodig. Staat de vorm van de data eenmaal vast, dan kunnen drie workers die tegelijk bouwen. Zet die vorm in het doel, of vraag de captain om hem eerst vast te leggen en daarna pas de workers te starten.
+
+### Een vraag met meerdere takken
+
+"Waarom is de build trager geworden?" kan een oorzaak hebben in de dependencies, de configuratie, de tests of de CI-machine. Vier workers kunnen elk één spoor volgen en rapporteren wat ze vonden. Niemand wijzigt een bestand, dus er valt niets te mergen.
+
+Dit is ook de beste **eerste** swarm. Je ziet hoe het werkt, en in het slechtste geval krijg je een rapport dat je niet nodig hebt.
+
+### Een tweede blik van meerdere kanten
+
+Vraag voor een release om één worker voor beveiliging, één voor performance, één voor toegankelijkheid en één voor ontbrekende tests. Elk leest dezelfde wijzigingen met één vraag in het achterhoofd. De captain haalt de dubbele punten eruit en geeft je één lijst.
+
+## Wanneer één sessie beter is
+
+Een swarm kost meer dan een sessie. Elke worker leest de code die hij nodig heeft vanaf nul, en de captain is tijd kwijt aan uitleggen en controleren. Bij deze taken verdien je dat niet terug:
+
+- **Kleine taken.** Is één agent in een paar minuten klaar, dan duurt splitsen langer dan doen.
+- **Stappen die op elkaar voortbouwen.** Als deel twee het resultaat van deel één nodig heeft, zit de tweede worker alleen maar te wachten.
+- **Alles in dezelfde bestanden.** Vijf workers in één bestand geven je vijf versies om te mergen.
+- **Een doel dat nog vaag is.** Vijf workers lezen het op vijf manieren. Werk het eerst uit met één sessie, en start de swarm als je weet wat je wilt.
+- **Als je dicht bij een gebruikslimiet zit.** Vier workers verbruiken je abonnement ongeveer even snel als vier sessies, want dat zijn het.
+
+<Callout tone="tip" title="Een snelle test">
+
+Stel je voor dat je de delen verdeelt over een paar collega's die niet met elkaar kunnen praten. Kunnen ze allemaal nu beginnen en klaar zijn zonder te vragen wat de anderen deden, dan past een swarm. Hoor je jezelf zeggen "wacht tot Anna klaar is", gebruik dan één sessie.
+
+</Callout>
+
+## Start je eerste swarm
+
+Kies een project dat je goed kent, zodat je het antwoord kunt beoordelen. Dan:
+
+1. Start een nieuwe sessie en open het instelmenu in de composer, waar je ook het model kiest.
+2. Zet onder **Swarm** de optie **Lead a swarm** aan. De composer toont nu een stuurwiel en het woord "Swarm".
+3. Typ het doel en verstuur het.
+
+Je kunt **Lead a swarm** ook uitvoeren vanuit [het palet](https://arakun.ai/docs/the-palette), en het halverwege een sessie aanzetten. Dat is handig als een taak groter blijkt dan je dacht: de captain weet al wat jullie hebben besproken.
+
+Dit doel werkt goed voor een eerste poging. Het leest alleen, dus er verandert niets in je project:
+
+```text
+Leg deze repository uit aan iemand die er voor het eerst aan bijdraagt.
+
+Start één worker voor elke hoofdmap. Ze lezen alleen en wijzigen niets.
+Elke worker rapporteert wat zijn map doet, welk bestand je als eerste
+moet lezen, en één ding dat hem verraste.
+
+Voeg de rapporten samen tot één pagina die ik naar een nieuwe collega
+kan sturen.
+```
+
+De captain start zijn workers, en elke worker verschijnt onder zijn rij in de zijbalk. Is het laatste rapport binnen, dan schrijft de captain de pagina.
+
+Werk je liever in de terminal, dan start dit ook een captain:
+
+```sh
+arakun agent start --agent claude --captain "Leg deze repository uit aan iemand die er voor het eerst aan bijdraagt…"
+```
+
+## Schrijf een doel dat de captain kan splitsen
+
+De captain bepaalt zelf hoe hij splitst, en vraagt je niet eerst om goedkeuring. Bijsturen doe je dus in het doel. Een worker weet alleen wat de captain doorgeeft, en de captain weet alleen wat jij schreef. Vier dingen maken het verschil:
+
+- **Wat de delen zijn**, als je dat al weet. "Eén worker per package" is beter dan het open laten.
+- **Waar de grenzen liggen.** Zeg welke bestanden niemand mag aanraken, of welk deel je zelf wilt doen.
+- **Wanneer een deel klaar is.** "De tests van dat package slagen" kan een worker zonder jou controleren.
+- **Wat je terug wilt.** Eén branch met alles, een branch per deel, of alleen een lijst.
+
+Dit doel laat alles open:
+
+```text
+Zet onze tests over naar Vitest.
+```
+
+Dit doel is makkelijk te splitsen:
+
+```text
+Zet onze tests over van Jest naar Vitest, één worker per map in
+packages/.
+
+Zet eerst zelf Vitest op in de root en commit dat. Start daarna de
+workers, elk op een eigen branch.
+
+Een worker wijzigt alleen de tests in zijn eigen package, niet de code
+die ze testen. Faalt een test door een echte bug, laat hem dan falen en
+meld het. Een package is klaar als de tests slagen onder Vitest.
+
+Voeg de branches samen in deze, draai alle tests en geef me een lijst
+van de packages, wat er is gewijzigd en wat er nog open staat.
+```
+
+Het tweede doel doet de gedeelde stap eerst, en dat is het overnemen waard. Hebben twee workers iets nodig dat er nog niet is, dan maken ze het allebei, en zit je met twee versies.
+
+### Kies de agent en het model
+
+Niet elk deel heeft je beste model nodig. Dat kun je in het doel zeggen: "gebruik een kleiner model voor de workers die alleen dingen hernoemen". Elke agent kan captain zijn, en de workers kunnen Claude Code, OpenCode of Workers AI zijn. Maakt het je uit welke het werk doet, noem die dan in het doel.
+
+## Terwijl hij draait
+
+Je hoeft een swarm niet in de gaten te houden. Maar het helpt als je weet waar je kunt kijken.
+
+<Flow
+  title="Wat er gebeurt nadat je het doel verstuurt"
+  caption="De captain zit niet te wachten. Een rapport maakt hem wakker."
+  steps={[
+    { label: "Splitsen", note: "de captain maakt de delen" },
+    { label: "Werken", note: "tot 4 workers tegelijk", highlight: true },
+    { label: "Rapporteren", note: "elke worker vat zijn deel samen" },
+    { label: "Controleren", note: "de captain leest en voegt samen" },
+  ]}
+/>
+
+**De tab Session toont de workers.** Het onderdeel Swarm in de tab Session van de captain toont elke worker en wat hij nu doet. Workers die je nodig hebben staan bovenaan, en workers die klaar zijn klappen in tot één regel. Klik op een worker om zijn sessie te openen.
+
+**Sommige workers wachten in de rij.** Standaard draaien er vier tegelijk. Start de captain een vijfde, dan staat er in die rij "Queued: starts when one finishes" (in de wachtrij: start als er een klaar is). Dat is normaal, en hij start vanzelf.
+
+**Workers vragen toestemming, zoals elke agent.** De captain mag als eerste antwoorden, tot 3 minuten lang. Daarna komt de vraag bij jou. Je kunt ook meteen antwoorden met **Allow** of **Deny** onder de rij van de worker, zonder de captain te verlaten.
+
+**Rapporten komen binnen als kaarten.** Is een worker klaar, dan verschijnt zijn rapport in de sessie van de captain. Lees ze. Zo zie je het snelst of de verdeling klopte.
+
+**Je kunt altijd ingrijpen.** Wil je het plan wijzigen, schrijf dan naar de captain. Wil je één deel bijsturen, open dan die worker en schrijf daarnaar. Voor een kleine correctie ben je via de worker sneller klaar.
+
+**Op je telefoon is een swarm één rij.** Die toont hoeveel workers bezig zijn en of er een je nodig heeft, en je kunt [daar meteen antwoorden](https://arakun.ai/docs/phone-remote). Handig bij een lange run terwijl je gaat lunchen.
+
+### Stoppen
+
+Je kunt op twee manieren stoppen, en ze doen niet hetzelfde:
+
+- **Stop** in de sessie van de captain stopt alleen de captain. De workers maken hun deel af, en hun rapporten wachten tot je weer naar de captain schrijft.
+- **Stop all** in het onderdeel Swarm stopt de captain, elke worker en alles wat nog in de rij staat.
+
+In beide gevallen gaat er niets verloren. Elke sessie houdt haar transcript en haar bestanden, en je kunt met elke sessie verder.
+
+## Hoeveel workers moeten er tegelijk draaien?
+
+Begin met de standaard van vier. Met meer workers ben je alleen eerder klaar als er genoeg losse delen zijn, en iemand moet het resultaat lezen. Dat laatste is volgens mij de echte grens: tien branches die tegelijk binnenkomen gaan niet sneller als je ze een voor een reviewt.
+
+Zet het hoger als er veel kleine delen zijn die op elkaar lijken, zoals dezelfde wijziging in twintig packages. Je vindt de instelling onder **Settings › General › Agents**:
+
+<DataTable>
+
+| Instelling | Standaard | Wat het doet |
+| --- | --- | --- |
+| Workers at once | 4 | Hoeveel er tegelijk werken. De rest wacht in de rij. |
+| Workers in a swarm | 24 | Hoeveel één swarm er kan hebben. Archiveer workers die klaar zijn om plaats te maken. |
+
+</DataTable>
+
+Er is nog één rem. Heb je 90% van de 5-uurslimiet van Claude gebruikt, dan wachten nieuwe Claude Code-workers tot er weer ruimte is. Zo maakt een swarm het laatste restje niet op.
+
+## Is het veilig om agents andere agents te laten starten?
+
+Een worker mag nooit meer dan zijn captain. Vraagt je captain toestemming voordat hij commando's uitvoert, dan vragen zijn workers dat ook, en kan hij er geen starten die het niet doet. Laat je de captain werken zonder te vragen, dan kan hij zijn workers dezelfde vrijheid geven. Kies de rechten van de captain dus alsof je ze voor de hele swarm kiest.
+
+Houd de captain bij je eerste swarm op een niveau dat om toestemming vraagt. Je ziet dan wat de workers willen doen, en je kunt het later losser zetten.
+
+## Haal het werk binnen
+
+Workers die bestanden wijzigen, horen elk een eigen omgeving te hebben, met een eigen branch. De captain heeft de instructie om dat te doen, zodat workers elkaar niet in de weg zitten. Aan het eind zijn er meerdere branches, en iemand moet ze samenvoegen.
+
+Dat kun je aan de captain overlaten. Hij kan zien welke bestanden zouden botsen voordat hij iets merget, en hij merget de branches zonder conflicten eerst. Komt hij een conflict tegen, dan stopt hij daar en lost hij het op met beide wijzigingen in beeld. Bevalt het resultaat je niet, dan maak je de merge ongedaan vanuit de tab Changes.
+
+Daarna ben jij aan de beurt. De captain heeft de instructie om de wijzigingen te lezen en de checks te draaien voordat hij zegt dat hij klaar is, maar het blijft een agent die andere agents controleert. Bekijk de samengevoegde diff zoals je de pull request van een collega zou bekijken. Wil je elk deel liever apart reviewen, vraag dan om een branch per deel en volg [onze gids voor het reviewen van parallelle agents](https://arakun.ai/blog/review-parallel-coding-agents).
+
+## Doelen om over te nemen
+
+Pas de namen aan je project aan.
+
+**Zoek uit waarom iets traag is.** Leest alleen.
+
+```text
+Onze build duurt twee keer zo lang als een maand geleden. Zoek uit
+waarom.
+
+Start één worker voor elk spoor: de dependencies, de buildconfiguratie,
+de tests en de CI-setup. Ze wijzigen niets. Elke worker meet voordat hij
+iets concludeert, en rapporteert de cijfers.
+
+Vertel me de waarschijnlijkste oorzaak en de kleinste oplossing.
+```
+
+**Review een branch voor een release.** Leest alleen.
+
+```text
+Review de wijzigingen op deze branch voordat we releasen.
+
+Start vier workers: beveiliging, performance, toegankelijkheid en
+ontbrekende tests. Elke worker leest de volledige diff met alleen zijn
+eigen vraag in gedachten en meldt wat hij vindt, met bestand en regel.
+
+Haal de dubbele punten eruit en geef me één lijst, het ergste eerst.
+```
+
+**Bouw een feature met drie delen.** Wijzigt bestanden.
+
+```text
+Voeg een CSV-export toe aan de pagina met bestellingen.
+
+Beschrijf eerst het endpoint en de kolommen in docs/export.md en commit
+dat. Start daarna drie workers, elk op een eigen branch: het endpoint
+met tests, de knop met zijn laadstatus, en de helppagina. Ze volgen
+allemaal docs/export.md en wijzigen het niet.
+
+Merge de drie branches hier, draai de checks en vertel me wat ik met de
+hand moet proberen.
+```
+
+## Wat een swarm nog niet kan
+
+- **Hij heeft geen budget.** Je kunt het aantal workers beperken, maar niet de tokens of het geld die ze gebruiken.
+- **De rij overleeft een herstart niet.** Sluit je Arakun, dan zijn workers die nog op hun start wachtten weg. Vraag de captain om ze opnieuw te starten.
+- **Hij draait op je eigen computer.** Een sessie op een server of in een cloudomgeving kan nog geen swarm leiden.
+- **Je telefoon kan er geen starten.** Je kunt er wel een swarm mee volgen en zijn workers antwoorden.
+
+## Veelgestelde vragen
+
+### Kost een swarm meer dan één sessie?
+
+Meestal wel. Elke worker is een sessie die zijn eigen deel van de code leest, en daarbovenop leest de captain de rapporten. Dat betaal je om het antwoord eerder te hebben. Voor een kleine taak is het dat niet waard.
+
+### Kunnen workers met elkaar praten?
+
+Nee. Een worker rapporteert aan de sessie die hem startte, en de captain geeft door wat anderen moeten weten. Daarom werken delen die niet van elkaar afhangen het best.
+
+### Heb ik git nodig?
+
+Niet voor een swarm die alleen leest. Voor workers die bestanden wijzigen wil je een git-repository, want daardoor krijgt elke worker een eigen branch. Zie [projecten en worktrees](https://arakun.ai/docs/projects-and-worktrees).
+
+### Kan ik van een lopende sessie een captain maken?
+
+Ja. Zet **Lead a swarm** aan in die sessie, en het geldt vanaf je volgende bericht. Uitzetten gaat op dezelfde manier. Workers die al draaien, maken hun deel af en rapporteren nog steeds.
+
+### Wat kan ik het best als eerste proberen?
+
+Een vraag over een project dat je goed kent, met drie of vier workers die alleen lezen. Heb je iets aan de rapporten, geef de volgende swarm dan iets om te bouwen.
