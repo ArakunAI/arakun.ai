@@ -123,7 +123,7 @@ export const pages = {
   },
   privacy: {
     path: '/privacy',
-    updated: '2026-12-22',
+    updated: '2026-12-28',
     label: 'Privacy',
     tab: 'Privacy: what arakun.ai and the app collect · Arakun',
     title: 'Privacy',
@@ -141,13 +141,13 @@ export const pages = {
   },
   help: {
     path: '/help',
-    updated: '2026-12-05',
+    updated: '2026-12-28',
     label: 'Help',
-    tab: 'Arakun help center: docs, chat and your tickets',
+    tab: 'Arakun help center: docs, contact and your tickets',
     title: 'How can we help?',
-    lead: 'Find it in the docs, chat with the team while someone is online, or open a ticket and read our answer here.',
+    lead: 'Find it in the docs, or open a ticket and read our answer here.',
     description:
-      'The Arakun help center: the docs by topic, a live chat with the team, the contact form and the tickets you opened.',
+      'The Arakun help center: the docs by topic, the contact form and the tickets you opened.',
   },
   contact: {
     path: '/contact',

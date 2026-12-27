@@ -6,7 +6,6 @@ import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
 import { intlLocales } from '#/site-language'
-import { supportConfig } from '#/support-chat'
 import type {
   PortalApi,
   Ticket,
@@ -14,14 +13,14 @@ import type {
   TicketSummary,
   TicketsSearch,
 } from '#/support-portal'
-import { portalApi } from '#/support-portal'
+import { portalApi, supportUrl } from '#/support-portal'
 
 const noSubscribe = () => () => undefined
 
 /** The portal's API; null before hydration and where the Worker names no support system. */
 function usePortalApi(): PortalApi | null {
-  const config = useSyncExternalStore(noSubscribe, supportConfig, () => null)
-  return useMemo(() => (config?.kind === 'supsys' ? portalApi(config.url) : null), [config])
+  const url = useSyncExternalStore(noSubscribe, supportUrl, () => null)
+  return useMemo(() => (url ? portalApi(url) : null), [url])
 }
 
 const statusLabel: Record<TicketStatus, () => string> = {

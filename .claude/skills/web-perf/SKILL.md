@@ -31,7 +31,7 @@ No change without a number before and after, taken the same way.
   below the fold, width and height set to avoid layout shift.
 - **Fonts:** Geist and Geist Mono are self-hosted (`@fontsource-variable`); load only the
   weights in use.
-- **Scripts:** heavy pieces (`hls.js`, the support chat, the raccoon animation) loaded
+- **Scripts:** heavy pieces (`hls.js`, the raccoon animation) loaded
   only when needed; PostHog only after consent already.
 - **Motion:** animate transform and opacity, not layout.
 - **Packages:** a smaller one or none (`deps`).

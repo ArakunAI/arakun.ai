@@ -64,18 +64,11 @@ export default defineConfig({
       // The PostHog project where the contact form (src/contact-delivery.ts) opens help
       // tickets. The key is the secret POSTHOG_SUPPORT_KEY.
       POSTHOG_PROJECT_ID: bindings.text('736741'),
-      // Our own support system (Supsys), by its origin: the support chat talks to it
-      // instead of PostHog Support, as a live chat with a person while one is online and a
-      // ticket answered by email when nobody is (src/support-chat.ts), /help/tickets shows
-      // a visitor's tickets, and with the secret SUPSYS_FORMS_TOKEN (Supsys's
-      // FORMS_API_TOKEN) the contact form's help topic opens its ticket there
-      // (src/contact-delivery.ts). Remove it to put the chat and the form back on PostHog
-      // Support.
+      // Our own support system (Supsys), by its origin: /help/tickets shows a visitor's
+      // tickets from it, and with the secret SUPSYS_FORMS_TOKEN (Supsys's FORMS_API_TOKEN)
+      // the contact form's help topic opens its ticket there (src/contact-delivery.ts).
+      // Remove it to put the form back on PostHog Support.
       SUPSYS_URL: bindings.text('https://support.arakun.ai'),
-      // The support chat (src/support-config.ts) talks to PostHog Support from the browser
-      // with this token. It is public like the project token: PostHog's support widget
-      // sends it from every browser, and it can only open and read the visitor's tickets.
-      POSTHOG_SUPPORT_TOKEN: bindings.text('gLqqXWN1Xsy-2WH195ZoU14jiFqa1-VmhPPE-dTials'),
       // The Arakun team in Linear, where bug reports and ideas from the contact form become
       // customer requests, as the app's feedback does. The key is the secret LINEAR_API_KEY.
       LINEAR_TEAM_ID: bindings.text('8b4b9034-fa97-447d-b9db-04ee52b0f360'),

@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { useHasSupportChat } from '#/components/SupportChat'
 import { SiteLink } from '#/components/site-link'
 import { ButtonLink } from '#/components/ui'
 import { docsGroups, docsPages } from '#/docs'
@@ -7,7 +6,6 @@ import { DOCS_PATH, docPath } from '#/docs-data'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
-import { OPEN_SUPPORT_CHAT } from '#/support-chat'
 
 /** How many pages a group shows before "n more". */
 const SHOWN = 4
@@ -52,40 +50,19 @@ export function HelpDocs() {
   )
 }
 
-/** The ways to reach a person: the chat where this page has one, the form and the tickets. */
+/** The ways to reach a person: the form and the tickets. */
 export function HelpTalk() {
-  const hasChat = useHasSupportChat()
   return (
     <section aria-labelledby="hc-talk" className="hc-section">
       <div className="hc-head">
         <h2 id="hc-talk">{m.help_talk_title()}</h2>
       </div>
       <ul className="hc-ways">
-        {hasChat ? (
-          <li className="hc-way">
-            <h3>{m.help_chat_title()}</h3>
-            <p>{m.help_chat_body()}</p>
-            <button
-              className="btn"
-              data-tone="primary"
-              onClick={() => window.dispatchEvent(new Event(OPEN_SUPPORT_CHAT))}
-              type="button"
-            >
-              {m.help_chat_action()}
-            </button>
-          </li>
-        ) : null}
         <li className="hc-way">
           <h3>{m.help_contact_title()}</h3>
           <p>{m.help_contact_body()}</p>
-          {/* One primary action on the page: the chat, or the form where there is no chat.
-              A Link, not ButtonLink, whose props lose the route's search type. */}
-          <Link
-            className="btn"
-            data-tone={hasChat ? 'secondary' : 'primary'}
-            search={{ topic: 'help' }}
-            to="/contact"
-          >
+          {/* A Link, not ButtonLink, whose props lose the route's search type. */}
+          <Link className="btn" data-tone="primary" search={{ topic: 'help' }} to="/contact">
             {m.help_contact_action()}
           </Link>
         </li>
