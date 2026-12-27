@@ -2,7 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { reopenConsent, useAnalytics } from '#/analytics'
-import { DOCS_PATH, docPath, OPEN_DOCS_SEARCH } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { site } from '#/site'
@@ -22,7 +22,6 @@ export const HERO_EVENT = 'arakun:hero-in-view'
  */
 export function SiteNav() {
   const pathname = useLocation({ select: (l) => l.pathname })
-  const onDocs = pathname === DOCS_PATH || pathname.startsWith(`${DOCS_PATH}/`)
   // The home page loads with its hero in view, so start hidden there: no flash before hydration.
   const [heroInView, setHeroInView] = useState(pathname === '/')
 
@@ -100,29 +99,6 @@ export function SiteNav() {
               {m.nav_contact()}
             </Link>
           </nav>
-          {onDocs ? (
-            <button
-              aria-label={m.nav_search_docs()}
-              className="sn-search"
-              onClick={() => window.dispatchEvent(new Event(OPEN_DOCS_SEARCH))}
-              type="button"
-            >
-              <svg
-                aria-hidden="true"
-                fill="none"
-                height="18"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                width="18"
-              >
-                <path d="m21 21-4.34-4.34" />
-                <circle cx="11" cy="11" r="8" />
-              </svg>
-            </button>
-          ) : null}
           <ThemeToggle />
           <span className="ctas">
             <SiteLink className="btn docs" data-tone="ghost" href={docPath('index')}>

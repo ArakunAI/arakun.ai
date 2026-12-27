@@ -67,7 +67,7 @@
             // Decoration only: where they are missing, the hero dots, the list
             // markers and the raccoon's blink look a little off. Nothing breaks.
             // Without overscroll-behavior, scrolling past the end of the mobile
-            // menu or a docs sidebar scrolls the page behind it.
+            // menu scrolls the page behind it.
             "allowProperties": ["mask-image", "overscroll-behavior", "transform-box"],
             "allowSelectors": ["marker"]
           }

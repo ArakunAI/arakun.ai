@@ -44,7 +44,7 @@ import {
   topicHint,
   topicLabel,
 } from '#/contact-text'
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { useSiteLanguage } from '#/i18n'
 import { m as t } from '#/paraglide/messages'
 import { rich } from '#/rich'
@@ -73,7 +73,7 @@ interface Draft {
   kind: RequestKind | null
   message: string
   name: string
-  /** The docs page the form sits on, for a docs report. */
+  /** The docs page a docs report is about. */
   page: string
   platform: PlatformId | null
   telemetryId: string
@@ -157,7 +157,7 @@ const nameOf = (founder: FounderId | null) => (founder ? founderOf(founder).name
 /** What the message box asks, per topic. */
 const asks: Record<
   Exclude<TopicId, 'founder'>,
-  () => { question: string; hint: string; placeholder: string }
+  (draft: Draft) => { question: string; hint: string; placeholder: string }
 > = {
   help: () => ({
     question: t.contact_ask_help_question(),
@@ -174,8 +174,8 @@ const asks: Record<
     hint: t.contact_ask_feature_hint(),
     placeholder: t.contact_ask_feature_placeholder(),
   }),
-  docs: () => ({
-    question: t.contact_ask_docs_question(),
+  docs: ({ page }) => ({
+    question: t.contact_ask_docs_question({ page }),
     hint: t.contact_ask_docs_hint(),
     placeholder: t.contact_ask_docs_placeholder(),
   }),
@@ -208,7 +208,7 @@ function askFor(draft: Draft) {
       placeholder: t.contact_ask_correct_placeholder(),
     }
   }
-  const ask = asks[draft.topic ?? 'help']()
+  const ask = asks[draft.topic ?? 'help'](draft)
   // A bug report from the changelog says which release it is about.
   return draft.topic === 'bug' && draft.version
     ? { ...ask, hint: `${t.contact_ask_bug_version({ version: draft.version })} ${ask.hint}` }
@@ -388,7 +388,7 @@ export interface ContactFormProps {
   /** Set in another page, on its topic: the form does not ask for one. */
   embedded?: boolean
   founder?: FounderId
-  /** The docs page the form sits on, for a docs report. */
+  /** The docs page a docs report is about. */
   page?: string
   topic?: TopicId
   /** The release a bug report is about. */
@@ -1442,7 +1442,6 @@ export function InlineContact({
   title,
   lead,
   actions,
-  page,
   version,
   open,
   onOpen,
@@ -1451,7 +1450,6 @@ export function InlineContact({
   title: string
   lead: string
   actions: InlineAction[]
-  page?: string
   version?: string
   open?: TopicId | null
   onOpen?: (topic: TopicId | null) => void
@@ -1522,7 +1520,6 @@ export function InlineContact({
           <ContactForm
             embedded
             key={`${current}:${version ?? ''}`}
-            page={page}
             topic={current}
             version={version}
           />

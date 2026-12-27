@@ -22,12 +22,6 @@ test('a section opens into its pages and closes back', () => {
   assert.equal(moveBetween('/blog/a-post', '/blog/another'), 'in')
 })
 
-test('docs pages have their own move', () => {
-  assert.equal(moveBetween('/docs', '/docs/install'), 'docs')
-  assert.equal(moveBetween('/docs/install', '/docs/agents/claude'), 'docs')
-  assert.equal(moveBetween('/docs/install', '/blog'), 'back')
-})
-
 test('the same page does not move', () => {
   assert.equal(moveBetween('/blog', '/blog'), undefined)
   assert.equal(moveBetween('/blog/', '/blog'), undefined)

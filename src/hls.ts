@@ -1,9 +1,5 @@
-const MANIFEST = /\.m3u8(?:$|[?#])/u
 const STREAM_MANIFEST =
   /^(?<video>https:\/\/[^/]+\.cloudflarestream\.com\/[^/]+)\/manifest\/video\.m3u8/u
-
-/** Whether `src` is an HLS manifest, which a plain `<video>` can't play in every browser. */
-export const isHlsManifest = (src: string) => MANIFEST.test(src)
 
 /**
  * Cloudflare Stream serves a still for every video next to its manifest, so a Stream

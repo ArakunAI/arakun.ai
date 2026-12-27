@@ -1,11 +1,11 @@
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { m } from '#/paraglide/messages'
 import { site } from '#/site'
 
 /**
  * The features page and its Markdown copy (src/markdown.ts), grouped like the docs'
  * navigation. Each item says what a docs page explains, so keep them in step when a
- * page changes. `doc` is a page under docs.arakun.dev; `href` is a full link instead.
+ * page changes. `doc` is the slug of a docs page; `href` is a full link instead.
  * The text is in messages/ (feature_*), read when a page asks, in its language.
  */
 export interface FeatureItem {

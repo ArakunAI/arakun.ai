@@ -166,7 +166,7 @@ export const topics = [
   label: string
   hint: string
   to: Destination | 'founder'
-  /** False for a topic the list leaves out, because only one place opens it. */
+  /** False for a topic the list leaves out, because only the docs link to it. */
   listed?: false
   platform: boolean
   name: boolean
@@ -186,16 +186,24 @@ export const isListedTopicId = (value: unknown): value is TopicId =>
 
 /**
  * What a link to the contact page may set: /contact?topic=sales, or
- * /contact?topic=founder&to=rik-visser for one founder. Anything else, such as the docs
- * topic only a docs page opens, is dropped. Each key is set, even to undefined: a key left
- * out keeps the raw value the root route already read from the address.
+ * /contact?topic=founder&to=rik-visser for one founder. The docs link each page to
+ * /contact?topic=docs&page=/docs/install: that topic asks about one page, so it opens only
+ * with a page. Anything else is dropped. Each key is set, even to undefined: a key left out
+ * keeps the raw value the root route already read from the address.
  */
-export const contactSearchOf = (
-  search: Record<string, unknown>
-): { topic?: TopicId; to?: FounderId } => ({
-  topic: isListedTopicId(search.topic) ? search.topic : undefined,
-  to: isFounderId(search.to) ? search.to : undefined,
-})
+export function contactSearchOf(search: Record<string, unknown>): {
+  page?: string
+  to?: FounderId
+  topic?: TopicId
+} {
+  const page = search.topic === 'docs' ? matching(search.page, DOCS_PAGE) : ''
+  const listed = isListedTopicId(search.topic) ? search.topic : undefined
+  return {
+    topic: page ? 'docs' : listed,
+    to: isFounderId(search.to) ? search.to : undefined,
+    page: page || undefined,
+  }
+}
 
 export const isTopicId = (value: unknown): value is TopicId =>
   topics.some((topic) => topic.id === value)

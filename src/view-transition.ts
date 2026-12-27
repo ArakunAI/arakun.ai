@@ -4,9 +4,8 @@
  *
  * - `forward` and `back`: between sections, in the order of the top bar.
  * - `in` and `out`: down into a section (the blog to a post) and back up.
- * - `docs`: between docs pages, where the sidebar stays still.
  */
-export type Move = 'back' | 'docs' | 'forward' | 'in' | 'out'
+export type Move = 'back' | 'forward' | 'in' | 'out'
 
 /** Every page change has this type too, so the styles leave other transitions alone. */
 export const PAGE_CHANGE = 'page'
@@ -32,7 +31,7 @@ export function typesBetween(from: Place, to: Place): string[] | undefined {
 }
 
 /** The sections from left to right in the top bar. Home is the brand, at the far left. */
-const ORDER = ['', 'features', 'pro', 'blog', 'changelog', 'about', 'docs', 'download']
+const ORDER = ['', 'features', 'pro', 'blog', 'changelog', 'about', 'download']
 
 const parts = (pathname: string) => pathname.split('/').filter(Boolean)
 
@@ -46,9 +45,6 @@ export function moveBetween(from: string, to: string): Move | undefined {
   const [sectionA = ''] = a
   const [sectionB = ''] = b
   if (sectionA === sectionB) {
-    if (sectionA === 'docs') {
-      return 'docs'
-    }
     // Two pages at the same depth, such as two posts: the new one is the next thing to read.
     return b.length < a.length ? 'out' : 'in'
   }

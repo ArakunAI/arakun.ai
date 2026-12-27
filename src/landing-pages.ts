@@ -1,5 +1,5 @@
 import type { ShotName } from '#/components/ui'
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { agentList, installCommands, pages, site } from '#/site'
 
 /**
@@ -8,7 +8,7 @@ import { agentList, installCommands, pages, site } from '#/site'
  * text. They are English only, like the changelog. Text may hold `code`, [links](/path)
  * and **bold**; see inline() in src/components/landing.tsx.
  *
- * Every claim about Arakun is in the docs (docs/), on the download page or in
+ * Every claim about Arakun is in the docs, on the download page or in
  * src/site.ts. Keep it that way: no speed numbers, no counts of stars or downloads, and
  * nothing about what another app lacks.
  */

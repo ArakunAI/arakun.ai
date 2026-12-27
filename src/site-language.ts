@@ -1,7 +1,7 @@
 /**
  * The URL rules for the site's languages. English, the source language, keeps the URLs it
  * always had; every other language puts its code in front: /features is /nl/features in
- * Dutch. Only translated pages have those URLs. The docs and the changelog stay English.
+ * Dutch. Only translated pages have those URLs. The changelog stays English.
  * See agents/adr/0002-translate-the-site-through-poeditor.md and
  * agents/adr/0004-translate-the-blog.md.
  */

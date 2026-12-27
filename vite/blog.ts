@@ -37,7 +37,6 @@ const POSTS_ID = 'virtual:blog/posts'
 const MARKDOWN_ID = 'virtual:blog/markdown'
 const BODIES_ID = 'virtual:blog/bodies'
 const VIRTUAL_IDS = [POSTS_ID, MARKDOWN_ID, BODIES_ID]
-// Only posts and their translations: the docs (vite/docs.ts) compile with their own plugins.
 const POST_FILE = /\/content\/blog\/(?:[a-z]{2}\/)?[^/]+\.mdx$/u
 const translationLanguages = siteLanguages.filter((language) => language !== sourceLanguage)
 const TRANSLATED_KEYS = new Set(['title', 'description', 'seoTitle', 'cardTitle'])
@@ -49,8 +48,6 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 const WORD = /\S+/gu
 // `{/* a comment */}`: the only expression a post may hold, since agents get no output for it.
-// A JSON string, the only literal whose text is obvious.
-const STRING_LITERAL = /^\s*"(?:[^"\\]|\\.)*"\s*$/u
 const COMMENT = /^\s*\/\*[\s\S]*\*\/\s*$/u
 
 interface Frontmatter {
@@ -68,7 +65,7 @@ interface Frontmatter {
 }
 
 /** Gives every h2 and h3 an id, numbered when two headings share a text, so the contents can link to them. */
-export function remarkHeadingIds() {
+function remarkHeadingIds() {
   return (tree: Root) => {
     const seen = new Map<string, number>()
     visit(tree, (node) => {
@@ -84,9 +81,9 @@ export function remarkHeadingIds() {
   }
 }
 
-export const remarkPlugins = [remarkFrontmatter, remarkGfm, remarkHeadingIds]
+const remarkPlugins = [remarkFrontmatter, remarkGfm, remarkHeadingIds]
 
-export function visit(node: Nodes, fn: (node: Nodes) => void) {
+function visit(node: Nodes, fn: (node: Nodes) => void) {
   fn(node)
   if ('children' in node) {
     for (const child of node.children) {
@@ -95,27 +92,23 @@ export function visit(node: Nodes, fn: (node: Nodes) => void) {
   }
 }
 
-export function textOf(node: Nodes): string {
+function textOf(node: Nodes): string {
   if ('value' in node && (node.type === 'text' || node.type === 'inlineCode')) {
     return node.value
   }
   return 'children' in node ? node.children.map((child) => textOf(child as Nodes)).join('') : ''
 }
 
-export const parser = unified()
-  .use(remarkParse)
-  .use(remarkMdx)
-  .use(remarkFrontmatter)
-  .use(remarkGfm)
+const parser = unified().use(remarkParse).use(remarkMdx).use(remarkFrontmatter).use(remarkGfm)
 
 // ---- Components as Markdown ----
 
-export type Attrs = Record<string, unknown>
+type Attrs = Record<string, unknown>
 /** How each component reads as plain Markdown, from its props and its children's Markdown. */
-export type MarkdownRenderers = Record<string, (attrs: Attrs, children: string) => string>
+type MarkdownRenderers = Record<string, (attrs: Attrs, children: string) => string>
 type JsxNode = Extract<Nodes, { type: 'mdxJsxFlowElement' | 'mdxJsxTextElement' }>
 
-export function attributes(node: JsxNode, file: string): Attrs {
+function attributes(node: JsxNode, file: string): Attrs {
   const out: Attrs = {}
   for (const attr of node.attributes) {
     if (attr.type !== 'mdxJsxAttribute') {
@@ -170,12 +163,12 @@ interface ChartRow {
   valueLabel: string
 }
 
-export const md = (nodes: RootContent[]) =>
+const md = (nodes: RootContent[]) =>
   toMarkdown(
     { type: 'root', children: nodes },
     { bullet: '-', extensions: [gfmToMarkdown()] }
   ).trim()
-export const raw = (value: string): RootContent => ({ type: 'html', value })
+const raw = (value: string): RootContent => ({ type: 'html', value })
 
 /** Each component the blog offers (src/components/blog-mdx.tsx), written as plain Markdown for agents. */
 const asMarkdown: MarkdownRenderers = {
@@ -250,14 +243,10 @@ const asMarkdown: MarkdownRenderers = {
     ].join('\n'),
   Video: (a) => `[Video: ${a.label}](${a.src})${a.caption ? `\n\n*${a.caption}*` : ''}`,
 }
-export const componentNames = Object.keys(asMarkdown)
+const componentNames = Object.keys(asMarkdown)
 
 /** One node as plain Markdown, or null for one agents don't need (imports, frontmatter, comments). */
-function flattenNode(
-  node: RootContent,
-  file: string,
-  renderers: MarkdownRenderers
-): RootContent | null {
+function flattenNode(node: RootContent, file: string): RootContent | null {
   if (node.type === 'mdxjsEsm' || node.type === 'yaml') {
     return null
   }
@@ -265,41 +254,33 @@ function flattenNode(
     if (COMMENT.test(node.value)) {
       return null
     }
-    // A quoted string, such as {"`"} to write a backtick in a <kbd>, is just its text.
-    if (STRING_LITERAL.test(node.value)) {
-      return { type: 'text', value: JSON.parse(node.value.trim()) as string }
-    }
-    // The agent Markdown could not show what the expression renders, so a page never uses one.
+    // The agent Markdown could not show what the expression renders, so a post never uses one.
     throw new Error(
       `${file}: {${node.value}} is an expression. Write the text out, or use a component.`
     )
   }
   if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
-    const render = node.name ? renderers[node.name] : undefined
+    const render = node.name ? asMarkdown[node.name] : undefined
     if (!render) {
       throw new Error(
-        `${file}: <${node.name}> has no Markdown form. Use one of: ${Object.keys(renderers).join(', ')}`
+        `${file}: <${node.name}> has no Markdown form. Use one of: ${componentNames.join(', ')}`
       )
     }
-    const children = md(flatten(node.children as RootContent[], file, renderers))
+    const children = md(flatten(node.children as RootContent[], file))
     return raw(render(attributes(node, file), children))
   }
   if ('children' in node) {
     return {
       ...node,
-      children: flatten(node.children as RootContent[], file, renderers),
+      children: flatten(node.children as RootContent[], file),
     } as RootContent
   }
   return node
 }
 
 /** Replaces JSX, imports and expressions with plain Markdown, depth first. */
-export function flatten(
-  nodes: RootContent[],
-  file: string,
-  renderers: MarkdownRenderers = asMarkdown
-): RootContent[] {
-  return nodes.map((node) => flattenNode(node, file, renderers)).filter((node) => node !== null)
+function flatten(nodes: RootContent[], file: string): RootContent[] {
+  return nodes.map((node) => flattenNode(node, file)).filter((node) => node !== null)
 }
 
 // ---- Reading the posts ----

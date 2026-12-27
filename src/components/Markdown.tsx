@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 const NEWLINE = /\r\n?/gu
 const FENCE = '```'
@@ -12,22 +12,18 @@ const GITHUB_PULL = /github\.com\/[^/]+\/[^/]+\/(?:pull|issues)\/(?<number>\d+)/
 const GITHUB_COMPARE = /github\.com\/[^/]+\/[^/]+\/(?:compare|commits)\/(?<range>.+)$/u
 const SCHEME = /^https?:\/\//u
 const HTTP = /^https?:\/\//iu
-const LOCAL = /^\/(?!\/)/u
 
 /**
- * Renders the markdown GitHub release notes and the docs' assistant use: headings,
- * lists, paragraphs, code blocks, and inline code, bold, links and bare URLs.
+ * Renders the markdown GitHub release notes use: headings, lists, paragraphs, code
+ * blocks, and inline code, bold, links and bare URLs.
  *
- * It builds React elements and never sets HTML, so text written elsewhere
- * cannot inject markup into the page. Links are kept when they are http(s), and
- * paths on this site only when `onLocalLink` opens them. Anything it does not
- * know is shown as plain text.
+ * It builds React elements and never sets HTML, so text written on GitHub cannot
+ * inject markup into the page. Links are kept only when they are http(s). Anything it
+ * does not know is shown as plain text.
  */
-export function Markdown({ source, onLocalLink }: { source: string; onLocalLink?: OpenLink }) {
-  return <div className="md">{blocks(source, onLocalLink)}</div>
+export function Markdown({ source }: { source: string }) {
+  return <div className="md">{blocks(source)}</div>
 }
-
-type OpenLink = (event: MouseEvent<HTMLAnchorElement>, path: string) => void
 
 /** A list item's lines: the first is its text, the rest are indented under it. */
 interface Item {
@@ -59,13 +55,11 @@ function continueItem(item: Item, line: string): boolean {
   return true
 }
 
-function list(items: Item[], start: number | null, key: number, onLocalLink?: OpenLink) {
+function list(items: Item[], start: number | null, key: number) {
   const content = items.map((item, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: the list is built once and never reorders.
     <li key={i}>
-      {item.lines.length > 1
-        ? blocks(item.lines.join('\n'), onLocalLink)
-        : inlineParts(item.lines[0] ?? '', onLocalLink)}
+      {item.lines.length > 1 ? blocks(item.lines.join('\n')) : inlineParts(item.lines[0] ?? '')}
     </li>
   ))
   if (start === null) {
@@ -79,9 +73,8 @@ function list(items: Item[], start: number | null, key: number, onLocalLink?: Op
   )
 }
 
-function blocks(source: string, onLocalLink?: OpenLink): ReactNode[] {
+function blocks(source: string): ReactNode[] {
   const out: ReactNode[] = []
-  const inline = (text: string) => inlineParts(text, onLocalLink)
   let paragraph: string[] = []
   let items: Item[] = []
   // The number of an ordered list's first item, or null for a bulleted list.
@@ -91,10 +84,10 @@ function blocks(source: string, onLocalLink?: OpenLink): ReactNode[] {
 
   const flush = () => {
     if (paragraph.length) {
-      out.push(<p key={out.length}>{inline(paragraph.join(' '))}</p>)
+      out.push(<p key={out.length}>{inlineParts(paragraph.join(' '))}</p>)
     }
     if (items.length) {
-      out.push(list(items, start, out.length, onLocalLink))
+      out.push(list(items, start, out.length))
     }
     paragraph = []
     items = []
@@ -149,7 +142,7 @@ function blocks(source: string, onLocalLink?: OpenLink): ReactNode[] {
     if (heading !== undefined) {
       flush()
       // Release notes sit under the release's own title, so every heading is a small one.
-      out.push(<h3 key={out.length}>{inline(heading)}</h3>)
+      out.push(<h3 key={out.length}>{inlineParts(heading)}</h3>)
     } else if (listItem?.text !== undefined) {
       addItem(listItem.text, listItem.number ? Number(listItem.number) : null)
     } else if (line.trim()) {
@@ -182,7 +175,7 @@ function linkLabel(url: string) {
   return url.replace(SCHEME, '')
 }
 
-function link(label: string, href: string, key: number, onLocalLink?: OpenLink): ReactNode {
+function link(label: string, href: string, key: number): ReactNode {
   if (HTTP.test(href)) {
     return (
       <a href={href} key={key}>
@@ -190,17 +183,10 @@ function link(label: string, href: string, key: number, onLocalLink?: OpenLink):
       </a>
     )
   }
-  if (onLocalLink && LOCAL.test(href)) {
-    return (
-      <a href={href} key={key} onClick={(event) => onLocalLink(event, href)}>
-        {label}
-      </a>
-    )
-  }
   return label
 }
 
-function inlineParts(text: string, onLocalLink?: OpenLink): ReactNode[] {
+function inlineParts(text: string): ReactNode[] {
   const out: ReactNode[] = []
   let last = 0
   for (const match of text.matchAll(INLINE)) {
@@ -214,7 +200,7 @@ function inlineParts(text: string, onLocalLink?: OpenLink): ReactNode[] {
     } else if (bold) {
       out.push(<strong key={key}>{bold.slice(2, -2)}</strong>)
     } else if (label && href) {
-      out.push(link(label, href, key, onLocalLink))
+      out.push(link(label, href, key))
     } else if (url) {
       out.push(
         <a href={url} key={key}>

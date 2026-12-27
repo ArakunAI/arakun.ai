@@ -14,8 +14,7 @@ import {
 import { authors } from '#/blog-data'
 import { topics } from '#/contact'
 import { localRouteLabel, topicLabel } from '#/contact-text'
-import { docsGroups, docsPages, groupOf } from '#/docs'
-import { docPath } from '#/docs-data'
+import { helpDocs } from '#/help-docs'
 import { localPages } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { getLocale, overwriteGetLocale } from '#/paraglide/runtime'
@@ -44,7 +43,6 @@ export type Scene =
   | { kind: 'capture'; image: string; label: string }
   | { kind: 'download'; command: string; platforms: SceneRow[] }
   | { kind: 'list'; label: string; rows: SceneRow[]; peek?: string }
-  | { kind: 'docs'; group: string; rows: SceneRow[] }
   | { kind: 'releases'; areas: string[] }
   | { kind: 'team'; people: { avatar: string; name: string; role: string }[] }
 
@@ -86,16 +84,6 @@ const versionPrefix = /^arakun-v[^-]+-/u
 /** A file name without the version: arakun-v0.34.0-linux-x86_64.tar.gz is linux-x86_64.tar.gz. */
 const buildName = (url: string) => (url.split('/').at(-1) ?? '').replace(versionPrefix, '')
 
-/** Up to `count` pages of a docs group, a window around `slug` when the group is longer. */
-function docsRows(pagesInGroup: string[], slug: string, count = 7): SceneRow[] {
-  const at = Math.max(0, pagesInGroup.indexOf(slug))
-  const start = Math.min(Math.max(0, at - 2), Math.max(0, pagesInGroup.length - count))
-  return pagesInGroup.slice(start, start + count).map((page) => ({
-    text: docsPages[page]?.title ?? page,
-    on: page === slug,
-  }))
-}
-
 /** Built per language: the pro scene's rows are translated. */
 const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
   // public/img/app-dark-720.webp as PNG, which the renderer can read.
@@ -126,11 +114,7 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
   help: {
     kind: 'list',
     label: m.help_card_label(),
-    rows: docsGroups.slice(0, 4).map((group, i) => ({
-      text: group.group,
-      note: String(group.pages.length),
-      on: i === 0,
-    })),
+    rows: helpDocs.slice(0, 4).map((topic, i) => ({ text: topic.group, on: i === 0 })),
   },
   contact: {
     kind: 'list',
@@ -230,32 +214,4 @@ function pageCards(language: SiteLanguage): OgCard[] {
   }
 }
 
-export const ogCards: OgCard[] = [
-  ...siteLanguages.flatMap(pageCards),
-  ...Object.entries(docsPages).map(([slug, page]) => {
-    const group = groupOf(slug)
-    return {
-      path: docPath(slug),
-      language: sourceLanguage,
-      label: section('Docs', ...(slug === 'index' ? [] : [group?.group ?? ''])),
-      title: page.title,
-      line: page.description,
-      // The docs home shows the groups; a page shows its group with itself lit.
-      scene: (slug === 'index'
-        ? {
-            kind: 'docs',
-            group: 'Docs',
-            rows: docsGroups.slice(0, 7).map((g, i) => ({
-              text: g.group,
-              note: String(g.pages.length),
-              on: i === 0,
-            })),
-          }
-        : {
-            kind: 'docs',
-            group: group?.group ?? 'Docs',
-            rows: docsRows(group?.pages ?? [slug], slug),
-          }) satisfies Scene,
-    }
-  }),
-]
+export const ogCards: OgCard[] = siteLanguages.flatMap(pageCards)

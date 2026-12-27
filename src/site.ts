@@ -4,7 +4,7 @@ const repo = `${org}/arakun`
 const version = '0.50.0'
 const release = `${repo}/releases/download/v${version}`
 
-/** Supported coding agents and their Mintlify doc slugs under docs.arakun.dev. */
+/** Supported coding agents and the slugs of their pages in the docs. */
 export const agents = [
   { name: 'Claude Code', slug: 'claude-code' },
   { name: 'Codex', slug: 'codex' },
@@ -43,8 +43,7 @@ export const site = {
   released: 'December 26, 2026',
   license: 'AGPL-3.0',
   installUrl: 'https://arakun.ai/install',
-  /** The docs, on Mintlify (docs/ in this repo). /docs/<page> here redirects to them. */
-  /** The docs, rendered here from docs/ (src/docs-data.ts). Agents read `${docsUrl}/<slug>.md`. */
+  /** The docs, a site of their own (ArakunAI/docs). Agents read `${docsUrl}/<slug>.md`. */
   docsUrl: 'https://arakun.ai/docs',
   /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
   installServerUrl: 'https://arakun.ai/install-server',

@@ -1,16 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { SiteLink } from '#/components/site-link'
 import { ButtonLink } from '#/components/ui'
-import { docsGroups, docsPages } from '#/docs'
-import { DOCS_PATH, docPath } from '#/docs-data'
+import { DOCS_PATH, docPath } from '#/docs-path'
+import { helpDocs } from '#/help-docs'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
 
-/** How many pages a group shows before "n more". */
-const SHOWN = 4
-
-/** The docs by group, as the sidebar of /docs has them: the help center's articles. */
+/** The main docs pages by topic: the help center's articles. */
 export function HelpDocs() {
   return (
     <section aria-labelledby="hc-docs" className="hc-section">
@@ -19,32 +16,22 @@ export function HelpDocs() {
         <SiteLink href={DOCS_PATH}>{m.help_docs_all()}</SiteLink>
       </div>
       <ul className="hc-groups">
-        {docsGroups.map((group) => {
-          const more = group.pages.length - SHOWN
-          return (
-            <li className="hc-group" key={group.group}>
-              <h3>
-                {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a lucide icon the build wrote (vite/docs.ts). */}
-                <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: group.icon }} />
-                {group.group}
-              </h3>
-              <ul>
-                {group.pages.slice(0, SHOWN).map((slug) => (
-                  <li key={slug}>
-                    <SiteLink href={docPath(slug)}>
-                      {docsPages[slug]?.sidebarTitle ?? docsPages[slug]?.title ?? slug}
-                    </SiteLink>
-                  </li>
-                ))}
-              </ul>
-              {more > 0 ? (
-                <SiteLink className="hc-more" href={docPath(group.pages[SHOWN] ?? 'index')}>
-                  {m.help_docs_more({ count: more })}
-                </SiteLink>
-              ) : null}
-            </li>
-          )
-        })}
+        {helpDocs.map((topic) => (
+          <li className="hc-group" key={topic.group}>
+            <h3>
+              {/* biome-ignore lint/security/noDangerouslySetInnerHtml: lucide's own SVG markup, fixed at build time. */}
+              <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: topic.icon }} />
+              {topic.group}
+            </h3>
+            <ul>
+              {topic.pages.map((page) => (
+                <li key={page.slug}>
+                  <SiteLink href={docPath(page.slug)}>{page.title}</SiteLink>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
       </ul>
     </section>
   )

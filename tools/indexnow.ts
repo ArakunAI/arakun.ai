@@ -2,6 +2,11 @@
 // Bing and the other engines that take part hear about a deploy without a webmaster
 // account. It reads the URLs from the sitemap of the site that is already live.
 //
+// The docs are left out: they are another Worker with a sitemap and deploys of their own,
+// so a deploy of this site changes none of their pages, and must not fail when their
+// sitemap is down. After a docs deploy, run it with
+// --sitemap https://arakun.ai/docs/sitemap.xml; the key covers the whole host.
+//
 //   node tools/indexnow.ts                      send every page in https://arakun.ai/sitemap.xml
 //   node tools/indexnow.ts --dry-run            print what it would send; sends nothing
 //   node tools/indexnow.ts --sitemap <url>      read another sitemap (a dev server's, say)

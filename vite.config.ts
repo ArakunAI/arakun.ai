@@ -6,7 +6,6 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { blog } from './vite/blog.ts'
-import { docs } from './vite/docs.ts'
 import { ogCards } from './vite/og.ts'
 
 // deploy-watch reads the commit from these CI variables itself.
@@ -55,7 +54,6 @@ export default defineConfig(({ command }) => ({
       emitTsDeclarations: true,
     }),
     blog(),
-    docs(),
     tanstackStart(),
     viteReact(),
     ogCards(),

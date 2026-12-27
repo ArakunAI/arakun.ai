@@ -1,11 +1,10 @@
 import { markdown as postBodies } from 'virtual:blog/markdown'
-import { markdown as docsMarkdown } from 'virtual:docs/markdown'
 import type { PostMeta } from '#/blog'
 import { formatDay, getPost, postAuthors, postCategories, postPath, posts } from '#/blog'
 import { routeLabel, topics } from '#/contact'
-import { docsGroups, docsPages } from '#/docs'
-import { DOCS_PATH, docPath } from '#/docs-data'
+import { DOCS_PATH, docPath } from '#/docs-path'
 import { featureGroups, featureLink } from '#/features'
+import { helpDocs } from '#/help-docs'
 import type { LandingPage, LandingStep } from '#/landing-pages'
 import { landingPages } from '#/landing-pages'
 import { localPage } from '#/page-text'
@@ -95,22 +94,8 @@ export function hasMarkdownPage(pathname: string): boolean {
   if (normalized.startsWith('/blog/')) {
     return getPost(normalized.slice('/blog/'.length)) !== undefined
   }
-  return docsSlug(normalized) !== undefined
+  return false
 }
-
-/** The docs page at a path: /docs is the home (docs/index.mdx), /docs/<slug> the rest. */
-function docsSlug(normalized: string): string | undefined {
-  if (normalized === DOCS_PATH) {
-    return 'index'
-  }
-  const slug = normalized.startsWith(`${DOCS_PATH}/`)
-    ? normalized.slice(DOCS_PATH.length + 1)
-    : undefined
-  return slug && slug !== 'index' && Object.hasOwn(docsMarkdown, slug) ? slug : undefined
-}
-
-/** Every docs page as one Markdown file, for /docs/llms-full.txt. */
-export const docsFullMarkdown = () => Object.values(docsMarkdown).join('\n---\n\n')
 
 // The privacy page's date, as the page writes it.
 const privacyUpdated = new Intl.DateTimeFormat('en-US', {
@@ -338,10 +323,6 @@ The form at ${pageUrl('/contact')} sends your message, and the name, email addre
 
 Before a message leaves the site, anything that looks like a key or a token is taken out. To stop floods, the site counts the messages from each IP address over a minute. That count is not stored.
 
-## The docs search and assistant
-
-What you type in the docs search, and the questions you ask its assistant, go through our server to Mintlify, Inc. in the United States, which answers them from the docs. Your IP address does not go with them, and the answers are not kept in your browser.
-
 ## Legal basis, storage and retention
 
 Site analytics with PostHog's cookie, app crash reports, usage counts, feedback, surveys, the waitlist and the contact form rely on consent (GDPR Art. 6(1)(a)); analytics without a cookie, server error reports and download and install counts rely on legitimate interest (Art. 6(1)(f)). Data is stored by PostHog, Inc. in the United States under a DPA (Data Privacy Framework + EU SCCs); public GitHub issues live on GitHub, Inc. servers in the United States; Linear Orbit, Inc. stores feedback and contact form requests in the United States under a DPA (EU SCCs); Cloudflare, Inc. delivers contact form emails to our inboxes under its DPA. PostHog data and cookies are kept for one year; GitHub issues, Linear requests and contact form messages stay until deleted on request.
@@ -360,7 +341,7 @@ Last updated ${privacyUpdated}. Full page: ${pageUrl('/privacy')}
 
 ## Start in the docs
 
-${docsGroups.map((group) => `- **${group.group}:** ${group.pages.map((slug) => `[${docsPages[slug]?.title ?? slug}](${pageUrl(docPath(slug))})`).join(', ')}`).join('\n')}
+${helpDocs.map((topic) => `- **${topic.group}:** ${topic.pages.map((page) => `[${page.title}](${pageUrl(docPath(page.slug))})`).join(', ')}`).join('\n')}
 
 All docs: ${pageUrl(DOCS_PATH)}
 
@@ -437,10 +418,6 @@ export async function pageMarkdown(pathname: string): Promise<string | null> {
   if (normalized.startsWith('/blog/')) {
     const post = getPost(normalized.slice('/blog/'.length))
     return post ? postMarkdown(post) : null
-  }
-  const slug = docsSlug(normalized)
-  if (slug) {
-    return docsMarkdown[slug] ?? null
   }
   return staticBodies[normalized] ?? null
 }
