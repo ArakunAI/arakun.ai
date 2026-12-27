@@ -1,0 +1,178 @@
+---
+title: "Cómo revisar agentes de código en paralelo, un diff por sesión"
+seoTitle: "Revisa agentes en paralelo, un diff por sesión"
+cardTitle: "Revisa agentes de código en paralelo"
+description: "Cómo revisar varios agentes de código que trabajan en tickets distintos de un mismo repositorio: un git worktree y una rama por sesión, un diff para cada una, y qué hacer cuando dos tocan el mismo archivo."
+---
+
+## La respuesta corta
+
+Para revisar varios agentes de código que trabajan al mismo tiempo, dale a cada uno su propio git worktree y su propia rama, una por ticket. Revisa cada rama como un diff aparte contra `main`, pide los cambios en la sesión que escribió el código y haz merge de una rama a la vez. Funciona con git a secas y con cualquier agente: Claude Code, Codex u otro.
+
+El resto de este post muestra los comandos y después cómo Arakun, una app de escritorio nativa para agentes de código, hace esos mismos pasos por ti. Todos los comandos de git que ves aquí se ejecutaron en un repositorio de prueba con git 2.56.
+
+<Layers
+  title="Un ticket, una sesión, una rama"
+  caption="Cada agente trabaja en su propio directorio. Los tres directorios comparten un repositorio."
+  rows={[
+    { label: "Sesiones", items: ["fallo del parser", "tests inestables", "exportar a CSV"] },
+    { label: "Worktrees", items: ["app-parser", "app-tests", "app-export"], highlight: true },
+    { label: "Ramas", items: ["fix/parser-crash", "fix/flaky-tests", "feat/export-csv"] },
+  ]}
+/>
+
+## Por qué cada sesión necesita su propio worktree y su propia rama
+
+Cuando tres agentes comparten un checkout, sus ediciones caen en los mismos archivos del disco. `git diff` muestra el trabajo de los tres en un solo montón, así que no puedes saber qué cambio responde a qué ticket. Un commit de un agente puede llevarse los archivos a medias de otro. Si un agente cambia de rama o hace un rebase, cambian los archivos con los que trabajan los otros dos.
+
+Un git worktree es un segundo directorio de trabajo del mismo repositorio. Tiene su propia rama, su propio índice y su propio `HEAD`, y comparte el historial del repositorio, así que cuesta mucho menos que un segundo clon. Además, git se niega a abrir una misma rama en dos worktrees, lo que evita que dos agentes compartan una rama por accidente:
+
+```text
+fatal: 'fix/parser-crash' is already used by worktree at '/tmp/app-parser'
+```
+
+## Crea un worktree por ticket
+
+Desde el checkout principal, crea una rama y un directorio para cada ticket, todos a partir del mismo commit:
+
+```sh
+git fetch origin
+git worktree add -b fix/parser-crash ../app-parser origin/main
+git worktree add -b fix/flaky-tests ../app-tests origin/main
+git worktree add -b feat/export-csv ../app-export origin/main
+git worktree list
+```
+
+Inicia cada agente en su propio directorio, con su ticket como prompt. Ponle a cada rama el nombre de su ticket, para que sea fácil relacionar cada diff con su tarea.
+
+## Revisa el diff de cada sesión por separado
+
+Mientras un agente sigue trabajando, sus cambios sin commit están en su worktree:
+
+```sh
+git -C ../app-parser status --short
+git -C ../app-parser diff HEAD
+```
+
+`git diff HEAD` incluye las ediciones que están en staging y las que no. `status` también lista los archivos nuevos que git todavía no sigue.
+
+Cuando el agente haya hecho commit, revisa la rama completa desde el checkout principal:
+
+```sh
+git log --oneline origin/main..fix/parser-crash
+git diff --stat origin/main...fix/parser-crash
+git diff origin/main...fix/parser-crash
+```
+
+Los tres puntos importan. `origin/main...fix/parser-crash` muestra solo lo que cambió la rama desde que salió de `main`, aunque `main` haya avanzado. Lee una rama hasta el final antes de abrir la siguiente, y ejecuta los tests del proyecto dentro de ese worktree, no en el checkout principal.
+
+## Pide cambios y revisa solo lo que cambió
+
+Envía tus comentarios a la sesión que escribió el código, no a una nueva: todavía tiene el contexto, y su rama y su worktree siguen ahí. Primero anota el commit que revisaste:
+
+```sh
+REVIEWED=$(git rev-parse fix/parser-crash)
+```
+
+Cuando el agente haya respondido, lee solo sus commits nuevos:
+
+```sh
+git diff --stat $REVIEWED..fix/parser-crash
+git diff $REVIEWED..fix/parser-crash
+```
+
+## Integra una rama a la vez
+
+Haz merge primero de la rama en la que más confías. Por ejemplo, desde el checkout principal:
+
+```sh
+git switch main
+git merge --no-ff fix/parser-crash
+git push origin main
+```
+
+Si tu equipo usa pull requests, haz push de cada rama y abre un pull request por ticket. En los dos casos, las demás ramas quedan ahora por detrás de `main`, así que haz rebase de cada una antes de su merge y vuelve a ejecutar sus tests:
+
+```sh
+git fetch origin
+git -C ../app-tests rebase origin/main
+```
+
+Cuando una rama ya tenga su merge, elimina su worktree y la rama:
+
+```sh
+git worktree remove ../app-parser
+git branch -d fix/parser-crash
+```
+
+`git branch -d` solo borra una rama si todos sus commits están en tu rama actual. Después de un squash merge o un rebase merge, que es lo que usan la mayoría de los flujos con pull requests, los commits de `main` son nuevos, así que se detiene con `error: the branch 'fix/parser-crash' is not fully merged`. Cuando el pull request aparezca como merged, borra la rama con `-D`:
+
+```sh
+git branch -D fix/parser-crash
+```
+
+## Cuando dos sesiones tocan el mismo archivo
+
+Lo mejor es evitarlo: divide los tickets para que toquen archivos distintos, y no pongas a dos agentes en un mismo archivo a la vez. Si pasa de todos modos, entérate antes del merge. Esto lista los archivos que cambiaron las dos ramas:
+
+```sh
+comm -12 \
+  <(git diff --name-only origin/main...fix/parser-crash | sort) \
+  <(git diff --name-only origin/main...fix/flaky-tests | sort)
+```
+
+Para ver si los cambios chocan, sin tocar ningún worktree, usa `git merge-tree` (git 2.38 o posterior):
+
+```sh
+git merge-tree --write-tree --name-only fix/parser-crash fix/flaky-tests
+```
+
+Si chocan, termina con el código 1 e imprime `CONFLICT (content): Merge conflict in util.js`. Entonces:
+
+1. Haz merge primero de la rama más pequeña o en la que sea más fácil confiar.
+2. Haz rebase de la otra rama sobre el nuevo `main`, en su propio worktree. Git se detiene en el conflicto y `git status --short` marca el archivo con `UU`.
+3. Resuélvelo tú, o pásale el conflicto al agente de esa sesión. Sabe qué quería lograr con su cambio.
+4. Ejecuta `git add` con el archivo, luego `git rebase --continue`, y vuelve a ejecutar los tests antes del merge.
+
+## Cómo lo hace Arakun
+
+Arakun es de código abierto (AGPL-3.0). Es una app nativa escrita en Rust con GPUI, sin Electron, y corre Claude Code, Codex y otros agentes de código lado a lado. Es compatible con Linux y macOS, y en Windows está en beta. No está afiliada a Anthropic ni a OpenAI.
+
+En un proyecto que es un repositorio git, una sesión nueva recibe su propio git worktree en una rama con un nombre al azar, creado cuando envías el primer prompt. Después, Arakun le cambia el nombre a la rama según la tarea de ese prompt. Antes del primer commit de un repositorio no hay nada de donde sacar una rama, así que las sesiones empiezan en el checkout principal. La página [proyectos y worktrees](https://arakun.ai/docs/projects-and-worktrees) lista los atajos.
+
+<Figure
+  src="/img/diff-dark.webp"
+  light="/img/diff-light.webp"
+  alt="El diff de un archivo en una pestaña, junto a la lista Changes con las líneas agregadas y eliminadas por archivo"
+  caption="Los cambios de una sesión: la lista Changes a la derecha y el diff del archivo seleccionado."
+  width={2876}
+  height={1798}
+  breakout="wide"
+/>
+
+Para cada sesión, revisas con estas partes de la app:
+
+- **Diffs por turno.** La transcripción muestra qué cambió cada turno, incluidos los cambios hechos por comandos del shell.
+- **La pestaña Changes.** Lista los cambios sin commit del entorno, que es el worktree donde corre la sesión, con las líneas agregadas y eliminadas por archivo. Un entorno puede tener más de una sesión, y entonces la lista reúne el trabajo de todas. Con las flechas del teclado pasas de un diff a otro.
+- **La verificación del proyecto.** Un comando por proyecto, como `npm test`, se ejecuta después de cada turno que edita archivos. Cuando falla, el final de su salida vuelve al agente, hasta tres veces seguidas.
+- **El chip del pull request.** Abre el pull request de la rama, o un diálogo para crear uno, con el título tomado del primer commit. La ficha del pull request en la pestaña GitHub tiene una pestaña para sus archivos.
+
+Cuando una rama tiene conflictos o comentarios de revisión, la pestaña Session ofrece **Fix conflicts** y **Address comments**, que inician una sesión para que el agente se encargue. La página [revisa el trabajo](https://arakun.ai/docs/review-the-work) explica cada una de estas partes.
+
+## Preguntas frecuentes
+
+### ¿Hay un espacio de trabajo para agentes de código que mantenga separado el diff de cada agente para revisarlo?
+
+Sí. En Arakun, una sesión nueva recibe su propio git worktree en su propia rama, así que la pestaña Changes de su entorno muestra el trabajo de ese ticket, y los diffs por turno muestran qué cambió cada turno. Empieza cada ticket en una sesión nueva para mantener los diffs separados. Con git a secas logras lo mismo con `git worktree add`, un worktree por agente, y `git diff origin/main...<branch>` por rama.
+
+### ¿Cómo reviso tres agentes que trabajan en tickets distintos de un mismo repositorio?
+
+Crea un worktree y una rama por ticket, revisa el diff de cada rama por separado y pide los cambios a la sesión que escribió el código. Haz merge de una rama a la vez, y haz rebase de las demás sobre `main` antes de su merge.
+
+### ¿Qué pasa si dos agentes editan el mismo archivo?
+
+Compruébalo pronto con `git diff --name-only origin/main...<branch>` para cada rama, o con `git merge-tree --write-tree`. Haz merge de una rama primero, haz rebase de la otra encima y resuelve el conflicto en el worktree de la segunda rama.
+
+### ¿Necesito Arakun para esto?
+
+No. Los comandos de git de arriba funcionan con cualquier agente y cualquier editor. Arakun integra en la ventana los worktrees, los diffs por sesión y las verificaciones.

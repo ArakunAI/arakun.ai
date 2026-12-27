@@ -1,0 +1,283 @@
+---
+title: "Cómo y cuándo usar un enjambre de agentes de código"
+cardTitle: "Cómo y cuándo usar un enjambre"
+description: "Una sesión divide una tarea grande y reparte las partes entre otros agentes. Cuándo ayuda, cuándo es mejor una sola sesión y cómo lanzar tu primer enjambre en Arakun."
+---
+
+## La respuesta corta
+
+Usa un enjambre (en inglés, swarm) cuando una tarea tenga varias partes que se puedan hacer al mismo tiempo y que no necesiten los resultados de las otras. Para todo lo demás, usa una sola sesión.
+
+En Arakun, un enjambre es una sesión que dirige y varias que trabajan. Le das el objetivo a la sesión que dirige, el **capitán**. El capitán divide el objetivo, inicia un **worker** para cada parte, lee sus informes y te cuenta qué se hizo. Hablas con una sesión en lugar de cinco.
+
+Los enjambres están en <Release version="v0.51.0" />. Para probar uno, abre el menú de configuración del compositor, activa **Lead a swarm** y envía tu objetivo. El resto de este post trata de cómo elegir el objetivo adecuado, cómo escribirlo bien y qué hacer mientras los workers están ocupados.
+
+<Layers
+  title="Quién hace qué en un enjambre"
+  caption="Le escribes al capitán. También puedes abrir cualquier worker y escribirle directamente."
+  rows={[
+    { label: "Tú", items: ["el objetivo", "las respuestas", "la revisión final"] },
+    { label: "Capitán", items: ["divide el objetivo", "inicia los workers", "revisa su trabajo"], highlight: true },
+    { label: "Workers", items: ["una parte cada uno", "sesión propia", "un informe al final"] },
+  ]}
+/>
+
+## Qué ganas frente a abrir cinco sesiones por tu cuenta
+
+Siempre has podido correr varios agentes lado a lado en Arakun, cada uno en su propio entorno. Eso sigue funcionando, y para tareas sin relación entre sí es la mejor opción. Pero cuando las sesiones comparten un objetivo, la coordinación te toca a ti. Escribes cinco prompts, vigilas cinco sesiones, llevas respuestas de una a otra y juntas las ramas al final.
+
+Un enjambre le pasa ese trabajo al capitán. El capitán escribe los prompts, recibe el aviso de cada worker cuando termina y le da más trabajo si falta algo.
+
+También es distinto de los subagentes que algunos agentes inician por su cuenta. Un subagente vive dentro de una sesión. Un worker es una sesión completa: tiene su propia transcripción, puede tener su propia rama, y puedes abrirlo, seguir lo que hace, corregirlo o detenerlo.
+
+<DataTable>
+
+| | Tienes | Usa |
+| --- | --- | --- |
+| Una tarea | Un bug, una función pequeña, una pregunta | Una sesión |
+| Varias tareas sin relación | Tres tickets del mismo repositorio | Una sesión por tarea |
+| Un objetivo con partes separadas | Una migración, o una función con API, página y documentación | Un enjambre |
+
+</DataTable>
+
+## Cuándo ayuda un enjambre
+
+### El mismo cambio en muchos lugares
+
+Vas a reemplazar una biblioteca de logging, pasar los tests a otro framework o actualizar todas las páginas a un componente nuevo. El trabajo está claro, hay mucho, y cada carpeta se puede hacer sin las demás. Un enjambre encaja bien aquí, porque las partes se parecen y son fáciles de comprobar.
+
+### Una función con límites claros
+
+Una función para exportar datos necesita un endpoint, un botón y una página en la documentación. Una vez acordada la forma de los datos, tres workers pueden construir todo eso al mismo tiempo. Incluye esa forma en el objetivo, o pídele al capitán que la defina primero e inicie los workers después.
+
+### Una pregunta con varias ramas
+
+"¿Por qué la build se volvió más lenta?" puede tener su causa en las dependencias, la configuración, los tests o la máquina de CI. Cuatro workers pueden seguir una pista cada uno e informar de lo que encontraron. Nadie cambia un archivo, así que no hay nada que integrar.
+
+Este es también el mejor **primer** enjambre. Ves cómo funciona, y lo peor que puede pasar es que recibas un informe que no necesitas.
+
+### Una segunda mirada desde varios ángulos
+
+Antes de una versión, pide un worker para seguridad, uno para rendimiento, uno para accesibilidad y uno para los tests que faltan. Cada uno lee los mismos cambios con una sola pregunta en mente. El capitán quita los duplicados y te da una sola lista.
+
+## Cuándo es mejor una sola sesión
+
+Un enjambre cuesta más que una sesión. Cada worker lee desde cero el código que necesita, y el capitán dedica tiempo a explicar y comprobar. Estas tareas no compensan ese costo:
+
+- **Tareas pequeñas.** Si un agente termina en unos minutos, dividir tarda más que hacer.
+- **Pasos que dependen unos de otros.** Cuando la segunda parte necesita el resultado de la primera, el segundo worker solo espera.
+- **Todo en los mismos archivos.** Cinco workers en un archivo te dan cinco versiones que integrar.
+- **Un objetivo que todavía es vago.** Cinco workers lo van a leer de cinco maneras. Acláralo primero con una sesión, y lanza el enjambre cuando sepas lo que quieres.
+- **Cuando estás cerca de un límite de uso.** Cuatro workers gastan tu plan más o menos tan rápido como cuatro sesiones, porque eso es lo que son.
+
+<Callout tone="tip" title="Una prueba rápida">
+
+Imagina que repartes las partes entre unos compañeros que no pueden hablar entre sí. Si todos pudieran empezar ahora mismo y terminar sin preguntar qué hicieron los demás, un enjambre encaja. Si te oyes decir "espera a que Anna termine primero", usa una sola sesión.
+
+</Callout>
+
+## Lanza tu primer enjambre
+
+Elige un proyecto que conozcas bien, para poder juzgar la respuesta. Luego:
+
+1. Inicia una sesión nueva y abre el menú de configuración del compositor, donde también eliges el modelo.
+2. En **Swarm**, activa **Lead a swarm**. El compositor muestra ahora un timón y la palabra "Swarm".
+3. Escribe el objetivo y envíalo.
+
+También puedes ejecutar **Lead a swarm** desde [la paleta](https://arakun.ai/docs/the-palette), y activarlo a mitad de una sesión. Es útil cuando una tarea resulta más grande de lo que pensabas: el capitán ya sabe lo que hablaron.
+
+Este es un objetivo que sirve para una primera prueba. Solo lee, así que nada cambia en tu proyecto:
+
+```text
+Explica este repositorio a alguien que va a contribuir por primera vez.
+
+Inicia un worker para cada una de las carpetas principales. Solo leen y
+no cambian nada. Cada uno informa qué hace su carpeta, qué archivo hay
+que leer primero y una cosa que le sorprendió.
+
+Reúne los informes en una página que pueda enviar a alguien que acaba
+de entrar al equipo.
+```
+
+El capitán inicia sus workers, y cada uno aparece debajo de su fila en la barra lateral. Cuando llega el último informe, el capitán escribe la página.
+
+Si prefieres la terminal, esto también inicia un capitán:
+
+```sh
+arakun agent start --agent claude --captain "Explica este repositorio a alguien que va a contribuir por primera vez…"
+```
+
+## Escribe un objetivo que el capitán pueda dividir
+
+El capitán decide la división por su cuenta, y no te pide que la apruebes antes. Por eso, el objetivo es donde marcas el rumbo. Un worker solo sabe lo que el capitán le pasa, y el capitán solo sabe lo que tú escribiste. Cuatro cosas marcan la diferencia:
+
+- **Cuáles son las partes**, si ya lo sabes. "Un worker por paquete" es mejor que dejarlo abierto.
+- **Dónde están los límites.** Di qué archivos no debe tocar nadie, o qué parte quieres hacer tú.
+- **Cuándo está lista una parte.** "Los tests de ese paquete pasan" es algo que un worker puede comprobar sin ti.
+- **Qué quieres recibir.** Una rama con todo, una rama por parte o solo una lista.
+
+Este objetivo lo deja todo abierto:
+
+```text
+Pasa nuestros tests a Vitest.
+```
+
+Este es fácil de dividir:
+
+```text
+Pasa nuestros tests de Jest a Vitest, un worker por carpeta de packages/.
+
+Primero configura tú Vitest en la raíz y haz commit de eso. Después
+inicia los workers, cada uno en su propia rama.
+
+Un worker cambia solo los tests de su propio paquete, no el código que
+prueban. Si un test falla por un bug real, déjalo fallando e informa de
+él. Un paquete está listo cuando sus tests pasan con Vitest.
+
+Junta las ramas en esta, ejecuta todos los tests y dame una lista de los
+paquetes, qué cambió y qué queda pendiente.
+```
+
+El segundo hace primero el paso compartido, y eso vale la pena copiarlo. Cuando dos workers necesitan algo que todavía no existe, los dos lo crean, y terminas con dos versiones.
+
+### Elige el agente y el modelo
+
+No todas las partes necesitan tu mejor modelo. Puedes decirlo en el objetivo: "usa un modelo más pequeño para los workers que solo cambian nombres". Cualquier agente puede hacer de capitán, y sus workers pueden ser Claude Code, OpenCode o Workers AI. Si te importa cuál hace el trabajo, nómbralo en el objetivo.
+
+## Mientras trabaja
+
+No hace falta que vigiles un enjambre. Pero ayuda saber dónde mirar cuando quieras hacerlo.
+
+<Flow
+  title="Qué pasa después de enviar el objetivo"
+  caption="El capitán no se queda esperando. Un informe lo despierta."
+  steps={[
+    { label: "Dividir", note: "el capitán define las partes" },
+    { label: "Trabajar", note: "hasta 4 workers a la vez", highlight: true },
+    { label: "Informar", note: "cada worker resume su parte" },
+    { label: "Comprobar", note: "el capitán lee y reúne" },
+  ]}
+/>
+
+**La pestaña Session lista los workers.** La sección Swarm de la pestaña Session del capitán muestra cada worker y lo que está haciendo ahora. Los que te necesitan están arriba, y los que terminaron se pliegan en una sola línea. Haz clic en un worker para abrir su sesión.
+
+**Algunos workers esperan en la cola.** Por defecto trabajan cuatro a la vez. Si el capitán inicia un quinto, su fila dice "Queued: starts when one finishes" (en cola: empieza cuando termine otro). Es normal, y empieza solo.
+
+**Los workers piden permiso, como cualquier agente.** El capitán puede responder primero, durante un máximo de 3 minutos. Después, la pregunta te llega a ti. También puedes responder de inmediato con **Allow** o **Deny** debajo de la fila del worker, sin salir del capitán.
+
+**Los informes llegan como tarjetas.** Cuando un worker termina, su informe aparece en la sesión del capitán. Léelos. Son la forma más rápida de ver si la división tenía sentido.
+
+**Puedes intervenir en cualquier momento.** Para cambiar el plan, escríbele al capitán. Para corregir una parte, abre ese worker y escríbele. Si la corrección es pequeña, ir directo al worker es más rápido.
+
+**En el teléfono, un enjambre es una sola fila.** Muestra cuántos workers están ocupados y si alguno te necesita, y puedes [responder desde ahí](https://arakun.ai/docs/phone-remote). Viene bien para una ejecución larga mientras sales a almorzar.
+
+### Detener un enjambre
+
+Hay dos formas de detenerlo, y hacen cosas distintas:
+
+- **Stop** en la sesión del capitán detiene solo al capitán. Los workers terminan sus partes, y sus informes esperan hasta que le vuelvas a escribir al capitán.
+- **Stop all** en la sección Swarm detiene al capitán, a todos los workers y todo lo que siga en la cola.
+
+En ninguno de los dos casos se pierde nada. Cada sesión conserva su transcripción y sus archivos, y puedes seguir con cualquiera de ellas.
+
+## ¿Cuántos workers deberían trabajar a la vez?
+
+Empieza con el valor por defecto, cuatro. Con más workers terminas antes solo si hay suficiente trabajo separado, y alguien tiene que leer el resultado. En mi opinión, ese es el verdadero límite: diez ramas que llegan juntas no van más rápido si las revisas una por una.
+
+Súbelo cuando las partes sean muchas, pequeñas y parecidas, como la misma edición en veinte paquetes. El ajuste está en **Settings › General › Agents**:
+
+<DataTable>
+
+| Ajuste | Por defecto | Qué hace |
+| --- | --- | --- |
+| Workers at once | 4 | Cuántos trabajan al mismo tiempo. El resto espera en la cola. |
+| Workers in a swarm | 24 | Cuántos puede tener un enjambre. Archiva los que terminaron para hacer sitio. |
+
+</DataTable>
+
+Hay un freno más. Cuando has usado el 90% del límite de 5 horas de Claude, los workers nuevos de Claude Code esperan hasta que vuelva a haber margen, para que un enjambre no gaste lo último que te queda.
+
+## ¿Es seguro dejar que unos agentes inicien a otros?
+
+Un worker nunca tiene más permisos que su capitán. Si tu capitán pregunta antes de ejecutar comandos, sus workers también preguntan, y no puede iniciar uno que no lo haga. Si dejas que el capitán trabaje sin preguntar, puede darles a sus workers la misma libertad. Así que elige los permisos del capitán como si los eligieras para todo el enjambre.
+
+En un primer enjambre, deja al capitán en un nivel que pregunte. Verás qué quieren hacer los workers, y más adelante puedes darles más margen.
+
+## Recoge el trabajo
+
+Los workers que cambian archivos deberían tener cada uno su propio entorno, con su propia rama. El capitán tiene instrucciones de hacerlo así, para que los workers no se estorben mientras están ocupados. Al final hay varias ramas, y alguien tiene que juntarlas.
+
+Puedes dejárselo al capitán. Puede ver qué archivos chocarían antes de hacer cualquier merge, y empieza por las ramas sin conflictos. Cuando encuentra un conflicto se detiene ahí y lo resuelve con los dos cambios a la vista. Si no te gusta el resultado, puedes deshacer el merge desde la pestaña Changes.
+
+Después te toca a ti. El capitán tiene instrucciones de leer los cambios y ejecutar las verificaciones antes de decir que terminó, pero sigue siendo un agente que revisa a otros agentes. Mira el diff combinado como mirarías el pull request de un compañero. Si prefieres revisar cada parte por separado, pide una rama por parte y sigue [nuestra guía para revisar agentes en paralelo](https://arakun.ai/blog/review-parallel-coding-agents).
+
+## Objetivos para copiar
+
+Cambia los nombres para que encajen con tu proyecto.
+
+**Averigua por qué algo va lento.** Solo lee.
+
+```text
+Nuestra build tarda el doble que hace un mes. Averigua por qué.
+
+Inicia un worker para cada pista: las dependencias, la configuración de
+la build, los tests y la configuración de CI. No cambian nada. Cada uno
+mide antes de sacar conclusiones e informa de los números.
+
+Dime la causa más probable y el arreglo más pequeño.
+```
+
+**Revisa una rama antes de una versión.** Solo lee.
+
+```text
+Revisa los cambios de esta rama antes de que publiquemos la versión.
+
+Inicia cuatro workers: seguridad, rendimiento, accesibilidad y tests que
+faltan. Cada uno lee el diff completo con su propia pregunta en mente e
+informa de lo que encuentra, con el archivo y la línea.
+
+Quita los duplicados y dame una sola lista, con lo más grave primero.
+```
+
+**Construye una función con tres partes.** Cambia archivos.
+
+```text
+Agrega la exportación a CSV a la página de pedidos.
+
+Primero describe el endpoint y las columnas en docs/export.md y haz
+commit. Después inicia tres workers, cada uno en su propia rama: el
+endpoint con sus tests, el botón y su estado de carga, y la página de
+ayuda. Todos siguen docs/export.md y no lo cambian.
+
+Haz merge de las tres ramas aquí, ejecuta las verificaciones y dime qué
+probar a mano.
+```
+
+## Lo que un enjambre todavía no puede hacer
+
+- **No tiene presupuesto.** Puedes limitar el número de workers, pero no los tokens ni el dinero que gastan.
+- **La cola no sobrevive a un reinicio.** Si cierras Arakun, los workers que todavía esperaban para empezar se pierden. Pídele al capitán que los inicie de nuevo.
+- **Corre en tu computadora.** Una sesión en un servidor o en un entorno en la nube todavía no puede dirigir un enjambre.
+- **El teléfono no puede iniciar uno.** Puede seguir un enjambre y responder a sus workers.
+
+## Preguntas frecuentes
+
+### ¿Un enjambre cuesta más que una sesión?
+
+Normalmente sí. Cada worker es una sesión que lee su propia parte del código, y además el capitán lee los informes. Pagas eso para tener la respuesta antes. Para una tarea pequeña no vale la pena.
+
+### ¿Los workers pueden hablar entre sí?
+
+No. Un worker informa a la sesión que lo inició, y el capitán transmite lo que los demás necesitan saber. Por eso funcionan mejor las partes que no dependen unas de otras.
+
+### ¿Necesito git?
+
+No para un enjambre que solo lee. Para workers que cambian archivos te conviene un repositorio git, porque eso es lo que le da a cada uno su propia rama. Consulta [proyectos y worktrees](https://arakun.ai/docs/projects-and-worktrees).
+
+### ¿Puedo convertir en capitán una sesión que ya está en marcha?
+
+Sí. Activa **Lead a swarm** en esa sesión, y se aplica desde tu siguiente mensaje. Se desactiva de la misma forma. Los workers que ya están trabajando terminan su parte y aun así informan.
+
+### ¿Qué debería probar primero?
+
+Una pregunta sobre un proyecto que conozcas bien, con tres o cuatro workers que solo lean. Si los informes te sirven, dale al siguiente enjambre algo que construir.
