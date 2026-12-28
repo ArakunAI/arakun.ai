@@ -89,9 +89,9 @@ export function SiteNav() {
             <Link className="bl" to="/blog">
               {m.nav_blog()}
             </Link>
-            <Link className="cl" to="/changelog">
+            <SiteLink className="cl" href={docPath('changelog')}>
               {m.nav_changelog()}
-            </Link>
+            </SiteLink>
             <Link className="ab" to="/about">
               {m.nav_about()}
             </Link>
@@ -142,9 +142,14 @@ const MENU_LINKS = [
   { to: '/pro', label: m.nav_pro },
   { to: '/download', label: m.nav_download },
   { to: '/blog', label: m.nav_blog },
-  { to: '/changelog', label: m.nav_changelog },
   { to: '/about', label: m.nav_about },
   { to: '/contact', label: m.nav_contact },
+] as const
+
+/** In the docs, which another Worker serves, so the router has no route for them. */
+const MENU_DOCS = [
+  { slug: 'changelog', label: m.nav_changelog },
+  { slug: 'index', label: m.nav_docs },
 ] as const
 
 const nr = (i: number) => String(i + 1).padStart(2, '0')
@@ -155,7 +160,6 @@ const nr = (i: number) => String(i + 1).padStart(2, '0')
  */
 function MobileMenu({ open, close }: { open: boolean; close: () => void }) {
   const latest = useLatest()
-  const docs = MENU_LINKS.length
   return (
     <div className="sm" data-open={open} id="site-menu" inert={!open}>
       <nav aria-label={m.nav_menu_label()}>
@@ -165,12 +169,25 @@ function MobileMenu({ open, close }: { open: boolean; close: () => void }) {
             {l.label()}
           </Link>
         ))}
-        <SiteLink href={docPath('index')} onClick={close} style={{ '--i': docs } as CSSProperties}>
-          <span className="n">{nr(docs)}</span>
-          {m.nav_docs()}
-        </SiteLink>
+        {MENU_DOCS.map(({ slug, label }, n) => {
+          const i = MENU_LINKS.length + n
+          return (
+            <SiteLink
+              href={docPath(slug)}
+              key={slug}
+              onClick={close}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <span className="n">{nr(i)}</span>
+              {label()}
+            </SiteLink>
+          )
+        })}
       </nav>
-      <div className="foot" style={{ '--i': docs + 1 } as CSSProperties}>
+      <div
+        className="foot"
+        style={{ '--i': MENU_LINKS.length + MENU_DOCS.length } as CSSProperties}
+      >
         <ButtonLink onClick={close} to="/download">
           {m.nav_menu_download({ version: latest.version })}
         </ButtonLink>
@@ -317,7 +334,7 @@ export function SiteFooter() {
             <Link to="/download">{m.nav_download()}</Link>
             <Link to="/pro">{m.footer_pro()}</Link>
             <Link to="/blog">{m.nav_blog()}</Link>
-            <Link to="/changelog">{m.nav_changelog()}</Link>
+            <SiteLink href={docPath('changelog')}>{m.nav_changelog()}</SiteLink>
             <Link to="/about">{m.nav_about()}</Link>
             <Link to="/contact">{m.nav_contact()}</Link>
           </div>

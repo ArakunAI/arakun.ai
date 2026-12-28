@@ -43,7 +43,6 @@ export type Scene =
   | { kind: 'capture'; image: string; label: string }
   | { kind: 'download'; command: string; platforms: SceneRow[] }
   | { kind: 'list'; label: string; rows: SceneRow[]; peek?: string }
-  | { kind: 'releases'; areas: string[] }
   | { kind: 'team'; people: { avatar: string; name: string; role: string }[] }
 
 /**
@@ -100,10 +99,6 @@ const scenes = (): Partial<Record<keyof typeof pages, Scene>> => ({
   claudeGui: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
   claudeLinux: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
   claudeWorktrees: { kind: 'capture', image: 'assets/og/app-dark.png', label: 'Arakun' },
-  changelog: {
-    kind: 'releases',
-    areas: ['Agents', 'Sessions & tabs', 'GitHub', 'Fixes'],
-  },
   blog: { kind: 'list', label: m.blog_card_latest(), rows: postRows(localPosts()) },
   about: {
     kind: 'team',

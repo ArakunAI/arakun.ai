@@ -34,11 +34,11 @@ Every commit message and pull request title follows
   (`revert: <the title of the change you undo>`). Pick the one that matches the
   effect for the visitor: a bug fix that needs a refactor is still `fix`.
 - **scope** (optional): the page or folder it touches, such as `home`, `features`,
-  `download`, `changelog`, `ui` or `theme`. Leave it out if the change spans
+  `download`, `blog`, `ui` or `theme`. Leave it out if the change spans
   many parts.
 - **description:** imperative, lower case, no period at the end, under about 70
-  characters. `fix(changelog): show pre-releases after stable ones`, not
-  `Fixed changelog bug.`
+  characters. `fix(download): say which macOS the app needs`, not
+  `Fixed download bug.`
 - **Breaking changes** (a URL that no longer works): `!` after the type or scope, and a
   `BREAKING CHANGE:` line in the body that says what replaces it.
 - Pull requests are squashed, so the title becomes the commit on `main`. CI fails the

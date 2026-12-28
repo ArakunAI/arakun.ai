@@ -195,6 +195,7 @@ export function contactSearchOf(search: Record<string, unknown>): {
   page?: string
   to?: FounderId
   topic?: TopicId
+  version?: string
 } {
   const page = search.topic === 'docs' ? matching(search.page, DOCS_PAGE) : ''
   const listed = isListedTopicId(search.topic) ? search.topic : undefined
@@ -202,6 +203,7 @@ export function contactSearchOf(search: Record<string, unknown>): {
     topic: page ? 'docs' : listed,
     to: isFounderId(search.to) ? search.to : undefined,
     page: page || undefined,
+    version: (listed === 'bug' && matching(search.version, VERSION)) || undefined,
   }
 }
 

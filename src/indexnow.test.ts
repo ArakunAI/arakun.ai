@@ -26,11 +26,11 @@ test('a route serves the key file, named after the key', () => {
 test('sitemapUrls reads each loc once and skips the hreflang links', () => {
   const xml = sitemapXml([
     { path: '/features', updated: '2026-12-01' },
-    { path: '/changelog', updated: undefined },
+    { path: '/help', updated: undefined },
   ])
   const urls = sitemapUrls(xml)
   assert.ok(urls.includes(`${site.url}/features`))
-  assert.ok(urls.includes(`${site.url}/changelog`))
+  assert.ok(urls.includes(`${site.url}/help`))
   assert.equal(new Set(urls).size, urls.length)
   assert.ok(urls.every((url) => url.startsWith(`${site.url}/`)))
 })

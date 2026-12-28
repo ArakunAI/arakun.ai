@@ -1,7 +1,7 @@
 /**
  * The URL rules for the site's languages. English, the source language, keeps the URLs it
  * always had; every other language puts its code in front: /features is /nl/features in
- * Dutch. Only translated pages have those URLs. The changelog stays English.
+ * Dutch. Only translated pages have those URLs. The help center stays English.
  * See agents/adr/0002-translate-the-site-through-poeditor.md and
  * agents/adr/0004-translate-the-blog.md.
  */
@@ -53,7 +53,7 @@ export const isSiteLanguage = (value: string): value is SiteLanguage =>
 
 /**
  * Splits a URL path into its language and the English path the router knows. Null when
- * the path names a language but no page in it, such as /nl/changelog.
+ * the path names a language but no page in it, such as /nl/help.
  */
 export function parsePath(path: string): { language: SiteLanguage; path: string } | null {
   const [, first = '', ...rest] = path.split('/')
@@ -70,7 +70,7 @@ export const languageOfPath = (path: string): SiteLanguage =>
 
 /**
  * The path of a page in a language. A page that exists in English only keeps its path, so a
- * link to the changelog from a Dutch page opens the English changelog.
+ * link to the help center from a Dutch page opens the English one.
  */
 export function localizePath(path: string, language: SiteLanguage): string {
   // A path that already has a prefix is no translated page, so it stays as it is too.

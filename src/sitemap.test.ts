@@ -8,7 +8,7 @@ const xhtmlNamespace = /<urlset [^>]*xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/x
 
 const xml = sitemapXml([
   { path: '/features', updated: '2026-12-01' },
-  { path: '/changelog', updated: undefined },
+  { path: '/help', updated: undefined },
 ])
 
 const urlBlock = (path: string) => {
@@ -41,10 +41,10 @@ test('each translation names every live language and x-default as alternates', (
 })
 
 test('a page in English only has no alternates', () => {
-  const block = urlBlock('/changelog') ?? ''
+  const block = urlBlock('/help') ?? ''
   assert.ok(block)
   assert.ok(!block.includes('xhtml:link'))
-  assert.ok(!xml.includes('/nl/changelog'))
+  assert.ok(!xml.includes('/nl/help'))
 })
 
 test('the urlset declares the xhtml namespace', () => {

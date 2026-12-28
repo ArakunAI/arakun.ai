@@ -27,7 +27,7 @@ before you open a pull request (never a draft).
      preview often comes from a secret, a binding, a custom domain or the cache.
 3. **Find which part it is**, using the README's "Where things are": a page in
    `src/routes/`, a shared fact in `src/site.ts`, the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
-   falls back to `src/release-notes.ts`), the contact form, the Worker entry
+   falls back to `src/release-title.ts`), the contact form, the Worker entry
    (`src/start.ts`).
 4. **Collect evidence.** The browser console and network tab; `pnpm exec cf observability tail --worker arakun-website` for the
    live Worker if you have access; PostHog's error tracking for exceptions (the
@@ -41,7 +41,7 @@ before you open a pull request (never a draft).
 
 ## Traps here
 
-- **Caches.** The changelog and downloads are cached for ten minutes; the shared cache
+- **Caches.** The releases and downloads are cached for ten minutes; the shared cache
   works only on a custom domain. Wait or bypass before you call a fix broken.
 - **`/docs` is another Worker.** A broken docs page is fixed in ArakunAI/docs (`docs`).
   Here only the links to it can be wrong.

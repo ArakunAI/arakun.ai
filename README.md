@@ -22,11 +22,11 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
-- `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
+- `src/routes/`: one file per page (`index`, `features`, `download`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
 - `src/routes/help.index.tsx`, `src/routes/help.tickets.tsx`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`, `src/support-config.ts`: the help center at /help (the main docs pages, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
-- `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
+- `src/releases.ts`, `src/release-title.ts`: the app's releases from GitHub, for the version, the downloads and the ship log on the About page (see below).
 - `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
 - `src/components/ui.tsx`: buttons, the install line, cards and other shared pieces.
 - `src/components/chrome.tsx`: the sticky header, the theme switch and the footer.
@@ -136,8 +136,8 @@ messages: see "Writing a blog post" above.
   and a translation that drops a placeholder or tag.
 - **Generated code:** Vite compiles the message files into `src/paraglide/` (ignored by
   git). `pnpm i18n` does the same without Vite; `pnpm typecheck` runs it first.
-- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the docs
-  and the changelog, which are English only.
+- **Links:** a router link on a Dutch page stays in Dutch (and Spanish in Spanish), except to the docs,
+  which are English only.
 - **A new translated page:** add its path to `translatedPaths` in `src/site-language.ts`.
 - **Going live:** a language's pages carry `noindex` and stay out of the sitemap and the
   switcher until its code is in `liveLanguages`.
@@ -173,32 +173,17 @@ questions after it and where the message goes (`topics` in `src/contact.ts`):
   (http://localhost:3000/cdn-cgi/local/explorer) instead of being sent.
 - A preview Worker has none of this, so its form shows the address to write to.
 
-## The changelog syncs from GitHub
+## The releases sync from GitHub
 
-The Changelog page reads the releases of github.com/ArakunAI/arakun. Publish a
-release there and it shows on the site within ten minutes. No deploy is needed.
+The site reads the releases of github.com/ArakunAI/arakun, for the version it shows, the
+downloads and the ship log on the About page.
 
 - `src/releases.ts` asks GitHub, at most once every ten minutes, and remembers
   the answer. If GitHub cannot be reached it serves the last answer it has, and
-  after that the releases in `src/release-notes.ts`.
-- The page shows the notes written on the GitHub release. Drafts are never shown;
-  pre-releases get a "Pre-release" label.
-- GitHub's generated notes are a list of pull requests, written for developers. So
-  the version bump pull request in ArakunAI/arakun adds `release-notes/<version>.md`,
-  an entry for people who use the app, and the release workflow puts it at the top of
-  the release's notes. `src/release-entry.ts` reads it from there:
-
-  ```md
-  ## Smoother drawing and a session tree
-
-  - **Sessions:** Every session is in a tree in the sidebar.
-  - **Fixes:** A long subagent list scrolls.
-  ```
-
-  The page shows the entry instead of the notes. A release without one, or one that
-  doesn't follow this shape, shows its GitHub notes.
-- `src/release-notes.ts` holds hand-written entries per tag, and they win. Correct a
-  published entry there, or by editing the notes of its release on GitHub.
+  after that the releases in `src/release-title.ts`.
+- The changelog is in the docs, at arakun.ai/docs/changelog (ArakunAI/docs). It reads
+  GitHub by itself, and its README says how to correct an entry. `/changelog` and
+  `/changelog.md` redirect there (`src/old-paths.ts`).
 - Optional: `pnpm exec cf workers secrets update GITHUB_TOKEN --worker arakun-website` raises GitHub's limit from 60 to
   5000 requests an hour. A token with no scopes is enough for a public repository.
 - The shared cache only works on a custom domain. On a `workers.dev` address each
@@ -326,7 +311,7 @@ removes it (`.github/workflows/preview.yml`).
   custom domain. It can't change arakun.ai.
 - Analytics are off in a preview, and it has no `GITHUB_TOKEN`, so it asks GitHub for
   the releases without one. If GitHub refuses, it serves the last answer it has, as
-  arakun.ai does, and before it has one, the releases in `src/release-notes.ts`.
+  arakun.ai does, and before it has one, the releases in `src/release-title.ts`.
 - The preview build runs without a secret and keeps the build. The Preview
   workflow runs from `main` and only uploads that build. It never runs code from the
   pull request, and it writes the Build Output config itself. Keep it that way: a change

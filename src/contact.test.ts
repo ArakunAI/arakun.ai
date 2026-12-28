@@ -377,17 +377,20 @@ test('a link to the contact page keeps only a listed topic and a real founder', 
     topic: 'sales',
     to: undefined,
     page: undefined,
+    version: undefined,
   })
   assert.deepEqual(contactSearchOf({ topic: 'founder', to: 'rik-visser' }), {
     topic: 'founder',
     to: 'rik-visser',
     page: undefined,
+    version: undefined,
   })
   // Each key is set, even to undefined, so the raw value from the address can't leak through.
   assert.deepEqual(contactSearchOf({ topic: 'nope', to: 'someone' }), {
     topic: undefined,
     to: undefined,
     page: undefined,
+    version: undefined,
   })
 })
 
@@ -397,6 +400,7 @@ test('a docs page links to the contact page with the page the report is about', 
       topic: 'docs',
       to: undefined,
       page,
+      version: undefined,
     })
   }
   // The question names the page, so without a docs page the form starts at the topics.
@@ -404,6 +408,12 @@ test('a docs page links to the contact page with the page the report is about', 
     assert.equal(contactSearchOf({ topic: 'docs', page }).topic, undefined, page)
     assert.equal(contactSearchOf({ topic: 'docs', page }).page, undefined, page)
   }
+})
+
+test('a release on the changelog links to a bug report about that version', () => {
+  assert.equal(contactSearchOf({ topic: 'bug', version: '0.51.0' }).version, '0.51.0')
+  assert.equal(contactSearchOf({ topic: 'bug', version: '<script>' }).version, undefined)
+  assert.equal(contactSearchOf({ topic: 'sales', version: '0.51.0' }).version, undefined)
 })
 
 test('a help ticket emails the visitor our words, never theirs', () => {

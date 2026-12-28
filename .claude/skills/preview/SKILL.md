@@ -23,7 +23,7 @@ comment links the CI run; re-running it deploys the preview again.
 ## What differs from arakun.ai
 
 - No secrets: no `GITHUB_TOKEN` (GitHub may refuse, then the releases come from
-  `src/release-notes.ts`), no contact sending (the form shows the address).
+  `src/release-title.ts`), no contact sending (the form shows the address).
 - Analytics off.
 - No custom domain: docs.arakun.dev redirects and the shared cache don't apply, and
   `/docs` is a 404.

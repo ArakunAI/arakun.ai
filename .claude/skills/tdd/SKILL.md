@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Use when building or fixing site logic test-first ("tdd", "test-first", "red-green") - parsing, links, the contact routing, the changelog, anything in src/*.ts.
+description: Use when building or fixing site logic test-first ("tdd", "test-first", "red-green") - parsing, links, the contact routing, the releases, anything in src/*.ts.
 ---
 
 # tdd: test first

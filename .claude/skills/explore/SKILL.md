@@ -10,7 +10,7 @@ Read only: no edits, no issue, no branch.
 ## Where to look
 
 - **The map:** the README's "Where things are", then its sections on the docs, the
-  blog, the contact form, the changelog sync, analytics, releases, deploys and previews.
+  blog, the contact form, the release sync, analytics, releases, deploys and previews.
 - **The words and decisions:** `GLOSSARY.md` and `agents/adr/`.
 - **The live site:** `curl -s https://arakun.ai/<path>.md` or `/docs/llms.txt` for the
   Markdown copies.

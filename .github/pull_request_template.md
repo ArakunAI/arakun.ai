@@ -72,8 +72,8 @@
 
 <!-- Rules for agents opening a pull request here:
 - Title: Conventional Commits, <type>(<scope>): <description>, as AGENTS.md and CONTRIBUTING.md describe. Pull requests are squashed, so the title becomes the commit on main, and CI fails a title that breaks the rules. Check one with `tools/conventional-commits.sh title "<title>"`.
-  ✅ fix(changelog): show pre-releases after stable ones
-  ❌ Fixed some changelog bugs.
+  ✅ fix(download): say which macOS the app needs
+  ❌ Fixed some download bugs.
 - Voice: the subject of each sentence is the change, not its author. No "I" in the body; authorship is stated once, under Agent context.
 - Body: describe the rationale, not a replay of the session. Pass it straight to `gh pr create --body-file -` on stdin so markdown and newlines survive.
 - Ask first: open a pull request only when the user asks for one or approves it, and never as a draft. Get the typecheck and build green locally before you open it, then wait for CI to pass.

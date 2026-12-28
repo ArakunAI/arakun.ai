@@ -8,8 +8,6 @@ import { helpDocs } from '#/help-docs'
 import type { LandingPage, LandingStep } from '#/landing-pages'
 import { landingPages } from '#/landing-pages'
 import { localPage } from '#/page-text'
-import type { Release } from '#/releases'
-import { listReleases } from '#/releases'
 import { pageDescription, pageUrl } from '#/seo'
 import { agentList, agents, benchmark, installCommands, pages, pillars, site } from '#/site'
 import { proFeatures } from '#/waitlist'
@@ -20,7 +18,6 @@ const MARKDOWN_PATHS = new Set([
   '/',
   '/features',
   '/download',
-  '/changelog',
   '/blog',
   '/privacy',
   '/about',
@@ -174,7 +171,7 @@ ${agentLinks}
 
 - [Features](${pageUrl('/features')})
 - [Download](${pageUrl('/download')})
-- [Changelog](${pageUrl('/changelog')})
+- [Changelog](${pageUrl(docPath('changelog'))})
 - [Docs](${site.docsUrl}) ([llms.txt](${site.docsUrl}/llms.txt))
 - [GitHub](${site.githubUrl})
 `,
@@ -240,7 +237,7 @@ We met online in October 2026, in the PostHog developer community. We both ran c
 
 - October 2026: we meet in the PostHog developer community.
 - November 14, 2026: the first commit, and v0.1.0 the same day.
-- Every release since: ${pageUrl('/changelog')}
+- Every release since: ${pageUrl(docPath('changelog'))}
 
 ## What we believe
 
@@ -394,27 +391,9 @@ ${postAuthors(post)
 `
 }
 
-function formatRelease(release: Release): string {
-  const date = release.publishedAt ? release.publishedAt.slice(0, 10) : ''
-  const heading = date ? `## ${release.tag} (${date})` : `## ${release.tag}`
-  const details = release.note
-    ? release.note.changes.map(([area, change]) => `- **${area}:** ${change}`).join('\n')
-    : release.body.trim() || 'This release has no written notes.'
-  return `${heading}\n\n${details}\n\nGitHub: ${release.url}`
-}
-
-async function changelogMarkdown(): Promise<string> {
-  const releases = await listReleases()
-  const entries = releases.map(formatRelease).join('\n\n')
-  return `# ${pages.changelog.title}\n\n> ${pageDescription(pages.changelog)}\n\n${entries}\n`
-}
-
 /** Markdown representation for core site pages, or null for non-page routes. */
-export async function pageMarkdown(pathname: string): Promise<string | null> {
+export function pageMarkdown(pathname: string): string | null {
   const normalized = normalizePath(pathname)
-  if (normalized === '/changelog') {
-    return await changelogMarkdown()
-  }
   if (normalized.startsWith('/blog/')) {
     const post = getPost(normalized.slice('/blog/'.length))
     return post ? postMarkdown(post) : null

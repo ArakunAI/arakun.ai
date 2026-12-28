@@ -153,8 +153,6 @@ export type SiteEvent =
   | 'waitlist joined'
   | 'faq opened'
   | 'worktree scene completed'
-  | 'changelog link copied'
-  | 'changelog filter used'
   // The contact form: which topic, never what was written.
   | 'contact topic chosen'
   | 'contact sent'

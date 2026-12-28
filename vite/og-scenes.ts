@@ -245,71 +245,6 @@ function download(scene: Extract<Scene, { kind: 'download' }>, assets: ArtAssets
   ])
 }
 
-/** A release entry as a block of text lines, with its area as a chip. */
-function entry(area: string, lines: number[], on: boolean) {
-  return el('div', { display: 'flex', gap: 16 }, [
-    el(
-      'div',
-      { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 12, paddingTop: 8 },
-      [
-        dot(on, 12),
-        el('div', { width: 2, flexGrow: 1, marginTop: 6, background: color.lineStrong }),
-      ]
-    ),
-    el(
-      'div',
-      { display: 'flex', flexDirection: 'column', gap: 10, flexGrow: 1, paddingBottom: 14 },
-      [
-        el(
-          'div',
-          {
-            display: 'flex',
-            alignSelf: 'flex-start',
-            ...mono,
-            fontSize: 14,
-            padding: '5px 10px',
-            borderRadius: 6,
-            color: on ? color.amber : color.muted,
-            background: on ? color.amberWash : color.raised,
-            border: `1px solid ${on ? color.amberEdge : color.lineStrong}`,
-          },
-          area
-        ),
-        ...lines.map((width) =>
-          el('div', {
-            width: `${width}%`,
-            height: 10,
-            borderRadius: 5,
-            background: on ? '#3a3a3a' : color.line,
-          })
-        ),
-      ]
-    ),
-  ])
-}
-
-/** The changelog: a timeline of entries by area, the newest lit. The text is drawn as bars, not made up. */
-function releases(scene: Extract<Scene, { kind: 'releases' }>, assets: ArtAssets): Node {
-  const widths = [[92, 64], [80, 46], [70], [86, 52], [60]]
-  return onStage(assets, [
-    glowSpot(stage.left + 120, top + 60, 240),
-    panel(
-      [
-        el('div', { display: 'flex', alignItems: 'center', gap: 10 }, [
-          dot(true),
-          panelLabel('Newest first', true),
-        ]),
-        el(
-          'div',
-          { display: 'flex', flexDirection: 'column' },
-          scene.areas.map((area, i) => entry(area, widths[i % widths.length], i === 0))
-        ),
-      ],
-      { accent: true, position: 'absolute', left: stage.left, top, width: stage.width }
-    ),
-  ])
-}
-
 /** The about card: the people who build it, side by side, each looking over a card of their own. */
 function team(scene: Extract<Scene, { kind: 'team' }>, assets: ArtAssets): Node {
   const gap = 20
@@ -359,8 +294,6 @@ export function drawScene(scene: Scene, assets: ArtAssets): Node {
       return download(scene, assets)
     case 'list':
       return list(scene, assets)
-    case 'releases':
-      return releases(scene, assets)
     case 'team':
       return team(scene, assets)
     default:
