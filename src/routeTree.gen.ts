@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ClaudeCodeDesktopAppRouteImport } from './routes/claude-code-desktop-app'
 import { Route as ClaudeCodeGuiRouteImport } from './routes/claude-code-gui'
 import { Route as ClaudeCodeLinuxRouteImport } from './routes/claude-code-linux'
@@ -50,11 +49,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClaudeCodeDesktopAppRoute = ClaudeCodeDesktopAppRouteImport.update({
@@ -207,7 +201,6 @@ const DlReleaseVersionFileRoute = DlReleaseVersionFileRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
   '/claude-code-gui': typeof ClaudeCodeGuiRoute
   '/claude-code-linux': typeof ClaudeCodeLinuxRoute
@@ -241,7 +234,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
   '/claude-code-gui': typeof ClaudeCodeGuiRoute
   '/claude-code-linux': typeof ClaudeCodeLinuxRoute
@@ -276,7 +268,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
   '/claude-code-desktop-app': typeof ClaudeCodeDesktopAppRoute
   '/claude-code-gui': typeof ClaudeCodeGuiRoute
   '/claude-code-linux': typeof ClaudeCodeLinuxRoute
@@ -312,7 +303,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/changelog'
     | '/claude-code-desktop-app'
     | '/claude-code-gui'
     | '/claude-code-linux'
@@ -346,7 +336,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/changelog'
     | '/claude-code-desktop-app'
     | '/claude-code-gui'
     | '/claude-code-linux'
@@ -380,7 +369,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/changelog'
     | '/claude-code-desktop-app'
     | '/claude-code-gui'
     | '/claude-code-linux'
@@ -415,7 +403,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  ChangelogRoute: typeof ChangelogRoute
   ClaudeCodeDesktopAppRoute: typeof ClaudeCodeDesktopAppRoute
   ClaudeCodeGuiRoute: typeof ClaudeCodeGuiRoute
   ClaudeCodeLinuxRoute: typeof ClaudeCodeLinuxRoute
@@ -461,13 +448,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/claude-code-desktop-app': {
@@ -679,7 +659,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  ChangelogRoute: ChangelogRoute,
   ClaudeCodeDesktopAppRoute: ClaudeCodeDesktopAppRoute,
   ClaudeCodeGuiRoute: ClaudeCodeGuiRoute,
   ClaudeCodeLinuxRoute: ClaudeCodeLinuxRoute,

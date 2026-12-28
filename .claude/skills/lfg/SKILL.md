@@ -48,7 +48,7 @@ change, and a choice only the user can make (then ask one question, with your pi
    `sh .claude/skills/anti-slop/slop-check.sh`, then read the diff for what it can't see.
 
 6. **Commit** one logical change per commit, Conventional Commits, with the scope of the
-   page or folder (`home`, `blog`, `changelog`, `ui`...).
+   page or folder (`home`, `blog`, `download`, `ui`...).
 
 7. **Push and ask.** Never open a draft, and never open the pull request before the
    user asks for it or approves it. If the user already asked for one in this task,

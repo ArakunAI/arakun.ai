@@ -5,7 +5,7 @@ import { agentList, installCommands, pages, site } from '#/site'
 /**
  * The pages people find by searching for Claude Code: what each says, as data, so the
  * route (src/components/landing.tsx) and the Markdown copy (src/markdown.ts) read one
- * text. They are English only, like the changelog. Text may hold `code`, [links](/path)
+ * text. They are English only, like the help center. Text may hold `code`, [links](/path)
  * and **bold**; see inline() in src/components/landing.tsx.
  *
  * Every claim about Arakun is in the docs, on the download page or in

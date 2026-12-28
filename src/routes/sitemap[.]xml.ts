@@ -21,8 +21,8 @@ const lastUpdate = (list: { updated: string }[]) =>
 
 /**
  * Every page of this site that search engines should index, at the URL its canonical link
- * names, with the day it last changed. The docs have a sitemap of their own. The changelog
- * and the download page change with each release, so a newer release moves their date.
+ * names, with the day it last changed. The docs have a sitemap of their own. The download
+ * page changes with each release, so a newer release moves its date.
  */
 async function sitemapEntries() {
   const releases = await getReleases()
@@ -31,12 +31,11 @@ async function sitemapEntries() {
     .filter((date) => date !== undefined)
     .sort()
     .at(-1)
-  const withReleases = new Set<string>([pages.changelog.path, pages.download.path])
   return [
     { path: '/', updated: site.updated },
     ...Object.values(pages).map((page) => ({
       path: page.path,
-      updated: withReleases.has(page.path) ? newer(page.updated, lastRelease) : page.updated,
+      updated: page.path === pages.download.path ? newer(page.updated, lastRelease) : page.updated,
     })),
     ...posts.map((post) => ({
       path: postPath(post.slug),

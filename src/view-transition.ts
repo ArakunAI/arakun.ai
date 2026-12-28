@@ -10,28 +10,20 @@ export type Move = 'back' | 'forward' | 'in' | 'out'
 /** Every page change has this type too, so the styles leave other transitions alone. */
 export const PAGE_CHANGE = 'page'
 
-/** The same page with a new search, such as an area of the changelog: only its list moves. */
-export const FILTER_CHANGE = 'filter'
-
 interface Place {
   pathname: string
-  searchStr?: string
 }
 
-/** The view transition types for a change of location, or `undefined` for none. */
+/** The view transition types for a change of location, or `undefined` when the page stays. */
 export function typesBetween(from: Place, to: Place): string[] | undefined {
   const move = moveBetween(from.pathname, to.pathname)
   if (move) {
     return [PAGE_CHANGE, move]
   }
-  // A jump to a heading keeps the path and the search, and does not move at all.
-  if (from.pathname === to.pathname && (from.searchStr ?? '') !== (to.searchStr ?? '')) {
-    return [FILTER_CHANGE]
-  }
 }
 
 /** The sections from left to right in the top bar. Home is the brand, at the far left. */
-const ORDER = ['', 'features', 'pro', 'blog', 'changelog', 'about', 'download']
+const ORDER = ['', 'features', 'pro', 'blog', 'about', 'download']
 
 const parts = (pathname: string) => pathname.split('/').filter(Boolean)
 

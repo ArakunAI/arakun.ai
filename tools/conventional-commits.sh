@@ -3,7 +3,7 @@
 # Commits, with the types CONTRIBUTING.md lists. CI checks the title of every
 # pull request; the lefthook commit-msg hook checks commits for those who opt in.
 #
-#   tools/conventional-commits.sh title "fix(changelog): show pre-releases after stable ones"
+#   tools/conventional-commits.sh title "fix(download): say which macOS the app needs"
 #   tools/conventional-commits.sh message .git/COMMIT_EDITMSG
 set -euo pipefail
 export LC_ALL=C
@@ -51,7 +51,7 @@ check() {
   $why
 
 Pull request titles and commit messages follow Conventional Commits, for example
-  fix(changelog): show pre-releases after stable ones
+  fix(download): say which macOS the app needs
   feat(docs)!: move the docs pages under /guide
 See "Pull requests" in CONTRIBUTING.md.
 EOF

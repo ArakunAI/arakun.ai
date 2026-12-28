@@ -6,6 +6,7 @@ import { DOCS_PATH } from '#/docs-path'
 import { InputError } from '#/input-error'
 import { languageRedirect } from '#/language-choice'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
+import { movedToDocs } from '#/old-paths'
 import { site } from '#/site'
 
 const DOCS_HOST = 'docs.arakun.dev'
@@ -30,14 +31,11 @@ const markdownForAgents = createMiddleware().server(async ({ next, pathname, req
   const page = asFile ? pathname.replace(MD_SUFFIX, '') : pathname
   const isPage = read && hasMarkdownPage(page)
   if (isPage && (asFile || prefersMarkdown(request.headers.get('accept')))) {
-    const body = await pageMarkdown(page)
+    const body = pageMarkdown(page)
     if (body !== null) {
       return new Response(request.method === 'HEAD' ? null : body, {
         headers: {
-          'cache-control':
-            pathname === '/changelog' || pathname === '/changelog/'
-              ? 'public, max-age=300'
-              : 'public, max-age=3600',
+          'cache-control': 'public, max-age=3600',
           'content-type': 'text/markdown; charset=utf-8',
           vary: 'Accept',
         },
@@ -64,6 +62,18 @@ const docsHostRedirect = createMiddleware().server(({ next, request }) => {
   return new Response(null, {
     status: 301,
     headers: { location: `${site.url}${DOCS_PATH}${path}${url.search}` },
+  })
+})
+
+/** A page that moved to the docs. Its old address answers for good: other sites link to it. */
+const movedPageRedirect = createMiddleware().server(({ next, pathname, request }) => {
+  const path = movedToDocs(pathname)
+  if (path === undefined) {
+    return next()
+  }
+  return new Response(null, {
+    status: 301,
+    headers: { location: `${site.url}${path}${new URL(request.url).search}` },
   })
 })
 
@@ -135,6 +145,7 @@ export const startInstance = createStart(() => ({
   requestMiddleware: [
     oldHostRedirect,
     docsHostRedirect,
+    movedPageRedirect,
     posthogRequestErrors,
     visitorLanguage,
     markdownForAgents,

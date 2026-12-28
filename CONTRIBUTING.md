@@ -178,9 +178,9 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
     (no change in behavior), `perf`, `test`, `build` (dependencies, Vite, cf),
     `ci`, `chore` or `revert` (`revert: <the title of the change you undo>`).
   - **scope** (optional): the part of the site it touches, usually a page or folder:
-    `home`, `features`, `download`, `changelog`, `ui`, `theme`...
+    `home`, `features`, `download`, `blog`, `ui`, `theme`...
   - **description:** imperative and lower case, with no period at the end, for example
-    `fix(changelog): show pre-releases after stable ones` or
+    `fix(download): say which macOS the app needs` or
     `feat(download): add the macOS archive`.
   - **Breaking changes** (a URL that no longer works): add `!` after the type or scope,
     and a `BREAKING CHANGE:` line in the body that says what replaces it.

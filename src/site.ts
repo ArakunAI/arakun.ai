@@ -100,16 +100,6 @@ export const pages = {
     path: '/download',
     updated: '2026-11-30',
   },
-  changelog: {
-    path: '/changelog',
-    updated: '2026-11-30',
-    label: 'Changelog',
-    tab: 'Arakun changelog: every release, newest first',
-    title: 'What changed',
-    lead: 'Every release, newest first.',
-    description:
-      'Every Arakun release, newest first: new features, fixes and changes to the native app for Claude Code, Codex, Devin, Grok Build and other coding agents.',
-  },
   blog: {
     path: '/blog',
     updated: '2026-11-30',

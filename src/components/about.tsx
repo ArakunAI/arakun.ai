@@ -1,15 +1,18 @@
-import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
+import { docPath } from '#/docs-path'
 import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import type { Release } from '#/releases'
 import { rich } from '#/rich'
 import { intlLocales } from '#/site-language'
 import { RaccoonSpot } from './raccoon-art'
+import { SiteLink } from './site-link'
 import { CountUp } from './ui'
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+const changelogAt = (tag: string) => `${docPath('changelog')}#${tag}`
 
 /**
  * Date formats in the page's language. UTC, so the server and the browser write dates the
@@ -75,10 +78,9 @@ function shipLogOf(releases: Release[]) {
         at,
         day: dayOf(at) - start,
         prerelease: release.prerelease,
-        // A release note's title stays English, like the changelog it comes from.
+        // A release's title stays English, like the changelog in the docs.
         title:
-          release.note?.title ??
-          (release.prerelease ? m.about_ship_nightly() : m.about_ship_changes()),
+          release.title ?? (release.prerelease ? m.about_ship_nightly() : m.about_ship_changes()),
         named: release === first || release === newest || ROUND.test(release.tag),
       }
     })
@@ -125,21 +127,20 @@ function Dot({
 }) {
   const label = `${release.tag}, ${dates.long.format(new Date(release.at))}: ${release.title}`
   return (
-    <Link
+    <SiteLink
       aria-label={label}
       className="dot"
       data-edge={edgeOf(release.day, days)}
       data-newest={newest ? '' : undefined}
       data-pre={release.prerelease ? '' : undefined}
-      hash={release.tag}
-      to="/changelog"
+      href={changelogAt(release.tag)}
     >
       <span aria-hidden="true" className="tip">
         <b>{release.tag}</b>
         <time dateTime={release.at}>{dates.short.format(new Date(release.at))}</time>
         <span>{release.title}</span>
       </span>
-    </Link>
+    </SiteLink>
   )
 }
 
@@ -252,9 +253,7 @@ function Milestones({
           <time dateTime={release.at}>{dates.long.format(new Date(release.at))}</time>
           <h3>{release.day === 0 ? m.about_ship_first_and({ tag: release.tag }) : release.tag}</h3>
           <p>
-            <Link hash={release.tag} to="/changelog">
-              {release.title}
-            </Link>
+            <SiteLink href={changelogAt(release.tag)}>{release.title}</SiteLink>
           </p>
         </li>
       ))}
@@ -266,9 +265,9 @@ function Milestones({
         </li>
       )}
       <li className="more">
-        <Link to="/changelog">
+        <SiteLink href={docPath('changelog')}>
           {more > 0 ? m.about_ship_more({ count: more }) : m.about_ship_all()}
-        </Link>
+        </SiteLink>
       </li>
     </ol>
   )

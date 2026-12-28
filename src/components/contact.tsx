@@ -1321,9 +1321,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       where: t.contact_route_tracker(),
       reply: email ? t.contact_sent_tracker_reply({ email }) : t.contact_sent_tracker_reply_none(),
       next: (
-        <Link className="go" to="/changelog">
+        <SiteLink className="go" href={docPath('changelog')}>
           {t.contact_sent_tracker_next()}
-        </Link>
+        </SiteLink>
       ),
     }
   }
@@ -1433,30 +1433,21 @@ export interface InlineAction {
 
 /**
  * The contact form set in another page, closed until a button opens it on that button's
- * topic. A page that opens it from elsewhere, such as a release on the changelog, passes
- * `open` and `onOpen`. A link to `#<id>` opens a form with one button, as the privacy
- * page's link at the top does.
+ * topic. A link to `#<id>` opens a form with one button, as the privacy page's link at the
+ * top does.
  */
 export function InlineContact({
   id,
   title,
   lead,
   actions,
-  version,
-  open,
-  onOpen,
 }: {
   id?: string
   title: string
   lead: string
   actions: InlineAction[]
-  version?: string
-  open?: TopicId | null
-  onOpen?: (topic: TopicId | null) => void
 }) {
-  const [own, setOwn] = useState<TopicId | null>(null)
-  const current = open === undefined ? own : open
-  const setOpen = onOpen ?? setOwn
+  const [current, setCurrent] = useState<TopicId | null>(null)
   const formId = useId()
   const only = actions.length === 1 ? actions[0].topic : null
 
@@ -1467,22 +1458,21 @@ export function InlineContact({
       return
     }
     if (location.hash === `#${id}`) {
-      setOpen(only)
+      setCurrent(only)
     }
     const onClick = (event: MouseEvent) => {
-      // A link that handles itself, such as a release's on the changelog, or a click that
-      // opens a new tab, is not ours to answer.
+      // A link that handles itself, or a click that opens a new tab, is not ours to answer.
       const plain =
         !event.defaultPrevented &&
         event.button === 0 &&
         !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       if (plain && (event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
-        setOpen(only)
+        setCurrent(only)
       }
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
-  }, [id, only, setOpen])
+  }, [id, only])
 
   return (
     <section className="ct-inline" data-section="contact-inline" id={id}>
@@ -1505,7 +1495,7 @@ export function InlineContact({
                   if (!opened) {
                     track('contact inline opened', { topic: action.topic })
                   }
-                  setOpen(opened ? null : action.topic)
+                  setCurrent(opened ? null : action.topic)
                 }}
                 type="button"
               >
@@ -1517,12 +1507,7 @@ export function InlineContact({
       </div>
       {current ? (
         <div id={formId}>
-          <ContactForm
-            embedded
-            key={`${current}:${version ?? ''}`}
-            topic={current}
-            version={version}
-          />
+          <ContactForm embedded key={current} topic={current} />
         </div>
       ) : null}
     </section>

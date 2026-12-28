@@ -1,44 +1,30 @@
 import { env } from 'cloudflare:workers'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import type { ServerArch } from '#/download-links'
-import type { Entry } from '#/release-entry'
-import { entryFrom } from '#/release-entry'
-import { notes } from '#/release-notes'
+import { firstReleases, titleFrom } from '#/release-title'
 import type { Platform } from '#/site'
 import { site } from '#/site'
 
 /**
- * The changelog's data: the app's releases, read from GitHub.
+ * The app's releases, read from GitHub: for the version and the downloads the site offers,
+ * and the ship log on the About page.
  *
  * Publishing a release on GitHub is all it takes. The site asks GitHub at most
  * once every ten minutes and remembers the answer, so a new release shows up
  * within ten minutes and no deploy is needed.
  *
  * If GitHub cannot be reached, the last answer is served for as long as it is
- * known, and after that the releases listed in `release-notes.ts`.
- *
- * The changelog entry, written for people who use the app, comes from the top of
- * the release's notes (see `release-entry.ts`). It is written in the version bump
- * pull request of the app. A release without one shows its GitHub notes. An entry
- * in `release-notes.ts` always wins.
+ * known, and after that the releases listed in `release-title.ts`.
  */
 export interface Release {
-  /** The files attached to the release on GitHub. Empty for a release only known from `release-notes.ts`. */
+  /** The files attached to the release on GitHub. Empty when GitHub has never answered. */
   assets: { name: string; url: string }[]
-  /**
-   * The release notes written on GitHub, as markdown. Empty when there are none worth
-   * showing, or when the release has a `note`.
-   */
-  body: string
-  name: string
-  /** The changelog entry: from `release-notes.ts`, or from the top of the GitHub notes. */
-  note: Entry | null
   prerelease: boolean
-  /** ISO date GitHub published it, or null for a release only known from `release-notes.ts`. */
+  /** ISO date GitHub published it. */
   publishedAt: string | null
-  source: 'github' | 'fallback'
   tag: string
-  url: string
+  /** What it is about, or null when nobody wrote that. */
+  title: string | null
 }
 
 const FRESH_FOR = 10 * 60 * 1000
@@ -52,15 +38,10 @@ const api =
 // below GitHub's limit of 60 anonymous requests an hour for most traffic.
 let remembered: { at: number; releases: Release[] } | undefined
 
-/** GitHub writes this line by itself when a release has no notes. It says nothing a reader needs. */
-const onlyCompareLink = /^\s*\*\*Full Changelog\*\*:\s*\S+\s*$/iu
-
 interface GitHubRelease {
   assets?: { browser_download_url: string; name: string }[]
   body: string | null
   draft: boolean
-  html_url: string
-  name: string | null
   prerelease: boolean
   published_at: string | null
   tag_name: string
@@ -71,32 +52,24 @@ function fromGitHub(list: GitHubRelease[]): Release[] {
     .filter((release) => !release.draft)
     .map((release) => ({
       tag: release.tag_name,
-      name: release.name?.trim() || release.tag_name,
       assets: (release.assets ?? []).map((asset) => ({
         name: asset.name,
         url: asset.browser_download_url,
       })),
       publishedAt: release.published_at,
-      url: release.html_url,
       prerelease: release.prerelease,
-      note: entryFrom(release.body ?? ''),
-      body: onlyCompareLink.test(release.body ?? '') ? '' : (release.body ?? '').trim(),
-      source: 'github' as const,
+      title: firstReleases[release.tag_name]?.title ?? titleFrom(release.body ?? ''),
     }))
 }
 
-/** What the page shows when GitHub has never answered: the releases we wrote notes for. */
+/** What there is to show when GitHub has never answered. */
 function fallback(): Release[] {
-  return Object.entries(notes).map(([tag, note]) => ({
+  return Object.entries(firstReleases).map(([tag, { publishedAt, title }]) => ({
     tag,
-    name: note.title,
+    title,
+    publishedAt,
     assets: [],
-    publishedAt: note.publishedAt ?? null,
-    url: `${site.githubUrl}/releases/tag/${tag}`,
     prerelease: false,
-    note,
-    body: '',
-    source: 'fallback' as const,
   }))
 }
 
@@ -109,9 +82,9 @@ function fallback(): Release[] {
 const edgeCache = () => (caches as unknown as { default: Cache }).default
 
 const shared = {
-  // v5: the changelog entry is read from the GitHub notes. A new key, so an older
-  // cached answer without it is never read.
-  key: new Request('https://releases.arakun.internal/v5'),
+  // A new version when the shape of a Release changes, so an older cached answer is
+  // never read.
+  key: new Request('https://releases.arakun.internal/v6'),
   async read(): Promise<{ at: number; releases: Release[] } | undefined> {
     try {
       const hit = await edgeCache().match(this.key)
@@ -189,19 +162,10 @@ async function readReleases(): Promise<Release[]> {
 /** Nightly builds are tagged like `0.7.1-nightly.202611200109`. */
 const NIGHTLY = /-nightly\./u
 
-/**
- * A hand-written entry wins. It is applied here, not when GitHub answers, because the
- * edge cache may hold releases from before a deploy that added or changed one.
- */
-function withHandNotes(release: Release): Release {
-  const hand = notes[release.tag]
-  return hand ? { ...release, note: hand } : release
-}
-
-// Nightlies come out every day and say nothing a reader of the changelog needs.
-export const listReleases = createServerOnlyFn(
+// Nightlies come out every day and say nothing a visitor needs.
+const listReleases = createServerOnlyFn(
   async (): Promise<Release[]> =>
-    (await readReleases()).filter((release) => !NIGHTLY.test(release.tag)).map(withHandNotes)
+    (await readReleases()).filter((release) => !NIGHTLY.test(release.tag))
 )
 
 export const getReleases = createServerFn({ method: 'GET' }).handler(() => listReleases())

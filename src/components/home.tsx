@@ -1,9 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
+import { docPath } from '#/docs-path'
 import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { benchmark, site } from '#/site'
 import { intlLocales } from '#/site-language'
+import { SiteLink } from './site-link'
 import { useLatest } from './ui'
 
 /** Right under the hero: numbers that back the promise, each one real and sourced. */
@@ -25,14 +27,14 @@ export function ProofBand() {
             label={latest.recentReleases === 1 ? m.proof_releases_one() : m.proof_releases_other()}
             value={number.format(latest.recentReleases)}
           >
-            <Link to="/changelog">
+            <SiteLink href={docPath('changelog')}>
               v{latest.version}
               {latest.publishedAt ? `, ${day.format(new Date(latest.publishedAt))}` : ''}
-            </Link>
+            </SiteLink>
           </Stat>
         ) : (
           <Stat label={m.proof_newest()} value={`v${latest.version}`}>
-            <Link to="/changelog">{m.proof_changelog()}</Link>
+            <SiteLink href={docPath('changelog')}>{m.proof_changelog()}</SiteLink>
           </Stat>
         )}
         <Stat label={m.proof_license({ license: site.license })} value={m.proof_free()}>

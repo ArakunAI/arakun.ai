@@ -28,7 +28,7 @@ test('a Dutch page is its English path under /nl', () => {
 test('a Spanish page is its English path under /es', () => {
   assert.deepEqual(parsePath('/es'), { language: 'es', path: '/' })
   assert.deepEqual(parsePath('/es/download'), { language: 'es', path: '/download' })
-  assert.equal(parsePath('/es/changelog'), null)
+  assert.equal(parsePath('/es/help'), null)
   assert.equal(localizePath('/pro', 'es'), '/es/pro')
 })
 
@@ -46,9 +46,9 @@ test('the blog is translated, with its posts, authors and categories', () => {
   assert.equal(localizePath('/blog/some-post', 'es'), '/es/blog/some-post')
 })
 
-test('the docs and changelog have no Dutch page', () => {
+test('the docs and the help center have no Dutch page', () => {
   assert.equal(parsePath('/nl/docs/install'), null)
-  assert.equal(parsePath('/nl/changelog'), null)
+  assert.equal(parsePath('/nl/help'), null)
 })
 
 test('English has no prefix, and an unknown prefix is just a path', () => {
@@ -61,7 +61,7 @@ test('English has no prefix, and an unknown prefix is just a path', () => {
 test('the language of a path falls back to English', () => {
   assert.equal(languageOfPath('/nl/pro'), 'nl')
   assert.equal(languageOfPath('/pro'), 'en')
-  assert.equal(languageOfPath('/nl/changelog'), 'en')
+  assert.equal(languageOfPath('/nl/help'), 'en')
 })
 
 test('translated pages', () => {
@@ -80,7 +80,7 @@ test('translated pages', () => {
   assert.ok(isTranslatedPage('/beta/abc123'))
   assert.ok(isTranslatedPage('/features/'))
   assert.ok(isTranslatedPage('/blog/some-post'))
-  for (const path of ['/blogs', '/docs/install', '/changelog', '/vote', '/beta', '/install']) {
+  for (const path of ['/blogs', '/docs/install', '/help', '/vote', '/beta', '/install']) {
     assert.ok(!isTranslatedPage(path), path)
   }
 })
@@ -90,7 +90,7 @@ test('a link keeps the language only for translated pages', () => {
   assert.equal(localizePath('/features', 'nl'), '/nl/features')
   assert.equal(localizePath('/blog', 'nl'), '/nl/blog')
   assert.equal(localizePath('/docs/install', 'nl'), '/docs/install')
-  assert.equal(localizePath('/changelog', 'nl'), '/changelog')
+  assert.equal(localizePath('/help', 'nl'), '/help')
   assert.equal(localizePath('/features', 'en'), '/features')
 })
 
@@ -100,15 +100,7 @@ test('a link that already has its language is left alone', () => {
 })
 
 test('localizing undoes parsing', () => {
-  for (const href of [
-    '/',
-    '/features',
-    '/nl',
-    '/nl/features',
-    '/nl/blog',
-    '/changelog',
-    '/nl/beta/x',
-  ]) {
+  for (const href of ['/', '/features', '/nl', '/nl/features', '/nl/blog', '/help', '/nl/beta/x']) {
     const parsed = parsePath(href)
     assert.ok(parsed)
     assert.equal(localizePath(parsed.path, parsed.language), href)
@@ -131,7 +123,7 @@ test('hreflang links name every language and English as the default', () => {
 })
 
 test('a page that exists in English only has no hreflang links', () => {
-  assert.deepEqual(hreflangAlternates('/changelog'), [])
+  assert.deepEqual(hreflangAlternates('/help'), [])
 })
 
 test('only live languages are open to search engines', () => {

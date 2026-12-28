@@ -35,9 +35,6 @@ Of particular interest:
 
 - **Downloads and install commands.** A way to make the site point a visitor at a file,
   a script or an install command that does not come from ArakunAI/arakun.
-- **Release notes.** The Changelog renders Markdown from GitHub releases
-  (`src/components/Markdown.tsx`). Script injection, unsafe links, or a way to make the
-  page show content that is not on the release.
 - **The Worker.** Cache poisoning of the shared release cache, responses one visitor can
   change for another, or leaking the `GITHUB_TOKEN` secret.
 

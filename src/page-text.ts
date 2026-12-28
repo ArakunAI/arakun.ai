@@ -23,7 +23,7 @@ const license = { license: site.license }
 const domain = { domain: new URL(site.url).host }
 
 /**
- * The inner pages with their header and head in the page's language. The changelog is
+ * The inner pages with their header and head in the page's language. The help center is
  * English only, so it keeps site.ts's text.
  */
 export function localPages() {
