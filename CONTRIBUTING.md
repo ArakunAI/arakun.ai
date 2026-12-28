@@ -15,7 +15,8 @@ lives in [ArakunAI/arakun](https://github.com/ArakunAI/arakun), and has its own
 - **Suggest a change** with the feature request form. Say what a visitor can't find or
   do today, not only the fix you have in mind.
 - **Fix the docs.** The docs pages come from the app's README. If a page says something
-  the app no longer does, fix it here, or in the app's README if that is wrong too.
+  the app no longer does, fix it in [ArakunAI/docs](https://github.com/ArakunAI/docs), or
+  in the app's README if that is wrong too.
 - **Send a pull request.** For anything bigger than a small fix, open an issue first so
   we can agree on the approach before you spend time on it.
 
@@ -72,9 +73,9 @@ pnpm --dir live install --frozen-lockfile
 # .github/ or .depot/ changed (brew install zizmor, or pipx install zizmor)
 zizmor .github .depot/workflows/*.yml
 
-# Docs, blog or Markdown changed (brew install vale)
+# Blog or Markdown changed (brew install vale)
 vale sync        # once, downloads the styles
-vale docs content *.md
+vale content *.md
 ```
 
 Once the pull request builds, a comment on it links to a preview of the site with your
@@ -94,8 +95,8 @@ Some notes:
   word it doesn't know, such as a product name, goes in
   `.vale/styles/config/vocabularies/Arakun/accept.txt`. Only errors fail CI.
 - CI doesn't check links. To check them yourself, run lychee (`brew install lychee`)
-  with the settings in `lychee.toml`: `lychee --root-dir docs docs '*.md' '.github/**/*.md'`
-  for the docs and `lychee --base-url https://arakun.ai content` for the blog.
+  with the settings in `lychee.toml`: `lychee '*.md' '.github/**/*.md'`
+  for the Markdown files and `lychee --base-url https://arakun.ai content` for the blog.
 - `zizmor .github .depot/workflows/*.yml` checks the workflows for security problems. Pin every action to a
   full commit SHA with its version as a comment (`uses: owner/action@<sha> # v1.2.3`);
   Dependabot updates both. Give `actions/checkout` `persist-credentials: false` unless
@@ -148,9 +149,7 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
   must work there, and everything it ships adds to the bundle. Say in the pull request
   why it is needed. Its license must allow use in AGPL-3.0 code that is also offered
   under other terms: no GPL, LGPL or AGPL packages.
-- **Docs pages.** If the app's behavior changed, check the README of
-  [ArakunAI/arakun](https://github.com/ArakunAI/arakun) and keep the pages in
-  `docs/` in step with it. The README says how to write one.
+- **Docs pages** are in [ArakunAI/docs](https://github.com/ArakunAI/docs), not here.
 - **Add a screenshot** to the pull request for any visible change, before and after,
   in both themes. Drag it into the description. With write access to
   [ArakunAI/pr-assets](https://github.com/ArakunAI/pr-assets), `tools/pr-assets.sh
@@ -179,7 +178,7 @@ in `lefthook-local.yml`, which git ignores. Turn the hooks off with `lefthook un
     (no change in behavior), `perf`, `test`, `build` (dependencies, Vite, cf),
     `ci`, `chore` or `revert` (`revert: <the title of the change you undo>`).
   - **scope** (optional): the part of the site it touches, usually a page or folder:
-    `home`, `features`, `download`, `changelog`, `docs`, `ui`, `theme`...
+    `home`, `features`, `download`, `changelog`, `ui`, `theme`...
   - **description:** imperative and lower case, with no period at the end, for example
     `fix(changelog): show pre-releases after stable ones` or
     `feat(download): add the macOS archive`.

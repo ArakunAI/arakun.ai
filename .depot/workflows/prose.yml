@@ -2,7 +2,7 @@ name: Prose
 
 # Runs on Depot CI.
 #
-# Vale checks the spelling and style of the docs, the blog and the Markdown
+# Vale checks the spelling and style of the blog and the Markdown
 # files, with the rules in .vale.ini. Words it doesn't know go in
 # .vale/styles/config/vocabularies/Arakun/accept.txt. Only errors fail the
 # check; they show as annotations on the lines.
@@ -80,4 +80,4 @@ jobs:
       - run: vale sync
 
       - name: Check the prose
-        run: vale --minAlertLevel=error --output=.vale/github.tmpl docs content ./*.md
+        run: vale --minAlertLevel=error --output=.vale/github.tmpl content ./*.md

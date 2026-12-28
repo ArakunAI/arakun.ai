@@ -28,7 +28,7 @@ node --test --test-name-pattern="<name>" src/contact.test.ts
 Logic belongs in a plain `src/*.ts` module so a test can reach it; a component or a
 route imports it. React components and routes have no unit tests here: check them in
 the browser (`design-review`) and with the build, which fails on many content mistakes
-by itself (an unknown docs component, a missing page, an unknown author).
+by itself (an unknown blog component, a dead link, an unknown author).
 
 ## The cycle
 
@@ -48,5 +48,5 @@ by itself (an unknown docs component, a missing page, an unknown author).
 - **The Worker runtime:** `nodejs_compat` is on, but code the Worker runs can't use `fs`, `child_process` or native modules; a test
   that passes in Node proves the logic, and `pnpm build` with
   `cf deploy --prebuilt --dry-run` proves it bundles.
-- **Network in tests:** never call GitHub or Mintlify from a test; pass the response in.
+- **Network in tests:** never call GitHub from a test; pass the response in.
 - **Facts:** a test that needs the version or a URL reads it from `src/site.ts`.

@@ -21,11 +21,10 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 ## Where things are
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
-- `docs/`, `src/docs-data.ts`, `src/docs.ts`, `vite/docs.ts`, `src/components/docs*.tsx`: the docs at arakun.ai/docs, Mintlify-format pages written from the app's README at github.com/ArakunAI/arakun. See "Writing docs" below.
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
 - `src/routes/`: one file per page (`index`, `features`, `download`, `changelog`, `privacy`, `contact`, and the `blog.*` pages).
 - `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
-- `src/routes/help.index.tsx`, `src/routes/help.tickets.tsx`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`, `src/support-config.ts`: the help center at /help (the docs by group, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center" below.
+- `src/routes/help.index.tsx`, `src/routes/help.tickets.tsx`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`, `src/support-config.ts`: the help center at /help (the main docs pages, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-entry.ts`, `src/release-notes.ts`, `src/components/Markdown.tsx`: the GitHub sync of the changelog, the version and the downloads, and each release's changelog entry (see below).
 - `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
@@ -59,53 +58,19 @@ site as arakun.ai, so the browser sends it with each call.
 
 On a dev server /help/tickets has no tickets to show.
 
-## Writing docs
+## The docs
 
-The docs are Mintlify-format MDX in `docs/`, and this site renders them at
-`/docs/<slug>` (`vite/docs.ts`, `src/components/docs.tsx`). Mintlify stays connected to
-the repo: its agent writes and updates pages and opens pull requests, and it builds a
-preview on its own domain. So a page must work for both. See
-`agents/adr/0001-render-the-docs-on-the-site.md`.
+arakun.ai/docs is a site of its own, built with Fumadocs in
+[ArakunAI/docs](https://github.com/ArakunAI/docs). Its Worker, `arakun-docs`, has the
+route `arakun.ai/docs*`, which comes before this Worker's custom domain. See
+`agents/adr/0005-move-the-docs-to-their-own-repository.md`.
 
-- **Add a page:** add `docs/<slug>.mdx` with a `title` and a `description`, then put
-  `<slug>` in its group in `docs/docs.json`. It is served at `/docs/<slug>`. Link to it
-  as `/<slug>`, the way Mintlify wants; the site moves links under `/docs`.
-- **Facts:** `variables` in `docs/docs.json` hold the facts `src/site.ts` holds. Write
-  `{{version}}`, `{{installUrl}}` and so on in a page. Each must equal its match in
-  `docsVariables` (`src/docs-data.ts`), or the build fails. Mintlify does not fill them
-  in inside a link's URL, so write those URLs out.
-- **Components:** `<Note>`, `<Tip>`, `<Warning>`, `<Danger>`, `<Check>`, `<Steps>` with
-  `<Step title="…">`, `<Tabs>` with `<Tab title="…">`, `<Columns>` with `<Card>`,
-  `<AccordionGroup>` with `<Accordion>`, `<CodeGroup>`, `<Frame>`, `<ParamField>` and
-  `<kbd>`. The build fails on any other. For a video, write
-  `<video src="https://…/video.m3u8" title="…" />`: Mintlify plays it as a plain video, and
-  this site plays it in `HlsPlayer`, which streams in every browser. To add one, build it in
-  `src/components/docs-mdx.tsx`, then list it in `docsComponents` (`src/docs-data.ts`)
-  and in `docs/.mintlify/AGENTS.md`, which Mintlify's agent reads. Leave a blank line
-  inside a component around Markdown.
-- **Checks:** the build also fails on a page missing from `docs/docs.json`, a link to a
-  page that doesn't exist and an unknown lucide icon name.
-- **Search and the assistant:** ⌘K on a docs page searches the pages and answers
-  questions, through Mintlify's API (`src/docs-search.ts`). The Worker needs the
-  assistant key from Mintlify's dashboard (API keys, `mint_dsc_…`):
-  `pnpm exec cf workers secrets update MINTLIFY_ASSISTANT_KEY --worker arakun-website`. For `pnpm dev`, put it in `.dev.vars`.
-  Each visitor gets 60 searches and 10 questions a minute (the rate limit
-  bindings in `cloudflare.config.ts`); set a spending cap in Mintlify's dashboard too.
-- **For agents:** each page is also Markdown, at `/docs/<slug>.md` or with
-  `Accept: text/markdown`. `/docs/llms.txt` lists them, and `/docs/llms-full.txt` holds all
-  of them. `docsMarkdown` in `vite/docs.ts` says how each component reads as Markdown.
-- **docs.arakun.dev:** a custom domain of the Worker (`domains` in `cloudflare.config.ts`). The
-  Worker sends every request on that name to the same path under `/docs`, with a 301
-  (`src/start.ts`).
-- **Look:** `src/styles.css` (the Docs section) styles the pages. `docs/docs.json`,
-  `docs/logo/` and `docs/style.css` style only Mintlify's preview.
-
-```sh
-cd docs
-npx mint dev        # http://localhost:3000
-npx mint validate   # what Mintlify checks before it deploys
-npx mint broken-links
-```
+- **Links to the docs** use `docPath`, and are full page loads, since the docs are another
+  app. No build checks that the page exists.
+- **docs.arakun.dev** is a custom domain of this Worker (`domains` in
+  `cloudflare.config.ts`), which sends every request on that name to the same path under
+  `/docs`, with a 301 (`src/start.ts`).
+- **`pnpm dev` and preview deploys** have no `/docs`; only arakun.ai has the route.
 
 ## Writing a blog post
 
@@ -270,8 +235,8 @@ in the footer, and every download button, follow it. No deploy is needed.
   `src/releases.ts`.
 - If GitHub cannot be reached, they use `version` and `site.downloads` in
   `src/site.ts`. Change `version` and `released` there now and then.
-- The docs show `version` from `variables` in `docs/docs.json`. It must equal
-  `version` in `src/site.ts`, or the build fails, so bump both with each release.
+- The docs name their own version, in ArakunAI/docs. Its `docs-sync` skill brings them in
+  step with a release.
 
 ## Deploys
 

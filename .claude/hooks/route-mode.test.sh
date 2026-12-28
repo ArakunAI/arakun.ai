@@ -26,10 +26,10 @@ route pr-feedback 'address the review comments on #320'
 route handoff 'I need to stop for today'
 route site-release 'v0.38.0 is out, update the site'
 route site-release 'bump the version'
-route docs-sync 'update the docs for the new release'
-route docs-sync 'the docs are out of date'
-route docs-page 'add a docs page about the inbox'
-route docs-page 'fix the table in docs/install.mdx'
+route docs 'update the docs for the new release'
+route docs 'the docs are out of date'
+route docs 'add a docs page about the inbox'
+route docs 'fix the table in the docs/install page'
 route blog-post 'write a blog post about the benchmark'
 route blog-post 'new cover art for the post'
 route worker 'the contact form should rate limit harder'
@@ -62,7 +62,7 @@ route explore 'where is the theme switch?'
 
 # Narrow routes win over broad ones.
 route lfg 'lfg: the docs page crashes'
-route docs-sync 'update the docs for v0.38.0'
+route docs 'update the docs for v0.38.0'
 route pr-feedback 'cubic says this is wrong'
 
 # Whole words only.

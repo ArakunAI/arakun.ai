@@ -1,7 +1,7 @@
 /**
  * The art on the stage of a page's card, one drawing per kind of scene in
  * src/og-cards.ts. Every scene lights one thing with the amber glow and dot: the
- * newest post, the page itself in its docs group, the install line.
+ * newest post, the first topic, the install line.
  */
 
 import type { Scene, SceneRow } from '../src/og-cards.ts'
@@ -153,17 +153,6 @@ function list(scene: Extract<Scene, { kind: 'list' }>, assets: ArtAssets): Node 
       peek,
     }
   )
-}
-
-function docs(scene: Extract<Scene, { kind: 'docs' }>, assets: ArtAssets): Node {
-  const lit = Math.max(
-    0,
-    scene.rows.findIndex((r) => r.on)
-  )
-  return onStage(assets, [
-    glowSpot(stage.left + 140, top + 80 + lit * 50, 240),
-    listPanel(scene.group, scene.rows),
-  ])
 }
 
 /** The features card: the app itself, in a window that runs off the card's right edge. */
@@ -370,8 +359,6 @@ export function drawScene(scene: Scene, assets: ArtAssets): Node {
       return download(scene, assets)
     case 'list':
       return list(scene, assets)
-    case 'docs':
-      return docs(scene, assets)
     case 'releases':
       return releases(scene, assets)
     case 'team':

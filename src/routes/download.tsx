@@ -12,7 +12,7 @@ import {
   useLatest,
   useVisitorPlatform,
 } from '#/components/ui'
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { downloadPath } from '#/download-links'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'

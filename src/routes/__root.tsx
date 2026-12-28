@@ -6,7 +6,9 @@ import { CelebrateProvider } from '#/components/Celebrate'
 import { ConsentBanner } from '#/components/ConsentBanner'
 import { SiteFooter, SiteNav } from '#/components/chrome'
 import { RaccoonSpot } from '#/components/raccoon-art'
+import { SiteLink } from '#/components/site-link'
 import { ButtonLink } from '#/components/ui'
+import { docPath } from '#/docs-path'
 import { useSiteLanguage } from '#/i18n'
 import { siteDescription } from '#/page-text'
 import { m } from '#/paraglide/messages'
@@ -109,9 +111,9 @@ function NotFound() {
       <p>{m.not_found_text()}</p>
       <div className="nf-actions">
         <ButtonLink to="/">{m.not_found_home()}</ButtonLink>
-        <ButtonLink to="/docs" tone="ghost">
+        <SiteLink className="btn" data-tone="ghost" href={docPath('index')}>
           {m.nav_docs()}
-        </ButtonLink>
+        </SiteLink>
         <ButtonLink to="/help" tone="ghost">
           {m.nav_help()}
         </ButtonLink>

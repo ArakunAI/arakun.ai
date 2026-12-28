@@ -2,7 +2,7 @@ import { posthogRequestErrors } from '@rivi-software/posthog-tanstack-start/star
 import { isNotFound, isRedirect } from '@tanstack/react-router'
 import { createMiddleware, createStart } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { DOCS_PATH } from '#/docs-data'
+import { DOCS_PATH } from '#/docs-path'
 import { InputError } from '#/input-error'
 import { languageRedirect } from '#/language-choice'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
@@ -23,8 +23,7 @@ function hasVaryToken(header: string | null, token: string): boolean {
 
 // Serve Markdown directly when an agent sends `Accept: text/markdown` so TanStack
 // Start does not reject it with HTTP 406.
-// `<page>.md` asks for the same Markdown by URL, the way Mintlify served it, for tools that
-// can't set a header.
+// `<page>.md` asks for the same Markdown by URL, for tools that can't set a header.
 const markdownForAgents = createMiddleware().server(async ({ next, pathname, request }) => {
   const read = request.method === 'GET' || request.method === 'HEAD'
   const asFile = read && MD_SUFFIX.test(pathname)
@@ -53,8 +52,8 @@ const markdownForAgents = createMiddleware().server(async ({ next, pathname, req
 })
 
 /**
- * The docs used to live on docs.arakun.dev, with Mintlify. Once that name points at this
- * Worker, every old link lands on the same page here: /install on /docs/install.
+ * The docs used to live on docs.arakun.dev, which now points at this Worker. Every old
+ * link lands on the same page of the docs at arakun.ai/docs: /install on /docs/install.
  */
 const docsHostRedirect = createMiddleware().server(({ next, request }) => {
   const url = new URL(request.url)

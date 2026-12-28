@@ -300,7 +300,7 @@ test('other mail keeps its subject and facts', () => {
   assert.ok(!mail.text.includes('Request:'), mail.text)
 })
 
-test('the topic list leaves out the docs topic, which only a docs page opens', () => {
+test('the topic list leaves out the docs topic, which only the docs link to', () => {
   const listed = listedTopics.map((topic) => topic.id)
   assert.ok(!listed.includes('docs'), listed.join())
   assert.ok(listed.includes('privacy'), listed.join())
@@ -345,7 +345,7 @@ test('a data request names no id it does not need', () => {
   assert.ok(!mail.text.includes(' id:'), mail.text)
 })
 
-test('a link to the contact page can open only a listed topic', () => {
+test('only the topics the form shows are listed', () => {
   assert.equal(isListedTopicId('privacy'), true)
   assert.equal(isListedTopicId('docs'), false)
   assert.equal(isListedTopicId('nope'), false)
@@ -373,16 +373,37 @@ test('only a correction needs words, for the form and the server alike', () => {
 })
 
 test('a link to the contact page keeps only a listed topic and a real founder', () => {
-  assert.deepEqual(contactSearchOf({ topic: 'sales' }), { topic: 'sales', to: undefined })
+  assert.deepEqual(contactSearchOf({ topic: 'sales', page: '/docs/install' }), {
+    topic: 'sales',
+    to: undefined,
+    page: undefined,
+  })
   assert.deepEqual(contactSearchOf({ topic: 'founder', to: 'rik-visser' }), {
     topic: 'founder',
     to: 'rik-visser',
+    page: undefined,
   })
   // Each key is set, even to undefined, so the raw value from the address can't leak through.
-  assert.deepEqual(contactSearchOf({ topic: 'docs', to: 'someone' }), {
+  assert.deepEqual(contactSearchOf({ topic: 'nope', to: 'someone' }), {
     topic: undefined,
     to: undefined,
+    page: undefined,
   })
+})
+
+test('a docs page links to the contact page with the page the report is about', () => {
+  for (const page of ['/docs', '/docs/crash-reports']) {
+    assert.deepEqual(contactSearchOf({ topic: 'docs', page }), {
+      topic: 'docs',
+      to: undefined,
+      page,
+    })
+  }
+  // The question names the page, so without a docs page the form starts at the topics.
+  for (const page of [undefined, '', '/pro', 'https://evil.example/docs', '/docs/../x']) {
+    assert.equal(contactSearchOf({ topic: 'docs', page }).topic, undefined, page)
+    assert.equal(contactSearchOf({ topic: 'docs', page }).page, undefined, page)
+  }
 })
 
 test('a help ticket emails the visitor our words, never theirs', () => {

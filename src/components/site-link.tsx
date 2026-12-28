@@ -7,8 +7,8 @@ import { pageUrl } from '#/page-url'
  * view transition (src/view-transition.ts) and no full reload. A plain `<a>` reloads the
  * document and skips the transition.
  *
- * Anything else stays a plain `<a>`: other sites, mail, a jump on the same page, and the
- * files the server makes, such as /install.sh or /docs/llms.txt.
+ * Anything else stays a plain `<a>`: other sites, mail, a jump on the same page, the files
+ * the server makes, such as /install.sh, and the docs, which another Worker serves.
  */
 export function SiteLink({ href = '', ...props }: ComponentProps<'a'>) {
   const router = useRouter()
@@ -19,7 +19,7 @@ export function SiteLink({ href = '', ...props }: ComponentProps<'a'>) {
   }
   return (
     <Link
-      // Exact, or a link to /docs would count as the current page on every docs page.
+      // Exact, or a link to /blog would count as the current page on every post.
       activeOptions={{ exact: true }}
       hash={url.hash.slice(1) || undefined}
       // The path comes from content, so the router can't check it at compile time.

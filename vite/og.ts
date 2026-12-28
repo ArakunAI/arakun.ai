@@ -8,7 +8,6 @@ import type { Plugin } from 'vite'
 import { runnerImport } from 'vite'
 import type * as Cards from '../src/og-cards.ts'
 import { blogContent } from './blog.ts'
-import { docsContent } from './docs.ts'
 import { drawCover } from './og-art.ts'
 import type { ArtAssets, Node } from './og-kit.ts'
 import { color, commandLine, el, glowSpot, H, img, W } from './og-kit.ts'
@@ -287,8 +286,8 @@ export function ogCards(): Plugin {
         tsconfigPaths: true,
         alias: [{ find: PARAGLIDE_IMPORT, replacement: `${messages}/` }],
       },
-      // The cards list blog posts and docs pages, which come through these plugins.
-      plugins: [blogContent({ drafts: command === 'serve' }), docsContent()],
+      // The cards list blog posts, which come through this plugin.
+      plugins: [blogContent({ drafts: command === 'serve' })],
     })
     return module.ogCards.map((card) => ({
       card,

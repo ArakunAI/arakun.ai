@@ -28,7 +28,7 @@ reading their third language, short sentences, facts before feelings, real names
 ## Check
 
 ```sh
-PATH="$PWD/node_modules/.bin:$PATH" vale docs content *.md
+PATH="$PWD/node_modules/.bin:$PATH" vale content *.md
 sh .claude/skills/anti-slop/slop-check.sh
 ```
 

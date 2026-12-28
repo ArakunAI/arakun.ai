@@ -33,17 +33,11 @@ import { Route as BetaCodeRouteImport } from './routes/beta.$code'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DlFileRouteImport } from './routes/dl.$file'
-import { Route as DocsIndexRouteImport } from './routes/docs.index'
-import { Route as DocsSplatRouteImport } from './routes/docs.$'
-import { Route as DocsLlmsFullDottxtRouteImport } from './routes/docs.llms-full[.]txt'
-import { Route as DocsLlmsDottxtRouteImport } from './routes/docs.llms[.]txt'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
 import { Route as HelpSlugRouteImport } from './routes/help.$slug'
 import { Route as HelpTicketsRouteImport } from './routes/help.tickets'
 import { Route as VoteIndexRouteImport } from './routes/vote.index'
 import { Route as VoteAdminRouteImport } from './routes/vote.admin'
-import { Route as ApiDocsAskRouteImport } from './routes/api.docs.ask'
-import { Route as ApiDocsSearchRouteImport } from './routes/api.docs.search'
 import { Route as BlogAuthorAuthorRouteImport } from './routes/blog.author.$author'
 import { Route as BlogCategoryCategoryRouteImport } from './routes/blog.category.$category'
 import { Route as DlReleaseVersionFileRouteImport } from './routes/dl.release.$version.$file'
@@ -169,26 +163,6 @@ const DlFileRoute = DlFileRouteImport.update({
   path: '/dl/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocsIndexRoute = DocsIndexRouteImport.update({
-  id: '/docs/',
-  path: '/docs/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsSplatRoute = DocsSplatRouteImport.update({
-  id: '/docs/$',
-  path: '/docs/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsLlmsFullDottxtRoute = DocsLlmsFullDottxtRouteImport.update({
-  id: '/docs/llms-full.txt',
-  path: '/docs/llms-full.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsLlmsDottxtRoute = DocsLlmsDottxtRouteImport.update({
-  id: '/docs/llms.txt',
-  path: '/docs/llms.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HelpIndexRoute = HelpIndexRouteImport.update({
   id: '/help/',
   path: '/help/',
@@ -212,16 +186,6 @@ const VoteIndexRoute = VoteIndexRouteImport.update({
 const VoteAdminRoute = VoteAdminRouteImport.update({
   id: '/vote/admin',
   path: '/vote/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiDocsAskRoute = ApiDocsAskRouteImport.update({
-  id: '/api/docs/ask',
-  path: '/api/docs/ask',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiDocsSearchRoute = ApiDocsSearchRouteImport.update({
-  id: '/api/docs/search',
-  path: '/api/docs/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogAuthorAuthorRoute = BlogAuthorAuthorRouteImport.update({
@@ -264,18 +228,12 @@ export interface FileRoutesByFullPath {
   '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
-  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
-  '/docs/': typeof DocsIndexRoute
   '/help/': typeof HelpIndexRoute
   '/vote/': typeof VoteIndexRoute
-  '/api/docs/ask': typeof ApiDocsAskRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
@@ -304,18 +262,12 @@ export interface FileRoutesByTo {
   '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
-  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog': typeof BlogIndexRoute
-  '/docs': typeof DocsIndexRoute
   '/help': typeof HelpIndexRoute
   '/vote': typeof VoteIndexRoute
-  '/api/docs/ask': typeof ApiDocsAskRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
@@ -345,18 +297,12 @@ export interface FileRoutesById {
   '/beta/$code': typeof BetaCodeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dl/$file': typeof DlFileRoute
-  '/docs/$': typeof DocsSplatRoute
-  '/docs/llms-full.txt': typeof DocsLlmsFullDottxtRoute
-  '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/help/$slug': typeof HelpSlugRoute
   '/help/tickets': typeof HelpTicketsRoute
   '/vote/admin': typeof VoteAdminRoute
   '/blog/': typeof BlogIndexRoute
-  '/docs/': typeof DocsIndexRoute
   '/help/': typeof HelpIndexRoute
   '/vote/': typeof VoteIndexRoute
-  '/api/docs/ask': typeof ApiDocsAskRoute
-  '/api/docs/search': typeof ApiDocsSearchRoute
   '/blog/author/$author': typeof BlogAuthorAuthorRoute
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/dl/release/$version/$file': typeof DlReleaseVersionFileRoute
@@ -387,18 +333,12 @@ export interface FileRouteTypes {
     | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
-    | '/docs/$'
-    | '/docs/llms-full.txt'
-    | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
     | '/vote/admin'
     | '/blog/'
-    | '/docs/'
     | '/help/'
     | '/vote/'
-    | '/api/docs/ask'
-    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
     | '/dl/release/$version/$file'
@@ -427,18 +367,12 @@ export interface FileRouteTypes {
     | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
-    | '/docs/$'
-    | '/docs/llms-full.txt'
-    | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
     | '/vote/admin'
     | '/blog'
-    | '/docs'
     | '/help'
     | '/vote'
-    | '/api/docs/ask'
-    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
     | '/dl/release/$version/$file'
@@ -467,18 +401,12 @@ export interface FileRouteTypes {
     | '/beta/$code'
     | '/blog/$slug'
     | '/dl/$file'
-    | '/docs/$'
-    | '/docs/llms-full.txt'
-    | '/docs/llms.txt'
     | '/help/$slug'
     | '/help/tickets'
     | '/vote/admin'
     | '/blog/'
-    | '/docs/'
     | '/help/'
     | '/vote/'
-    | '/api/docs/ask'
-    | '/api/docs/search'
     | '/blog/author/$author'
     | '/blog/category/$category'
     | '/dl/release/$version/$file'
@@ -508,18 +436,12 @@ export interface RootRouteChildren {
   BetaCodeRoute: typeof BetaCodeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DlFileRoute: typeof DlFileRoute
-  DocsSplatRoute: typeof DocsSplatRoute
-  DocsLlmsFullDottxtRoute: typeof DocsLlmsFullDottxtRoute
-  DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
   HelpSlugRoute: typeof HelpSlugRoute
   HelpTicketsRoute: typeof HelpTicketsRoute
   VoteAdminRoute: typeof VoteAdminRoute
   BlogIndexRoute: typeof BlogIndexRoute
-  DocsIndexRoute: typeof DocsIndexRoute
   HelpIndexRoute: typeof HelpIndexRoute
   VoteIndexRoute: typeof VoteIndexRoute
-  ApiDocsAskRoute: typeof ApiDocsAskRoute
-  ApiDocsSearchRoute: typeof ApiDocsSearchRoute
   BlogAuthorAuthorRoute: typeof BlogAuthorAuthorRoute
   BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
   DlReleaseVersionFileRoute: typeof DlReleaseVersionFileRoute
@@ -695,34 +617,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DlFileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs/': {
-      id: '/docs/'
-      path: '/docs'
-      fullPath: '/docs/'
-      preLoaderRoute: typeof DocsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/$': {
-      id: '/docs/$'
-      path: '/docs/$'
-      fullPath: '/docs/$'
-      preLoaderRoute: typeof DocsSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/llms-full.txt': {
-      id: '/docs/llms-full.txt'
-      path: '/docs/llms-full.txt'
-      fullPath: '/docs/llms-full.txt'
-      preLoaderRoute: typeof DocsLlmsFullDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/llms.txt': {
-      id: '/docs/llms.txt'
-      path: '/docs/llms.txt'
-      fullPath: '/docs/llms.txt'
-      preLoaderRoute: typeof DocsLlmsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/help/': {
       id: '/help/'
       path: '/help'
@@ -756,20 +650,6 @@ declare module '@tanstack/react-router' {
       path: '/vote/admin'
       fullPath: '/vote/admin'
       preLoaderRoute: typeof VoteAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/docs/ask': {
-      id: '/api/docs/ask'
-      path: '/api/docs/ask'
-      fullPath: '/api/docs/ask'
-      preLoaderRoute: typeof ApiDocsAskRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/docs/search': {
-      id: '/api/docs/search'
-      path: '/api/docs/search'
-      fullPath: '/api/docs/search'
-      preLoaderRoute: typeof ApiDocsSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/author/$author': {
@@ -821,18 +701,12 @@ const rootRouteChildren: RootRouteChildren = {
   BetaCodeRoute: BetaCodeRoute,
   BlogSlugRoute: BlogSlugRoute,
   DlFileRoute: DlFileRoute,
-  DocsSplatRoute: DocsSplatRoute,
-  DocsLlmsFullDottxtRoute: DocsLlmsFullDottxtRoute,
-  DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
   HelpSlugRoute: HelpSlugRoute,
   HelpTicketsRoute: HelpTicketsRoute,
   VoteAdminRoute: VoteAdminRoute,
   BlogIndexRoute: BlogIndexRoute,
-  DocsIndexRoute: DocsIndexRoute,
   HelpIndexRoute: HelpIndexRoute,
   VoteIndexRoute: VoteIndexRoute,
-  ApiDocsAskRoute: ApiDocsAskRoute,
-  ApiDocsSearchRoute: ApiDocsSearchRoute,
   BlogAuthorAuthorRoute: BlogAuthorAuthorRoute,
   BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
   DlReleaseVersionFileRoute: DlReleaseVersionFileRoute,

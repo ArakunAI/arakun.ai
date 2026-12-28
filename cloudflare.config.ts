@@ -27,15 +27,16 @@ export default defineConfig({
     // (src/start.ts). Email is on arakun.ai too; the old arakun.dev addresses still
     // arrive (Email Routing). events.arakun.dev and the subdomains below stay on
     // arakun.dev. times.arakun.dev is the Arakun Times (another
-    // Worker), and *.arakun.dev/* is the phone relay. docs.arakun.dev was the Mintlify
-    // docs; the Worker sends it on to /docs (src/start.ts). A custom domain can't sit on
-    // a DNS record it doesn't own, so the deploy fails while the docs CNAME exists.
+    // Worker), and *.arakun.dev/* is the phone relay. docs.arakun.dev is the
+    // docs' old address, which the Worker sends on to /docs (src/start.ts). The docs are
+    // another Worker (ArakunAI/docs), on the route arakun.ai/docs*: Cloudflare tries a
+    // route before a domain.
     // Keep the order Cloudflare returns them in: `cf deploy` counts another order as a
     // conflict, like the rates above.
     domains: ['arakun.dev', 'docs.arakun.dev', 'www.arakun.dev', 'arakun.ai', 'www.arakun.ai'],
-    // Secrets (GITHUB_TOKEN, MINTLIFY_ASSISTANT_KEY, LINEAR_API_KEY, POSTHOG_SUPPORT_KEY,
-    // SUPSYS_FORMS_TOKEN) are set on the Worker with `cf workers secrets update`, and are
-    // all optional, so none is declared here.
+    // Secrets (GITHUB_TOKEN, LINEAR_API_KEY, POSTHOG_SUPPORT_KEY, SUPSYS_FORMS_TOKEN) are
+    // set on the Worker with `cf workers secrets update`, and are all optional, so none is
+    // declared here.
     env: {
       // PostHog project 736741 (US Cloud), for analytics and error reports. The token is
       // public: posthog-js sends it from every browser. Empty turns PostHog off, in the
@@ -58,9 +59,6 @@ export default defineConfig({
       // Ad blockers drop requests to *.posthog.com, and miss a host on our own domain.
       POSTHOG_PROJECT_TOKEN: bindings.text('phc_kXKrLfaWumKa3mfXcFVBCRpyKa6DZiUv7hCkQW2epLQZ'),
       POSTHOG_HOST: bindings.text('https://events.arakun.dev'),
-      // The docs' project on Mintlify (arakun.mintlify.site), for search and the assistant
-      // (src/docs-search.ts). Its key is the secret MINTLIFY_ASSISTANT_KEY.
-      MINTLIFY_DOMAIN: bindings.text('arakun'),
       // The PostHog project where the contact form (src/contact-delivery.ts) opens help
       // tickets. The key is the secret POSTHOG_SUPPORT_KEY.
       POSTHOG_PROJECT_ID: bindings.text('736741'),
@@ -85,14 +83,8 @@ export default defineConfig({
           'rik@arakun.ai',
         ],
       }),
-      // Per visitor, a minute at a time: the assistant spends Mintlify credits on every
-      // question, and anyone can call these routes. The contact form files a ticket, an
-      // issue or an email for each message, so a visitor gets three a minute.
-      DOCS_SEARCH_LIMIT: bindings.rateLimit({
-        namespace: '1001',
-        simple: { limit: 60, period: 60 },
-      }),
-      DOCS_ASK_LIMIT: bindings.rateLimit({ namespace: '1002', simple: { limit: 10, period: 60 } }),
+      // The contact form files a ticket, an issue or an email for each message, and anyone
+      // can call it, so a visitor gets three a minute.
       CONTACT_LIMIT: bindings.rateLimit({ namespace: '1003', simple: { limit: 3, period: 60 } }),
     },
   },

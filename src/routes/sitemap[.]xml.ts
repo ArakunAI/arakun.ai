@@ -9,8 +9,6 @@ import {
   postsByAuthor,
   postsInCategory,
 } from '#/blog'
-import { docsPages } from '#/docs'
-import { docPath } from '#/docs-data'
 import { getReleases } from '#/releases'
 import { pages, site } from '#/site'
 import { sitemapXml } from '#/sitemap'
@@ -22,9 +20,9 @@ const lastUpdate = (list: { updated: string }[]) =>
   list.reduce((latest, post) => newer(latest, post.updated), '')
 
 /**
- * Every page search engines should index, at the URL its canonical link names, with
- * the day it last changed. The changelog and the download page change with each
- * release, so a newer release moves their date.
+ * Every page of this site that search engines should index, at the URL its canonical link
+ * names, with the day it last changed. The docs have a sitemap of their own. The changelog
+ * and the download page change with each release, so a newer release moves their date.
  */
 async function sitemapEntries() {
   const releases = await getReleases()
@@ -53,8 +51,6 @@ async function sitemapEntries() {
       path: authorPath(author.id),
       updated: lastUpdate(postsByAuthor(author.id)),
     })),
-    // The docs carry no date of their own, so they leave lastmod out.
-    ...Object.keys(docsPages).map((slug) => ({ path: docPath(slug), updated: undefined })),
   ]
 }
 

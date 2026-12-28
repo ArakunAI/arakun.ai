@@ -38,7 +38,7 @@
 
 ## Docs
 
-<!-- Changed a docs page, the version, a download link or a command shown on the site? Check it against the app's README at github.com/ArakunAI/arakun, and update README.md here if a command or file moved. Name what you updated, or write "- None." -->
+<!-- Changed the version, a download link or a command shown on the site? Check it against the app's README at github.com/ArakunAI/arakun, and update README.md here if a command or file moved. The docs are in ArakunAI/docs. Name what you updated, or write "- None." -->
 
 ## 🤖 Agent context
 

@@ -5,7 +5,7 @@ import { InlineContact } from '#/components/contact'
 import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
 import { PageHeader } from '#/components/ui'
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { rememberLanguage, useSiteLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
@@ -56,7 +56,6 @@ const sections = {
   waitlist: m.privacy_waitlist_title,
   beta: m.privacy_beta_title,
   'contact-form': m.privacy_contact_title,
-  'docs-search': m.privacy_docs_title,
   x: m.privacy_x_title,
   basis: m.privacy_basis_title,
   where: m.privacy_where_title,
@@ -191,10 +190,6 @@ function Privacy() {
               <li>{t(m.privacy_contact_sales({ email: site.salesEmail }))}</li>
             </ul>
             <p>{m.privacy_contact_filter()}</p>
-          </Section>
-
-          <Section id="docs-search">
-            <p>{m.privacy_docs_body()}</p>
           </Section>
 
           <Section id="x">

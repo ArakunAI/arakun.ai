@@ -17,7 +17,7 @@ import {
   Words,
 } from '#/components/ui'
 import { WorktreeSection } from '#/components/WorktreeScene'
-import { docPath } from '#/docs-data'
+import { docPath } from '#/docs-path'
 import { siteDescription } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { organization, pageHead, softwareApplication, website } from '#/seo'

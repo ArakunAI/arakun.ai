@@ -1,14 +1,13 @@
 ---
 name: worker
-description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, docs search, redirects, bindings, secrets, rate limits or analytics.
+description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, redirects, bindings, secrets, rate limits or analytics.
 ---
 
 # worker: the server side of the site
 
 The site is one Cloudflare Worker (`cloudflare.config.ts`, `arakun-website`), with TanStack
 Start's server functions (`createServerFn` in `src/contact-send.ts`, `src/waitlist.ts`,
-`src/beta.ts`, `src/releases.ts`) and server routes (`src/routes/api.docs.*`, `dl.*`,
-`install*`). `src/start.ts` holds the request middleware (docs.arakun.dev, server errors
+`src/beta.ts`, `src/releases.ts`) and server routes (`src/routes/dl.*`, `install*`). `src/start.ts` holds the request middleware (docs.arakun.dev, server errors
 to PostHog). Collecting an email already has a pattern: `joinWaitlist` in
 `src/waitlist.ts` stores a PostHog person; reuse it before adding a new store. The live poll is a second Worker in `live/` (its own README, `package.json` and
 `cloudflare.config.ts`). Use the `cf` CLI for Cloudflare, not Wrangler.

@@ -28,7 +28,7 @@ add() { cmds="$cmds$1
 note() { echo "note: $1"; }
 
 # The site: anything that reaches the build.
-if has '^(src|vite|public|content|docs)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|vite\.config\.ts|cloudflare\.config\.ts|biome\.jsonc|workers-bundle-check\.config\.ts)$'; then
+if has '^(src|vite|public|content)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|vite\.config\.ts|cloudflare\.config\.ts|biome\.jsonc|workers-bundle-check\.config\.ts)$'; then
   add "pnpm install --frozen-lockfile"
   add "pnpm typecheck"
   add "pnpm check"
@@ -45,21 +45,15 @@ if has '^live/'; then
   add "(cd live && pnpm exec cf deploy --dry-run && pnpm exec cf deploy --dry-run --mode production)"
 fi
 
-# Prose: the docs, the blog and Markdown files.
-if has '^(docs|content)/.*\.mdx?$|\.md$'; then
+# Prose: the blog and Markdown files.
+if has '^content/.*\.mdx?$|\.md$'; then
   if command -v vale >/dev/null 2>&1; then
     add "vale sync"
-    add "PATH=\"\$PWD/node_modules/.bin:\$PATH\" vale docs content *.md"
+    add "PATH=\"\$PWD/node_modules/.bin:\$PATH\" vale content *.md"
   else
-    note "docs, blog or Markdown changed: install Vale (brew install vale) and run it; CI runs it on the pull request."
+    note "blog or Markdown changed: install Vale (brew install vale) and run it; CI runs it on the pull request."
   fi
 fi
-if has '^docs/'; then
-  add "(cd docs && npx mint validate)"
-  add "(cd docs && npx mint broken-links)"
-  has '^docs/docs\.json$|^src/site\.ts$' && note "docs/docs.json or src/site.ts changed: each variable in docs.json must equal its match in src/site.ts, or the build fails."
-fi
-has '^docs/.*\.mdx$|^src/components/docs-mdx\.tsx$' && note "a docs page or component changed: Mintlify renders these too; use only the components in docs/.mintlify/AGENTS.md."
 
 # Workflows and scripts.
 if has '^\.github/|^\.depot/'; then

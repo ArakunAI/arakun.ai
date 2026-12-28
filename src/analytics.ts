@@ -155,10 +155,6 @@ export type SiteEvent =
   | 'worktree scene completed'
   | 'changelog link copied'
   | 'changelog filter used'
-  // The docs' ⌘K dialog. Never with what was typed: the privacy page says we don't keep it.
-  | 'docs searched'
-  | 'docs search empty'
-  | 'docs question asked'
   // The contact form: which topic, never what was written.
   | 'contact topic chosen'
   | 'contact sent'

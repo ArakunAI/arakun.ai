@@ -12,14 +12,19 @@ export const Route = createFileRoute('/contact')({
 })
 
 function Contact() {
-  const { topic, to } = Route.useSearch()
+  const { topic, to, page: docsPage } = Route.useSearch()
   const page = localPage('contact')
   return (
     <>
       <PageHeader label={page.label} lead={page.lead} title={page.title} />
       <div className="wrap ct-layout">
         {/* A new link to the page, such as from the footer while on it, starts over. */}
-        <ContactForm founder={to} key={`${topic ?? ''}:${to ?? ''}`} topic={topic} />
+        <ContactForm
+          founder={to}
+          key={`${topic ?? ''}:${to ?? ''}:${docsPage ?? ''}`}
+          page={docsPage}
+          topic={topic}
+        />
         <ContactOther />
       </div>
     </>

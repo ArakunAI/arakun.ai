@@ -1,15 +1,18 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
-import { isDocsPage } from '#/docs'
+import { docPath } from '#/docs-path'
+
+const SLUG = /^[a-z0-9-]+$/u
 
 /**
  * Our support system links a help article as /help/<slug>, and the articles are the docs:
- * a docs page's slug leads to it at /docs/<slug>. Anything else is not a page.
+ * the slug leads to /docs/<slug>. The docs are another Worker's, so whether the page exists
+ * is theirs to say.
  */
 export const Route = createFileRoute('/help/$slug')({
   beforeLoad: ({ params }) => {
-    if (!isDocsPage(params.slug)) {
+    if (!SLUG.test(params.slug)) {
       throw notFound()
     }
-    throw redirect({ to: '/docs/$', params: { _splat: params.slug }, statusCode: 308 })
+    throw redirect({ href: docPath(params.slug), reloadDocument: true, statusCode: 308 })
   },
 })
