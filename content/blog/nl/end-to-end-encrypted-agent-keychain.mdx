@@ -1,0 +1,137 @@
+---
+title: "We willen je wachtwoorden niet: een end-to-end versleutelde sleutelhanger voor je agents"
+seoTitle: "Een versleutelde sleutelhanger voor coding agents"
+cardTitle: "We willen je wachtwoorden niet"
+description: "Bewaar een API-sleutel één keer en laat je agents hem op elk apparaat gebruiken. Arakun bewaart de sleutelhanger en kan hem niet openen. Zo werkt dat, en dit is het ene geval waarin we een sleutel wel kunnen lezen."
+---
+
+## Vertrouw een wasbeer nooit een wachtwoord toe
+
+Onze mascotte is een wasbeer. Hij draagt een masker, werkt 's nachts en maakt dingen open die met een reden dicht zaten. Vraagt hij om je Stripe-sleutel, zeg dan nee.
+
+Je agents hebben die sleutel alleen wel nodig. Plak je hem in de chat, dan gaat hij naar de modelprovider en blijft hij in de sessie staan. Arakun had daar al een privékaart voor, die een sleutel kon bewaren voor één project op één computer. Daarna deed je het opnieuw voor het volgende project, en nog een keer op je laptop.
+
+Nu is er een sleutelhanger, in de app **Keychain**. Je bewaart een sleutel één keer, en je agents kunnen hem gebruiken in de projecten die jij toestaat, op al je computers en in cloudomgevingen. De cloud van Arakun houdt hem gelijk tussen je apparaten, en kan hem niet openen.
+
+We willen je wachtwoorden niet. Je API-sleutels willen we ook niet. We bewaren het liefst een kist waar we geen sleutel van hebben, en gaan dan terug naar de vuilnisbakken.
+
+<StatGrid>
+  <Stat value="1×" label="Een sleutel intypen" note="niet één keer per project" />
+  <Stat value="30" label="Cijfers om te vergelijken" note="voordat een nieuw apparaat erin mag" />
+  <Stat value="0" label="Resetknoppen aan onze kant" note="we hebben gezocht, er valt niets in te drukken" />
+</StatGrid>
+
+## Wat wij mogen vasthouden
+
+Je apparaat versleutelt de sleutelhanger voordat hij vertrekt, met een willekeurige sleutel die wij nooit zien. Alleen de apparaten die je hebt goedgekeurd en je herstelcode kunnen hem openen.
+
+De hele sleutelhanger is één verzegelde kist. Ook de namen zitten erin, dus we kunnen niet eens zien dat je iets hebt dat "Stripe-sleutel, de ECHTE, afblijven" heet.
+
+<DataTable>
+
+| | Kan de cloud van Arakun het lezen? |
+| --- | --- |
+| De waarden van je geheimen | Nee |
+| Hun namen, hosts en variabelen | Nee |
+| Hoe groot de verzegelde kist is | Ja |
+| Wanneer hij voor het laatst is gewijzigd | Ja |
+| De namen van je apparaten, en welke zijn goedgekeurd | Ja |
+
+</DataTable>
+
+Dat geldt voor de sleutelhanger zoals wij hem bewaren. Een geheim dat je aan een cloudomgeving geeft is een ander verhaal, en [heeft een eigen kopje](#het-deel-waar-we-een-sleutel-wel-kunnen-lezen).
+
+Heb je je laptop "Gerald" genoemd, dan weten we dus van Gerald. We weten niet wat Gerald weet.
+
+<Callout tone="note" title="Voor wie eerst het crypto-gedeelte leest">
+
+Een willekeurige sleutel van 256 bits verzegelt de sleutelhanger met AES-256-GCM. Elk apparaat heeft zelf twee P-256-sleutelparen, een om te ondertekenen en een om die sleutel te ontvangen. Een apparaat neemt een nieuwe sleutel alleen aan van een apparaat dat het al vertrouwt, of van je herstelcode. Onze server kan er dus geen eigen sleutelhanger tussen schuiven.
+
+De code staat in [`core/src/keychain/crypto.rs`](https://github.com/ArakunAI/arakun/blob/main/core/src/keychain/crypto.rs), en de redenering in [het besluitdocument](https://github.com/ArakunAI/arakun/blob/main/docs/adr/0014-the-keychain-is-sealed-and-a-key-in-use-is-not.md). Geloof een wasbeer alsjeblieft niet op zijn woord.
+
+</Callout>
+
+## Een nieuw apparaat binnenlaten
+
+Een nieuwe laptop moet het vragen. Druk daar op **Ask to join**, en je ziet zes getallen van elk vijf cijfers. Druk op **Compare** op een apparaat dat al binnen is, en controleer of het dezelfde zes laat zien.
+
+Kloppen ze, zeg dat dan op beide apparaten, en de sleutelhanger gaat open op het nieuwe. Kloppen ze niet, weiger dan: misschien probeert iemand je sleutelhanger te lezen. Daarom vragen we je dertig cijfers voor te lezen als een officier op een onderzeeër.
+
+Apparaat kwijt? Haal het weg met **Remove** op een ander apparaat. De sleutelhanger krijgt een nieuwe sleutel en jij krijgt een nieuwe herstelcode. Het verloren apparaat kon je geheimen tot dat moment lezen, dus vervang de belangrijke ook bij de diensten zelf.
+
+<Callout tone="warning" title="Bewaar de herstelcode. Echt.">
+
+Je ziet hem één keer, als je de sleutelhanger maakt. Raak je alle goedgekeurde apparaten kwijt, dan is die code de enige weg terug naar binnen. Wij kunnen hem niet resetten. Dat is het nadeel van een kist die we niet kunnen openen: we kunnen hem ook niet voor jou openen.
+
+Een wachtwoordmanager is er een goede plek voor. Een geeltje op de verloren laptop niet.
+
+</Callout>
+
+## Wat je agents krijgen
+
+### Op je eigen computer
+
+Wil een agent in een project voor het eerst een geheim gebruiken, dan vraagt zijn sessie "Use Stripe test key from your keychain?". Je kiest **Allow in this project** of **Decline**.
+
+Sta je het toe, dan kan elke agent in dat project de geheimen gebruiken die je voor je computers hebt gemarkeerd. Hun commando's kunnen de waarden ook lezen. Die programma's draaien op jouw machine, als jij, dus we doen niet alsof ze dat niet kunnen. Bedenk je je? Met **Stop** naast het project in Settings › Keychain trek je het weer in.
+
+### In een cloudomgeving
+
+Hier krijgt de agent de sleutel niet. Hij krijgt een stand-in die er sprekend op lijkt:
+
+<Terminal
+  title="cloud environment"
+  lines={[
+    { cmd: "echo $STRIPE_API_KEY" },
+    { out: "sk_test_arakunkey7f3c…" },
+  ]}
+  caption="Hij begint als een Stripe-sleutel, voor programma's die dat controleren. Hij opent niets."
+/>
+
+Stuurt de agent een verzoek naar een host die je voor dat geheim hebt gekozen, dan wisselt de cloud van Arakun de stand-in onderweg om voor de echte sleutel. Gaat het ergens anders heen, dan blijft het een stand-in.
+
+<Flow
+  title="Eén verzoek aan Stripe"
+  caption="De hosts van het geheim bepalen waar de echte sleutel heen mag."
+  steps={[
+    { label: "Agent", note: "stuurt de stand-in" },
+    { label: "Cloud van Arakun", note: "checkt host, zet sleutel erin", highlight: true },
+    { label: "api.stripe.com", note: "krijgt de echte sleutel" },
+  ]}
+/>
+
+Praat een webpagina je agent dus om zodat hij zijn sleutels naar een vreemde stuurt, dan krijgt die vreemde `sk_test_arakunkey` en wat hex. Veel plezier ermee.
+
+De agent kan nog steeds alles doen wat de sleutel toestaat bij de hosts die je koos. Geef hem een sleutel met weinig rechten. Een testsleutel is ideaal. De sleutel waarmee je al je klanten hun geld kunt teruggeven, is dat niet.
+
+## Het deel waar we een sleutel wel kunnen lezen
+
+Misschien zag je het al in dat laatste diagram. Om de echte sleutel in een verzoek te zetten, moet onze cloud de echte sleutel hebben.
+
+Dit is dus de uitzondering op alles hierboven: **geef je een geheim aan een cloudomgeving, dan kan de cloud van Arakun dat geheim lezen** tot je het terugneemt of de omgeving verwijdert. Het moet werken terwijl je laptop dicht is, dus je laptop kan het niet doen.
+
+Jij bepaalt voor welke geheimen dat geldt:
+
+- Elk geheim heeft een eigen instelling voor waar het werkt. Kies alleen je computers, en het gaat nooit naar een cloudomgeving.
+- **Take back** op de pagina van de omgeving haalt één geheim weg, ook uit sessies die al draaien. **Lock** haalt ze allemaal weg.
+
+We hadden het bij "end-to-end versleuteld" kunnen laten en hopen dat niemand ernaar vroeg. Maar jij had ernaar gevraagd.
+
+## Wat hij niet doet
+
+- **Opengaan in een browser.** De sleutelhanger opent in de desktop-app en in de app voor iOS en Android. De code van een webpagina komt van onze server, dus een server waarop is ingebroken zou code kunnen sturen die je sleutel steelt.
+- **De login van je Claude-abonnement bewaren.** Anthropic staat niet toe dat andere apps die opslaan. Gebruik een API-sleutel, of log in bij Claude Code in de cloudomgeving.
+- **Een sleutel overal in een cloudverzoek omwisselen.** Het werkt in de headers, via HTTPS. Een sleutel die in de URL of de body moet, blijft een stand-in.
+- **Je wachtwoordmanager vervangen.** Hij is gemaakt voor API-sleutels en tokens die agents gebruiken. Het wachtwoord van je bank kan blijven waar het is. We willen het echt niet.
+
+## Probeer het
+
+De sleutelhanger zit in <Release version="v0.51.0" />. Vanaf <Release version="v0.52.0" /> kun je er een geheim in bewaren, of er een uit kiezen, op de kaart waarop een agent erom vraagt.
+
+1. Open **Settings › Keychain** en log in op je Arakun-account.
+2. Druk op **Make a keychain** en leg de herstelcode ergens veilig neer.
+3. Druk op **Add a secret**. Bij een sleutel die Arakun herkent, zoals die van Stripe of Anthropic, vult het de hosts en de variabele in.
+
+Had je al geheimen in je projecten bewaard? Dezelfde pagina toont die op deze computer en kan ze overzetten. Voor cloudomgevingen [vraag je eerst toegang aan](https://arakun.ai/docs/server#cloud-environments); op je eigen computers kun je vandaag beginnen.
+
+In [de docs](https://arakun.ai/docs/keychain) staat elke knop. Vind je een manier om een sleutelhanger te lezen die je niet zou moeten kunnen lezen, [vertel het ons dan privé](https://github.com/ArakunAI/arakun/security/advisories/new). De wasbeer weet het graag eerder dan de andere wasberen.
