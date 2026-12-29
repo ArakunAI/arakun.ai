@@ -1,0 +1,141 @@
+---
+title: "We don't want your passwords: an end-to-end encrypted keychain for your agents"
+seoTitle: "An end-to-end encrypted keychain for coding agents"
+cardTitle: "We don't want your passwords"
+description: "Save an API key once and let your agents use it on every device. Arakun stores the keychain and can't open it. Here's how that works, and the one case where we can read a key."
+published: 2026-12-29
+authors: [rik-visser]
+categories: [product, engineering]
+cover: keychain
+---
+
+## Never trust a raccoon with a password
+
+Our mascot is a raccoon. It wears a mask, works nights and opens things that were closed for a reason. If it asks for your Stripe key, say no.
+
+Your agents do need that key, though. Paste it into the chat, and it goes to the model provider and stays in the session. Arakun already had a private card for that, which could save a key for one project on one computer. Then you did it again for the next project, and again on your laptop.
+
+Now there's a keychain. You save a key once, and your agents can use it in the projects you allow, on all your computers and in cloud environments. Arakun's cloud keeps it in sync between your devices, and can't open it.
+
+We don't want your passwords. We don't want your API keys either. We'd like to hold a box that we have no key to, and go back to the bins.
+
+<StatGrid>
+  <Stat value="1×" label="Typing in a key" note="not once per project" />
+  <Stat value="30" label="Digits to compare" note="before a new device gets in" />
+  <Stat value="0" label="Reset buttons on our side" note="we looked, there's nothing to press" />
+</StatGrid>
+
+## What we get to hold
+
+Your device encrypts the keychain before it leaves, with a random key that we never see. Only the devices you approved and your recovery code can open it.
+
+The whole keychain is one sealed box. That covers the names too, so we can't even tell that you have something called "Stripe key, the REAL one, do not touch".
+
+<DataTable>
+
+| | Can Arakun's cloud read it? |
+| --- | --- |
+| The values of your secrets | No |
+| Their names, hosts and variables | No |
+| How big the sealed box is | Yes |
+| When it last changed | Yes |
+| The names of your devices, and which are approved | Yes |
+
+</DataTable>
+
+That's for the keychain as we store it. A secret you give to a cloud environment is different, and [has a section of its own](#the-part-where-we-can-read-a-key).
+
+So if you called your laptop "Gerald", we know about Gerald. We don't know what Gerald knows.
+
+<Callout tone="note" title="For those who read the crypto part first">
+
+A random 256-bit key seals the keychain with AES-256-GCM. Each device has two P-256 key pairs of its own, one to sign and one to receive that key. A device takes a new key only from a device it already trusts, or from your recovery code, so our server can't slip in a keychain of its own.
+
+The code is in [`core/src/keychain/crypto.rs`](https://github.com/ArakunAI/arakun/blob/main/core/src/keychain/crypto.rs), and the reasoning is in [the decision record](https://github.com/ArakunAI/arakun/blob/main/docs/adr/0014-the-keychain-is-sealed-and-a-key-in-use-is-not.md). Please don't take a raccoon's word for it.
+
+</Callout>
+
+## Letting a new device in
+
+A new laptop has to ask. Press **Ask to join** on it, and it shows six numbers of five digits each. Press **Compare** on a device that's already in, and check that it shows the same six.
+
+If they match, say so on both devices, and the keychain opens on the new one. If they don't, decline: someone may be trying to read your keychain. That is why we ask you to read thirty digits like a submarine officer.
+
+Lost a device? **Remove** it from another one. The keychain gets a new key and you get a new recovery code. The lost device could read your secrets until that moment, so replace the ones that matter at their services too.
+
+<Callout tone="warning" title="Save the recovery code. Really.">
+
+You see it once, when you make the keychain. If you lose every approved device, that code is the only way back in. We can't reset it. That's the downside of a box we can't open: we can't open it for you.
+
+A password manager is a good place for it. A sticky note on the lost laptop is not.
+
+</Callout>
+
+## What your agents get
+
+### On your own computer
+
+The first time an agent in a project wants a secret, its session asks "Use Stripe test key from your keychain?". You choose **Allow in this project** or **Decline**.
+
+Allow it, and every agent in that project can use the secrets you marked for your computers. Their commands can also read the values. These programs run on your machine, as you, so we won't pretend that they can't. Changed your mind? **Stop** next to the project in Settings › Keychain takes it back.
+
+### In a cloud environment
+
+Here the agent doesn't get the key. It gets a stand-in that looks the part:
+
+<Terminal
+  title="cloud environment"
+  lines={[
+    { cmd: "echo $STRIPE_API_KEY" },
+    { out: "sk_test_arakunkey7f3c…" },
+  ]}
+  caption="It starts like a Stripe key, for programs that check. It opens nothing."
+/>
+
+When the agent sends a request to a host you chose for that secret, Arakun's cloud swaps the stand-in for the real key on the way out. Sent anywhere else, it stays a stand-in.
+
+<Flow
+  title="One request to Stripe"
+  caption="The secret's hosts decide where the real key may go."
+  steps={[
+    { label: "Agent", note: "sends the stand-in" },
+    { label: "Arakun's cloud", note: "checks host, adds key", highlight: true },
+    { label: "api.stripe.com", note: "gets the real key" },
+  ]}
+/>
+
+So if a web page talks your agent into posting its keys to a stranger, the stranger gets `sk_test_arakunkey` and some hex. We hope they enjoy it.
+
+The agent can still do anything the key allows at the hosts you chose. Give it a key with few permissions. A test key is ideal. The key that can refund all your customers is not.
+
+## The part where we can read a key
+
+You may have spotted it in that last diagram. To put the real key in a request, our cloud has to have the real key.
+
+So this is the exception to everything above: **when you give a secret to a cloud environment, Arakun's cloud can read that secret** until you take it back or remove the environment. It has to work while your laptop is closed, so your laptop can't be the one that does it.
+
+You decide which secrets that applies to:
+
+- Each secret has its own setting for where it works. Choose only your computers, and it never goes to a cloud environment.
+- **Take back** on the environment's page removes one secret, also from sessions that are running. **Lock** removes them all.
+
+We could have left this at "end-to-end encrypted" and hoped nobody asked. But you would have asked.
+
+## Things it won't do
+
+- **Open in a browser.** The keychain opens in the desktop app and in the iOS and Android app. Our server sends the code for the web page, so a server that was broken into could send code that takes your key.
+- **Hold your Claude plan sign-in.** Anthropic doesn't let other apps store one. Use an API key, or sign in to Claude Code in the cloud environment.
+- **Swap a key anywhere in a cloud request.** It works in the headers, over HTTPS. A key that has to go in the URL or the body stays a stand-in.
+- **Replace your password manager.** It's made for API keys and tokens that agents use. Your bank password can stay where it is. We really don't want it.
+
+## Try it
+
+The keychain is in <Release version="v0.51.0" />. <Release version="v0.52.0" /> lets you save to it, or pick from it, right on the card where an agent asks for a secret.
+
+1. Open **Settings › Keychain** and sign in to your Arakun account.
+2. Press **Make a keychain** and put the recovery code somewhere safe.
+3. Press **Add a secret**. For a key Arakun recognizes, such as Stripe's or Anthropic's, it fills in the hosts and the variable.
+
+Did you already save secrets in your projects? The same page lists the ones on that computer and can move them over. Cloud environments are something you [ask for access to](https://arakun.ai/docs/server#cloud-environments) first; on your own computers you can start today.
+
+[The docs](https://arakun.ai/docs/keychain) have every button. If you find a way to read a keychain you shouldn't be able to, please [tell us privately](https://github.com/ArakunAI/arakun/security/advisories/new). The raccoon would like to know before the other raccoons do.
