@@ -1,0 +1,137 @@
+---
+title: "No queremos tus contraseñas: un llavero cifrado de extremo a extremo para tus agentes"
+seoTitle: "Un llavero cifrado para agentes de código"
+cardTitle: "No queremos tus contraseñas"
+description: "Guarda una clave de API una vez y deja que tus agentes la usen en todos tus dispositivos. Arakun guarda el llavero y no puede abrirlo. Así funciona, y este es el único caso en el que sí podemos leer una clave."
+---
+
+## Nunca le confíes una contraseña a un mapache
+
+Nuestra mascota es un mapache. Lleva antifaz, trabaja de noche y abre cosas que estaban cerradas por algo. Si te pide tu clave de Stripe, dile que no.
+
+Pero tus agentes sí necesitan esa clave. Si la pegas en el chat, va al proveedor del modelo y se queda en la sesión. Arakun ya tenía una tarjeta privada para eso, que podía guardar una clave para un proyecto en una computadora. Luego tenías que repetirlo en el siguiente proyecto, y otra vez en tu laptop.
+
+Ahora hay un llavero, que en la app se llama **Keychain**. Guardas una clave una vez, y tus agentes pueden usarla en los proyectos que permitas, en todas tus computadoras y en entornos en la nube. La nube de Arakun lo mantiene sincronizado entre tus dispositivos, y no puede abrirlo.
+
+No queremos tus contraseñas. Tampoco queremos tus claves de API. Preferimos guardar una caja de la que no tenemos la llave, y volver a los botes de basura.
+
+<StatGrid>
+  <Stat value="1×" label="Escribir una clave" note="no una vez por proyecto" />
+  <Stat value="30" label="Dígitos que comparar" note="antes de que entre un dispositivo nuevo" />
+  <Stat value="0" label="Botones de restablecer de nuestro lado" note="los buscamos, no hay nada que apretar" />
+</StatGrid>
+
+## Lo que nos toca guardar
+
+Tu dispositivo cifra el llavero antes de que salga, con una clave aleatoria que nosotros nunca vemos. Solo pueden abrirlo los dispositivos que aprobaste y tu código de recuperación.
+
+El llavero entero es una sola caja sellada. Eso incluye los nombres, así que ni siquiera podemos saber que tienes algo llamado "Clave de Stripe, la DE VERDAD, no tocar".
+
+<DataTable>
+
+| | ¿Puede leerlo la nube de Arakun? |
+| --- | --- |
+| Los valores de tus secretos | No |
+| Sus nombres, hosts y variables | No |
+| El tamaño de la caja sellada | Sí |
+| Cuándo cambió por última vez | Sí |
+| Los nombres de tus dispositivos, y cuáles están aprobados | Sí |
+
+</DataTable>
+
+Eso vale para el llavero tal como lo guardamos. Un secreto que le das a un entorno en la nube es distinto, y [tiene su propia sección](#la-parte-en-la-que-si-podemos-leer-una-clave).
+
+Así que, si tu laptop se llama "Gerald", sabemos que Gerald existe. No sabemos lo que Gerald sabe.
+
+<Callout tone="note" title="Para quienes leen primero la parte de criptografía">
+
+Una clave aleatoria de 256 bits sella el llavero con AES-256-GCM. Cada dispositivo tiene dos pares de claves P-256 propios, uno para firmar y otro para recibir esa clave. Un dispositivo solo acepta una clave nueva de un dispositivo en el que ya confía, o de tu código de recuperación, así que nuestro servidor no puede colar un llavero suyo.
+
+El código está en [`core/src/keychain/crypto.rs`](https://github.com/ArakunAI/arakun/blob/main/core/src/keychain/crypto.rs), y el razonamiento, en [el registro de la decisión](https://github.com/ArakunAI/arakun/blob/main/docs/adr/0014-the-keychain-is-sealed-and-a-key-in-use-is-not.md). Por favor, no te fíes de la palabra de un mapache.
+
+</Callout>
+
+## Dejar entrar a un dispositivo nuevo
+
+Una laptop nueva tiene que pedir permiso. Pulsa **Ask to join** en ella y verás seis números de cinco dígitos cada uno. Pulsa **Compare** en un dispositivo que ya está dentro y comprueba que muestra los mismos seis.
+
+Si coinciden, confírmalo en los dos dispositivos, y el llavero se abre en el nuevo. Si no coinciden, recházalo: puede que alguien esté intentando leer tu llavero. Por eso te pedimos que leas treinta dígitos como un oficial de submarino.
+
+¿Perdiste un dispositivo? Quítalo con **Remove** desde otro. El llavero recibe una clave nueva y tú recibes un código de recuperación nuevo. El dispositivo perdido pudo leer tus secretos hasta ese momento, así que cambia también los importantes en sus propios servicios.
+
+<Callout tone="warning" title="Guarda el código de recuperación. En serio.">
+
+Lo ves una sola vez, cuando creas el llavero. Si pierdes todos los dispositivos aprobados, ese código es la única forma de volver a entrar. No podemos restablecerlo. Es la desventaja de una caja que no podemos abrir: tampoco podemos abrirla por ti.
+
+Un gestor de contraseñas es un buen lugar para guardarlo. Una nota adhesiva en la laptop perdida, no.
+
+</Callout>
+
+## Lo que reciben tus agentes
+
+### En tu propia computadora
+
+La primera vez que un agente de un proyecto quiere un secreto, su sesión pregunta "Use Stripe test key from your keychain?". Eliges **Allow in this project** o **Decline**.
+
+Si lo permites, todos los agentes de ese proyecto pueden usar los secretos que marcaste para tus computadoras. Sus comandos también pueden leer los valores. Esos programas corren en tu máquina, con tu usuario, así que no vamos a fingir que no pueden. ¿Cambiaste de opinión? **Stop**, junto al proyecto en Settings › Keychain, retira el permiso.
+
+### En un entorno en la nube
+
+Aquí el agente no recibe la clave. Recibe un doble que se le parece mucho:
+
+<Terminal
+  title="cloud environment"
+  lines={[
+    { cmd: "echo $STRIPE_API_KEY" },
+    { out: "sk_test_arakunkey7f3c…" },
+  ]}
+  caption="Empieza como una clave de Stripe, para los programas que lo comprueban. No abre nada."
+/>
+
+Cuando el agente envía una petición a un host que elegiste para ese secreto, la nube de Arakun cambia el doble por la clave real a la salida. Si va a cualquier otro sitio, sigue siendo un doble.
+
+<Flow
+  title="Una petición a Stripe"
+  caption="Los hosts del secreto deciden a dónde puede ir la clave real."
+  steps={[
+    { label: "Agente", note: "envía el doble" },
+    { label: "Nube de Arakun", note: "revisa el host, pone la clave", highlight: true },
+    { label: "api.stripe.com", note: "recibe la clave real" },
+  ]}
+/>
+
+Así que, si una página web convence a tu agente de enviarle sus claves a un desconocido, el desconocido recibe `sk_test_arakunkey` y un poco de hexadecimal. Que lo disfrute.
+
+El agente todavía puede hacer todo lo que la clave permita en los hosts que elegiste. Dale una clave con pocos permisos. Una clave de prueba es ideal. La que puede devolverles el dinero a todos tus clientes, no.
+
+## La parte en la que sí podemos leer una clave
+
+Quizás ya lo notaste en ese último diagrama. Para poner la clave real en una petición, nuestra nube tiene que tener la clave real.
+
+Esta es, entonces, la excepción a todo lo anterior: **cuando le das un secreto a un entorno en la nube, la nube de Arakun puede leer ese secreto** hasta que lo retires o elimines el entorno. Tiene que funcionar con tu laptop cerrada, así que tu laptop no puede encargarse.
+
+Tú decides a qué secretos se aplica:
+
+- Cada secreto tiene su propio ajuste sobre dónde funciona. Elige solo tus computadoras, y nunca irá a un entorno en la nube.
+- **Take back**, en la página del entorno, retira un secreto, también de las sesiones que están corriendo. **Lock** los retira todos.
+
+Podríamos haberlo dejado en "cifrado de extremo a extremo" y esperar que nadie preguntara. Pero tú habrías preguntado.
+
+## Lo que no hace
+
+- **Abrirse en un navegador.** El llavero se abre en la app de escritorio y en la app para iOS y Android. El código de una página web lo envía nuestro servidor, así que un servidor comprometido podría enviar código que se lleve tu clave.
+- **Guardar el inicio de sesión de tu plan de Claude.** Anthropic no permite que otras apps lo guarden. Usa una clave de API, o inicia sesión en Claude Code dentro del entorno en la nube.
+- **Cambiar una clave en cualquier parte de una petición en la nube.** Funciona en las cabeceras, por HTTPS. Una clave que tiene que ir en la URL o en el cuerpo sigue siendo un doble.
+- **Reemplazar tu gestor de contraseñas.** Está hecho para claves de API y tokens que usan los agentes. La contraseña de tu banco puede quedarse donde está. De verdad que no la queremos.
+
+## Pruébalo
+
+El llavero está en <Release version="v0.51.0" />. Con <Release version="v0.52.0" /> puedes guardar en él, o elegir de él, en la misma tarjeta donde un agente pide un secreto.
+
+1. Abre **Settings › Keychain** e inicia sesión en tu cuenta de Arakun.
+2. Pulsa **Make a keychain** y guarda el código de recuperación en un lugar seguro.
+3. Pulsa **Add a secret**. Si Arakun reconoce la clave, como las de Stripe o Anthropic, rellena los hosts y la variable.
+
+¿Ya habías guardado secretos en tus proyectos? La misma página muestra los que hay en esa computadora y puede pasarlos al llavero. Para los entornos en la nube, primero [pide acceso](https://arakun.ai/docs/server#cloud-environments); en tus propias computadoras puedes empezar hoy.
+
+[La documentación](https://arakun.ai/docs/keychain) explica cada botón. Si encuentras una forma de leer un llavero que no deberías poder leer, por favor [avísanos en privado](https://github.com/ArakunAI/arakun/security/advisories/new). Al mapache le gustaría enterarse antes que los demás mapaches.

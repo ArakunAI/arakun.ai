@@ -232,7 +232,7 @@ function Zoomable({
       >
         {images('')}
         <button className="zoom-close mono-label" type="button">
-          Close
+          {m.blog_zoom_close()}
         </button>
       </dialog>
     </>
