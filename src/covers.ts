@@ -89,6 +89,15 @@ export const covers = {
       { label: 'Workers', items: ['endpoint', 'button', 'help page'] },
     ],
   },
+  /** "We don't want your passwords": what you save, what Arakun's cloud holds, and who opens it. */
+  keychain: {
+    template: 'layers',
+    layers: [
+      { label: 'You save', items: ['Stripe key', 'npm token', 'Sentry token'] },
+      { label: 'Our cloud sees', items: ['***************************'], accent: true },
+      { label: 'Your devices open it', items: ['laptop', 'desktop', 'phone'] },
+    ],
+  },
   /** "Arakun vs T3 Code vs Orca": the numbers in the post's summary table, rounded the way its stats print them. */
   benchmark: {
     template: 'bars',
