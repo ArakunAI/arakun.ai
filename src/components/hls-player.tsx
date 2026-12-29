@@ -317,7 +317,10 @@ function Scrubber({
       ) : null}
       <input
         aria-label={m.video_seek()}
-        aria-valuetext={`${formatTime(current)} of ${formatTime(duration)}`}
+        aria-valuetext={m.video_position({
+          current: formatTime(current),
+          duration: formatTime(duration),
+        })}
         className="hls-scrub-range"
         max={duration}
         min={0}
