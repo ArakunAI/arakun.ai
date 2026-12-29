@@ -18,10 +18,10 @@ import {
 } from '#/components/ui'
 import { WorktreeSection } from '#/components/WorktreeScene'
 import { docPath } from '#/docs-path'
-import { siteDescription } from '#/page-text'
+import { listIn, siteDescription } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { organization, pageHead, softwareApplication, website } from '#/seo'
-import { agentList, agents, benchmark, sessions, site } from '#/site'
+import { agents, benchmark, sessions, site } from '#/site'
 
 export const Route = createFileRoute('/')({
   head: () => {
@@ -41,7 +41,10 @@ export const Route = createFileRoute('/')({
 const questions = [
   { q: m.home_faq_cost_q, a: () => m.home_faq_cost_a({ license: site.license }) },
   { q: m.home_faq_account_q, a: m.home_faq_account_a },
-  { q: m.home_faq_agents_q, a: () => m.home_faq_agents_a({ agents: agentList }) },
+  {
+    q: m.home_faq_agents_q,
+    a: () => m.home_faq_agents_a({ agents: listIn(agents.map((agent) => agent.name)) }),
+  },
   { q: m.home_faq_code_q, a: m.home_faq_code_a },
   { q: m.home_faq_systems_q, a: m.home_faq_systems_a },
 ]
