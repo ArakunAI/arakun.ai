@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import type { APIRoute } from 'astro'
 import {
   activeAuthors,
   activeCategories,
@@ -63,14 +63,9 @@ async function sitemap() {
   })
 }
 
-export const Route = createFileRoute('/sitemap.xml')({
-  server: {
-    handlers: {
-      GET: sitemap,
-      HEAD: async () => {
-        const res = await sitemap()
-        return new Response(null, { status: res.status, headers: res.headers })
-      },
-    },
-  },
-})
+export const GET: APIRoute = sitemap
+
+export const HEAD: APIRoute = async () => {
+  const res = await sitemap()
+  return new Response(null, { status: res.status, headers: res.headers })
+}

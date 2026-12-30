@@ -111,7 +111,7 @@ export function useVisitorPlatform(): Platform {
 
 /**
  * Downloads the release archive for a platform. The link goes through `/dl`
- * (src/routes/dl.$file.ts), which counts it on the server. The site's script tags the
+ * (src/pages/dl/[file].ts), which counts it on the server. The site's script tags the
  * click with its page part and celebrates it (`getArakun` in src/site-client.ts), so the
  * button needs no React in the browser.
  */

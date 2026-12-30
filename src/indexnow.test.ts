@@ -18,9 +18,9 @@ test('the key is 8 to 128 hexadecimal characters', () => {
   assert.equal(indexNowKeyPath, `/${indexNowKey}.txt`)
 })
 
-test('a route serves the key file, named after the key', () => {
-  const routes = readdirSync(new URL('./routes/', import.meta.url))
-  assert.ok(routes.includes(`${indexNowKey}[.]txt.ts`))
+test('a page serves the key file, named after the key', () => {
+  const pages = readdirSync(new URL('./pages/', import.meta.url))
+  assert.ok(pages.includes(`${indexNowKey}.txt.ts`))
 })
 
 test('sitemapUrls reads each loc once and skips the hreflang links', () => {

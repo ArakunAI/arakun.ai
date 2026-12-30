@@ -45,7 +45,7 @@ export const site = {
   installUrl: 'https://arakun.ai/install',
   /** The docs, a site of their own (ArakunAI/docs). Agents read `${docsUrl}/<slug>.md`. */
   docsUrl: 'https://arakun.ai/docs',
-  /** arakun-server alone, for Linux machines with no display (src/routes/install-server.ts). */
+  /** arakun-server alone, for Linux machines with no display (src/pages/install-server.ts). */
   installServerUrl: 'https://arakun.ai/install-server',
   githubUrl: repo,
   /** Anthropic's own docs for Claude Desktop's Code tab, the source for /claude-code-desktop-app. */

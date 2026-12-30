@@ -66,6 +66,18 @@ const movedPageRedirect: MiddlewareHandler = ({ url }, next) => {
   })
 }
 
+/**
+ * Astro answers a page as `text/html`. The site has always named the encoding in the
+ * header too, which a crawler reads before the page's `<meta charset>`.
+ */
+const htmlCharset: MiddlewareHandler = async (_context, next) => {
+  const response = await next()
+  if (response.headers.get('content-type') === 'text/html') {
+    response.headers.set('content-type', 'text/html; charset=utf-8')
+  }
+  return response
+}
+
 /** A page or endpoint that throws answers 500; PostHog hears of it. No cookie is set here. */
 const reportErrors: MiddlewareHandler = async ({ request }, next) => {
   try {
@@ -161,6 +173,7 @@ export const onRequest = sequence(
   oldHostRedirect,
   docsHostRedirect,
   movedPageRedirect,
+  htmlCharset,
   reportErrors,
   visitorLanguage,
   markdownForAgents,

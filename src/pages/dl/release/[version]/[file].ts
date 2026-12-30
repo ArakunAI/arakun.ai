@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import type { APIRoute } from 'astro'
 import { countDownload } from '#/download-counts'
 import { downloadRedirect as redirect, releaseDownload } from '#/download-links'
 import { site } from '#/site'
@@ -16,21 +16,16 @@ function target(version: string, asset: string) {
 
 const notFound = () => new Response('Not found\n', { status: 404 })
 
-export const Route = createFileRoute('/dl/release/$version/$file')({
-  server: {
-    handlers: {
-      GET: ({ params, request }) => {
-        const found = target(params.version, params.file)
-        if (!found) {
-          return notFound()
-        }
-        countDownload(request, { ...found.download, asset: params.file }, 'install script')
-        return redirect(found.url)
-      },
-      HEAD: ({ params }) => {
-        const found = target(params.version, params.file)
-        return found ? redirect(found.url) : notFound()
-      },
-    },
-  },
-})
+export const GET: APIRoute = ({ params, request }) => {
+  const found = target(params.version ?? '', params.file ?? '')
+  if (!found) {
+    return notFound()
+  }
+  countDownload(request, { ...found.download, asset: params.file ?? '' }, 'install script')
+  return redirect(found.url)
+}
+
+export const HEAD: APIRoute = ({ params }) => {
+  const found = target(params.version ?? '', params.file ?? '')
+  return found ? redirect(found.url) : notFound()
+}
