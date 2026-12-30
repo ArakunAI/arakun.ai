@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { currentLanguage } from '#/i18n'
@@ -14,6 +13,7 @@ import type {
   TicketsSearch,
 } from '#/support-portal'
 import { portalApi, supportUrl } from '#/support-portal'
+import { SiteLink } from './site-link'
 
 const noSubscribe = () => () => undefined
 
@@ -85,14 +85,14 @@ function TicketList({ tickets }: { tickets: TicketSummary[] }) {
     <ul className="tk-list">
       {tickets.map((ticket) => (
         <li key={ticket.number}>
-          <Link search={{ ticket: ticket.number }} to="/help/tickets">
+          <SiteLink href={`/help/tickets?ticket=${ticket.number}`}>
             <span className="tk-num">#{ticket.number}</span>
             <span className="tk-title">{ticket.title}</span>
             <span className="tk-status" data-status={ticket.status}>
               {statusLabel[ticket.status]()}
             </span>
             <time dateTime={ticket.updatedAt}>{date(ticket.updatedAt)}</time>
-          </Link>
+          </SiteLink>
         </li>
       ))}
     </ul>
@@ -192,9 +192,9 @@ function TicketView({
   }
   return (
     <article className="tk-ticket">
-      <Link className="tk-back" to="/help/tickets">
+      <SiteLink className="tk-back" href="/help/tickets">
         {m.tickets_back()}
-      </Link>
+      </SiteLink>
       {opened ? <p className="tk-notice">{m.tickets_opened()}</p> : null}
       <header>
         <h2>
@@ -312,9 +312,9 @@ export function HelpTickets({ search }: { search: TicketsSearch }) {
       {loaded.kind === 'none' ? (
         <div className="tk-empty">
           <p>{m.tickets_not_yours()}</p>
-          <Link className="tk-back" to="/help/tickets">
+          <SiteLink className="tk-back" href="/help/tickets">
             {m.tickets_back()}
-          </Link>
+          </SiteLink>
         </div>
       ) : null}
       {loaded.kind === 'list' ? <TicketList tickets={loaded.tickets} /> : null}
