@@ -39,6 +39,7 @@
   "footer_cookies": "Cookies",
   "footer_language": "Language",
   "consent_label": "Cookies",
+  "consent_title": "Cookie?",
   "consent_text": "Can we set a cookie to see how people use this site? We use PostHog for this. Without it, PostHog only counts visits, and stores nothing in your browser.",
   "consent_privacy": "Privacy",
   "consent_decline": "No thanks",

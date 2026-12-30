@@ -92,11 +92,14 @@ function RootLayout() {
   const language = useSiteLanguage()
   return (
     <CelebrateProvider key={language}>
-      {!bare && <SiteNav />}
-      <main>
-        <Outlet />
-      </main>
-      {!bare && <SiteFooter />}
+      {/* One box, so the consent banner sits below it, at the end of the page. */}
+      <div>
+        {!bare && <SiteNav />}
+        <main>
+          <Outlet />
+        </main>
+        {!bare && <SiteFooter />}
+      </div>
       <ConsentBanner />
     </CelebrateProvider>
   )

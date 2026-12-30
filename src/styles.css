@@ -116,6 +116,9 @@ html {
 }
 body {
   position: relative;
+  /* A column, so the consent banner can sit at the bottom of a page shorter than the window. */
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   overflow-x: clip;
   font-family: var(--font-sans);
@@ -1127,25 +1130,42 @@ html:has(.sm[data-open='true']) {
   margin-top: var(--spacing-2);
 }
 
-/* Cookie consent */
+/* Cookie consent: a bar at the bottom of the window. It is sticky, not fixed, so it has its
+   own place after the footer and the end of the page is never under it. */
 .consent {
-  position: fixed;
-  right: var(--spacing-4);
-  bottom: var(--spacing-4);
+  position: sticky;
+  bottom: 0;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-4);
-  width: min(400px, calc(100vw - 2 * var(--spacing-4)));
-  padding: var(--spacing-4);
-  font-size: var(--text-lg);
-  line-height: var(--leading-normal);
+  padding-block: var(--spacing-3) calc(var(--spacing-3) + env(safe-area-inset-bottom));
+  margin-top: auto;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
   background: var(--color-raised);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-lg);
+  border-top: 1px solid var(--color-line-strong);
+  /* Its height is rarely a whole pixel, which left a line of the page showing under it. */
+  box-shadow: 0 1px 0 var(--color-raised);
   /* It shows after the page settles, so it slides in instead of popping up. */
   animation: rise 0.6s var(--ease) both;
+}
+/* Tabbing to a link below the fold stops above the bar, not under it. */
+:root:has(.consent) {
+  scroll-padding-bottom: var(--spacing-24);
+}
+/* The open menu covers the page down to the bottom, so it covers the bar too. */
+body:has(.sn[data-menu='true']) .consent {
+  visibility: hidden;
+}
+.consent .wrap {
+  display: flex;
+  gap: var(--spacing-4);
+  align-items: center;
+}
+.consent p {
+  flex: 1;
+}
+.consent strong {
+  font-weight: 600;
+  color: var(--color-text);
 }
 .consent a {
   color: var(--color-text);
@@ -1158,8 +1178,42 @@ html:has(.sm[data-open='true']) {
 }
 .consent .actions {
   display: flex;
+  flex: none;
   gap: var(--spacing-2);
-  justify-content: flex-end;
+}
+.consent-rk {
+  position: relative;
+  flex: none;
+}
+.consent .cookie {
+  position: absolute;
+  right: calc(-1 * var(--spacing-1));
+  bottom: calc(-1 * var(--spacing-1));
+  width: 20px;
+  fill: var(--color-brand-amber);
+}
+.consent .chips {
+  fill: var(--color-brand-ink);
+}
+@media (max-width: 720px) {
+  :root:has(.consent) {
+    scroll-padding-bottom: calc(2 * var(--spacing-24));
+  }
+  /* The text runs around the raccoon, which saves a line on a phone. */
+  .consent .wrap {
+    display: block;
+  }
+  .consent-rk {
+    float: left;
+    margin-right: var(--spacing-3);
+  }
+  .consent .actions {
+    margin-top: var(--spacing-3);
+  }
+  .consent .btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 /* PageHeader */
