@@ -38,7 +38,6 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 - `src/components/HeroRaccoon.tsx`: the animated mascot in the home hero.
 - `src/components/Celebrate.tsx`: the toast and ASCII burst after a download or copy.
 - `public/img/`: real captures of the app, one per theme.
-- `src/pages/vote/`, `src/components/vote/`, `src/vote.css`, `src/live.ts`: the live poll at /vote for talks, with a demo per answer, and its admin page. The poll itself is the `arakun-live` Worker in `live/` (see `live/README.md`).
 
 ## The help center
 
@@ -270,7 +269,6 @@ starts takes nothing from it and asks GitHub's API.
   - `CLOUDFLARE_API_TOKEN`, an environment secret: a Cloudflare API token with
     "Edit Cloudflare Workers" on the account and the zones that hold arakun.ai and arakun.dev.
   - `CLOUDFLARE_ACCOUNT_ID`, an environment variable: the ID of that account.
-  - `DEMO_TOKEN`, an environment secret: opens the Demo Day talk on arakun-live.
   - `DEPOT_TOKEN`, an environment secret: a Depot organization token, for the sync below.
 - Limit the environment to `main` (Settings > Environments > production >
   Deployment branches), so no other branch can read the token.

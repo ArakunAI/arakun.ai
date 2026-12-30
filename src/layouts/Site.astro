@@ -12,13 +12,11 @@ import { SITE_DATA_ID } from '#/site-data'
 import Base from './Base.astro'
 
 interface Props {
-  /** No header or footer: the live poll is a page for a phone in a talk. */
-  bare?: boolean
   /** The page's own head, from `pageHead` or `innerPageHead` (src/seo.ts). */
   head?: PageHead
 }
 
-const { bare = false, head } = Astro.props
+const { head } = Astro.props
 
 // The server asks GitHub at most every ten minutes (src/releases.ts). The components
 // below read the release from the request's scope, so it is set before any of them render.
@@ -43,11 +41,11 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
 <Base head={head}>
   {/* One box, so the cookie banner sits below it, at the end of the page. */}
   <div>
-    {!bare && <SiteNav />}
+    <SiteNav />
     <main>
       <slot />
     </main>
-    {!bare && <SiteFooter cookies={data.posthog !== null} />}
+    <SiteFooter cookies={data.posthog !== null} />
   </div>
   <ConsentBanner />
   <script id={SITE_DATA_ID} type="application/json" is:inline set:html={json} />
