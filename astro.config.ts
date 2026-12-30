@@ -14,6 +14,8 @@ export default defineConfig({
   // neither an Images nor a KV binding.
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
+  // The preview deploy (.github/workflows/preview.yml) looks for the Worker at this name.
+  build: { serverEntry: 'index.js' },
   integrations: [react()],
   devToolbar: { enabled: false },
   server: { port: 3000 },
