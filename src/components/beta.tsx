@@ -1,33 +1,12 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router'
-import { useServerFn } from '@tanstack/react-start'
 import type { FormEvent } from 'react'
 import { useEffect, useId, useState } from 'react'
-import { joinBeta } from '#/beta'
 import type { BetaPlatform, BetaTrackId } from '#/beta-invites'
-import { betaPlatforms, betaTracks, findInvite } from '#/beta-invites'
+import { betaPlatforms, betaTracks } from '#/beta-invites'
 import { GetArakun, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
+import { joinBeta } from '#/form-actions'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
-
-export const Route = createFileRoute('/beta/$code')({
-  loader: async ({ params }) => {
-    const community = await findInvite(params.code)
-    if (!community) {
-      throw notFound()
-    }
-    return { community }
-  },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: m.beta_tab({ community: loaderData?.community.name ?? '' }) },
-      // A link for one community only: kept out of search results and the sitemap, and
-      // no Referer header carries the code to the sites it links to.
-      { name: 'robots', content: 'noindex, nofollow' },
-      { name: 'referrer', content: 'no-referrer' },
-    ],
-  }),
-  component: Beta,
-})
+import { SiteLink } from './site-link'
 
 type State =
   | { kind: 'idle' }
@@ -54,10 +33,8 @@ const trackNames: Record<BetaTrackId, () => string> = {
   linear: m.pro_linear_name,
 }
 
-function Beta() {
-  const { community } = Route.useLoaderData()
-  const { code } = Route.useParams()
-  const send = useServerFn(joinBeta)
+/** The beta signup of one community: `code` is its invite, `community` its name. */
+export function BetaSignup({ code, community }: { code: string; community: string }) {
   const visitor = useVisitorPlatform()
   const id = useId()
   const [state, setState] = useState<State>({ kind: 'idle' })
@@ -82,16 +59,14 @@ function Beta() {
     const email = String(form.get('email') ?? '')
     setState({ kind: 'sending' })
     try {
-      await send({
-        data: {
-          code,
-          email,
-          github: String(form.get('github') ?? ''),
-          platforms,
-          tracks,
-          note: String(form.get('note') ?? ''),
-          website: String(form.get('website') ?? ''),
-        },
+      await joinBeta({
+        code,
+        email,
+        github: String(form.get('github') ?? ''),
+        platforms,
+        tracks,
+        note: String(form.get('note') ?? ''),
+        website: String(form.get('website') ?? ''),
       })
       setState({ kind: 'done', email })
     } catch (error) {
@@ -102,11 +77,9 @@ function Beta() {
   return (
     <section className="wrap pro-hero beta" data-section="beta">
       <div className="pro-copy">
-        <span className="mono-label eyebrow rise">
-          {m.beta_eyebrow({ community: community.name })}
-        </span>
+        <span className="mono-label eyebrow rise">{m.beta_eyebrow({ community })}</span>
         <h1 className="display">
-          <Words text={m.beta_title({ community: community.name })} />
+          <Words text={m.beta_title({ community })} />
         </h1>
         <p className="sub rise" style={step(0, 480)}>
           {m.beta_lead()}
@@ -210,7 +183,7 @@ function Beta() {
               </p>
             ) : null}
             <p className="fine">
-              {rich(m.beta_fine(), { link: (text) => <Link to="/privacy">{text}</Link> })}
+              {rich(m.beta_fine(), { link: (text) => <SiteLink href="/privacy">{text}</SiteLink> })}
             </p>
           </form>
         )}

@@ -1,0 +1,28 @@
+---
+import { findInvite } from '#/beta-invites'
+import { BetaSignup } from '#/components/beta'
+import Site from '#/layouts/Site.astro'
+import { m } from '#/paraglide/messages'
+
+const { code = '' } = Astro.params
+const community = await findInvite(code)
+if (!community) {
+  return Astro.rewrite('/404')
+}
+
+const head = {
+  meta: [
+    { title: m.beta_tab({ community: community.name }) },
+    // A link for one community only: kept out of search results and the sitemap, and
+    // no Referer header carries the code to the sites it links to.
+    { name: 'robots', content: 'noindex, nofollow' },
+    { name: 'referrer', content: 'no-referrer' },
+  ],
+  links: [],
+  scripts: [],
+}
+---
+
+<Site head={head}>
+  <BetaSignup client:load code={code} community={community.name} />
+</Site>

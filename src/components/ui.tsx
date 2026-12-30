@@ -1,19 +1,18 @@
 import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
-import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
 import { downloadPath } from '#/download-links'
+import { currentLanguage } from '#/i18n'
 import { latest as currentLatest } from '#/latest'
 import { m } from '#/paraglide/messages'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
 import { intlLocales, localizePath } from '#/site-language'
 import { useCelebrate } from './celebrate-context'
+
 import { RaccoonSpot } from './raccoon-art'
 import { SiteLink } from './site-link'
-
-export type Tone = 'success' | 'error' | 'attention' | 'draft' | 'accent'
 
 /** A headline whose words rise into place one after another on entrance. */
 export function Words({ text }: { text: string }) {
@@ -30,6 +29,9 @@ export function Words({ text }: { text: string }) {
     </span>
   )
 }
+
+export type { Tone } from './session-row'
+export { SessionRow, StatusPill } from './session-row'
 
 /** Sets an element's place in the entrance stagger: `<p className="rise" style={step(2)}>`. */
 export const step = (i: number, at = 0) => ({ '--i': i, '--at': `${at}ms` }) as CSSProperties
@@ -68,7 +70,7 @@ const COUNT_FOR = 1100
  */
 export function CountUp({ value, className }: { value: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const locale = intlLocales[useSiteLanguage()]
+  const locale = intlLocales[currentLanguage()]
   useEffect(() => {
     const el = ref.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -227,7 +229,7 @@ export function DownloadButton({
 export function GetArakun({ platform }: { platform: Platform }) {
   const celebrate = useCelebrate()
   // The download page in the page's language, as the bar's link would open it.
-  const url = `${site.url}${localizePath('/download', useSiteLanguage())}`
+  const url = `${site.url}${localizePath('/download', currentLanguage())}`
   return (
     <>
       <span className="get-desk">
@@ -265,14 +267,6 @@ export function GetArakun({ platform }: { platform: Platform }) {
         {m.get_send_link()}
       </button>
     </>
-  )
-}
-
-export function StatusPill({ tone = 'success', label }: { tone?: Tone; label: string }) {
-  return (
-    <span className="pill" data-tone={tone}>
-      {label}
-    </span>
   )
 }
 
@@ -421,28 +415,6 @@ export function Questions({
         ))}
       </div>
     </section>
-  )
-}
-
-export function SessionRow({
-  text,
-  time,
-  tone,
-  label,
-}: {
-  text: string
-  time: string
-  tone: Tone
-  label: string
-}) {
-  return (
-    <div className="sr">
-      <div className="t">
-        <span className="m">{text}</span>
-        <span className="w">{time}</span>
-      </div>
-      <StatusPill label={label} tone={tone} />
-    </div>
   )
 }
 

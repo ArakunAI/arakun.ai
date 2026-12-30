@@ -140,6 +140,11 @@ readPageScopeFrom(() => scopes.getStore())
  * (src/site-language.ts). /nl/help is left as it is, so it is a 404.
  */
 const pageLanguage: MiddlewareHandler = ({ request, url }, next) => {
+  // A page that rewrites to another, as an unknown invite does to the 404 page, comes
+  // through here again. The page the visitor asked for decides the language.
+  if (scopes.getStore()) {
+    return next()
+  }
   const page = parsePath(url.pathname)
   const scope: PageScope = {
     language: page?.language ?? sourceLanguage,
