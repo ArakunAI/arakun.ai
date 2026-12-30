@@ -9,7 +9,7 @@ export const currentPath = (): string =>
 
 /**
  * A link's address in the visitor's language. A link from a Dutch page stays in Dutch,
- * unless the page it opens is English only. From an English-only page, such as the help
+ * unless the page it opens is English only. What follows the path stays: `?topic=help`, `#faq`. From an English-only page, such as the help
  * center, links follow the language the visitor picked in the switcher.
  *
  * Anything that is no page of this site stays as it is: other sites, mail, a jump on the
@@ -22,7 +22,7 @@ export function linkHref(href: string): string {
   }
   const here = currentLanguage()
   const language = here === sourceLanguage ? (rememberedLanguage() ?? here) : here
-  return `${localizePath(url.pathname, language)}${url.hash}`
+  return `${localizePath(url.pathname, language)}${url.search}${url.hash}`
 }
 
 /** Whether a link opens the page being rendered. Exact: /blog is not current on a post. */
