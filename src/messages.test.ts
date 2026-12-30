@@ -17,7 +17,8 @@ const translations = siteLanguages
   .map((language) => ({ language, messages: read(language) }))
 
 /** The placeholders and markup tags of a message, which a translation must keep. */
-const CODE_FILE = /\.tsx?$/u
+// Astro pages and components call messages too.
+const CODE_FILE = /\.(?:tsx?|astro)$/u
 // As src/rich.tsx reads them: a pair of tags, not nested.
 const PAIR = /<(?<name>\w+)>[^<]*<\/\k<name>>/gu
 const TAG_LEFT = /<\/?\w+>/u

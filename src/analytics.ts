@@ -1,7 +1,6 @@
 import type { PostHogBrowserConfig } from '@rivi-software/posthog-tanstack-start/browser'
 import { initPostHog, withPostHog } from '@rivi-software/posthog-tanstack-start/browser'
 import type { PostHog } from 'posthog-js'
-import { useEffect, useState, useSyncExternalStore } from 'react'
 import { currentLanguage } from '#/i18n'
 
 /**
@@ -16,7 +15,7 @@ export type Consent = 'granted' | 'denied' | 'unset'
 const KEY = 'analytics-consent'
 
 interface State {
-  /** PostHog's settings from the Worker; null until the router hydrates, or when PostHog is off. */
+  /** PostHog's settings from the Worker; null until the page's script runs, or when PostHog is off. */
   config: PostHogBrowserConfig | null
   consent: Consent
   /** The banner was opened again from the footer. */
@@ -97,7 +96,7 @@ function sync(posthog: PostHog) {
   }
 }
 
-/** Called once in the browser, from the router's hydrate. */
+/** Called once in the browser, from the page's script (src/site-client.ts). */
 export function setupAnalytics(config: PostHogBrowserConfig | null) {
   update({ config, consent: readConsent() })
   start()
@@ -173,121 +172,64 @@ export function sectionOf(el: Element): string | null {
  * the middle of the window. That shows how far visitors read, which scroll depth alone
  * can't tie to what is on the page.
  *
- * It watches the page for sections as they appear, instead of looking for them when the
- * address changes: a page change runs in a view transition, so the old page is still
- * there when the address changes. Looking then counted the old page's sections for the
- * new one, and never saw the new one's.
+ * It watches the page for sections as they appear, so one an island renders later counts
+ * too.
  */
-export function useSectionViews() {
-  useEffect(() => {
-    if (!('IntersectionObserver' in window && 'MutationObserver' in window)) {
-      return
-    }
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue
-          }
-          track('section viewed', { section: entry.target.getAttribute('data-section') })
-          seen.unobserve(entry.target)
+export function watchSectionViews() {
+  if (!('IntersectionObserver' in window && 'MutationObserver' in window)) {
+    return
+  }
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue
         }
-      },
-      // A line across the middle of the window: tall and short sections count alike.
-      { rootMargin: '-50% 0px -50% 0px' }
-    )
-    const sectionsIn = (node: Node): Element[] =>
-      node instanceof Element
-        ? [
-            ...(node.matches('[data-section]') ? [node] : []),
-            ...node.querySelectorAll('[data-section]'),
-          ]
-        : []
-    for (const el of sectionsIn(document.body)) {
-      seen.observe(el)
-    }
-    const changes = new MutationObserver((records) => {
-      for (const record of records) {
-        for (const el of [...record.addedNodes].flatMap(sectionsIn)) {
-          seen.observe(el)
-        }
-        // A section that left the page can't be read any more.
-        for (const el of [...record.removedNodes].flatMap(sectionsIn)) {
-          seen.unobserve(el)
-        }
+        track('section viewed', { section: entry.target.getAttribute('data-section') })
+        seen.unobserve(entry.target)
       }
-    })
-    changes.observe(document.body, { childList: true, subtree: true })
-    return () => {
-      seen.disconnect()
-      changes.disconnect()
-    }
-  }, [])
-}
-
-/**
- * Sends "post read" once when the end of the article comes into view, so we see how many
- * readers finish a post, not just open it. `slug` names the post.
- */
-export function usePostRead(slug: string, end: { current: Element | null }) {
-  useEffect(() => {
-    const el = end.current
-    if (!(el && 'IntersectionObserver' in window)) {
-      return
-    }
-    const seen = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        track('post read', { post: slug })
-        seen.disconnect()
-      }
-    })
-    seen.observe(el)
-    return () => seen.disconnect()
-  }, [slug, end])
-}
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-const SERVER_STATE: State = { config: null, consent: 'unset', reopened: false }
-
-export function useAnalytics() {
-  const current = useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => SERVER_STATE
+    },
+    // A line across the middle of the window: tall and short sections count alike.
+    { rootMargin: '-50% 0px -50% 0px' }
   )
-  return {
-    /** PostHog is configured, so there is something to consent to. */
-    available: current.config !== null,
-    consent: current.consent,
-    showBanner: current.config !== null && (current.consent === 'unset' || current.reopened),
+  const sectionsIn = (node: Node): Element[] =>
+    node instanceof Element
+      ? [
+          ...(node.matches('[data-section]') ? [node] : []),
+          ...node.querySelectorAll('[data-section]'),
+        ]
+      : []
+  for (const el of sectionsIn(document.body)) {
+    seen.observe(el)
+  }
+  const changes = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const el of [...record.addedNodes].flatMap(sectionsIn)) {
+        seen.observe(el)
+      }
+      // A section that left the page can't be read any more.
+      for (const el of [...record.removedNodes].flatMap(sectionsIn)) {
+        seen.unobserve(el)
+      }
+    }
+  })
+  changes.observe(document.body, { childList: true, subtree: true })
+}
+
+/** Calls `listener` after every change to the visitor's answer or PostHog's settings. */
+export function onAnalyticsChange(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
   }
 }
 
-/**
- * The analytics id PostHog keeps in this browser's cookie, for a data request about site
- * analytics. Null until the visitor accepted analytics and PostHog runs: without it, no
- * site analytics can be tied to them.
- */
-export function useAnalyticsId(): string | null {
-  const { consent } = useAnalytics()
-  const [id, setId] = useState<string | null>(null)
-  useEffect(() => {
-    if (consent !== 'granted') {
-      setId(null)
-      return
-    }
-    let live = true
-    withPostHog((posthog) => {
-      if (live) {
-        setId(posthog.get_distinct_id() || null)
-      }
-    })
-    return () => {
-      live = false
-    }
-  }, [consent])
-  return id
+/** What the banner and the footer need to know right now. */
+export function analyticsStatus() {
+  return {
+    /** PostHog is configured, so there is something to consent to. */
+    available: state.config !== null,
+    consent: state.consent,
+    showBanner: state.config !== null && (state.consent === 'unset' || state.reopened),
+  }
 }

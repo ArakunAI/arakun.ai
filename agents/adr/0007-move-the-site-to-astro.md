@@ -55,10 +55,14 @@ risk in the contact form, the poll and the tickets); or staying on TanStack Star
 ## Consequences
 
 - Islands share no React context. What reached a component through a provider or the
-  router (the latest release, the language, `Celebrate`) must come as a prop or an event.
+  router comes another way: on the server from the request's scope (`src/page-scope.ts`),
+  in the browser from JSON the layout writes into the page (`src/site-data.ts`), and
+  between islands as an event.
+- The header, the footer and the cookie banner are Astro markup with one small script
+  (`src/site-client.ts`), so a page with nothing else that moves loads no React.
 - Until the cutover, `astro` builds with `astro build`, not `cf build`: `cf` refuses a
-  project with two frameworks installed. The TanStack routes stay in the tree, unbuilt,
-  until their page has moved.
+  project with two frameworks installed. The TanStack routes stay in the tree to read,
+  unbuilt and outside the typecheck, until their page has moved.
 - A change on `main` to a page that `astro` already moved must be made on both.
 - Biome reads only the code fence of an `.astro` file, so two of its rules are off there,
   and `tsc` does not check the markup. `@astrojs/check` does, but needs TypeScript 6 or

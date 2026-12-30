@@ -1,0 +1,21 @@
+---
+import { RaccoonSpot } from '#/components/raccoon-art'
+import SiteLink from '#/components/SiteLink.astro'
+import { docPath } from '#/docs-path'
+import Site from '#/layouts/Site.astro'
+import { m } from '#/paraglide/messages'
+---
+
+<Site>
+  <header class="ph wrap">
+    <RaccoonSpot className="nf-rk" mood="asleep" size={96} />
+    <span class="mono-label">404</span>
+    <h1>{m.not_found_title()}</h1>
+    <p>{m.not_found_text()}</p>
+    <div class="nf-actions">
+      <SiteLink class="btn" data-tone="primary" href="/">{m.not_found_home()}</SiteLink>
+      <SiteLink class="btn" data-tone="ghost" href={docPath('index')}>{m.nav_docs()}</SiteLink>
+      <SiteLink class="btn" data-tone="ghost" href="/help">{m.nav_help()}</SiteLink>
+    </div>
+  </header>
+</Site>

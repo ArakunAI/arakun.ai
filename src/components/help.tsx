@@ -56,7 +56,7 @@ export function HelpTalk() {
         <li className="hc-way">
           <h3>{m.help_tickets_title()}</h3>
           <p>{m.help_tickets_body()}</p>
-          <ButtonLink to="/help/tickets" tone="secondary">
+          <ButtonLink href="/help/tickets" tone="secondary">
             {m.help_tickets_action()}
           </ButtonLink>
         </li>

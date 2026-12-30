@@ -4,8 +4,9 @@ import type { Variants } from 'motion/react'
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { track, useAnalyticsId } from '#/analytics'
+import { track } from '#/analytics'
 import { authors } from '#/blog-data'
+import { useAnalyticsId } from '#/components/use-analytics'
 import { useSiteLanguage } from '#/components/use-site-language'
 import type {
   DataAreaId,
