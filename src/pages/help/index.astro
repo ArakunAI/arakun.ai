@@ -1,0 +1,18 @@
+---
+// The help center: the docs by topic, and the ways to reach a person.
+import { HelpDocs, HelpTalk } from '#/components/help'
+import { PageHeader } from '#/components/ui'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { innerPageHead } from '#/seo'
+
+const page = localPage('help')
+---
+
+<Site head={innerPageHead(page)}>
+  <PageHeader label={page.label} lead={page.lead} title={page.title} />
+  <div class="wrap hc">
+    <HelpTalk />
+    <HelpDocs />
+  </div>
+</Site>
