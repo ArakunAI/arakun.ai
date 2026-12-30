@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { useSiteLanguage } from '#/i18n'
+import { useSiteLanguage } from '#/components/use-site-language'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'

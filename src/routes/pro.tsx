@@ -8,11 +8,12 @@ import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
 import { GetArakun, Questions, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
+import type { ProFeatureId } from '#/pro-features'
+import { proFeatures } from '#/pro-features'
 import { rich } from '#/rich'
 import { innerPageHead } from '#/seo'
 import { site } from '#/site'
-import type { ProFeatureId } from '#/waitlist'
-import { joinWaitlist, proFeatures, saveUseCase } from '#/waitlist'
+import { joinWaitlist, saveUseCase } from '#/waitlist'
 
 export const Route = createFileRoute('/pro')({
   head: () => innerPageHead(localPage('pro')),

@@ -8,9 +8,9 @@ import { helpDocs } from '#/help-docs'
 import type { LandingPage, LandingStep } from '#/landing-pages'
 import { landingPages } from '#/landing-pages'
 import { localPage } from '#/page-text'
+import { proFeatures } from '#/pro-features'
 import { pageDescription, pageUrl } from '#/seo'
 import { agentList, agents, benchmark, installCommands, pages, pillars, site } from '#/site'
-import { proFeatures } from '#/waitlist'
 
 const MARKDOWN_TYPES = new Set(['text/markdown', 'text/x-markdown'])
 const HTML_TYPES = new Set(['text/html', 'application/xhtml+xml'])

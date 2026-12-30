@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
+import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
-import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import type { Release } from '#/releases'
 import { rich } from '#/rich'

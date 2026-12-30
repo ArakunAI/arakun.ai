@@ -6,6 +6,7 @@ import type { FormEvent, ReactNode, RefObject } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { track, useAnalyticsId } from '#/analytics'
 import { authors } from '#/blog-data'
+import { useSiteLanguage } from '#/components/use-site-language'
 import type {
   DataAreaId,
   Destination,
@@ -45,7 +46,6 @@ import {
   topicLabel,
 } from '#/contact-text'
 import { docPath } from '#/docs-path'
-import { useSiteLanguage } from '#/i18n'
 import { m as t } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
