@@ -1,0 +1,27 @@
+---
+import { HeroDemo } from '#/components/HeroDemo'
+import { HomePage } from '#/components/pages/home'
+import { WorktreeScene } from '#/components/WorktreeScene'
+import Site from '#/layouts/Site.astro'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { organization, pageHead, softwareApplication, website } from '#/seo'
+import { site } from '#/site'
+
+const title = `${site.name} · ${m.site_title()}`
+---
+
+<Site
+  head={pageHead({
+    path: '/',
+    tabTitle: title,
+    title,
+    description: siteDescription(),
+    jsonLd: [softwareApplication(), website, organization],
+  })}
+>
+  <HomePage>
+    <HeroDemo slot="demo" client:load />
+    <WorktreeScene slot="worktrees" client:visible />
+  </HomePage>
+</Site>

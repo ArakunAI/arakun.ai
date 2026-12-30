@@ -1,0 +1,136 @@
+---
+// The sticky top bar with the raccoon in the brand, and the full-screen menu for narrow
+// screens. What moves (the menu, the theme, the raccoon and the amber button) is in
+// src/site-client.ts, so the bar needs no React.
+import { docPath } from '#/docs-path'
+import { latest } from '#/latest'
+import { m } from '#/paraglide/messages'
+import { site } from '#/site'
+import { currentPath } from '#/site-links'
+import SiteLink from './SiteLink.astro'
+
+const path = currentPath()
+
+const MENU_LINKS = [
+  { href: '/features', label: m.nav_features() },
+  { href: '/pro', label: m.nav_pro() },
+  { href: '/download', label: m.nav_download() },
+  { href: '/blog', label: m.nav_blog() },
+  { href: '/about', label: m.nav_about() },
+  { href: '/contact', label: m.nav_contact() },
+  // In the docs, which another Worker serves.
+  { href: docPath('changelog'), label: m.nav_changelog() },
+  { href: docPath('index'), label: m.nav_docs() },
+]
+const nr = (i: number) => String(i + 1).padStart(2, '0')
+
+// One raccoon per composition: while the hero's raccoon is on screen the small one in the
+// bar steps out. The home page loads with its hero in view, so the bar starts without it.
+const heroInView = path === '/'
+// One amber button per view: the bar's Download turns amber only when the page shows
+// none. These pages have one on their first screen.
+const amberInView = path === '/' || path === '/download'
+---
+
+<header class="sn" data-hero={String(heroInView)} data-menu="false">
+  <div class="wrap">
+    <SiteLink class="brand" href="/">
+      <span class="mark">
+        <img alt="" height="28" src="/brand/app-icon.svg" width="28">
+      </span>
+      <span>{site.name}</span>
+    </SiteLink>
+    <nav aria-label={m.nav_label()}>
+      <SiteLink href="/features">{m.nav_features()}</SiteLink>
+      <SiteLink class="pro" href="/pro">{m.nav_pro()}</SiteLink>
+      <SiteLink class="bl" href="/blog">{m.nav_blog()}</SiteLink>
+      <SiteLink class="cl" href={docPath('changelog')}>{m.nav_changelog()}</SiteLink>
+      <SiteLink class="ab" href="/about">{m.nav_about()}</SiteLink>
+      <SiteLink class="co" href="/contact">{m.nav_contact()}</SiteLink>
+    </nav>
+    <button aria-label={m.nav_theme()} class="tt" data-theme-toggle type="button">
+      <svg
+        aria-hidden="true"
+        class="only-dark"
+        fill="none"
+        height="18"
+        viewBox="0 0 24 24"
+        width="18"
+      >
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75"></circle>
+        <path
+          d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1.75"
+        ></path>
+      </svg>
+      <svg
+        aria-hidden="true"
+        class="only-light"
+        fill="none"
+        height="18"
+        viewBox="0 0 24 24"
+        width="18"
+      >
+        <path
+          d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+        ></path>
+      </svg>
+    </button>
+    <span class="ctas">
+      <SiteLink class="btn docs" data-tone="ghost" href={docPath('index')}>{m.nav_docs()}</SiteLink>
+      <SiteLink
+        class="btn"
+        data-nav-download
+        data-tone={amberInView ? 'ghost' : 'primary'}
+        href="/download"
+        >{m.nav_download()}</SiteLink
+      >
+    </span>
+    <a class="gh" href={site.githubUrl}>
+      <svg fill="currentColor" height="20" role="img" viewBox="0 0 16 16" width="20">
+        <title>{m.nav_github()}</title>
+        <path
+          d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+        ></path>
+      </svg>
+    </a>
+    <button
+      aria-controls="site-menu"
+      aria-expanded="false"
+      aria-label={m.nav_menu_open()}
+      class="mb"
+      data-label-close={m.nav_menu_close()}
+      data-label-open={m.nav_menu_open()}
+      data-menu-button
+      type="button"
+    >
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+{/* A sibling, not a child: the bar's entrance animation would make it the box the fixed
+    menu is sized against. It stays in the page while closed, so it can animate both ways;
+    `inert` keeps it out of reach until it opens. */}
+<div class="sm" data-open="false" id="site-menu" inert>
+  <nav aria-label={m.nav_menu_label()}>
+    {MENU_LINKS.map((link, i) => (
+  <SiteLink href={link.href} style={`--i:${i}`}>
+    <span class="n">{nr(i)}</span>
+    {link.label}
+  </SiteLink>
+))}
+  </nav>
+  <div class="foot" style={`--i:${MENU_LINKS.length}`}>
+    <SiteLink class="btn" data-tone="primary" href="/download">
+      {m.nav_menu_download({ version: latest().version })}
+    </SiteLink>
+    <a class="btn" data-tone="ghost" href={site.githubUrl}>GitHub</a>
+    <span class="mono-label">{site.license}</span>
+  </div>
+</div>

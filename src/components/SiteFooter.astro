@@ -1,0 +1,94 @@
+---
+import { docPath } from '#/docs-path'
+import { currentLanguage } from '#/i18n'
+import { latest } from '#/latest'
+import { pageScope } from '#/page-scope'
+import { m } from '#/paraglide/messages'
+import { site } from '#/site'
+import { isTranslatedPage, languageNames, liveLanguages, localizePath } from '#/site-language'
+import { currentPath } from '#/site-links'
+import SiteLink from './SiteLink.astro'
+
+interface Props {
+  /** PostHog is configured, so a visitor can change their answer to the banner. */
+  cookies: boolean
+}
+
+const { cookies } = Astro.props
+const path = currentPath()
+const language = currentLanguage()
+// The same page in each live language. Hidden while English is the only one, and on pages
+// that exist in English only.
+const switcher = liveLanguages.length > 1 && isTranslatedPage(path)
+const search = pageScope()?.search ?? ''
+---
+
+<footer class="sf">
+  <div class="wrap">
+    <div class="top">
+      <div class="id">
+        <span class="nm">{site.name}</span>
+        <p>{m.site_line()}</p>
+      </div>
+      <div class="col">
+        <span>{m.footer_product()}</span>
+        <SiteLink href="/features">{m.nav_features()}</SiteLink>
+        <SiteLink href="/download">{m.nav_download()}</SiteLink>
+        <SiteLink href="/pro">{m.footer_pro()}</SiteLink>
+        <SiteLink href="/blog">{m.nav_blog()}</SiteLink>
+        <SiteLink href={docPath('changelog')}>{m.nav_changelog()}</SiteLink>
+        <SiteLink href="/about">{m.nav_about()}</SiteLink>
+        <SiteLink href="/contact">{m.nav_contact()}</SiteLink>
+      </div>
+      <div class="col">
+        <span>{m.footer_learn()}</span>
+        <SiteLink href={docPath('index')}>{m.nav_docs()}</SiteLink>
+        <SiteLink href={docPath('the-arakun-command')}>{m.footer_arakun_command()}</SiteLink>
+        <SiteLink href={docPath('keyboard-shortcuts')}>{m.footer_shortcuts()}</SiteLink>
+        <SiteLink href="/help">{m.nav_help()}</SiteLink>
+      </div>
+      <div class="col">
+        <span>{m.footer_guides()}</span>
+        <SiteLink href="/claude-code-desktop-app">{m.footer_claude_desktop()}</SiteLink>
+        <SiteLink href="/claude-code-gui">{m.footer_claude_gui()}</SiteLink>
+        <SiteLink href="/claude-code-linux">{m.footer_claude_linux()}</SiteLink>
+        <SiteLink href="/claude-code-worktrees">{m.footer_claude_worktrees()}</SiteLink>
+      </div>
+      <div class="col">
+        <span>{m.footer_source()}</span>
+        <a href={site.githubUrl}>GitHub</a>
+        <a href={site.issuesUrl}>{m.footer_issues()}</a>
+        <a href={site.licenseUrl}>{m.footer_license()}</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>arakun.ai</span>
+      <span class="end">
+        {switcher && (
+  // Plain links: the new language loads a new document. The script remembers
+  // the choice, so the Worker opens later visits in it (src/language-choice.ts).
+  <nav aria-label={m.footer_language()} class="langs">
+    {liveLanguages.map((code) => (
+      <a
+        aria-current={code === language ? 'page' : undefined}
+        data-language={code}
+        href={localizePath(path, code) + search}
+        hreflang={code}
+        lang={code}
+      >
+        {languageNames[code]}
+      </a>
+    ))}
+  </nav>
+)}
+        <SiteLink href="/privacy">{m.footer_privacy()}</SiteLink>
+        {cookies && (
+  <button data-cookie-settings type="button">
+    {m.footer_cookies()}
+  </button>
+)}
+        <span>{site.license} · v{latest().version}</span>
+      </span>
+    </div>
+  </div>
+</footer>

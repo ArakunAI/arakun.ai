@@ -1,0 +1,22 @@
+---
+import { InlineContact } from '#/components/inline-contact'
+import { PrivacyPage, REQUEST_ID } from '#/components/pages/privacy'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { innerPageHead } from '#/seo'
+---
+
+<Site head={innerPageHead(localPage('privacy'))}>
+  <PrivacyPage>
+    {/* On load, not when seen: the link at the top of the page opens the form. */}
+    <InlineContact
+      actions={[{ label: m.privacy_request_action(), topic: 'privacy' }]}
+      id={REQUEST_ID}
+      lead={m.privacy_request_lead()}
+      slot="request"
+      title={m.privacy_request_title()}
+      client:load
+    />
+  </PrivacyPage>
+</Site>

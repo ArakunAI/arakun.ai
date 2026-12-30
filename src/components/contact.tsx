@@ -1,11 +1,10 @@
-import { Link } from '@tanstack/react-router'
-import { useServerFn } from '@tanstack/react-start'
 import type { Variants } from 'motion/react'
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { track, useAnalyticsId } from '#/analytics'
+import { track } from '#/analytics'
 import { authors } from '#/blog-data'
+import { useAnalyticsId } from '#/components/use-analytics'
 import type {
   DataAreaId,
   Destination,
@@ -30,7 +29,6 @@ import {
   requestKinds,
   topicOf,
 } from '#/contact'
-import { sendContact } from '#/contact-send'
 import {
   areaLabel,
   contactError,
@@ -45,7 +43,8 @@ import {
   topicLabel,
 } from '#/contact-text'
 import { docPath } from '#/docs-path'
-import { useSiteLanguage } from '#/i18n'
+import { sendContact } from '#/form-actions'
+import { currentLanguage } from '#/i18n'
 import { m as t } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
@@ -402,8 +401,7 @@ export function ContactForm({
   page = '',
   version = '',
 }: ContactFormProps) {
-  const send = useServerFn(sendContact)
-  const language = useSiteLanguage()
+  const language = currentLanguage()
   const analyticsId = useAnalyticsId()
   const [initial] = useState<Draft>(() => ({
     ...EMPTY,
@@ -527,7 +525,7 @@ export function ContactForm({
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
     setStatus({ kind: 'sending' })
     try {
-      await send({ data: { ...draft, analyticsId: analyticsId ?? '', language, website } })
+      await sendContact({ ...draft, analyticsId: analyticsId ?? '', language, website })
       track('contact sent', { topic: draft.topic })
       aim(1)
       setStatus({ kind: 'sent' })
@@ -1254,7 +1252,7 @@ function RouteLine({ draft }: { draft: Draft }) {
   return (
     <p className="ct-route">
       <RouteText founder={draft.founder} to={to} topic={topic} />{' '}
-      <Link to="/privacy">{t.contact_route_privacy()}</Link>
+      <SiteLink href="/privacy">{t.contact_route_privacy()}</SiteLink>
     </p>
   )
 }
@@ -1333,9 +1331,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       where: to.to,
       reply,
       next: (
-        <Link className="go" to="/about">
+        <SiteLink className="go" href="/about">
           {t.contact_sent_founder_next()}
-        </Link>
+        </SiteLink>
       ),
     }
   }
@@ -1346,9 +1344,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       // The GDPR gives us a month to answer a request about your data.
       reply: t.contact_sent_privacy_reply({ email }),
       next: (
-        <Link className="go" to="/privacy">
+        <SiteLink className="go" href="/privacy">
           {t.contact_sent_privacy_next()}
-        </Link>
+        </SiteLink>
       ),
     }
   }
@@ -1357,9 +1355,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
     where: to.to,
     reply,
     next: (
-      <Link className="go" to="/pro">
+      <SiteLink className="go" href="/pro">
         {t.contact_sent_next()}
-      </Link>
+      </SiteLink>
     ),
   }
 }
@@ -1422,94 +1420,5 @@ export function ContactOther() {
         </p>
       </div>
     </aside>
-  )
-}
-
-/** A button on an inline form: what it says, and the topic it opens the form on. */
-export interface InlineAction {
-  label: string
-  topic: TopicId
-}
-
-/**
- * The contact form set in another page, closed until a button opens it on that button's
- * topic. A link to `#<id>` opens a form with one button, as the privacy page's link at the
- * top does.
- */
-export function InlineContact({
-  id,
-  title,
-  lead,
-  actions,
-}: {
-  id?: string
-  title: string
-  lead: string
-  actions: InlineAction[]
-}) {
-  const [current, setCurrent] = useState<TopicId | null>(null)
-  const formId = useId()
-  const only = actions.length === 1 ? actions[0].topic : null
-
-  // An address ending in #<id> opens the form on load. A click on a link to it opens it too,
-  // even when the address already ends in it and no hashchange fires, as after a close.
-  useEffect(() => {
-    if (!(id && only)) {
-      return
-    }
-    if (location.hash === `#${id}`) {
-      setCurrent(only)
-    }
-    const onClick = (event: MouseEvent) => {
-      // A link that handles itself, or a click that opens a new tab, is not ours to answer.
-      const plain =
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      if (plain && (event.target as Element | null)?.closest?.(`a[href="#${id}"]`)) {
-        setCurrent(only)
-      }
-    }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
-  }, [id, only])
-
-  return (
-    <section className="ct-inline" data-section="contact-inline" id={id}>
-      <div className="ct-inline-head">
-        <div>
-          <h2>{title}</h2>
-          <p>{lead}</p>
-        </div>
-        <div className="ct-inline-actions">
-          {actions.map((action) => {
-            const opened = current === action.topic
-            return (
-              <button
-                aria-controls={opened ? formId : undefined}
-                aria-expanded={opened}
-                className="btn"
-                data-tone={opened ? 'primary' : 'secondary'}
-                key={action.topic}
-                onClick={() => {
-                  if (!opened) {
-                    track('contact inline opened', { topic: action.topic })
-                  }
-                  setCurrent(opened ? null : action.topic)
-                }}
-                type="button"
-              >
-                {action.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      {current ? (
-        <div id={formId}>
-          <ContactForm embedded key={current} topic={current} />
-        </div>
-      ) : null}
-    </section>
   )
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["ultracite/biome/core", "ultracite/biome/react", "ultracite/biome/tanstack"],
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
   "files": {
     "includes": [
       // The SVGs are artwork, served and used as they are.
@@ -76,6 +76,19 @@
     }
   },
   "overrides": [
+    {
+      // Biome reads only the code between the fences of an Astro file, so it calls every
+      // import and variable the markup uses unused, and `pnpm fix` would remove them.
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
     {
       // The live poll's Worker: these are globals of the Workers runtime.
       "includes": ["live/**"],

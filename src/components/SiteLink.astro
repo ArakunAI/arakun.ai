@@ -1,0 +1,20 @@
+---
+// A link to a page on this site, in the visitor's language, marked when it opens the page
+// it is on. The React components use site-link.tsx, which does the same.
+import type { HTMLAttributes } from 'astro/types'
+import { isCurrentPage, linkHref } from '#/site-links'
+
+type Props = HTMLAttributes<'a'>
+
+const { href, ...rest } = Astro.props
+const to = String(href ?? '')
+const current = isCurrentPage(to)
+---
+
+<a
+  aria-current={current ? 'page' : undefined}
+  data-status={current ? 'active' : undefined}
+  href={linkHref(to)}
+  {...rest}
+  ><slot /></a
+>

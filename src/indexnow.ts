@@ -4,7 +4,7 @@ import { site } from './site.ts'
  * IndexNow tells Bing, Yandex and the other engines that take part which URLs changed,
  * so they don't wait for a crawl. The key is public by design: the engine reads it back
  * from `keyLocation` to check that we own the host, so it lives here and not in a secret.
- * To change it, rename `src/routes/<key>[.]txt.ts` too; the test checks both match.
+ * To change it, rename `src/pages/<key>.txt.ts` too; the test checks both match.
  */
 export const indexNowKey = 'f038a69eebaf4d35e14e20aa7949daa2'
 

@@ -1,0 +1,44 @@
+---
+import { authorPath, getAuthor, postCount, postsByAuthor } from '#/blog'
+import { AuthorCard, PostList } from '#/components/blog'
+import SiteLink from '#/components/SiteLink.astro'
+import { InstallBand } from '#/components/ui'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { blogAuthor, pageHead } from '#/seo'
+import { site } from '#/site'
+
+const author = getAuthor(Astro.params.author ?? '')
+const list = author ? postsByAuthor(author.id) : []
+if (!(author && list.length)) {
+  return Astro.rewrite('/404')
+}
+const blog = localPage('blog')
+---
+
+<Site
+  head={pageHead({
+    path: authorPath(author.id),
+    tabTitle: m.blog_author_tab({ name: author.name, site: site.name }),
+    title: m.blog_author_title({ name: author.name }),
+    description: author.bio,
+    ogType: 'profile',
+    trail: [
+      { name: blog.label, path: blog.path },
+      { name: author.name, path: authorPath(author.id) },
+    ],
+    jsonLd: [blogAuthor(author)],
+  })}
+>
+  <header class="ph wrap blog-head">
+    <SiteLink class="blog-back mono-label" href="/blog">{m.blog_back()}</SiteLink>
+    <AuthorCard author={author} heading="h1" />
+  </header>
+  <section aria-label={m.blog_author_title({ name: author.name })} class="wrap blog-section">
+    <h2 class="mono-label blog-section-title">{postCount(list.length)}</h2>
+    <PostList posts={list} />
+  </section>
+  <div class="blog-end"></div>
+  <InstallBand />
+</Site>

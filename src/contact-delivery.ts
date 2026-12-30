@@ -1,5 +1,4 @@
 import { env } from 'cloudflare:workers'
-import { getRequest } from '@tanstack/react-start/server'
 import type { ContactInput, Destination } from '#/contact'
 import {
   CONTACT_FROM,
@@ -40,8 +39,7 @@ const config = env as ContactEnv
 
 const TIMEOUT_MS = 10_000
 
-export async function deliver(input: ContactInput): Promise<void> {
-  const request = getRequest()
+export async function deliver(input: ContactInput, request: Request): Promise<void> {
   if (config.CONTACT_LIMIT) {
     // Cloudflare sets the visitor's IP on every request that reaches the Worker.
     const visitor = request.headers.get('cf-connecting-ip') ?? 'unknown'
@@ -60,7 +58,7 @@ export async function deliver(input: ContactInput): Promise<void> {
       await toInbox(input, to.to)
     }
   } catch (error) {
-    // The page shows the visitor where to write instead. The error report (src/start.ts)
+    // The page shows the visitor where to write instead. The error report (src/middleware.ts)
     // keeps the reason, as the cause.
     throw new Error(contactErrors.failed, { cause: error })
   }

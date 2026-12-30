@@ -4,7 +4,7 @@ import type { SiteLanguage } from './site-language.ts'
 import { isSiteLanguage, sourceLanguage } from './site-language.ts'
 
 /**
- * The contact form (src/routes/contact.tsx): what a visitor can write to us about, and
+ * The contact form (src/pages/contact.astro): what a visitor can write to us about, and
  * where each kind of message goes. The server picks the place from the topic, so a
  * visitor never names an address, an inbox or a team.
  *
@@ -13,7 +13,7 @@ import { isSiteLanguage, sourceLanguage } from './site-language.ts'
  *   (cloud/src/feedback.ts in the app's repository).
  * - Sales, privacy and the founders: an email to that address.
  *
- * src/contact-send.ts is the server function, and src/contact-delivery.ts sends the
+ * src/actions/index.ts holds the action, and src/contact-delivery.ts sends the
  * message. This file is shared with the page, so it holds no secret and reads no binding.
  * It imports only plain modules, so its test runs in plain Node.
  */

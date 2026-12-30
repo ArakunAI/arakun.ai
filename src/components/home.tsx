@@ -1,7 +1,6 @@
-import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { docPath } from '#/docs-path'
-import { useSiteLanguage } from '#/i18n'
+import { currentLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { benchmark, site } from '#/site'
 import { intlLocales } from '#/site-language'
@@ -11,7 +10,7 @@ import { useLatest } from './ui'
 /** Right under the hero: numbers that back the promise, each one real and sourced. */
 export function ProofBand() {
   const latest = useLatest()
-  const locale = intlLocales[useSiteLanguage()]
+  const locale = intlLocales[currentLanguage()]
   // UTC, so the server and the browser write the same date and hydration matches.
   const day = new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' })
   const number = new Intl.NumberFormat(locale)
@@ -43,9 +42,7 @@ export function ProofBand() {
       </div>
       <p className="wrap proof-note">
         {m.proof_note({ version: benchmark.version, setup: m.benchmark_setup() })}{' '}
-        <Link params={{ slug: benchmark.slug }} to="/blog/$slug">
-          {m.proof_how()}
-        </Link>
+        <SiteLink href={`/blog/${benchmark.slug}`}>{m.proof_how()}</SiteLink>
       </p>
     </section>
   )
@@ -80,7 +77,7 @@ export function SpeedBars({
   rows: readonly { name: string; value: number }[]
 }) {
   const max = Math.max(...rows.map((row) => row.value))
-  const number = new Intl.NumberFormat(intlLocales[useSiteLanguage()])
+  const number = new Intl.NumberFormat(intlLocales[currentLanguage()])
   return (
     <figure className="bars">
       <figcaption>{title}</figcaption>

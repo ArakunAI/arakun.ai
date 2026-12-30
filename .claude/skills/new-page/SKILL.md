@@ -1,6 +1,6 @@
 ---
 name: new-page
-description: Use when adding a page to arakun.ai (a new route in src/routes/), or changing a page's title, description, link preview card or place in the sitemap.
+description: Use when adding a page to arakun.ai (a new file in src/pages/), or changing a page's title, description, link preview card or place in the sitemap.
 ---
 
 # new-page: a page and everything that points at it
@@ -14,20 +14,27 @@ Markdown copy and the links to it all come from one entry. Design it first with
 1. **The entry in `pages`** (`src/site.ts`): `path`, `updated` (the day it last changed
    in substance), `label`, `tab` (the browser tab and search title, about 60 characters
    at most), `title`, `lead`, and `description` if the lead doesn't serve as one. From
-   this entry the site builds the sitemap (`src/routes/sitemap[.]xml.ts`), `llms.txt`
+   this entry the site builds the sitemap (`src/pages/sitemap.xml.ts`), `llms.txt`
    and the link preview card (`ogCards` in `src/og-cards.ts`).
-2. **The route:** `src/routes/<name>.tsx`, following `privacy.tsx` or `about.tsx`:
+2. **The page:** `src/pages/<name>.astro`, following `features.astro` or `about.astro`:
 
-   ```tsx
-   const page = pages.<key>
-   export const Route = createFileRoute('/<name>')({
-     head: () => innerPageHead(page),
-     component: <Name>,
-   })
+   ```astro
+   ---
+   import { <Name>Page } from '#/components/pages/<name>'
+   import Site from '#/layouts/Site.astro'
+   import { localPage } from '#/page-text'
+   import { innerPageHead } from '#/seo'
+   ---
+
+   <Site head={innerPageHead(localPage('<key>'))}>
+     <<Name>Page />
+   </Site>
    ```
 
-   with `PageHeader` and the shared pieces from `src/components/ui.tsx`. `pnpm dev`
-   regenerates `src/routeTree.gen.ts`; commit it.
+   The body is a React component in `src/components/pages/<name>.tsx`, with `PageHeader`
+   and the shared pieces from `src/components/ui.tsx`. Astro renders it to HTML. Only a
+   part that needs React in the browser is an island (`client:load`, `client:visible`),
+   passed in through a named slot. `tsc` does not check `.astro` markup, so open the page.
 3. **The card:** every entry in `pages` gets one. For a drawing on it, add the page to
    `scenes` or `arts` in `src/og-cards.ts`; check the result at `/og/<name>.png`.
 4. **The Markdown copy** for agents: the path in `MARKDOWN_PATHS` and its body in

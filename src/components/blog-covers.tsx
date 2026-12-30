@@ -9,7 +9,7 @@ import type {
 } from '#/covers'
 import { barShare, coverOf } from '#/covers'
 import { RaccoonSvg } from './raccoon-art'
-import { order, useReveal } from './use-reveal'
+import { order } from './use-reveal'
 
 /**
  * A post's cover on the page: the art of its link preview card (vite/og-art.ts), drawn
@@ -170,15 +170,15 @@ function Art({ cover }: { cover: CoverArt }) {
  * `wide` is the lower band under a post's title.
  */
 export function PostCoverArt({ name, fit = 'card' }: { name?: string; fit?: 'card' | 'wide' }) {
-  const ref = useReveal<HTMLDivElement>()
   const cover = coverOf(name)
   return (
     <div
       aria-hidden="true"
       className="cover"
+      // The site's script plays its entrance (`entrances` in src/site-client.ts).
+      data-entrance=""
       data-fit={fit}
       data-template={cover?.template ?? 'raccoon'}
-      ref={ref}
     >
       <div className="cv-stage">
         <div className="cv-art">

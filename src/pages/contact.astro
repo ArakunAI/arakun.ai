@@ -1,0 +1,26 @@
+---
+import { ContactForm, ContactOther } from '#/components/contact'
+import { PageHeader } from '#/components/ui'
+import { contactSearchOf } from '#/contact'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { innerPageHead } from '#/seo'
+
+const page = localPage('contact')
+// A link opens the form past the questions it answers (src/contact.ts).
+const search = contactSearchOf(Object.fromEntries(Astro.url.searchParams))
+---
+
+<Site head={innerPageHead(page)}>
+  <PageHeader label={page.label} lead={page.lead} title={page.title} />
+  <div class="wrap ct-layout">
+    <ContactForm
+      founder={search.to}
+      page={search.page}
+      topic={search.topic}
+      version={search.version}
+      client:load
+    />
+    <ContactOther />
+  </div>
+</Site>

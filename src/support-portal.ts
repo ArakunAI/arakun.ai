@@ -5,16 +5,14 @@
  * which the browser sends with this page's origin: the one Supsys accepts.
  */
 
-let current: string | null = null
+import { siteData } from './site-data.ts'
 
-/** Called once in the browser, from the router's hydrate. */
-export function setSupportUrl(url: string | null) {
-  current = url
-}
-
-/** The support system's origin; null before hydration and where the Worker names none. */
+/**
+ * The support system's origin, in the browser: the layout writes it into the page
+ * (src/site-data.ts). Null where the Worker names none.
+ */
 export function supportUrl(): string | null {
-  return current
+  return siteData()?.supportUrl ?? null
 }
 
 export type TicketStatus = 'received' | 'open' | 'waiting' | 'on_hold' | 'resolved' | 'closed'

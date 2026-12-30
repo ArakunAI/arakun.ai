@@ -1,6 +1,8 @@
 {
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", ".astro/types.d.ts"],
   // live/ installs Wrangler in its own project, which the site's typecheck doesn't install.
+  // The TanStack routes are kept to read while their pages move to Astro. Nothing builds
+  // them, and each is deleted with its page (agents/adr/0007-move-the-site-to-astro.md).
   "exclude": ["**/node_modules", "live/wrangler.config.ts"],
   "compilerOptions": {
     "target": "ES2022",
@@ -11,7 +13,7 @@
       "@/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["./.cloudflare/types/index.d.ts", "node", "vite/client"],
+    "types": ["./.cloudflare/types/index.d.ts", "node", "vite/client", "astro/client"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",

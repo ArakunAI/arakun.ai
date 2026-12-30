@@ -18,7 +18,7 @@ git diff origin/main...HEAD             # your own branch
 1. **Broken for visitors.** A page that errors, a dead link, a wrong download, a layout
    that breaks in one theme or on a narrow screen, content hidden from no-JS readers or
    the Markdown copy.
-2. **Security and privacy.** A secret or token in code; a server function that trusts
+2. **Security and privacy.** A secret or token in code; an action or endpoint that trusts
    its input; an email or path that leaks into an issue or log; tracking before consent;
    a preview workflow that runs pull request code (`preview.yml` must not).
 3. **The site's rules (AGENTS.md):** versions and URLs from `src/site.ts`; styles from

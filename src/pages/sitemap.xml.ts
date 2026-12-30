@@ -1,0 +1,71 @@
+import type { APIRoute } from 'astro'
+import {
+  activeAuthors,
+  activeCategories,
+  authorPath,
+  categoryPath,
+  postPath,
+  posts,
+  postsByAuthor,
+  postsInCategory,
+} from '#/blog'
+import { getReleases } from '#/releases'
+import { pages, site } from '#/site'
+import { sitemapXml } from '#/sitemap'
+
+/** The newer of two dates written as YYYY-MM-DD; ISO dates sort as text. */
+const newer = (a: string, b: string | undefined) => (b && b > a ? b : a)
+
+const lastUpdate = (list: { updated: string }[]) =>
+  list.reduce((latest, post) => newer(latest, post.updated), '')
+
+/**
+ * Every page of this site that search engines should index, at the URL its canonical link
+ * names, with the day it last changed. The docs have a sitemap of their own. The download
+ * page changes with each release, so a newer release moves its date.
+ */
+async function sitemapEntries() {
+  const releases = await getReleases()
+  const lastRelease = releases
+    .map((release) => release.publishedAt?.slice(0, 10))
+    .filter((date) => date !== undefined)
+    .sort()
+    .at(-1)
+  return [
+    { path: '/', updated: site.updated },
+    ...Object.values(pages).map((page) => ({
+      path: page.path,
+      updated: page.path === pages.download.path ? newer(page.updated, lastRelease) : page.updated,
+    })),
+    ...posts.map((post) => ({
+      path: postPath(post.slug),
+      updated: post.updated,
+    })),
+    // A list page changes when its newest post does.
+    ...activeCategories.map((category) => ({
+      path: categoryPath(category.id),
+      updated: lastUpdate(postsInCategory(category.id)),
+    })),
+    ...activeAuthors.map((author) => ({
+      path: authorPath(author.id),
+      updated: lastUpdate(postsByAuthor(author.id)),
+    })),
+  ]
+}
+
+async function sitemap() {
+  const body = sitemapXml(await sitemapEntries())
+  return new Response(body, {
+    headers: {
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': 'public, max-age=3600',
+    },
+  })
+}
+
+export const GET: APIRoute = sitemap
+
+export const HEAD: APIRoute = async () => {
+  const res = await sitemap()
+  return new Response(null, { status: res.status, headers: res.headers })
+}

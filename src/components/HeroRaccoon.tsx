@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MOOD_EVENT } from './Celebrate'
-import { HERO_EVENT } from './chrome'
+import { HERO_EVENT, MOOD_EVENT } from './hero-event'
 import { RaccoonSvg, Snore } from './raccoon-art'
 
 type Mood = 'enter' | 'awake' | 'asleep' | 'wink' | 'hello' | 'happy'

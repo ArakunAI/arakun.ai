@@ -1,13 +1,9 @@
-import { useLocation } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSyncExternalStore } from 'react'
+import { createRoot } from 'react-dom/client'
 import type { Celebrate } from './celebrate-context'
-import { CelebrateContext } from './celebrate-context'
-import type { Tone } from './ui'
-import { SessionRow } from './ui'
-
-/** A mood the hero raccoon can be asked to show from anywhere on the page. */
-export const MOOD_EVENT = 'arakun:mood'
+import { MOOD_EVENT } from './hero-event'
+import type { Tone } from './session-row'
+import { SessionRow } from './session-row'
 
 interface Toast {
   label: string
@@ -61,52 +57,62 @@ export function burst(anchor: HTMLElement, count: number) {
   }
 }
 
-export function CelebrateProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<Toast | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+// One toast for the page, whichever island asked for it. Islands share no React tree, so
+// the toast has a small root of its own, made the first time something is celebrated.
+let toast: Toast | null = null
+let timer: ReturnType<typeof setTimeout> | undefined
+let mounted = false
+const listeners = new Set<() => void>()
 
-  // The toast and the burst are placed at the clicked control's spot on the page.
-  // That spot means nothing on the next page, so a route change clears them at once.
-  const pathname = useLocation({ select: (l) => l.pathname })
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger, not an input.
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current)
-      setToast(null)
-      for (const bit of document.querySelectorAll('.bit')) {
-        bit.remove()
-      }
-    },
-    [pathname]
+function setToast(next: Toast | null) {
+  toast = next
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function ToastHost() {
+  const shown = useSyncExternalStore(
+    subscribe,
+    () => toast,
+    () => null
   )
-
-  const celebrate = useCallback<Celebrate>((anchor, message, bits) => {
-    const box = anchor.getBoundingClientRect()
-    const width = Math.min(400, innerWidth - 32)
-    const left = Math.max(
-      16,
-      Math.min(innerWidth - width - 16, box.left + box.width / 2 - width / 2)
-    )
-    setToast({ ...message, left: left + scrollX, top: box.bottom + scrollY + 12, on: true })
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setToast((t) => (t ? { ...t, on: false } : t)), 2600)
-    burst(anchor, bits)
-    dispatchEvent(new CustomEvent(MOOD_EVENT, { detail: 'happy' }))
-  }, [])
-
+  if (!shown) {
+    return null
+  }
   return (
-    <CelebrateContext.Provider value={celebrate}>
-      {children}
-      {toast ? (
-        <div
-          className="toast"
-          data-on={toast.on}
-          role="status"
-          style={{ left: toast.left, top: toast.top }}
-        >
-          <SessionRow label={toast.label} text={toast.text} time="now" tone={toast.tone} />
-        </div>
-      ) : null}
-    </CelebrateContext.Provider>
+    <div
+      className="toast"
+      data-on={shown.on}
+      role="status"
+      style={{ left: shown.left, top: shown.top }}
+    >
+      <SessionRow label={shown.label} text={shown.text} time="now" tone={shown.tone} />
+    </div>
   )
+}
+
+/** Shows a toast under a control and throws a burst of characters from it. */
+export const celebrate: Celebrate = (anchor, message, bits) => {
+  if (!mounted) {
+    mounted = true
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    createRoot(host).render(<ToastHost />)
+  }
+  const box = anchor.getBoundingClientRect()
+  const width = Math.min(400, innerWidth - 32)
+  const left = Math.max(16, Math.min(innerWidth - width - 16, box.left + box.width / 2 - width / 2))
+  setToast({ ...message, left: left + scrollX, top: box.bottom + scrollY + 12, on: true })
+  clearTimeout(timer)
+  timer = setTimeout(() => toast && setToast({ ...toast, on: false }), 2600)
+  burst(anchor, bits)
+  dispatchEvent(new CustomEvent(MOOD_EVENT, { detail: 'happy' }))
 }

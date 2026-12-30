@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import { SiteLink } from '#/components/site-link'
 import { ButtonLink } from '#/components/ui'
 import { DOCS_PATH, docPath } from '#/docs-path'
@@ -48,15 +47,12 @@ export function HelpTalk() {
         <li className="hc-way">
           <h3>{m.help_contact_title()}</h3>
           <p>{m.help_contact_body()}</p>
-          {/* A Link, not ButtonLink, whose props lose the route's search type. */}
-          <Link className="btn" data-tone="primary" search={{ topic: 'help' }} to="/contact">
-            {m.help_contact_action()}
-          </Link>
+          <ButtonLink href="/contact?topic=help">{m.help_contact_action()}</ButtonLink>
         </li>
         <li className="hc-way">
           <h3>{m.help_tickets_title()}</h3>
           <p>{m.help_tickets_body()}</p>
-          <ButtonLink to="/help/tickets" tone="secondary">
+          <ButtonLink href="/help/tickets" tone="secondary">
             {m.help_tickets_action()}
           </ButtonLink>
         </li>

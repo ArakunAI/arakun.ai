@@ -7,24 +7,23 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "build": "cf build && workers-bundle-check",
+    "build": "astro build && workers-bundle-check",
     "cf-typegen": "cf workers types",
     "check": "ultracite check",
     "deploy": "pnpm run build && cf deploy --prebuilt",
-    "dev": "cf dev --port 3000",
+    "dev": "astro dev",
     "fix": "ultracite fix",
     "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy baseLocale --silent",
-    "preview": "pnpm run build && vite preview",
+    "preview": "pnpm run build && astro preview",
     "test": "node --test src/*.test.ts",
-    "typecheck": "pnpm i18n && pnpm cf-typegen && tsc --noEmit"
+    "typecheck": "pnpm i18n && pnpm cf-typegen && astro sync && tsc --noEmit"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.11",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "@rivi-software/deploy-watch": "^1.1.0",
     "@rivi-software/posthog-tanstack-start": "^2.1.0",
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-start": "1.170.1",
+    "astro": "^7.5.4",
     "hls.js": "^1.7.5",
     "motion": "^15.0.3",
     "posthog-js": "^1.467.3",
@@ -33,8 +32,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@astrojs/cloudflare": "^15.0.1",
     "@biomejs/biome": "2.6.11",
-    "@cloudflare/vite-plugin": "^2.2.1",
     "@fontsource/geist": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.1",
     "@inlang/paraglide-js": "3.5.1",
@@ -47,7 +46,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
     "cf": "^1.2.0",
     "lucide-static": "^1.94.0",
     "mdast-util-gfm": "^3.1.0",

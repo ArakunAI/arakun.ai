@@ -4,8 +4,9 @@
 
 The website for Arakun: the native app for Claude Code. No Electron.
 
-Built with [TanStack Start](https://tanstack.com/start) and deployed to
-[Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/).
+Built with [Astro](https://astro.build) and deployed to
+[Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/).
+[ADR 0007](agents/adr/0007-move-the-site-to-astro.md) says why and how.
 The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 ## Commands
@@ -22,19 +23,22 @@ The design comes from the Doop canvases "Website Design" and "Brandbook".
 
 - `src/site.ts`: the facts and links every page shares (license, install URL, GitHub URLs, and the fallback version and download URLs).
 - `src/styles.css`: the Brandbook tokens and every component's styles. Dark is the default; light is `data-theme="light"` on `<html>`.
-- `src/routes/`: one file per page (`index`, `features`, `download`, `privacy`, `contact`, and the `blog.*` pages).
-- `src/contact.ts`, `src/contact-send.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
-- `src/routes/help.index.tsx`, `src/routes/help.tickets.tsx`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`, `src/support-config.ts`: the help center at /help (the main docs pages, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center" below.
+- `src/pages/`: one `.astro` file per page (`index`, `features`, `download`, `privacy`, `contact`, and the `blog/` pages), and one `.ts` file per address that serves no page (`dl/`, `install`, `robots.txt`, `sitemap.xml`). A page's body is a React component in `src/components/pages/` that Astro renders to HTML; a part that needs React in the browser is an island.
+- `src/layouts/`: the document every page shares (`Base.astro`) and the site around a page (`Site.astro`).
+- `src/middleware.ts`: what runs on every request: the redirects, the language of the page, the Markdown copy for agents.
+- `src/site-client.ts`: the one script every page loads, for the header, the footer, the cookie banner, the download buttons and the install lines.
+- `src/contact.ts`, `src/actions/index.ts`, `src/contact-delivery.ts`, `src/components/contact.tsx`: the contact form. See "The contact form" below.
+- `src/pages/help/`, `src/components/help.tsx`, `src/components/help-tickets.tsx`, `src/support-portal.ts`: the help center at /help (the main docs pages, and the ways to reach a person) and /help/tickets, where a visitor reads and answers their tickets. See "The help center" below.
 - `content/blog/`, `src/blog-data.ts`, `src/blog.ts`, `vite/blog.ts`, `src/components/blog*.tsx`: the blog. See "Writing a blog post" below.
 - `src/releases.ts`, `src/release-title.ts`: the app's releases from GitHub, for the version, the downloads and the ship log on the About page (see below).
 - `src/site-language.ts`, `src/i18n.ts`, `messages/`, `project.inlang/`: the site's languages. See "Translating the site" below.
 - `src/components/ui.tsx`: buttons, the install line, cards and other shared pieces.
-- `src/components/chrome.tsx`: the sticky header, the theme switch and the footer.
-- `src/router.tsx`, `vite.config.ts`: [deploy-watch](https://github.com/rivi-software/tools/tree/main/packages/deploy-watch#readme) moves a tab left open across a deploy onto the new build at its next page change. A build in CI is named after its commit; `pnpm run deploy` by hand names it after `HEAD`.
+- `src/components/SiteNav.astro`, `src/components/SiteFooter.astro`: the sticky header, the theme switch and the footer.
+- `src/view-transition.ts`: how one page moves into the next, and which links the browser may fetch ahead.
 - `src/components/HeroRaccoon.tsx`: the animated mascot in the home hero.
 - `src/components/Celebrate.tsx`: the toast and ASCII burst after a download or copy.
 - `public/img/`: real captures of the app, one per theme.
-- `src/routes/vote.index.tsx`, `src/routes/vote.admin.tsx`, `src/components/vote/`, `src/vote.css`, `src/live.ts`: the live poll at /vote for talks, with a demo per answer, and its admin page. The poll itself is the `arakun-live` Worker in `live/` (see `live/README.md`).
+- `src/pages/vote/`, `src/components/vote/`, `src/vote.css`, `src/live.ts`: the live poll at /vote for talks, with a demo per answer, and its admin page. The poll itself is the `arakun-live` Worker in `live/` (see `live/README.md`).
 
 ## The help center
 
@@ -69,7 +73,7 @@ route `arakun.ai/docs*`, which comes before this Worker's custom domain. See
   app. No build checks that the page exists.
 - **docs.arakun.dev** is a custom domain of this Worker (`domains` in
   `cloudflare.config.ts`), which sends every request on that name to the same path under
-  `/docs`, with a 301 (`src/start.ts`).
+  `/docs`, with a 301 (`src/middleware.ts`).
 - **`pnpm dev` and preview deploys** have no `/docs`; only arakun.ai has the route.
 
 ## Writing a blog post
@@ -197,7 +201,7 @@ PostHog counts visits and reports errors, through
 - The browser loads PostHog only after a visitor accepts the cookie banner
   (`src/analytics.ts`, `src/components/ConsentBanner.tsx`). "Cookies" in the
   footer changes the answer. Without consent nothing is stored or sent.
-- The Worker reports what server functions throw (`src/start.ts`). It sets no cookie.
+- The Worker reports what a page, an action or an endpoint throws (`src/middleware.ts`, `src/actions/index.ts`). It sets no cookie.
 - Browser events and the Worker's `download started` carry `site_language`, the
   language of the page (`en`, `nl` or `es`).
 - `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` in `cloudflare.config.ts` configure both
@@ -250,7 +254,7 @@ starts takes nothing from it and asks GitHub's API.
   it, so keep them all. The `workers.dev` address is off.
 - The site lives on arakun.ai. Every other name gets a 301 to the same path there
   (a 308 for a POST), so old links and `curl -fsSL https://arakun.dev/install | sh` keep
-  working (`src/start.ts`). Email is on arakun.ai as well, and mail to the old
+  working (`src/middleware.ts`). Email is on arakun.ai as well, and mail to the old
   arakun.dev addresses still arrives. `events.arakun.dev` and the app's subdomains stay
   on arakun.dev.
 - Deploys queue and run one at a time. When a deploy's turn comes and `main` has

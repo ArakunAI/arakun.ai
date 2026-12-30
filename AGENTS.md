@@ -3,7 +3,7 @@
 These rules come from [CONTRIBUTING.md](CONTRIBUTING.md). If the two disagree,
 CONTRIBUTING.md is right; update this file to match.
 
-This repository is the website at arakun.ai: TanStack Start on Cloudflare Workers,
+This repository is the website at arakun.ai: Astro on Cloudflare Workers,
 managed with pnpm. The app is a separate repository, ArakunAI/arakun, and so are the
 docs at arakun.ai/docs, ArakunAI/docs. The README says where each part of the site
 lives.
@@ -84,7 +84,7 @@ changing the rules or adding a skill, run `.claude/hooks/route-mode.test.sh`.
 | A blog post                                                               | `blog-post`     |
 | A new page, its head, card and sitemap entry                              | `new-page`      |
 | A new app release on the site                                             | `site-release`  |
-| Server functions, the contact form, bindings, secrets, redirects          | `worker`        |
+| Actions and endpoints, the contact form, bindings, secrets, redirects     | `worker`        |
 | A pull request's preview deploy                                           | `preview`       |
 | Design a page or section before building it                               | `design-ui`     |
 | A new token or shared component                                           | `design-system` |

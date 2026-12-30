@@ -274,10 +274,17 @@ svg {
   }
 }
 
-/* Page changes. The router starts a view transition with the type `page` and one type for
-   the move (src/view-transition.ts). The old page leaves fast and the new one settles in
-   behind it. Every rule asks for `page`, so the theme switch keeps its plain cross-fade. */
+/* Page changes. A change is a new document, which the browser moves to with a view
+   transition. The script in the head gives it the type `page` and one type for the move
+   (src/view-transition.ts). The old page leaves fast and the new one settles in behind it.
+   Every rule asks for `page`, so the theme switch keeps its plain cross-fade. */
 @supports (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* biome-ignore lint/suspicious/useBaseline: no @supports test exists for an at-rule. A browser without it ignores the rule and loads the page plainly. */
+    @view-transition {
+      navigation: auto;
+    }
+  }
   @keyframes vt-out {
     to {
       opacity: 0;
@@ -1545,6 +1552,15 @@ body:has(.sn[data-menu='true']) .consent {
   max-width: 100%;
 }
 .get-touch {
+  display: none;
+}
+/* The page holds every platform's download and both install lines. The script in the head
+   names the visitor's system, and only what suits it shows. Without the script: Linux. */
+html:not([data-platform]) [data-for]:not([data-for~='linux']),
+html[data-platform='linux'] [data-for]:not([data-for~='linux']),
+html[data-platform='linux-arm64'] [data-for]:not([data-for~='linux-arm64']),
+html[data-platform='windows'] [data-for]:not([data-for~='windows']),
+html[data-platform='macos'] [data-for]:not([data-for~='macos']) {
   display: none;
 }
 @media (hover: none) and (pointer: coarse) {

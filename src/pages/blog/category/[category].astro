@@ -1,0 +1,47 @@
+---
+import { categoryPath, getCategory, postCount, postsInCategory } from '#/blog'
+import { CategoryNav, PostList } from '#/components/blog'
+import { InstallBand, PageHeader } from '#/components/ui'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { pageHead } from '#/seo'
+import { site } from '#/site'
+
+const category = getCategory(Astro.params.category ?? '')
+const list = category ? postsInCategory(category.id) : []
+if (!(category && list.length)) {
+  return Astro.rewrite('/404')
+}
+const blog = localPage('blog')
+---
+
+<Site
+  head={pageHead({
+    path: categoryPath(category.id),
+    tabTitle: m.blog_category_tab({ category: category.label, site: site.name }),
+    title: m.blog_category_title({ category: category.label }),
+    description: category.description,
+    trail: [
+      { name: blog.label, path: blog.path },
+      { name: category.label, path: categoryPath(category.id) },
+    ],
+  })}
+>
+  <PageHeader
+    fact={postCount(list.length)}
+    label={blog.label}
+    lead={category.description}
+    title={category.label}
+  />
+  <CategoryNav current={category.id} />
+  <section
+    aria-label={m.blog_category_title({ category: category.label })}
+    class="wrap blog-section"
+  >
+    <h2 class="mono-label blog-section-title">{postCount(list.length)}</h2>
+    <PostList posts={list} />
+  </section>
+  <div class="blog-end"></div>
+  <InstallBand />
+</Site>

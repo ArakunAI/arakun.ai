@@ -12,7 +12,7 @@ const RELEASES = 'https://github.com/arakunai/arakun/releases'
 
 /**
  * The line of each script that downloads the release archive from GitHub, and the same
- * line through this site's `/dl/release/<tag>/<file>` (src/routes/dl.release.$version.$file.ts),
+ * line through this site's `/dl/release/<tag>/<file>` (src/pages/dl/release/[version]/[file].ts),
  * which counts the download and redirects to the same file. The script still checks it
  * against the release's signed checksums, so the detour adds no trust in this site.
  */

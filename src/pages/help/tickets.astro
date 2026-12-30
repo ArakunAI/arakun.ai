@@ -1,0 +1,28 @@
+---
+import { HelpTickets } from '#/components/help-tickets'
+import { PageHeader } from '#/components/ui'
+import Site from '#/layouts/Site.astro'
+import { m } from '#/paraglide/messages'
+import { ticketsSearchOf } from '#/support-portal'
+
+// The tickets a visitor opened, where the link in each of our emails about one leads
+// (`?ticket=<number>`). What it shows depends on who reads it, so it stays out of search
+// results and the sitemap, and no Referer header carries a ticket's number elsewhere.
+const head = {
+  meta: [
+    { title: m.tickets_tab() },
+    { name: 'robots', content: 'noindex, nofollow' },
+    { name: 'referrer', content: 'no-referrer' },
+  ],
+  links: [],
+  scripts: [],
+}
+const search = ticketsSearchOf(Object.fromEntries(Astro.url.searchParams))
+---
+
+<Site head={head}>
+  <PageHeader label={m.page_help_label()} lead={m.tickets_lead()} title={m.tickets_title()} />
+  <div class="wrap tk">
+    <HelpTickets search={search} client:load />
+  </div>
+</Site>

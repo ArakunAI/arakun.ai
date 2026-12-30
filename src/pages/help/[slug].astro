@@ -1,0 +1,14 @@
+---
+// Our support system links a help article as /help/<slug>, and the articles are the docs:
+// the slug leads to /docs/<slug>. The docs are another Worker's, so whether the page exists
+// is theirs to say.
+import { docPath } from '#/docs-path'
+
+const SLUG = /^[a-z0-9-]+$/u
+const { slug = '' } = Astro.params
+if (!SLUG.test(slug)) {
+  return Astro.rewrite('/404')
+}
+return Astro.redirect(docPath(slug), 308)
+---
+

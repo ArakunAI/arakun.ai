@@ -15,8 +15,8 @@ import {
   WorkedFor,
   WorkGroup,
 } from './app-window'
-import { MOOD_EVENT } from './Celebrate'
 import { HeroRaccoon } from './HeroRaccoon'
+import { MOOD_EVENT } from './hero-event'
 import { RaccoonSvg } from './raccoon-art'
 
 /**
