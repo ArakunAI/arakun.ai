@@ -24,7 +24,9 @@ import SiteLink from './SiteLink.astro'
         </svg>
       </div>
       <p>
-        <strong>{m.consent_title()}</strong>{' '}{m.consent_text()}{' '}<SiteLink href="/privacy">{m.consent_privacy()}</SiteLink>
+        <strong>{m.consent_title()}</strong>{' '}{m.consent_text()}{' '}<SiteLink href="/privacy"
+          >{m.consent_privacy()}</SiteLink
+        >
       </p>
       {/* Both answers look the same, so saying no is as easy as saying yes. */}
       <div class="actions">

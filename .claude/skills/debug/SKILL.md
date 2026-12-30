@@ -26,9 +26,9 @@ before you open a pull request (never a draft).
      Note where it happens and where it doesn't: a bug only on arakun.ai and not in a
      preview often comes from a secret, a binding, a custom domain or the cache.
 3. **Find which part it is**, using the README's "Where things are": a page in
-   `src/routes/`, a shared fact in `src/site.ts`, the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
+   `src/pages/`, a shared fact in `src/site.ts`, the blog (`vite/blog.ts`), the GitHub sync (`src/releases.ts`, which
    falls back to `src/release-title.ts`), the contact form, the Worker entry
-   (`src/start.ts`).
+   (`src/middleware.ts`).
 4. **Collect evidence.** The browser console and network tab; `pnpm exec cf observability tail --worker arakun-website` for the
    live Worker if you have access; PostHog's error tracking for exceptions (the
    `posthog` skills); the build's own error, read from its first line.

@@ -10,11 +10,11 @@ import { innerPageHead, softwareApplication } from '#/seo'
 <Site head={innerPageHead(localPage('download'), [softwareApplication()])}>
   <DownloadPage>
     <InlineContact
-      slot="help"
-      client:visible
       actions={[{ label: m.download_help_action(), topic: 'help' }]}
       lead={m.download_help_lead()}
+      slot="help"
       title={m.download_help_title()}
+      client:visible
     />
   </DownloadPage>
 </Site>

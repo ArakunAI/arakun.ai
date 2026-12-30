@@ -12,8 +12,9 @@ const current = isCurrentPage(to)
 ---
 
 <a
-  href={linkHref(to)}
   aria-current={current ? 'page' : undefined}
   data-status={current ? 'active' : undefined}
-  {...rest}><slot /></a
+  href={linkHref(to)}
+  {...rest}
+  ><slot /></a
 >

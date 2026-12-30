@@ -57,14 +57,6 @@ jobs:
       # token is needed for a dry run.
       - run: pnpm exec cf deploy --prebuilt --dry-run
 
-      # The build regenerates the route tree. A stale copy hides type errors.
-      - name: Route tree is up to date
-        run: |
-          if ! git diff --exit-code -- src/routeTree.gen.ts; then
-            echo "::error::src/routeTree.gen.ts is out of date. Run 'pnpm build', then commit the result."
-            exit 1
-          fi
-
       # arakun-live (live/) is a project of its own: check that it builds in
       # both modes. Its production deploy is in the deploy job below.
       - run: pnpm --dir live install --frozen-lockfile

@@ -17,7 +17,7 @@ arakun.ai/docs is a Fumadocs site in its own repository, on its own Worker
    - `docPath` holds the links into the docs. No build checks them, so open the ones you
      touch.
    - The help center keeps a short list of docs pages by hand.
-   - `docs.arakun.dev` still redirects to `/docs` from `src/start.ts`.
+   - `docs.arakun.dev` still redirects to `/docs` from `src/middleware.ts`.
 3. **A renamed or removed page:** the docs repository redirects the old slug, and the
    links here change in a pull request of their own.
 

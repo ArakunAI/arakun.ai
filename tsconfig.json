@@ -3,14 +3,7 @@
   // live/ installs Wrangler in its own project, which the site's typecheck doesn't install.
   // The TanStack routes are kept to read while their pages move to Astro. Nothing builds
   // them, and each is deleted with its page (agents/adr/0007-move-the-site-to-astro.md).
-  "exclude": [
-    "**/node_modules",
-    "live/wrangler.config.ts",
-    "src/routes",
-    "src/router.tsx",
-    "src/routeTree.gen.ts",
-    "src/start.ts"
-  ],
+  "exclude": ["**/node_modules", "live/wrangler.config.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
