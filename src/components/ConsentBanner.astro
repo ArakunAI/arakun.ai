@@ -1,0 +1,40 @@
+---
+// The cookie banner. It waits in a <template>, and src/site-client.ts puts it on the page
+// for a visitor who has not answered, or who asked for it again from the footer. A
+// visitor who answered never gets it, so it can't flash before a script hides it.
+import { m } from '#/paraglide/messages'
+import { RaccoonSpot } from './raccoon-art'
+import SiteLink from './SiteLink.astro'
+---
+
+<template id="consent-banner">
+  <aside aria-label={m.consent_label()} class="consent">
+    <div class="wrap">
+      <div class="consent-rk">
+        <RaccoonSpot size={44} />
+        {/* The raccoon's cookie, with a bite out of its top right. */}
+        <svg aria-hidden="true" class="cookie" viewBox="0 0 24 24">
+          <path d="M13 2a5 5 0 0 0 4 6 4 4 0 0 0 5 4A10 10 0 1 1 13 2Z"></path>
+          <g class="chips">
+            <circle cx="9" cy="8.5" r="1.6"></circle>
+            <circle cx="7.5" cy="14.5" r="1.6"></circle>
+            <circle cx="13" cy="12.5" r="1.6"></circle>
+            <circle cx="14" cy="18" r="1.6"></circle>
+          </g>
+        </svg>
+      </div>
+      <p>
+        <strong>{m.consent_title()}</strong>{' '}{m.consent_text()}{' '}<SiteLink href="/privacy">{m.consent_privacy()}</SiteLink>
+      </p>
+      {/* Both answers look the same, so saying no is as easy as saying yes. */}
+      <div class="actions">
+        <button class="btn" data-consent="denied" data-tone="secondary" type="button">
+          {m.consent_decline()}
+        </button>
+        <button class="btn" data-consent="granted" data-tone="secondary" type="button">
+          {m.consent_accept()}
+        </button>
+      </div>
+    </div>
+  </aside>
+</template>

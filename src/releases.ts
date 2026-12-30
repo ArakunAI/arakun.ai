@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
-import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import type { ServerArch } from '#/download-links'
+import { fallbackLatest } from '#/latest'
 import { firstReleases, titleFrom } from '#/release-title'
 import type { Platform } from '#/site'
 import { site } from '#/site'
@@ -163,12 +163,8 @@ async function readReleases(): Promise<Release[]> {
 const NIGHTLY = /-nightly\./u
 
 // Nightlies come out every day and say nothing a visitor needs.
-const listReleases = createServerOnlyFn(
-  async (): Promise<Release[]> =>
-    (await readReleases()).filter((release) => !NIGHTLY.test(release.tag))
-)
-
-export const getReleases = createServerFn({ method: 'GET' }).handler(() => listReleases())
+export const getReleases = async (): Promise<Release[]> =>
+  (await readReleases()).filter((release) => !NIGHTLY.test(release.tag))
 
 /** The release the site offers for download: its version and a file per platform. */
 export interface Latest {
@@ -261,18 +257,8 @@ function latestOf(list: Release[]): Latest {
       }
     }
   }
-  return {
-    version: site.version,
-    downloads: site.downloads,
-    server: {},
-    publishedAt: null,
-    recentReleases: null,
-  }
+  return fallbackLatest
 }
 
-/** The release the site offers, for server code; pages read it with `getLatest`. */
-export const latestRelease = createServerOnlyFn(
-  async (): Promise<Latest> => latestOf(await readReleases())
-)
-
-export const getLatest = createServerFn({ method: 'GET' }).handler(() => latestRelease())
+/** The release the site offers. Components read it with `latest` (src/latest.ts). */
+export const latestRelease = async (): Promise<Latest> => latestOf(await readReleases())

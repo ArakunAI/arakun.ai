@@ -1,29 +1,17 @@
-import { Link, useRouter } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
-import { pageUrl } from '#/page-url'
+import { isCurrentPage, linkHref } from '#/site-links'
 
 /**
- * A link to a page on this site. It goes through the router, so the page change gets its
- * view transition (src/view-transition.ts) and no full reload. A plain `<a>` reloads the
- * document and skips the transition.
- *
- * Anything else stays a plain `<a>`: other sites, mail, a jump on the same page, the files
- * the server makes, such as /install.sh, and the docs, which another Worker serves.
+ * A link to a page on this site, in the visitor's language (src/site-links.ts), marked
+ * when it opens the page it is on. Any other link is a plain `<a>`.
  */
 export function SiteLink({ href = '', ...props }: ComponentProps<'a'>) {
-  const router = useRouter()
-  const url = pageUrl(href)
-  const [, , route] = url ? router.getMatchedRoutes(url.pathname) : []
-  if (!(url && route?.options.component)) {
-    return <a href={href} {...props} />
-  }
+  const current = isCurrentPage(href)
   return (
-    <Link
-      // Exact, or a link to /blog would count as the current page on every post.
-      activeOptions={{ exact: true }}
-      hash={url.hash.slice(1) || undefined}
-      // The path comes from content, so the router can't check it at compile time.
-      to={url.pathname as '/'}
+    <a
+      aria-current={current ? 'page' : undefined}
+      data-status={current ? 'active' : undefined}
+      href={linkHref(href)}
       {...props}
     />
   )

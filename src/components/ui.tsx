@@ -1,10 +1,10 @@
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sectionOf, track } from '#/analytics'
 import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
 import { downloadPath } from '#/download-links'
+import { latest as currentLatest } from '#/latest'
 import { m } from '#/paraglide/messages'
 import type { Platform } from '#/site'
 import { installCommands, site } from '#/site'
@@ -36,31 +36,24 @@ export const step = (i: number, at = 0) => ({ '--i': i, '--at': `${at}ms` }) as 
 
 /**
  * A click handler that glides to the heading an "On this page" link names instead of
- * jumping. It goes through the router: the router scrolls to the hash after every change
- * of location, and its own scroll is instant unless told otherwise. The heading's
- * `scroll-margin-top` still applies, and the hash still updates so the link can be shared.
+ * jumping. The heading's `scroll-margin-top` still applies, and the hash still updates so
+ * the link can be shared.
  */
 export function useGlideToHash() {
-  const navigate = useNavigate()
   return (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return
     }
     const hash = decodeURIComponent(event.currentTarget.hash.slice(1))
-    if (!hash) {
+    const heading = hash ? document.querySelector(`#${CSS.escape(hash)}`) : null
+    if (!heading) {
       return
     }
     event.preventDefault()
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    navigate({
-      to: '.',
-      hash,
-      search: (prev) => prev,
-      // A new history entry per click would make Back step through the outline.
-      replace: true,
-      resetScroll: false,
-      hashScrollIntoView: { behavior: reduce ? 'auto' : 'smooth', block: 'start' },
-    })
+    heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    // A new history entry per click would make Back step through the outline.
+    history.replaceState(history.state, '', `#${encodeURIComponent(hash)}`)
   }
 }
 
@@ -138,8 +131,8 @@ type ButtonTone = 'primary' | 'secondary' | 'ghost'
 export function ButtonLink({
   tone = 'primary',
   ...props
-}: ComponentProps<typeof Link> & { tone?: ButtonTone }) {
-  return <Link className="btn" data-tone={tone} {...props} />
+}: ComponentProps<'a'> & { tone?: ButtonTone }) {
+  return <SiteLink className="btn" data-tone={tone} {...props} />
 }
 
 const MAC = /Macintosh/u
@@ -147,13 +140,11 @@ const WINDOWS = /Windows NT/u
 // Firefox says "Linux aarch64". Chrome always says x86_64, so arm64 there gets the x86_64 button.
 const LINUX_ARM = /Linux (?:aarch64|arm64)/u
 
-const root = getRouteApi('__root__')
-
 /**
  * The release the site offers: the newest on GitHub, or the one in `site.ts` if GitHub
  * cannot be reached. Use this, not `site.version`, for anything the visitor downloads.
  */
-export const useLatest = () => root.useLoaderData()
+export const useLatest = currentLatest
 
 /**
  * The download that suits the visitor: macOS on a Mac, Windows on Windows, Linux arm64

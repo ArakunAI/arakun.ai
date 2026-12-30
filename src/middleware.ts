@@ -3,13 +3,13 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { captureServerException } from '@rivi-software/posthog-tanstack-start/server'
 import type { MiddlewareHandler } from 'astro'
 import { DOCS_PATH } from '#/docs-path'
-import type { RequestLanguage } from '#/i18n'
-import { readRequestLanguageFrom } from '#/i18n'
 import { chosenLanguage, languageRedirect } from '#/language-choice'
 import { hasMarkdownPage, pageMarkdown, prefersMarkdown } from '#/markdown'
 import { movedToDocs } from '#/old-paths'
+import type { PageScope } from '#/page-scope'
+import { readPageScopeFrom } from '#/page-scope'
 import { site } from '#/site'
-import { parsePath } from '#/site-language'
+import { parsePath, sourceLanguage } from '#/site-language'
 
 const DOCS_HOST = 'docs.arakun.dev'
 /** The site moved from arakun.dev to arakun.ai; old links and install commands still land. */
@@ -130,10 +130,10 @@ const markdownForAgents: MiddlewareHandler = async ({ request, url }, next) => {
   return response
 }
 
-// The Worker renders several requests at once. Each keeps its own language here, where
-// the message functions find it (src/i18n.ts).
-const languages = new AsyncLocalStorage<RequestLanguage>()
-readRequestLanguageFrom(() => languages.getStore())
+// The Worker renders several requests at once. Each keeps its own scope here, where the
+// message functions and the components find it (src/page-scope.ts).
+const scopes = new AsyncLocalStorage<PageScope>()
+readPageScopeFrom(() => scopes.getStore())
 
 /**
  * /nl/features is the features page in Dutch: each page exists once, at its English path
@@ -141,12 +141,15 @@ readRequestLanguageFrom(() => languages.getStore())
  */
 const pageLanguage: MiddlewareHandler = ({ request, url }, next) => {
   const page = parsePath(url.pathname)
-  const scope: RequestLanguage = {
-    language: page?.language ?? 'en',
+  const scope: PageScope = {
+    language: page?.language ?? sourceLanguage,
     remembered: chosenLanguage(request.headers.get('cookie')),
+    path: page?.path ?? url.pathname,
+    search: url.search,
+    latest: null,
   }
   const rewritten = page && page.path !== url.pathname ? `${page.path}${url.search}` : undefined
-  return languages.run(scope, () => (rewritten ? next(rewritten) : next()))
+  return scopes.run(scope, () => (rewritten ? next(rewritten) : next()))
 }
 
 export const onRequest = sequence(
