@@ -28,3 +28,6 @@ todos.json
 /project.inlang/cache/
 # cf: the build output, the generated Worker types and local dev state.
 .cloudflare/
+
+# Astro writes its generated types here.
+.astro/

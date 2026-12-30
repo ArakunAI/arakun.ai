@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
+import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
-import { useSiteLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { benchmark, site } from '#/site'
 import { intlLocales } from '#/site-language'
