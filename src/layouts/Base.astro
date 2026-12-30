@@ -4,6 +4,7 @@ import type { PageHead } from '#/head'
 import { siteMeta } from '#/head'
 import { currentLanguage } from '#/i18n'
 import { mergeMeta } from '#/meta-tags'
+import { PAGE_TRANSITION_SCRIPT, PREFETCH_RULES } from '#/view-transition'
 import { PLATFORM_SCRIPT } from '#/visitor-platform'
 
 interface Props {
@@ -32,6 +33,8 @@ const IMAGE_SCRIPT = `(function(){document.documentElement.dataset.imgFade='';fu
     <script is:inline set:html={THEME_SCRIPT} />
     <script is:inline set:html={IMAGE_SCRIPT} />
     <script is:inline set:html={PLATFORM_SCRIPT} />
+    <script is:inline set:html={PAGE_TRANSITION_SCRIPT} />
+    <script is:inline type="speculationrules" set:html={PREFETCH_RULES} />
     {
       meta.map((tag) =>
         'title' in tag ? <title>{tag.title}</title> : <meta {...tag} />
