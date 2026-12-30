@@ -70,6 +70,16 @@ risk in the contact form, the poll and the tickets); or staying on TanStack Star
 - The page holds every platform's download. A script in the head writes the visitor's
   system on `<html>` and CSS shows the one that fits, so the button no longer changes
   after the page loads.
+- A page change is a full page load. The browser moves between the two documents with a
+  view transition (`@view-transition` in `src/styles.css`); a script in the head gives it
+  the same types as before, so the motion is unchanged where the browser can do it.
+  Astro's `ClientRouter` would have kept the old behavior in every browser, but every
+  script on the page would then have to set itself up again after each change.
+- Links are fetched ahead through speculation rules, which need no JavaScript and leave
+  out `/dl` and the install scripts, where a fetch counts as a download.
+- `@rivi-software/deploy-watch` is not carried over. It moved a tab that stayed open
+  across a deploy onto the new build at its next page change; a page change now loads the
+  new build by itself.
 - Until the cutover, `astro` builds with `astro build`, not `cf build`: `cf` refuses a
   project with two frameworks installed. The TanStack routes stay in the tree to read,
   unbuilt and outside the typecheck, until their page has moved.
