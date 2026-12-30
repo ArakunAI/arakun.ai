@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { docPath } from '#/docs-path'
 import { currentLanguage } from '#/i18n'
@@ -43,9 +42,7 @@ export function ProofBand() {
       </div>
       <p className="wrap proof-note">
         {m.proof_note({ version: benchmark.version, setup: m.benchmark_setup() })}{' '}
-        <Link params={{ slug: benchmark.slug }} to="/blog/$slug">
-          {m.proof_how()}
-        </Link>
+        <SiteLink href={`/blog/${benchmark.slug}`}>{m.proof_how()}</SiteLink>
       </p>
     </section>
   )

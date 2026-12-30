@@ -1,0 +1,20 @@
+---
+import { InlineContact } from '#/components/inline-contact'
+import { DownloadPage } from '#/components/pages/download'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { innerPageHead, softwareApplication } from '#/seo'
+---
+
+<Site head={innerPageHead(localPage('download'), [softwareApplication()])}>
+  <DownloadPage>
+    <InlineContact
+      slot="help"
+      client:visible
+      actions={[{ label: m.download_help_action(), topic: 'help' }]}
+      lead={m.download_help_lead()}
+      title={m.download_help_title()}
+    />
+  </DownloadPage>
+</Site>

@@ -60,6 +60,16 @@ risk in the contact form, the poll and the tickets); or staying on TanStack Star
   between islands as an event.
 - The header, the footer and the cookie banner are Astro markup with one small script
   (`src/site-client.ts`), so a page with nothing else that moves loads no React.
+- A page's body is a React component that Astro renders to HTML
+  (`src/components/pages/`). A part that needs React comes in as an island through a
+  named slot, as the hero's app window does on the home page.
+- What a click does on the download buttons, the install lines, the questions, the "On
+  this page" list and the captures is in `src/site-client.ts`, as listeners on the
+  document. The same markup then works in plain HTML and inside an island, and
+  `/features`, `/about` and the landing pages load 7 kB of JavaScript and no React.
+- The page holds every platform's download. A script in the head writes the visitor's
+  system on `<html>` and CSS shows the one that fits, so the button no longer changes
+  after the page loads.
 - Until the cutover, `astro` builds with `astro build`, not `cf build`: `cf` refuses a
   project with two frameworks installed. The TanStack routes stay in the tree to read,
   unbuilt and outside the typecheck, until their page has moved.

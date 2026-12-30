@@ -8,7 +8,7 @@ import {
   useMotionValueEvent,
   useTransform,
 } from 'motion/react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { track } from '#/analytics'
 
@@ -53,7 +53,7 @@ const WORK_TO = 0.92
  * and all three edit at once. The page scrolls as normal the whole time. The server
  * renders the end state, which reduced motion and a page without JavaScript keep.
  */
-export function WorktreeSection({ children }: { children: ReactNode }) {
+export function WorktreeScene() {
   const scene = useRef<HTMLDivElement>(null)
   // 1 is the end state.
   const p = useMotionValue(1)
@@ -103,47 +103,42 @@ export function WorktreeSection({ children }: { children: ReactNode }) {
   const badgeY = useTransform(p, [0.88, 0.95], [12, 0])
 
   return (
-    <section className="section" data-section="worktrees">
-      <div className="wrap split" data-reveal="">
-        {children}
-        <LazyMotion features={domAnimation} strict>
-          <div aria-hidden="true" className="wt" ref={scene}>
-            <div className="wt-main">
-              <span className="wt-repo">shortlink</span>
-              <code>main</code>
-            </div>
-            <svg
-              aria-hidden="true"
-              className="wt-lines"
-              preserveAspectRatio="none"
-              role="presentation"
-              viewBox="0 0 100 300"
-            >
-              <m.path d="M0 150 L 30 150" pathLength={1} style={{ pathLength: trunk }} />
-              <m.path
-                d="M30 150 C 65 150, 65 50, 100 50"
-                pathLength={1}
-                style={{ pathLength: split }}
-              />
-              <m.path d="M30 150 L 100 150" pathLength={1} style={{ pathLength: split }} />
-              <m.path
-                d="M30 150 C 65 150, 65 250, 100 250"
-                pathLength={1}
-                style={{ pathLength: split }}
-              />
-            </svg>
-            <ul className="wt-trees">
-              {WORKTREES.map((tree, i) => (
-                <Tree i={i} key={tree.branch} p={p} tree={tree} work={work} />
-              ))}
-            </ul>
-            <m.span className="wt-badge" style={{ opacity: badge, y: badgeY }}>
-              3 worktrees · no shared files
-            </m.span>
-          </div>
-        </LazyMotion>
+    <LazyMotion features={domAnimation} strict>
+      <div aria-hidden="true" className="wt" ref={scene}>
+        <div className="wt-main">
+          <span className="wt-repo">shortlink</span>
+          <code>main</code>
+        </div>
+        <svg
+          aria-hidden="true"
+          className="wt-lines"
+          preserveAspectRatio="none"
+          role="presentation"
+          viewBox="0 0 100 300"
+        >
+          <m.path d="M0 150 L 30 150" pathLength={1} style={{ pathLength: trunk }} />
+          <m.path
+            d="M30 150 C 65 150, 65 50, 100 50"
+            pathLength={1}
+            style={{ pathLength: split }}
+          />
+          <m.path d="M30 150 L 100 150" pathLength={1} style={{ pathLength: split }} />
+          <m.path
+            d="M30 150 C 65 150, 65 250, 100 250"
+            pathLength={1}
+            style={{ pathLength: split }}
+          />
+        </svg>
+        <ul className="wt-trees">
+          {WORKTREES.map((tree, i) => (
+            <Tree i={i} key={tree.branch} p={p} tree={tree} work={work} />
+          ))}
+        </ul>
+        <m.span className="wt-badge" style={{ opacity: badge, y: badgeY }}>
+          3 worktrees · no shared files
+        </m.span>
       </div>
-    </section>
+    </LazyMotion>
   )
 }
 

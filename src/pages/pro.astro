@@ -1,0 +1,10 @@
+---
+import { ProPage } from '#/components/pages/pro'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { innerPageHead } from '#/seo'
+---
+
+<Site head={innerPageHead(localPage('pro'))}>
+  <ProPage client:load />
+</Site>

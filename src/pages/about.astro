@@ -1,0 +1,17 @@
+---
+import { AboutPage } from '#/components/pages/about'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { getReleases } from '#/releases'
+import { innerPageHead } from '#/seo'
+
+const releases = await getReleases()
+---
+
+<Site head={innerPageHead(localPage('about'))}>
+  <AboutPage releases={releases} />
+</Site>
+
+<script>
+  import '#/about-clock'
+</script>

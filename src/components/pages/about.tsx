@@ -1,23 +1,15 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
 import { authors } from '#/blog-data'
 import { LocalTime, ShipLog } from '#/components/about'
 import { Avatar } from '#/components/blog'
+import { SiteLink } from '#/components/site-link'
 import { InstallBand, PageHeader } from '#/components/ui'
-import { useSiteLanguage } from '#/components/use-site-language'
+import { currentLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import type { Release } from '#/releases'
-import { getReleases } from '#/releases'
 import { rich } from '#/rich'
-import { innerPageHead } from '#/seo'
 import { site } from '#/site'
 import { intlLocales } from '#/site-language'
-
-export const Route = createFileRoute('/about')({
-  loader: () => getReleases(),
-  head: () => innerPageHead(localPage('about')),
-  component: About,
-})
 
 /**
  * The bios here are longer than the blog's. Photos, roles and links come from the blog
@@ -55,9 +47,8 @@ function firstRelease(releases: Release[], locale: string) {
   return first ? day.format(new Date(first)) : undefined
 }
 
-function About() {
-  const releases = Route.useLoaderData()
-  const since = firstRelease(releases, intlLocales[useSiteLanguage()])
+export function AboutPage({ releases }: { releases: Release[] }) {
+  const since = firstRelease(releases, intlLocales[currentLanguage()])
 
   return (
     <>
@@ -138,17 +129,13 @@ function About() {
           <li>
             {rich(m.about_fact_code(), {
               b: (text) => <b>{text}</b>,
-              link: (text) => <Link to="/privacy">{text}</Link>,
+              link: (text) => <SiteLink href="/privacy">{text}</SiteLink>,
             })}
           </li>
           <li>
             {rich(m.about_fact_help({ email: site.supportEmail }), {
               b: (text) => <b>{text}</b>,
-              link: (text) => (
-                <Link search={{ topic: 'help' }} to="/contact">
-                  {text}
-                </Link>
-              ),
+              link: (text) => <SiteLink href="/contact?topic=help">{text}</SiteLink>,
               mail: (text) => <a href={`mailto:${site.supportEmail}`}>{text}</a>,
             })}
           </li>

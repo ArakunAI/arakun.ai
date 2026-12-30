@@ -1,0 +1,11 @@
+---
+import { faqJsonLd, LandingPageView } from '#/components/landing'
+import { landingPage } from '#/landing-pages'
+import Site from '#/layouts/Site.astro'
+import { innerPageHead } from '#/seo'
+import { pages } from '#/site'
+---
+
+<Site head={innerPageHead(pages.claudeDesktopApp, [faqJsonLd(landingPage('claudeDesktopApp'))])}>
+  <LandingPageView pageKey="claudeDesktopApp" />
+</Site>

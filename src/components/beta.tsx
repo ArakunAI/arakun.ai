@@ -35,8 +35,8 @@ const trackNames: Record<BetaTrackId, () => string> = {
 
 /** The beta signup of one community: `code` is its invite, `community` its name. */
 export function BetaSignup({ code, community }: { code: string; community: string }) {
-  const visitor = useVisitorPlatform()
   const id = useId()
+  const visitor = useVisitorPlatform()
   const [state, setState] = useState<State>({ kind: 'idle' })
   const [platforms, setPlatforms] = useState<BetaPlatform[]>([])
   const [tracks, setTracks] = useState<BetaTrackId[]>(['app'])
@@ -93,7 +93,7 @@ export function BetaSignup({ code, community }: { code: string; community: strin
             <h2>{m.beta_done_title()}</h2>
             <p>{m.beta_done_body({ email: state.email })}</p>
             <div className="pro-get">
-              <GetArakun platform={visitor} />
+              <GetArakun />
             </div>
           </div>
         ) : (

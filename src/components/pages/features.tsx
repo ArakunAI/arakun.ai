@@ -1,4 +1,3 @@
-import { createFileRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
@@ -8,13 +7,7 @@ import type { FeatureGroup } from '#/features'
 import { featureGroups, featureLink } from '#/features'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
-import { innerPageHead } from '#/seo'
 import { agents, sessions } from '#/site'
-
-export const Route = createFileRoute('/features')({
-  head: () => innerPageHead(localPage('features')),
-  component: Features,
-})
 
 const featureCount = featureGroups.reduce((sum, group) => sum + group.items.length, 0)
 
@@ -34,7 +27,7 @@ const visuals: Record<string, ReactNode> = {
   customize: <ShotCrop h={0.6} maxWidth={440} name="customize" w={0.228} x={0.772} y={0.01} />,
 }
 
-function Features() {
+export function FeaturesPage() {
   return (
     <>
       <PageHeader {...localPage('features')} fact={m.features_count({ count: featureCount })} />
