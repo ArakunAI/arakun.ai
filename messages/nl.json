@@ -39,6 +39,7 @@
   "footer_cookies": "Cookies",
   "footer_language": "Taal",
   "consent_label": "Cookies",
+  "consent_title": "Cookie?",
   "consent_text": "Mogen we een cookie zetten om te zien hoe mensen deze site gebruiken? Daarvoor gebruiken we PostHog. Zonder cookie telt PostHog alleen bezoeken, en bewaart het niets in je browser.",
   "consent_privacy": "Privacy",
   "consent_decline": "Nee, dank je",
