@@ -1,25 +1,16 @@
-import { createFileRoute } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useEffect, useId, useState } from 'react'
 import { LiveDot } from '#/components/vote/Poll'
 import type { PollState } from '#/live'
 import { liveEndpoint, useLivePoll } from '#/live'
-import voteCss from '#/vote.css?url'
-
-export const Route = createFileRoute('/vote/admin')({
-  head: () => ({
-    meta: [{ title: 'Live ideas admin · Arakun' }, { name: 'robots', content: 'noindex' }],
-    links: [{ rel: 'stylesheet', href: voteCss }],
-  }),
-  component: Admin,
-})
 
 const TOKEN_KEY = 'live-admin-token'
 const RESET_ARM_MS = 3000
 
 type Action = 'open' | 'close' | 'reset'
 
-function Admin() {
+/** The presenter's controls for the live poll: one island (src/pages/vote/admin.astro). */
+export function VoteAdmin() {
   const { state, connection } = useLivePoll()
   const [token, setToken] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)

@@ -1,0 +1,15 @@
+---
+import '#/vote.css'
+import { VoteAdmin } from '#/components/vote/Admin'
+import Site from '#/layouts/Site.astro'
+
+const head = {
+  meta: [{ title: 'Live ideas admin · Arakun' }, { name: 'robots', content: 'noindex' }],
+  links: [],
+  scripts: [],
+}
+---
+
+<Site bare head={head}>
+  <VoteAdmin client:load />
+</Site>
