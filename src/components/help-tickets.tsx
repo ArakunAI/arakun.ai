@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { FormEvent } from 'react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { useSiteLanguage } from '#/components/use-site-language'
+import { currentLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
@@ -43,7 +43,7 @@ function Mail() {
 }
 
 function useDate() {
-  const locale = intlLocales[useSiteLanguage()]
+  const locale = intlLocales[currentLanguage()]
   return (iso: string) =>
     new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
 }

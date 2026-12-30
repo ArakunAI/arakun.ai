@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
-import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
+import { currentLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
 import type { Release } from '#/releases'
 import { rich } from '#/rich'
@@ -19,7 +19,7 @@ const changelogAt = (tag: string) => `${docPath('changelog')}#${tag}`
  * same way and hydration matches.
  */
 function useDates() {
-  const locale = intlLocales[useSiteLanguage()]
+  const locale = intlLocales[currentLanguage()]
   return {
     short: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
     long: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }),

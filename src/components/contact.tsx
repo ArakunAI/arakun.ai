@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router'
-import { useServerFn } from '@tanstack/react-start'
 import type { Variants } from 'motion/react'
 import { AnimatePresence, domAnimation, LazyMotion, m } from 'motion/react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
@@ -7,7 +5,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { track } from '#/analytics'
 import { authors } from '#/blog-data'
 import { useAnalyticsId } from '#/components/use-analytics'
-import { useSiteLanguage } from '#/components/use-site-language'
 import type {
   DataAreaId,
   Destination,
@@ -32,7 +29,6 @@ import {
   requestKinds,
   topicOf,
 } from '#/contact'
-import { sendContact } from '#/contact-send'
 import {
   areaLabel,
   contactError,
@@ -47,6 +43,8 @@ import {
   topicLabel,
 } from '#/contact-text'
 import { docPath } from '#/docs-path'
+import { sendContact } from '#/form-actions'
+import { currentLanguage } from '#/i18n'
 import { m as t } from '#/paraglide/messages'
 import { rich } from '#/rich'
 import { site } from '#/site'
@@ -403,8 +401,7 @@ export function ContactForm({
   page = '',
   version = '',
 }: ContactFormProps) {
-  const send = useServerFn(sendContact)
-  const language = useSiteLanguage()
+  const language = currentLanguage()
   const analyticsId = useAnalyticsId()
   const [initial] = useState<Draft>(() => ({
     ...EMPTY,
@@ -528,7 +525,7 @@ export function ContactForm({
     const website = String(new FormData(event.currentTarget).get('website') ?? '')
     setStatus({ kind: 'sending' })
     try {
-      await send({ data: { ...draft, analyticsId: analyticsId ?? '', language, website } })
+      await sendContact({ ...draft, analyticsId: analyticsId ?? '', language, website })
       track('contact sent', { topic: draft.topic })
       aim(1)
       setStatus({ kind: 'sent' })
@@ -1255,7 +1252,7 @@ function RouteLine({ draft }: { draft: Draft }) {
   return (
     <p className="ct-route">
       <RouteText founder={draft.founder} to={to} topic={topic} />{' '}
-      <Link to="/privacy">{t.contact_route_privacy()}</Link>
+      <SiteLink href="/privacy">{t.contact_route_privacy()}</SiteLink>
     </p>
   )
 }
@@ -1334,9 +1331,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       where: to.to,
       reply,
       next: (
-        <Link className="go" to="/about">
+        <SiteLink className="go" href="/about">
           {t.contact_sent_founder_next()}
-        </Link>
+        </SiteLink>
       ),
     }
   }
@@ -1347,9 +1344,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
       // The GDPR gives us a month to answer a request about your data.
       reply: t.contact_sent_privacy_reply({ email }),
       next: (
-        <Link className="go" to="/privacy">
+        <SiteLink className="go" href="/privacy">
           {t.contact_sent_privacy_next()}
-        </Link>
+        </SiteLink>
       ),
     }
   }
@@ -1358,9 +1355,9 @@ function sentCopy(draft: Draft): { title: string; where: string; reply: string; 
     where: to.to,
     reply,
     next: (
-      <Link className="go" to="/pro">
+      <SiteLink className="go" href="/pro">
         {t.contact_sent_next()}
-      </Link>
+      </SiteLink>
     ),
   }
 }
