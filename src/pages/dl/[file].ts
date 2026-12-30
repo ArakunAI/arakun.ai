@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import type { APIRoute } from 'astro'
 import { countDownload } from '#/download-counts'
 import type { DownloadFile } from '#/download-links'
 import { DOWNLOAD_FILES, isDownloadFile, downloadRedirect as redirect } from '#/download-links'
@@ -20,20 +20,16 @@ async function target(
   return url ? { file, url, version: latest.version } : null
 }
 
-export const Route = createFileRoute('/dl/$file')({
-  server: {
-    handlers: {
-      GET: async ({ params, request }) => {
-        const found = await target(params.file)
-        // An unknown file, or a release without it: the page that lists what there is.
-        if (!found) {
-          return redirect('/download')
-        }
-        countDownload(request, found, 'site')
-        return redirect(found.url)
-      },
-      // A link checker asks without downloading anything: no count.
-      HEAD: async ({ params }) => redirect((await target(params.file))?.url ?? '/download'),
-    },
-  },
-})
+export const GET: APIRoute = async ({ params, request }) => {
+  const found = await target(params.file ?? '')
+  // An unknown file, or a release without it: the page that lists what there is.
+  if (!found) {
+    return redirect('/download')
+  }
+  countDownload(request, found, 'site')
+  return redirect(found.url)
+}
+
+// A link checker asks without downloading anything: no count.
+export const HEAD: APIRoute = async ({ params }) =>
+  redirect((await target(params.file ?? ''))?.url ?? '/download')

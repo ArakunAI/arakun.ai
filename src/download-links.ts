@@ -1,7 +1,7 @@
 import type { Platform } from './site.ts'
 
 /**
- * Every download on the site goes through `/dl/<file>` (src/routes/dl.$file.ts), which
+ * Every download on the site goes through `/dl/<file>` (src/pages/dl/[file].ts), which
  * counts it on the server and redirects to the file on GitHub. A click on a link straight
  * to GitHub could only be counted in the browser, after the cookie banner, so most
  * downloads went uncounted. This module holds what both sides need, and nothing that

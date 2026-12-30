@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import type { APIRoute } from 'astro'
 import { postPath, posts } from '#/blog'
 import { localPages } from '#/page-text'
 import { pageDescription, pageUrl } from '#/seo'
@@ -45,11 +45,6 @@ const headers = {
   'cache-control': 'public, max-age=3600',
 }
 
-export const Route = createFileRoute('/llms.txt')({
-  server: {
-    handlers: {
-      GET: () => new Response(body, { headers }),
-      HEAD: () => new Response(null, { headers }),
-    },
-  },
-})
+export const GET: APIRoute = () => new Response(body, { headers })
+
+export const HEAD: APIRoute = () => new Response(null, { headers })
