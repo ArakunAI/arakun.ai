@@ -14,6 +14,7 @@ import {
 import { celebrate } from '#/components/celebrate-context'
 import { HERO_EVENT } from '#/components/hero-event'
 import { currentLanguage, rememberLanguage } from '#/i18n'
+import { reveal } from '#/reveal'
 import { siteData } from '#/site-data'
 import { intlLocales, isSiteLanguage } from '#/site-language'
 
@@ -357,6 +358,13 @@ function pageToc() {
   addEventListener('resize', onScroll)
 }
 
+/** Plays the entrance of each figure in the page's HTML, such as a blog post's cover. */
+function entrances() {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-entrance]')) {
+    reveal(el)
+  }
+}
+
 const COUNT_FOR = 1100
 
 /**
@@ -447,5 +455,6 @@ questions()
 tiltShots()
 pageToc()
 countUps()
+entrances()
 watchSectionViews()
 forgetSupportChat()
