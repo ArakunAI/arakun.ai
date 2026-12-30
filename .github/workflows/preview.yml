@@ -263,7 +263,9 @@ jobs:
           jq -n '{producer: {name: "arakun-preview", version: "1"},
             buildContext: {isPreview: false, mode: "production"}}' > "$out/config.json"
           # No route and no custom domain: only the workers.dev address. The
-          # PostHog token is empty, which turns analytics off.
+          # PostHog token is empty, which turns analytics off. ASSETS lets the
+          # Worker read its own static files: the Astro build asks them for
+          # any path it has no page for, and fails without the binding.
           jq -e --arg name "arakun-website-pr-$PR" '
             {
               name: $name,
@@ -275,7 +277,8 @@ jobs:
               previewUrls: false,
               env: {
                 POSTHOG_PROJECT_TOKEN: { type: "text", value: "" },
-                POSTHOG_HOST: { type: "text", value: "" }
+                POSTHOG_HOST: { type: "text", value: "" },
+                ASSETS: { type: "assets" }
               },
               manifest: { type: "partial", mainModule: "index.js", modules: {} }
             }' "$BUILD/worker.config.json" > "$out/workers/default/worker.config.json"
