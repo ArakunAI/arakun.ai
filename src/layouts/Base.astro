@@ -1,0 +1,51 @@
+---
+import '#/styles.css'
+import type { PageHead } from '#/head'
+import { siteMeta } from '#/head'
+import { currentLanguage } from '#/i18n'
+import { mergeMeta } from '#/meta-tags'
+
+interface Props {
+  /** The page's own head, from `pageHead` or `innerPageHead` (src/seo.ts). */
+  head?: PageHead
+}
+
+const { head } = Astro.props
+const meta = mergeMeta(siteMeta(), head?.meta ?? [])
+
+// Runs before first paint so the page never flashes the wrong theme.
+// Dark is the default; a saved choice wins, then the system preference.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){}})()`
+
+// Marks each lazy image once it has loaded or failed, so CSS can fade lazy images in instead of
+// letting them pop in. One listener on the document also covers images an island adds later.
+// The attribute on <html> tells the CSS the marks will come; without it nothing is hidden.
+const IMAGE_SCRIPT = `(function(){document.documentElement.dataset.imgFade='';function m(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.loading==='lazy')t.dataset.loaded=''}document.addEventListener('load',m,true);document.addEventListener('error',m,true)})()`
+---
+
+<!doctype html>
+<html lang={currentLanguage()}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={THEME_SCRIPT} />
+    <script is:inline set:html={IMAGE_SCRIPT} />
+    {
+      meta.map((tag) =>
+        'title' in tag ? <title>{tag.title}</title> : <meta {...tag} />
+      )
+    }
+    {head?.links.map((link) => <link {...link} />)}
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {
+      head?.scripts.map((script) => (
+        <script is:inline type={script.type} set:html={script.children} />
+      ))
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

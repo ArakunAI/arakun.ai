@@ -1,0 +1,29 @@
+---
+// A stand-in until the home page moves here (WEBSITE-151). It shows that the layout, the
+// head, the styles and the language of the request all reach a page.
+import Base from '#/layouts/Base.astro'
+import { siteDescription } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { organization, pageHead, softwareApplication, website } from '#/seo'
+import { site } from '#/site'
+
+const title = `${site.name} · ${m.site_title()}`
+---
+
+<Base
+  head={pageHead({
+    path: '/',
+    tabTitle: title,
+    title,
+    description: siteDescription(),
+    jsonLd: [softwareApplication(), website, organization],
+  })}
+>
+  <main>
+    <header class="ph wrap">
+      <span class="mono-label">Astro</span>
+      <h1>{title}</h1>
+      <p>{siteDescription()}</p>
+    </header>
+  </main>
+</Base>

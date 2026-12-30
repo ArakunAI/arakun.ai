@@ -1,5 +1,5 @@
 /**
- * Arakun website: TanStack Start on Cloudflare Workers.
+ * Arakun website: Astro on Cloudflare Workers.
  * https://developers.cloudflare.com/cf/projects/cloudflare-config/
  */
 import { bindings, defineConfig } from 'cf/config'
@@ -9,7 +9,7 @@ export default defineConfig({
     name: 'arakun-website',
     compatibilityDate: '2026-11-13',
     compatibilityFlags: ['nodejs_compat'],
-    entrypoint: '@tanstack/react-start/server-entry',
+    entrypoint: '@astrojs/cloudflare/entrypoints/server',
     // Only the domains below serve the site; no workers.dev address.
     workersDev: false,
     // One request in ten is logged. Cloudflare copies a rate that is set once to logs
