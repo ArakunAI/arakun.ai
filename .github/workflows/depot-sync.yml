@@ -53,11 +53,10 @@ jobs:
           # secret. It can change every secret in the Depot organization.
           DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          secrets=(CLOUDFLARE_API_TOKEN DEMO_TOKEN)
+          secrets=(CLOUDFLARE_API_TOKEN)
           variables=(CLOUDFLARE_ACCOUNT_ID)
 
           if [ -z "$DEPOT_TOKEN" ]; then

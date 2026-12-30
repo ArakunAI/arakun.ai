@@ -9,8 +9,7 @@ The site is one Cloudflare Worker (`cloudflare.config.ts`, `arakun-website`), wi
 actions for the forms (`src/actions/index.ts`, which calls `src/contact-delivery.ts`,
 `src/waitlist.ts` and `src/beta.ts`) and endpoints (`src/pages/dl/`, `install*`). `src/middleware.ts` holds the request middleware (docs.arakun.dev, server errors
 to PostHog). Collecting an email already has a pattern: `joinWaitlist` in
-`src/waitlist.ts` stores a PostHog person; reuse it before adding a new store. The live poll is a second Worker in `live/` (its own README, `package.json` and
-`cloudflare.config.ts`). Use the `cf` CLI for Cloudflare, not Wrangler.
+`src/waitlist.ts` stores a PostHog person; reuse it before adding a new store. Use the `cf` CLI for Cloudflare, not Wrangler.
 
 ## Rules
 

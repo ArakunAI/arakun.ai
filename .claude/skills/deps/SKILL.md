@@ -34,8 +34,7 @@ pnpm install --frozen-lockfile && pnpm build && pnpm exec cf deploy --prebuilt -
 Commit `pnpm-lock.yaml` with it, as `build(deps): add <pkg> for <what>`; the code that
 uses it is its own `feat` or `fix` commit. The pull request says why each new package
 is needed. Upgrading `cf` or `@cloudflare/*`: run `pnpm typecheck`, which regenerates the
-Worker types. `live/` has its own `package.json` and lockfile: update it with
-`pnpm --dir live update <pkg>`.
+Worker types.
 
 ## Dependabot
 
