@@ -1,20 +1,20 @@
 ---
 name: worker
-description: Use when changing what runs on the server for arakun.ai - server functions, the contact form, the waitlist, beta invites, redirects, bindings, secrets, rate limits or analytics.
+description: Use when changing what runs on the server for arakun.ai - actions, endpoints, the contact form, the waitlist, beta invites, redirects, bindings, secrets, rate limits or analytics.
 ---
 
 # worker: the server side of the site
 
-The site is one Cloudflare Worker (`cloudflare.config.ts`, `arakun-website`), with TanStack
-Start's server functions (`createServerFn` in `src/contact-send.ts`, `src/waitlist.ts`,
-`src/beta.ts`, `src/releases.ts`) and server routes (`src/routes/dl.*`, `install*`). `src/start.ts` holds the request middleware (docs.arakun.dev, server errors
+The site is one Cloudflare Worker (`cloudflare.config.ts`, `arakun-website`), with Astro
+actions for the forms (`src/actions/index.ts`, which calls `src/contact-delivery.ts`,
+`src/waitlist.ts` and `src/beta.ts`) and endpoints (`src/pages/dl/`, `install*`). `src/middleware.ts` holds the request middleware (docs.arakun.dev, server errors
 to PostHog). Collecting an email already has a pattern: `joinWaitlist` in
 `src/waitlist.ts` stores a PostHog person; reuse it before adding a new store. The live poll is a second Worker in `live/` (its own README, `package.json` and
 `cloudflare.config.ts`). Use the `cf` CLI for Cloudflare, not Wrangler.
 
 ## Rules
 
-- **Input is hostile.** Validate every field a server function or route takes; never
+- **Input is hostile.** Validate every field an action or endpoint takes; never
   let a visitor name an email address, URL or file to act on (the contact form picks
   the inbox from the topic). Take keys, tokens and paths out of anything you forward.
 - **Rate limits** for anything new a visitor can call: a `bindings.rateLimit()` in
@@ -31,7 +31,7 @@ to PostHog). Collecting an email already has a pattern: `joinWaitlist` in
   pattern: ten minutes, last good answer on failure).
 - **Privacy:** PostHog in the browser only after consent; the Worker sends server errors
   and the events of forms a visitor submits (`captureServerEvent`). A new kind of data
-  collected or sent goes in the privacy policy: `src/routes/privacy.tsx`, its Markdown
+  collected or sent goes in the privacy policy: `src/components/pages/privacy.tsx`, its Markdown
   copy in `src/markdown.ts`, and `pages.privacy.updated` in `src/site.ts`.
 - **Custom domains:** keep every entry in `routes` (arakun.ai, www.arakun.ai,
   arakun.dev, www.arakun.dev, docs.arakun.dev); a deploy without one detaches it.

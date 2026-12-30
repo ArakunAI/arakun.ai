@@ -23,6 +23,6 @@ const search = ticketsSearchOf(Object.fromEntries(Astro.url.searchParams))
 <Site head={head}>
   <PageHeader label={m.page_help_label()} lead={m.tickets_lead()} title={m.tickets_title()} />
   <div class="wrap tk">
-    <HelpTickets client:load search={search} />
+    <HelpTickets search={search} client:load />
   </div>
 </Site>

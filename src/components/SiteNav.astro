@@ -36,7 +36,7 @@ const amberInView = path === '/' || path === '/download'
   <div class="wrap">
     <SiteLink class="brand" href="/">
       <span class="mark">
-        <img alt="" height="28" src="/brand/app-icon.svg" width="28" />
+        <img alt="" height="28" src="/brand/app-icon.svg" width="28">
       </span>
       <span>{site.name}</span>
     </SiteLink>
@@ -49,20 +49,36 @@ const amberInView = path === '/' || path === '/download'
       <SiteLink class="co" href="/contact">{m.nav_contact()}</SiteLink>
     </nav>
     <button aria-label={m.nav_theme()} class="tt" data-theme-toggle type="button">
-      <svg aria-hidden="true" class="only-dark" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <svg
+        aria-hidden="true"
+        class="only-dark"
+        fill="none"
+        height="18"
+        viewBox="0 0 24 24"
+        width="18"
+      >
         <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75"></circle>
         <path
           d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
           stroke="currentColor"
           stroke-linecap="round"
-          stroke-width="1.75"></path>
+          stroke-width="1.75"
+        ></path>
       </svg>
-      <svg aria-hidden="true" class="only-light" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <svg
+        aria-hidden="true"
+        class="only-light"
+        fill="none"
+        height="18"
+        viewBox="0 0 24 24"
+        width="18"
+      >
         <path
           d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"
           stroke="currentColor"
           stroke-linejoin="round"
-          stroke-width="1.75"></path>
+          stroke-width="1.75"
+        ></path>
       </svg>
     </button>
     <span class="ctas">
@@ -71,7 +87,8 @@ const amberInView = path === '/' || path === '/download'
         class="btn"
         data-nav-download
         data-tone={amberInView ? 'ghost' : 'primary'}
-        href="/download">{m.nav_download()}</SiteLink
+        href="/download"
+        >{m.nav_download()}</SiteLink
       >
     </span>
     <a class="gh" href={site.githubUrl}>
@@ -102,14 +119,12 @@ const amberInView = path === '/' || path === '/download'
     `inert` keeps it out of reach until it opens. */}
 <div class="sm" data-open="false" id="site-menu" inert>
   <nav aria-label={m.nav_menu_label()}>
-    {
-      MENU_LINKS.map((link, i) => (
-        <SiteLink href={link.href} style={`--i:${i}`}>
-          <span class="n">{nr(i)}</span>
-          {link.label}
-        </SiteLink>
-      ))
-    }
+    {MENU_LINKS.map((link, i) => (
+  <SiteLink href={link.href} style={`--i:${i}`}>
+    <span class="n">{nr(i)}</span>
+    {link.label}
+  </SiteLink>
+))}
   </nav>
   <div class="foot" style={`--i:${MENU_LINKS.length}`}>
     <SiteLink class="btn" data-tone="primary" href="/download">

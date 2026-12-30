@@ -11,12 +11,12 @@ import { innerPageHead } from '#/seo'
   <PrivacyPage>
     {/* On load, not when seen: the link at the top of the page opens the form. */}
     <InlineContact
-      slot="request"
-      client:load
       actions={[{ label: m.privacy_request_action(), topic: 'privacy' }]}
       id={REQUEST_ID}
       lead={m.privacy_request_lead()}
+      slot="request"
       title={m.privacy_request_title()}
+      client:load
     />
   </PrivacyPage>
 </Site>

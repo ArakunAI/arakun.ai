@@ -14,17 +14,20 @@ const rest = posts.filter((post) => post !== featured)
 ---
 
 <Site head={innerPageHead(page)}>
-  <PageHeader fact={postCount(posts.length)} label={page.label} lead={page.lead} title={page.title} />
+  <PageHeader
+    fact={postCount(posts.length)}
+    label={page.label}
+    lead={page.lead}
+    title={page.title}
+  />
   <CategoryNav />
   {featured ? <FeaturedPost post={featured} /> : null}
-  {
-    rest.length ? (
-      <section aria-label={m.blog_more_posts()} class="wrap blog-section">
-        <h2 class="mono-label blog-section-title">{m.blog_more_posts()}</h2>
-        <PostList posts={rest} />
-      </section>
-    ) : null
-  }
+  {rest.length ? (
+  <section aria-label={m.blog_more_posts()} class="wrap blog-section">
+    <h2 class="mono-label blog-section-title">{m.blog_more_posts()}</h2>
+    <PostList posts={rest} />
+  </section>
+) : null}
   <div class="blog-end"></div>
   <InstallBand />
 </Site>

@@ -35,7 +35,10 @@ const blog = localPage('blog')
     title={category.label}
   />
   <CategoryNav current={category.id} />
-  <section aria-label={m.blog_category_title({ category: category.label })} class="wrap blog-section">
+  <section
+    aria-label={m.blog_category_title({ category: category.label })}
+    class="wrap blog-section"
+  >
     <h2 class="mono-label blog-section-title">{postCount(list.length)}</h2>
     <PostList posts={list} />
   </section>

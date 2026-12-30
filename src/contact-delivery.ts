@@ -58,7 +58,7 @@ export async function deliver(input: ContactInput, request: Request): Promise<vo
       await toInbox(input, to.to)
     }
   } catch (error) {
-    // The page shows the visitor where to write instead. The error report (src/start.ts)
+    // The page shows the visitor where to write instead. The error report (src/middleware.ts)
     // keeps the reason, as the cause.
     throw new Error(contactErrors.failed, { cause: error })
   }

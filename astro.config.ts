@@ -20,10 +20,6 @@ export default defineConfig({
   devToolbar: { enabled: false },
   server: { port: 3000 },
   vite: {
-    // Until the cutover (WEBSITE-158) the TanStack routes are still in src/. The dev
-    // server scans all of src/ for packages to prebundle, and TanStack Start's only
-    // resolve with its own Vite plugin.
-    optimizeDeps: { exclude: ['@tanstack/react-start', '@tanstack/react-router'] },
     plugins: [
       // messages/<language>.json to message functions in src/paraglide. src/i18n.ts tells
       // them the language, so they need no strategy of their own.

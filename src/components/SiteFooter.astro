@@ -64,33 +64,29 @@ const search = pageScope()?.search ?? ''
     <div class="legal">
       <span>arakun.ai</span>
       <span class="end">
-        {
-          switcher && (
-            // Plain links: the new language loads a new document. The script remembers
-            // the choice, so the Worker opens later visits in it (src/language-choice.ts).
-            <nav aria-label={m.footer_language()} class="langs">
-              {liveLanguages.map((code) => (
-                <a
-                  aria-current={code === language ? 'page' : undefined}
-                  data-language={code}
-                  href={localizePath(path, code) + search}
-                  hreflang={code}
-                  lang={code}
-                >
-                  {languageNames[code]}
-                </a>
-              ))}
-            </nav>
-          )
-        }
+        {switcher && (
+  // Plain links: the new language loads a new document. The script remembers
+  // the choice, so the Worker opens later visits in it (src/language-choice.ts).
+  <nav aria-label={m.footer_language()} class="langs">
+    {liveLanguages.map((code) => (
+      <a
+        aria-current={code === language ? 'page' : undefined}
+        data-language={code}
+        href={localizePath(path, code) + search}
+        hreflang={code}
+        lang={code}
+      >
+        {languageNames[code]}
+      </a>
+    ))}
+  </nav>
+)}
         <SiteLink href="/privacy">{m.footer_privacy()}</SiteLink>
-        {
-          cookies && (
-            <button data-cookie-settings type="button">
-              {m.footer_cookies()}
-            </button>
-          )
-        }
+        {cookies && (
+  <button data-cookie-settings type="button">
+    {m.footer_cookies()}
+  </button>
+)}
         <span>{site.license} · v{latest().version}</span>
       </span>
     </div>

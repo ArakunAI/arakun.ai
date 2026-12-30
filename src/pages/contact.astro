@@ -15,11 +15,11 @@ const search = contactSearchOf(Object.fromEntries(Astro.url.searchParams))
   <PageHeader label={page.label} lead={page.lead} title={page.title} />
   <div class="wrap ct-layout">
     <ContactForm
-      client:load
       founder={search.to}
       page={search.page}
       topic={search.topic}
       version={search.version}
+      client:load
     />
     <ContactOther />
   </div>

@@ -80,9 +80,8 @@ risk in the contact form, the poll and the tickets); or staying on TanStack Star
 - `@rivi-software/deploy-watch` is not carried over. It moved a tab that stayed open
   across a deploy onto the new build at its next page change; a page change now loads the
   new build by itself.
-- Until the cutover, `astro` builds with `astro build`, not `cf build`: `cf` refuses a
-  project with two frameworks installed. The TanStack routes stay in the tree to read,
-  unbuilt and outside the typecheck, until their page has moved.
+- The site builds with `astro build`, which the `build` script runs. TanStack Start, its
+  router and its routes are gone from the repository.
 - A change on `main` to a page that `astro` already moved must be made on both.
 - Biome reads only the code fence of an `.astro` file, so two of its rules are off there,
   and `tsc` does not check the markup. `@astrojs/check` does, but needs TypeScript 6 or

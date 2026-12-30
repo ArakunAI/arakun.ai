@@ -57,10 +57,10 @@ const related = relatedPosts(post)
 
   <div class="wrap blog-body">
     <aside class="blog-aside">
-      <Toc client:idle entries={post.toc} />
+      <Toc entries={post.toc} client:idle />
     </aside>
-    <TocDisclosure client:idle entries={post.toc} />
-    <PostBody client:load bodyKey={bodyKey(post)} lang={lang} slug={post.slug} />
+    <TocDisclosure entries={post.toc} client:idle />
+    <PostBody bodyKey={bodyKey(post)} lang={lang} slug={post.slug} client:load />
   </div>
 
   <InstallBand peek section="post-end" />
@@ -70,13 +70,11 @@ const related = relatedPosts(post)
     <div class="author-list">
       {postAuthors(post).map((author) => <AuthorCard author={author} />)}
     </div>
-    {
-      related.length ? (
-        <section aria-label={m.blog_related()} class="blog-related">
-          <h2 class="mono-label blog-section-title">{m.blog_keep_reading()}</h2>
-          <PostGrid posts={related} />
-        </section>
-      ) : null
-    }
+    {related.length ? (
+  <section aria-label={m.blog_related()} class="blog-related">
+    <h2 class="mono-label blog-section-title">{m.blog_keep_reading()}</h2>
+    <PostGrid posts={related} />
+  </section>
+) : null}
   </footer>
 </Site>

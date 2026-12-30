@@ -64,7 +64,7 @@ case "${1:-}" in
   base=$(git merge-base origin/main HEAD 2>/dev/null) || base=HEAD
   # Added lines only, with their new line numbers; skip generated files and this skill,
   # which lists the words.
-  git diff -U0 "$base" -- . ':!pnpm-lock.yaml' ':!worker-configuration.d.ts' ':!src/routeTree.gen.ts' \
+  git diff -U0 "$base" -- . ':!pnpm-lock.yaml' ':!worker-configuration.d.ts' \
     ':!.claude/skills/anti-slop/**' |
     awk '
       /^\+\+\+ / { file = substr($0, 7); next }
