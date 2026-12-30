@@ -4,6 +4,7 @@ import type { PageHead } from '#/head'
 import { siteMeta } from '#/head'
 import { currentLanguage } from '#/i18n'
 import { mergeMeta } from '#/meta-tags'
+import { PLATFORM_SCRIPT } from '#/visitor-platform'
 
 interface Props {
   /** The page's own head, from `pageHead` or `innerPageHead` (src/seo.ts). */
@@ -30,6 +31,7 @@ const IMAGE_SCRIPT = `(function(){document.documentElement.dataset.imgFade='';fu
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={THEME_SCRIPT} />
     <script is:inline set:html={IMAGE_SCRIPT} />
+    <script is:inline set:html={PLATFORM_SCRIPT} />
     {
       meta.map((tag) =>
         'title' in tag ? <title>{tag.title}</title> : <meta {...tag} />

@@ -1,24 +1,16 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useServerFn } from '@tanstack/react-start'
 import type { FormEvent } from 'react'
 import { useId, useState } from 'react'
 import { track } from '#/analytics'
-import { InlineContact } from '#/components/contact'
+import { InlineContact } from '#/components/inline-contact'
 import { LidScene, LinearScene, TeamScene } from '#/components/pro-scenes'
-import { GetArakun, Questions, StatusPill, step, useVisitorPlatform, Words } from '#/components/ui'
-import { localPage } from '#/page-text'
+import { SiteLink } from '#/components/site-link'
+import { GetArakun, Questions, StatusPill, step, Words } from '#/components/ui'
+import { joinWaitlist, saveUseCase } from '#/form-actions'
 import { m } from '#/paraglide/messages'
 import type { ProFeatureId } from '#/pro-features'
 import { proFeatures } from '#/pro-features'
 import { rich } from '#/rich'
-import { innerPageHead } from '#/seo'
 import { site } from '#/site'
-import { joinWaitlist, saveUseCase } from '#/waitlist'
-
-export const Route = createFileRoute('/pro')({
-  head: () => innerPageHead(localPage('pro')),
-  component: Pro,
-})
 
 const feature = (id: ProFeatureId) => proFeatures.find((f) => f.id === id) ?? proFeatures[0]
 
@@ -37,7 +29,8 @@ const faq = [
   { q: m.pro_faq_read_q, a: m.pro_faq_read_a },
 ]
 
-function Pro() {
+/** One island: the two signup forms share their state, and the scenes play as they scroll in. */
+export function ProPage() {
   const join = useJoin()
   const teams = feature('teams')
   const linear = feature('linear')
@@ -91,9 +84,9 @@ function Pro() {
           <span className="mono-label eyebrow">{m.pro_free_eyebrow()}</span>
           <h2 className="h2">{m.pro_free_title()}</h2>
           <p className="lead">{m.pro_free_lead()}</p>
-          <Link className="go" to="/download">
+          <SiteLink className="go" href="/download">
             {m.pro_free_link()}
-          </Link>
+          </SiteLink>
         </div>
         <ul className="pro-free-list">
           {free.map((line) => (
@@ -137,7 +130,6 @@ type State =
 
 /** One signup for the page: both forms share it, so joining in one fills in the other. */
 function useJoin() {
-  const send = useServerFn(joinWaitlist)
   const [state, setState] = useState<State>({ kind: 'idle' })
   const [interests, setInterests] = useState<ProFeatureId[]>([])
 
@@ -152,7 +144,7 @@ function useJoin() {
     const email = String(form.get('email') ?? '')
     setState({ kind: 'sending' })
     try {
-      await send({ data: { email, interests, website: String(form.get('website') ?? '') } })
+      await joinWaitlist({ email, interests, website: String(form.get('website') ?? '') })
       track('waitlist joined', { interests: interests.join(',') || null })
       setState({ kind: 'done', email })
     } catch (error) {
@@ -236,7 +228,7 @@ function Waitlist({ join, main = false }: { join: Join; main?: boolean }) {
         </p>
       ) : null}
       <p className="fine">
-        {rich(m.pro_fine_print(), { link: (text) => <Link to="/privacy">{text}</Link> })}
+        {rich(m.pro_fine_print(), { link: (text) => <SiteLink href="/privacy">{text}</SiteLink> })}
       </p>
     </form>
   )
@@ -247,8 +239,6 @@ type Answer =
 
 /** After joining: thanks, the free app for today, and one question that can be skipped. */
 function Joined({ email, main }: { email: string; main: boolean }) {
-  const send = useServerFn(saveUseCase)
-  const platform = useVisitorPlatform()
   const [answer, setAnswer] = useState<Answer>({ kind: 'idle' })
   const id = useId()
 
@@ -257,12 +247,10 @@ function Joined({ email, main }: { email: string; main: boolean }) {
     const form = new FormData(event.currentTarget)
     setAnswer({ kind: 'sending' })
     try {
-      await send({
-        data: {
-          email,
-          useCase: String(form.get('useCase') ?? ''),
-          website: String(form.get('website') ?? ''),
-        },
+      await saveUseCase({
+        email,
+        useCase: String(form.get('useCase') ?? ''),
+        website: String(form.get('website') ?? ''),
       })
       setAnswer({ kind: 'sent' })
     } catch (error) {
@@ -276,7 +264,7 @@ function Joined({ email, main }: { email: string; main: boolean }) {
       <h2>{m.pro_joined_title()}</h2>
       <p>{m.pro_joined_text()}</p>
       <div className="pro-get">
-        <GetArakun platform={platform} />
+        <GetArakun />
       </div>
       {/* Only the hero asks, so the question shows once on the page. */}
       {main && answer.kind === 'sent' ? <p className="pro-thanks">{m.pro_use_thanks()}</p> : null}

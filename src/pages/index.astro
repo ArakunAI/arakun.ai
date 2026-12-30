@@ -1,6 +1,7 @@
 ---
-// A stand-in until the home page moves here (WEBSITE-151). It shows the layout, the
-// header and the footer in the language of the request.
+import { HeroDemo } from '#/components/HeroDemo'
+import { HomePage } from '#/components/pages/home'
+import { WorktreeScene } from '#/components/WorktreeScene'
 import Site from '#/layouts/Site.astro'
 import { siteDescription } from '#/page-text'
 import { m } from '#/paraglide/messages'
@@ -19,9 +20,8 @@ const title = `${site.name} · ${m.site_title()}`
     jsonLd: [softwareApplication(), website, organization],
   })}
 >
-  <header class="ph wrap">
-    <span class="mono-label">Astro</span>
-    <h1>{title}</h1>
-    <p>{siteDescription()}</p>
-  </header>
+  <HomePage>
+    <HeroDemo slot="demo" client:load />
+    <WorktreeScene slot="worktrees" client:visible />
+  </HomePage>
 </Site>

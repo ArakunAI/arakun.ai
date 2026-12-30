@@ -1,6 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import type { CSSProperties } from 'react'
-import { HeroDemo } from '#/components/HeroDemo'
+import type { CSSProperties, ReactNode } from 'react'
 import { ProofBand, SpeedBars } from '#/components/home'
 import { PhoneScene } from '#/components/PhoneScene'
 import { SiteLink } from '#/components/site-link'
@@ -13,29 +11,12 @@ import {
   Questions,
   SessionRow,
   step,
-  useVisitorPlatform,
   Words,
 } from '#/components/ui'
-import { WorktreeSection } from '#/components/WorktreeScene'
 import { docPath } from '#/docs-path'
-import { listIn, siteDescription } from '#/page-text'
+import { listIn } from '#/page-text'
 import { m } from '#/paraglide/messages'
-import { organization, pageHead, softwareApplication, website } from '#/seo'
 import { agents, benchmark, sessions, site } from '#/site'
-
-export const Route = createFileRoute('/')({
-  head: () => {
-    const title = `${site.name} · ${m.site_title()}`
-    return pageHead({
-      path: '/',
-      tabTitle: title,
-      title,
-      description: siteDescription(),
-      jsonLd: [softwareApplication(), website, organization],
-    })
-  },
-  component: Home,
-})
 
 // Message functions, called at render in the page's language.
 const questions = [
@@ -52,8 +33,19 @@ const questions = [
 // The crop shows the diff at about twice its size, so it needs the full-size capture.
 const ZOOM_SIZES = '(min-width: 1440px) 2624px, 200vw'
 
-function Home() {
-  const platform = useVisitorPlatform()
+/**
+ * The home page. Astro renders it to HTML; the two parts that move come in as islands
+ * (src/pages/index.astro), so the rest of the page ships no JavaScript.
+ */
+export function HomePage({
+  demo,
+  worktrees,
+}: {
+  /** The hero's app window. */
+  demo: ReactNode
+  /** The figure of the worktrees section. */
+  worktrees: ReactNode
+}) {
   return (
     <>
       <section className="hero" data-section="hero">
@@ -68,11 +60,11 @@ function Home() {
                 {m.home_sub()}
               </p>
               <div className="cta rise" style={step(1, 480)}>
-                <GetArakun platform={platform} />
+                <GetArakun />
               </div>
             </div>
           </div>
-          <HeroDemo />
+          {demo}
           <div className="hero-agents rise" style={step(2, 480)}>
             <span className="mono-label" id="works-with">
               {m.home_works_with()}
@@ -90,16 +82,19 @@ function Home() {
 
       <ProofBand />
 
-      <WorktreeSection>
-        <div className="stack">
-          <span className="mono-label eyebrow">{m.home_worktrees_eyebrow()}</span>
-          <h2 className="h2">{m.home_worktrees_title()}</h2>
-          <p className="lead">{m.home_worktrees_lead()}</p>
-          <SiteLink className="go" href={docPath('projects-and-worktrees')}>
-            {m.home_worktrees_link()}
-          </SiteLink>
+      <section className="section" data-section="worktrees">
+        <div className="wrap split" data-reveal="">
+          <div className="stack">
+            <span className="mono-label eyebrow">{m.home_worktrees_eyebrow()}</span>
+            <h2 className="h2">{m.home_worktrees_title()}</h2>
+            <p className="lead">{m.home_worktrees_lead()}</p>
+            <SiteLink className="go" href={docPath('projects-and-worktrees')}>
+              {m.home_worktrees_link()}
+            </SiteLink>
+          </div>
+          {worktrees}
         </div>
-      </WorktreeSection>
+      </section>
 
       <section className="wrap section split" data-reveal="" data-section="review">
         <div className="stack">
@@ -181,9 +176,9 @@ function Home() {
           <span className="mono-label eyebrow">{m.home_native_eyebrow()}</span>
           <h2 className="h2">{m.home_native_title()}</h2>
           <p className="lead">{m.home_native_lead()}</p>
-          <Link className="go" params={{ slug: benchmark.slug }} to="/blog/$slug">
+          <SiteLink className="go" href={`/blog/${benchmark.slug}`}>
             {m.home_native_link()}
-          </Link>
+          </SiteLink>
         </div>
         <div className="speed">
           <SpeedBars rows={benchmark.launch} title={m.home_speed_open()} unit="ms" />

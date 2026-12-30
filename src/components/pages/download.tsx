@@ -1,5 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { InlineContact } from '#/components/contact'
+import type { ReactNode } from 'react'
 import { SiteLink } from '#/components/site-link'
 import type { Tone } from '#/components/ui'
 import {
@@ -8,22 +7,14 @@ import {
   PageHeader,
   Principle,
   StatusPill,
-  tagSection,
   useLatest,
-  useVisitorPlatform,
 } from '#/components/ui'
 import { docPath } from '#/docs-path'
 import { downloadPath } from '#/download-links'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
-import { innerPageHead, softwareApplication } from '#/seo'
 import type { Platform } from '#/site'
-
-export const Route = createFileRoute('/download')({
-  head: () => innerPageHead(localPage('download'), [softwareApplication()]),
-  component: Download,
-})
 
 // Status and note are message functions, called at render in the page's language.
 const platforms: {
@@ -56,9 +47,9 @@ const platforms: {
   },
 ]
 
-function Download() {
+/** `help` is the contact form at the end, an island (src/pages/download.astro). */
+export function DownloadPage({ help }: { help: ReactNode }) {
   const latest = useLatest()
-  const visitor = useVisitorPlatform()
   return (
     <>
       <PageHeader {...localPage('download')} fact={`v${latest.version}`} />
@@ -91,11 +82,13 @@ function Download() {
               style={{ display: 'flex', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}
             >
               {platform.downloads.map((download) => (
-                // One amber primary per view: the build for the visitor's system.
+                // One amber primary per view: the build for the visitor's system. Linux
+                // until the site's script knows it.
                 <DownloadButton
                   key={download}
                   platform={download}
-                  tone={download === visitor ? 'primary' : 'secondary'}
+                  prefer
+                  tone={download === 'Linux' ? 'primary' : 'secondary'}
                 />
               ))}
             </div>
@@ -123,7 +116,6 @@ function Download() {
                 className="btn"
                 data-tone="ghost"
                 href={downloadPath({ server: 'x86_64' })}
-                onClick={(e) => tagSection(e.currentTarget)}
                 rel="nofollow"
               >
                 {m.download_server_file()}
@@ -134,7 +126,6 @@ function Download() {
                 className="btn"
                 data-tone="ghost"
                 href={downloadPath({ server: 'arm64' })}
-                onClick={(e) => tagSection(e.currentTarget)}
                 rel="nofollow"
               >
                 {m.download_server_file_arm()}
@@ -172,13 +163,7 @@ function Download() {
         </div>
       </section>
 
-      <div className="wrap">
-        <InlineContact
-          actions={[{ label: m.download_help_action(), topic: 'help' }]}
-          lead={m.download_help_lead()}
-          title={m.download_help_title()}
-        />
-      </div>
+      <div className="wrap">{help}</div>
     </>
   )
 }

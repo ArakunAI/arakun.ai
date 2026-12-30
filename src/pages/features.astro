@@ -1,0 +1,10 @@
+---
+import { FeaturesPage } from '#/components/pages/features'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { innerPageHead } from '#/seo'
+---
+
+<Site head={innerPageHead(localPage('features'))}>
+  <FeaturesPage />
+</Site>

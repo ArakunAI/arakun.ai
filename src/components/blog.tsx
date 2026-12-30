@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { Author, Category, PostMeta, TocEntry } from '#/blog'
 import {
@@ -16,6 +15,7 @@ import { getLocale } from '#/paraglide/runtime'
 import { rich } from '#/rich'
 import { intlLocales } from '#/site-language'
 import { PostCoverArt } from './blog-covers'
+import { SiteLink } from './site-link'
 import { useGlideToHash } from './ui'
 import { useActiveHeading } from './use-active-heading'
 
@@ -52,9 +52,9 @@ function AuthorNames({ authors }: { authors: Author[] }) {
       {parts.map((part, i) => {
         const author = part.type === 'element' ? authors[Number(part.value)] : undefined
         return author ? (
-          <Link key={author.id} params={{ author: author.id }} to="/blog/author/$author">
+          <SiteLink href={`/blog/author/${author.id}`} key={author.id}>
             {author.name}
-          </Link>
+          </SiteLink>
         ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts never reorder.
           <span key={i}>{part.value}</span>
@@ -97,9 +97,9 @@ export function CategoryChips({ categories }: { categories: Category[] }) {
     <ul className="chips">
       {categories.map((category) => (
         <li key={category.id}>
-          <Link className="chip" params={{ category: category.id }} to="/blog/category/$category">
+          <SiteLink className="chip" href={`/blog/category/${category.id}`}>
             {category.label}
-          </Link>
+          </SiteLink>
         </li>
       ))}
     </ul>
@@ -112,21 +112,20 @@ export function CategoryNav({ current }: { current?: string }) {
     <nav aria-label={m.blog_categories()} className="blog-filter wrap">
       <ul className="chips">
         <li>
-          <Link className="chip" data-active={current ? undefined : 'true'} to="/blog">
+          <SiteLink className="chip" data-active={current ? undefined : 'true'} href="/blog">
             {m.blog_all()} <span className="chip-count">{localPosts().length}</span>
-          </Link>
+          </SiteLink>
         </li>
         {activeCategories.map(localCategory).map((category) => (
           <li key={category.id}>
-            <Link
+            <SiteLink
               className="chip"
               data-active={current === category.id ? 'true' : undefined}
-              params={{ category: category.id }}
-              to="/blog/category/$category"
+              href={`/blog/category/${category.id}`}
             >
               {category.label}{' '}
               <span className="chip-count">{postsInCategory(category.id).length}</span>
-            </Link>
+            </SiteLink>
           </li>
         ))}
       </ul>
@@ -137,16 +136,15 @@ export function CategoryNav({ current }: { current?: string }) {
 /** A post's cover, linking to it. `thumb` is the small one beside a row of the list. */
 function Cover({ post, size = 'card' }: { post: PostMeta; size?: 'card' | 'thumb' }) {
   return (
-    <Link
+    <SiteLink
       aria-label={post.title}
       className="post-cover"
       data-size={size}
-      params={{ slug: post.slug }}
+      href={`/blog/${post.slug}`}
       tabIndex={-1}
-      to="/blog/$slug"
     >
       <PostCoverArt name={post.cover} />
-    </Link>
+    </SiteLink>
   )
 }
 
@@ -158,9 +156,7 @@ export function PostCard({ post }: { post: PostMeta }) {
       <div className="post-card-body">
         <CategoryChips categories={postCategories(post)} />
         <h3>
-          <Link params={{ slug: post.slug }} to="/blog/$slug">
-            {post.title}
-          </Link>
+          <SiteLink href={`/blog/${post.slug}`}>{post.title}</SiteLink>
         </h3>
         <p>{post.description}</p>
         <Byline post={post} />
@@ -180,15 +176,13 @@ export function FeaturedPost({ post }: { post: PostMeta }) {
         </span>
         <CategoryChips categories={postCategories(post)} />
         <h2>
-          <Link params={{ slug: post.slug }} to="/blog/$slug">
-            {post.title}
-          </Link>
+          <SiteLink href={`/blog/${post.slug}`}>{post.title}</SiteLink>
         </h2>
         <p className="lead">{post.description}</p>
         <Byline post={post} />
-        <Link className="more mono-label" params={{ slug: post.slug }} to="/blog/$slug">
+        <SiteLink className="more mono-label" href={`/blog/${post.slug}`}>
           {m.blog_read_article()}
-        </Link>
+        </SiteLink>
       </div>
     </article>
   )
@@ -215,9 +209,7 @@ export function AuthorCard({ author, heading = 'h3' }: { author: Author; heading
           {heading === 'h1' ? (
             author.name
           ) : (
-            <Link params={{ author: author.id }} to="/blog/author/$author">
-              {author.name}
-            </Link>
+            <SiteLink href={`/blog/author/${author.id}`}>{author.name}</SiteLink>
           )}
         </Name>
         <span className="mono-label author-role">{author.role}</span>
@@ -244,9 +236,7 @@ function PostRow({ post }: { post: PostMeta }) {
     <article className="post-row">
       <div className="post-row-body">
         <h3>
-          <Link params={{ slug: post.slug }} to="/blog/$slug">
-            {post.title}
-          </Link>
+          <SiteLink href={`/blog/${post.slug}`}>{post.title}</SiteLink>
         </h3>
         <p>{post.description}</p>
         <div className="post-row-meta">

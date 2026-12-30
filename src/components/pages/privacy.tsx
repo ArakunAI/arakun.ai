@@ -1,27 +1,17 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { reopenConsent, useAnalytics } from '#/analytics'
-import { InlineContact } from '#/components/contact'
 import { PageToc } from '#/components/page-toc'
 import { SiteLink } from '#/components/site-link'
 import { PageHeader } from '#/components/ui'
-import { useSiteLanguage } from '#/components/use-site-language'
 import { docPath } from '#/docs-path'
-import { rememberLanguage } from '#/i18n'
+import { currentLanguage } from '#/i18n'
 import { localPage } from '#/page-text'
 import { m } from '#/paraglide/messages'
 import { rich } from '#/rich'
-import { innerPageHead } from '#/seo'
 import { site } from '#/site'
 import { intlLocales, sourceLanguage } from '#/site-language'
 
-export const Route = createFileRoute('/privacy')({
-  head: () => innerPageHead(localPage('privacy')),
-  component: Privacy,
-})
-
 // The data request form in "Your choices"; the link at the top opens it.
-const REQUEST_ID = 'data-request'
+export const REQUEST_ID = 'data-request'
 
 const domain = new URL(site.url).host
 
@@ -32,12 +22,18 @@ const tags = {
   mail: (text: string) => <a href={`mailto:${site.privacyEmail}`}>{text}</a>,
   request: (text: string) => <a href={`#${REQUEST_ID}`}>{text}</a>,
   docs: (text: string) => <SiteLink href={docPath('crash-reports')}>{text}</SiteLink>,
-  pro: (text: string) => <Link to="/pro">{text}</Link>,
-  contact: (text: string) => <Link to="/contact">{text}</Link>,
-  cookies: (text: string) => <ConsentLink label={text} />,
-  // As the language switcher does, so the Worker doesn't send the visitor back here.
+  pro: (text: string) => <SiteLink href="/pro">{text}</SiteLink>,
+  contact: (text: string) => <SiteLink href="/contact">{text}</SiteLink>,
+  // The site's script opens the banner (`cookieSettings` in src/site-client.ts).
+  cookies: (text: string) => (
+    <button className="inline" data-cookie-settings="" type="button">
+      {text}
+    </button>
+  ),
+  // The script remembers the language, as the switcher does, so the Worker doesn't send
+  // the visitor back here.
   english: (text: string) => (
-    <a href="/privacy" hrefLang="en" onClick={() => rememberLanguage(sourceLanguage)}>
+    <a data-language={sourceLanguage} href="/privacy" hrefLang="en">
       {text}
     </a>
   ),
@@ -73,10 +69,11 @@ function Section({ id, children }: { id: keyof typeof sections; children: ReactN
   )
 }
 
-function Privacy() {
+/** `request` is the data request form in "Your choices", an island (src/pages/privacy.astro). */
+export function PrivacyPage({ request }: { request: ReactNode }) {
   const page = localPage('privacy')
   // The day the policy last changed in substance: pages.privacy.updated, shown at the top and bottom.
-  const language = useSiteLanguage()
+  const language = currentLanguage()
   const date = new Intl.DateTimeFormat(intlLocales[language], {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -222,12 +219,7 @@ function Privacy() {
               <li>{t(m.privacy_choices_request(privacyEmail))}</li>
               <li>{m.privacy_choices_complain()}</li>
             </ul>
-            <InlineContact
-              actions={[{ label: m.privacy_request_action(), topic: 'privacy' }]}
-              id={REQUEST_ID}
-              lead={m.privacy_request_lead()}
-              title={m.privacy_request_title()}
-            />
+            {request}
           </Section>
 
           <p className="updated">{m.privacy_last_updated({ date })}</p>
@@ -238,14 +230,3 @@ function Privacy() {
 }
 
 // A button where PostHog is on, so the sentence works as the control it describes.
-function ConsentLink({ label }: { label: string }) {
-  const { available } = useAnalytics()
-  if (!available) {
-    return <>"{label}"</>
-  }
-  return (
-    <button className="inline" onClick={reopenConsent} type="button">
-      {label}
-    </button>
-  )
-}

@@ -1547,6 +1547,15 @@ body:has(.sn[data-menu='true']) .consent {
 .get-touch {
   display: none;
 }
+/* The page holds every platform's download and both install lines. The script in the head
+   names the visitor's system, and only what suits it shows. Without the script: Linux. */
+html:not([data-platform]) [data-for]:not([data-for~='linux']),
+html[data-platform='linux'] [data-for]:not([data-for~='linux']),
+html[data-platform='linux-arm64'] [data-for]:not([data-for~='linux-arm64']),
+html[data-platform='windows'] [data-for]:not([data-for~='windows']),
+html[data-platform='macos'] [data-for]:not([data-for~='macos']) {
+  display: none;
+}
 @media (hover: none) and (pointer: coarse) {
   .get-desk {
     display: none;

@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { useEffect, useState } from 'react'
 import { docPath } from '#/docs-path'
 import { currentLanguage } from '#/i18n'
 import { m } from '#/paraglide/messages'
@@ -273,50 +272,19 @@ function Milestones({
   )
 }
 
-const AWAKE_FROM = 7
-const AWAKE_UNTIL = 23
-
-function readClock(timeZone: string) {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZone,
-  }).formatToParts(new Date())
-  const hour = Number(parts.find((part) => part.type === 'hour')?.value)
-  const minute = parts.find((part) => part.type === 'minute')?.value
-  return {
-    time: `${String(hour).padStart(2, '0')}:${minute}`,
-    awake: hour >= AWAKE_FROM && hour < AWAKE_UNTIL,
-  }
-}
-
 /**
- * The time where a team member lives, and whether they are likely awake. Shown only in the
- * browser, after hydration: the server cannot know the visitor's "now". Its space is
- * reserved in CSS, so nothing moves when it appears.
+ * The time where a team member lives, and whether they are likely awake. The page's script
+ * fills it in (src/about-clock.ts): the server cannot know the visitor's "now". Its space
+ * is reserved in CSS, so nothing moves when it appears.
  */
 export function LocalTime({ timeZone }: { timeZone: string }) {
-  const [clock, setClock] = useState<ReturnType<typeof readClock> | null>(null)
-  useEffect(() => {
-    setClock(readClock(timeZone))
-    const timer = setInterval(() => {
-      if (!document.hidden) {
-        setClock(readClock(timeZone))
-      }
-    }, 20_000)
-    return () => clearInterval(timer)
-  }, [timeZone])
   return (
-    <span className="clock mono-label" data-awake={clock ? String(clock.awake) : undefined}>
-      {clock ? (
-        <>
-          <i aria-hidden="true" />
-          {clock.awake
-            ? m.about_clock_awake({ time: clock.time })
-            : m.about_clock_asleep({ time: clock.time })}
-        </>
-      ) : null}
-    </span>
+    <span
+      className="clock mono-label"
+      // `{time}` is where the script writes the time.
+      data-asleep-text={m.about_clock_asleep({ time: '{time}' })}
+      data-awake-text={m.about_clock_awake({ time: '{time}' })}
+      data-time-zone={timeZone}
+    />
   )
 }
