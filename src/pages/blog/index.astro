@@ -1,0 +1,30 @@
+---
+import { featuredPost, localPosts, postCount } from '#/blog'
+import { CategoryNav, FeaturedPost, PostList } from '#/components/blog'
+import { InstallBand, PageHeader } from '#/components/ui'
+import Site from '#/layouts/Site.astro'
+import { localPage } from '#/page-text'
+import { m } from '#/paraglide/messages'
+import { innerPageHead } from '#/seo'
+
+const page = localPage('blog')
+const posts = localPosts()
+const featured = featuredPost()
+const rest = posts.filter((post) => post !== featured)
+---
+
+<Site head={innerPageHead(page)}>
+  <PageHeader fact={postCount(posts.length)} label={page.label} lead={page.lead} title={page.title} />
+  <CategoryNav />
+  {featured ? <FeaturedPost post={featured} /> : null}
+  {
+    rest.length ? (
+      <section aria-label={m.blog_more_posts()} class="wrap blog-section">
+        <h2 class="mono-label blog-section-title">{m.blog_more_posts()}</h2>
+        <PostList posts={rest} />
+      </section>
+    ) : null
+  }
+  <div class="blog-end"></div>
+  <InstallBand />
+</Site>
